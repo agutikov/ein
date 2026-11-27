@@ -12,3 +12,4 @@ under the same topic; what is ruled goes with the phase's folder.
 | id | question | topic | status | default that stands |
 |---|---|---|---|---|
 | [Q-M2.70](einaf/Q-M2.70-how-is-a-record-released-now-that-none-is-committed.md) | How is a record released, now that none is committed? | `einaf` | open, the user's | each cited record packed whole and published beside the repository at the Level D gate; until then kept on the host |
+| [Q-M2.71](answer/Q-M2.71-is-stated-1-the-rule-an-answer-is-scored-by.md) | Is `stated/1` the rule an answer is scored by? | `answer` | open, the user's | `stated/1` as built: a value's place by its words, the clause the unit (no split at a comma), a program read off its rows, the stand-in's claims read as values where the gold has none |

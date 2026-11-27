@@ -17,9 +17,11 @@
 //! `einaf-record/1`, [`config::Config`]), [`MACHINE`], [`INSTANCES`],
 //! [`GENERATIONS`], [`PROGRAMS`], [`KERNEL`], [`ANSWERS`] and [`EPISODES`].
 //! A *derived* file is a function of the taken ones and is written only by
-//! the command that owns it, which names its own commit in it: [`METRICS`],
-//! by `einaf evaluate` ([`crate::metrics`]). A table is `einaf report`'s,
-//! from records alone ([`report`]).
+//! the command that owns it, which names its own commit in it: [`READINGS`],
+//! by `einaf readings` ([`crate::readings`]), which `einaf run` takes at its
+//! end; [`KERNEL_COST`], by `einaf kernel-cost` ([`crate::kernel_cost`]);
+//! and [`METRICS`], by `einaf evaluate` ([`crate::metrics`]). A table is
+//! `einaf report`'s, from records alone ([`report`]).
 //!
 //! [The experiment record](../../../docs/einaf/11-record.md) is this module's
 //! page: the layout file by file, the plan, the config key by key, the
@@ -78,6 +80,12 @@ pub const ANSWERS: &str = "answers.jsonl";
 /// Each episode whole: the one shot's run, its steps, its questions and its
 /// answer.
 pub const EPISODES: &str = "episodes.jsonl";
+/// Derived: the readings of *certified* and the gold claim's verdict, by
+/// `einaf readings` ([`crate::readings`]).
+pub const READINGS: &str = "readings.jsonl";
+/// Derived: the kernel's own wall and peak memory, by replay, by `einaf
+/// kernel-cost` ([`crate::kernel_cost`]).
+pub const KERNEL_COST: &str = "kernel_cost.jsonl";
 /// Derived: the metrics, by `einaf evaluate`.
 pub const METRICS: &str = "metrics.json";
 

@@ -127,17 +127,49 @@ pub struct InstancePlan {
     pub replay: Option<String>,
 }
 
-/// The gold of an instance, as far as the plan has one.
+/// The gold of an instance, as far as the plan has one. Every field but the
+/// first two is left out where it is `null`, so that a plan written before
+/// it was added reads and writes as it did.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Gold {
     /// The gold short answer as the stand-in reader reads it
     /// (`crate::answer::score`): `@undetermined`, `@contradiction`, or
-    /// claims separated by `|`.
+    /// claims separated by `|`. Where [`Gold::values`] is `null`, the answer's
+    /// comparison reads its claims as values (`crate::metrics::stated`).
     #[serde(default)]
     pub answer: Option<String>,
     /// `one`, `ambiguous` or `unsatisfiable`.
     #[serde(default)]
     pub class: Option<String>,
+    /// **The gold sentence**: what the canonical program prints, through its
+    /// answer query's `:goal-text`; on an instance of no single answer, the
+    /// fixed text of its class. What *exact match* and *containment* compare.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sentence: Option<String>,
+    /// **The values the gold sentence binds**, each by what it is bound to:
+    /// what an answer is scored on (`crate::metrics::stated`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub values: Option<Vec<Binding>>,
+    /// **The instance's answer domain**: the names a question of *who* or
+    /// *which* ranges over, where the instance has one: another of them in
+    /// a value's place makes the answer wrong.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub domain: Option<Vec<String>>,
+    /// **The gold claim**: a `(query :goal … :expect …)` form, Ein's text,
+    /// put to an arm's final program and checked by the kernel
+    /// (`crate::readings`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub claim: Option<String>,
+}
+
+/// **A value the gold sentence binds, and what it binds it to.**
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Binding {
+    /// The words that name its place, case aside: `drinks water`, `Bob`;
+    /// empty where the question asks for this one value.
+    pub of: String,
+    /// The value, as the gold sentence states it: `Norwegian`, `3`.
+    pub value: String,
 }
 
 /// **The arm a plan's fields make**: B0 the model alone, thinking off; B1
@@ -256,6 +288,14 @@ impl Plan {
             {
                 return Err(format!(
                     "instance {}: a gold class is one, ambiguous or unsatisfiable, not {c}",
+                    i.id
+                ));
+            }
+            if let Some(values) = &i.gold.values
+                && (values.is_empty() || values.iter().any(|b| b.value.trim().is_empty()))
+            {
+                return Err(format!(
+                    "instance {}: the gold's values are one value or more, none empty",
                     i.id
                 ));
             }

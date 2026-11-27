@@ -1,0 +1,1 @@
+There are two apples and one box. Every apple is packed in a box, and a box holds one apple. Which apple is in the box?

@@ -1,0 +1,4 @@
+(relation holds X :why "{?3} holds")
+(rule again () :match (holds ?x) :assert (holds ?x))
+(holds A :source "A holds.")
+(query :goal (holds ?x) :goal-text "{?x} holds.")

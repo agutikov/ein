@@ -1,0 +1,5 @@
+(relation winner P :why "{?3} wins")
+(relation cheers P :why "{?3} cheers")
+(winner Ann :source "Ann wins.")
+(open (cheers Bob))
+(query :goal (winner ?who) :goal-text "{?who} wins, it seems.")

@@ -396,6 +396,7 @@ fn a_record_is_written_once_evaluated_to_one_text_and_tabled_from_records_alone(
     let mixed = ReportOptions {
         title: Some("The fixture".to_string()),
         allow_mixed: true,
+        ..ReportOptions::default()
     };
     let table = report(&[a.path().to_path_buf()], &mixed).expect("a table");
     assert_eq!(table, report(&[b.path().to_path_buf()], &mixed).unwrap());
@@ -464,7 +465,7 @@ fn a_record_is_written_once_evaluated_to_one_text_and_tabled_from_records_alone(
     .unwrap();
     let t = report(&[a.path().to_path_buf()], &plain).unwrap();
     assert!(t.contains("**On battery**: exp-0001 ran on battery"), "{t}");
-    assert!(t.contains("| wall.model | census | — |"), "{t}");
+    assert!(t.contains("| wall.model | h4 | — |"), "{t}");
     // A table reads metrics.json, evaluated from the config as it stands.
     std::fs::remove_file(a.path().join(record::METRICS)).unwrap();
     let e = report(&[a.path().to_path_buf()], &plain).expect_err("no metrics");

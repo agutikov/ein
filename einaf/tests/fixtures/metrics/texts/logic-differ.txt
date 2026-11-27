@@ -1,0 +1,1 @@
+X is an item. h2 of an item gives h1 and h3 of it. Does h1 hold of X?

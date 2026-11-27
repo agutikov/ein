@@ -417,7 +417,13 @@ says Ein; `c/`, `nl2smt/` and `docs/lib/` are outside both projects.
   `out/`, which git ignores, naming the commit EinAf was built at
   (`einaf/build.rs`) and the library read against its manifest; its metrics
   a function of the record alone (`einaf::metrics`, `einaf evaluate`), and a
-  table from records alone (`einaf report`). Its tests are
+  table from records alone (`einaf report`). **The metrics**
+  ([`12-metrics.md`](docs/einaf/12-metrics.md)): four layers defined once in
+  `einaf::metrics`, an answer read for what it states by `stated/1`
+  (`einaf::metrics::stated`, a program's values off its rows), the readings of
+  *certified* (`einaf::readings`, `readings.jsonl`, taken at a run's end) and
+  the kernel's cost by replay (`einaf::kernel_cost`, `einaf kernel-cost`); the
+  fixture worked by hand is `einaf/tests/fixtures/metrics/`. Its tests are
   a step of the gate after Ein's: one test an outcome, the command, every
   refused fixture, and every corpus program that is not `slow` under every
   question, held to its group, its exit, its claims and the engine's static
@@ -967,7 +973,8 @@ einaf/target/release/einaf catalogue [--minimal|--generated|--grammar|--tokens G
 einaf/target/release/einaf from-text TEXT (--model GGUF | --replay GENERATIONS.jsonl) [--answer-line zebra|word|generic] [--module-dir DIR] [--record DIR] [--explain T.md] [--gold-answer G] [--no-format]   # a text to a program and the short answer it prints, one shot
 einaf/target/release/einaf register PLAN.json                    # an experiment registered before it runs: the next id, its plan and pre-registration under einaf/experiments/
 einaf/target/release/einaf run exp-NNNN [--model GGUF] [--allow-dirty]   # its record, written once under einaf/experiments/exp-NNNN/out/, which git ignores
-einaf/target/release/einaf evaluate RECORD; einaf/target/release/einaf report RECORD... [--allow-mixed]   # a record's metrics.json; a table from records alone
+einaf/target/release/einaf readings RECORD; einaf/target/release/einaf kernel-cost RECORD   # the readings of certified; each question replayed alone, on AC
+einaf/target/release/einaf evaluate RECORD; einaf/target/release/einaf report RECORD... [--allow-mixed] [--by] [--episodes]   # a record's metrics.json; a table from records alone
 EIN_TEST_JOBS=1   cargo test … --profile gate --workspace    # the corpus sweeps one unit at a time; the verdicts are the default's
 EIN_TEST_UNITS=u.tsv EIN_TEST_JOBS=1 cargo test … --test id_order_invariance   # every unit's cost and peak memory, one line each
 EIN_CORPUS_SLOW=1 EIN_TEST_SHARD=2/4 cargo test … --test corpus_cores   # one shard of a nightly step

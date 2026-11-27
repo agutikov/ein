@@ -66,8 +66,11 @@ usage: einaf outcome FILE [QUESTION] [BOUNDS]
        einaf rules check
        einaf register PLAN.json [--experiments DIR]
        einaf run ID [--experiments DIR] [RUNTIME] [--allow-dirty] [--calls whole|slim]
+       einaf readings RECORD...
+       einaf kernel-cost RECORD...
        einaf evaluate RECORD...
-       einaf report RECORD... [--title TEXT] [--out FILE] [--allow-mixed]
+       einaf report RECORD... [--title TEXT] [--out FILE] [--allow-mixed] [--by]
+                [--episodes]
        einaf identity
 
 outcome   the outcome of an Ein program under one question about its answer, R:
@@ -182,11 +185,25 @@ run       an experiment run (B2, the one shot, each instance under each
           dirty; refused where the record exists. The plan says what answers
           the calls: the model (RUNTIME's --model, or $EINAF_MODEL), or each
           instance's recorded calls. `--calls slim` keeps each call slim
-evaluate  a record's metrics.json (einaf-metrics/1), from its files alone
+readings  a record's readings.jsonl: each episode's final program asked
+          --single, --maximal --single and a description (a question the
+          episode asked is read from the record), the class each says and
+          whether it certifies, the shape, the answer query's classes, and
+          the gold claim put to the program; `einaf run` takes them at its end
+kernel-cost
+          a record's kernel_cost.jsonl: each recorded question asked again of
+          its program in a process that holds no model, its load's wall, its
+          question's, the process's peak memory; refused on battery, and
+          where a replay's work is not the record's
+evaluate  a record's metrics.json (einaf-metrics/1), from its files alone:
+          the census, H1 (the answer read by stated/1), H2, H4, each reading
+          of certified, the stand-in beside the rule
 report    a table of records' metrics, a column a record, its footer naming
           each record and its config's digest; a dirty record, or records of
           two commits, only with --allow-mixed, the caption saying so; no
-          wall clock of a record taken on battery
+          wall clock of a record taken on battery. --by adds a row for each
+          family's share and each shape's; --episodes a table a row an
+          episode, its answer and each verdict
 identity  what a record made now names of the repository, the kernel and
           the machine, as JSON
 probe     the probe of Ein written with no grammar: `plan` writes every run
@@ -234,6 +251,8 @@ fn main() -> ExitCode {
         Some("loops") => loops_cmd::loops(&args[1..]),
         Some("register") => record_cmd::register(&args[1..]),
         Some("run") => record_cmd::run_cmd(&args[1..]),
+        Some("readings") => record_cmd::readings(&args[1..]),
+        Some("kernel-cost") => record_cmd::kernel_cost(&args[1..]),
         Some("evaluate") => record_cmd::evaluate(&args[1..]),
         Some("report") => record_cmd::report_cmd(&args[1..]),
         Some("identity") => record_cmd::identity(&args[1..]),
@@ -242,7 +261,7 @@ fn main() -> ExitCode {
             ExitCode::SUCCESS
         }
         _ => usage_error(
-            "expected a subcommand: outcome, feedback, render, generate, grammar, model, probe, steps, catalogue, from-text, analysis, rules, loops, register, run, evaluate, report or identity",
+            "expected a subcommand: outcome, feedback, render, generate, grammar, model, probe, steps, catalogue, from-text, analysis, rules, loops, register, run, readings, kernel-cost, evaluate, report or identity",
         ),
     }
 }

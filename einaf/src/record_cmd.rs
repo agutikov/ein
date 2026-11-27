@@ -1,7 +1,8 @@
 //! The experiment record's subcommands of `einaf` ([`einaf::record`]):
-//! `register` a plan, `run` it, `evaluate` a record, `report` records as a
-//! table, and `identity`, what a record made now would name of the
-//! repository, the kernel and the machine.
+//! `register` a plan, `run` it, take a record's `readings`
+//! ([`einaf::readings`]) and its `kernel-cost` ([`einaf::kernel_cost`]),
+//! `evaluate` a record, `report` records as a table, and `identity`, what a
+//! record made now would name of the repository, the kernel and the machine.
 
 use std::path::PathBuf;
 use std::process::ExitCode;
@@ -138,6 +139,121 @@ pub fn run_cmd(args: &[String]) -> ExitCode {
     }
 }
 
+/// `einaf readings RECORD...`: each record's `readings.jsonl` written; the
+/// path of each on stdout.
+pub fn readings(args: &[String]) -> ExitCode {
+    if args.is_empty() || args.iter().any(|a| a.starts_with('-')) {
+        return usage_error("readings takes one record or more, and no option");
+    }
+    for a in args {
+        match Record::open(&PathBuf::from(a)).and_then(|r| einaf::readings::write(&r)) {
+            Ok(path) => println!("{}", path.display()),
+            Err(e) => {
+                eprintln!("error: {e}");
+                return ExitCode::from(1);
+            }
+        }
+    }
+    ExitCode::SUCCESS
+}
+
+/// `einaf kernel-cost RECORD...`: each record's `kernel_cost.jsonl`, by
+/// replay; `einaf kernel-cost --one PROGRAM --name NAME --question Q
+/// --budget B --limit L [--max-steps S] [--clock-us C] [--base-dir D]`, the
+/// child that replays one question, its report on stdout as JSON.
+pub fn kernel_cost(args: &[String]) -> ExitCode {
+    if args.first().map(String::as_str) == Some("--one") {
+        return kernel_cost_one(&args[1..]);
+    }
+    if args.is_empty() || args.iter().any(|a| a.starts_with('-')) {
+        return usage_error("kernel-cost takes one record or more, and no option");
+    }
+    let exe = match std::env::current_exe() {
+        Ok(e) => e,
+        Err(e) => {
+            eprintln!("error: this executable: {e}");
+            return ExitCode::from(1);
+        }
+    };
+    for a in args {
+        match Record::open(&PathBuf::from(a)).and_then(|r| einaf::kernel_cost::write(&r, &exe)) {
+            Ok(path) => println!("{}", path.display()),
+            Err(e) => {
+                eprintln!("error: {e}");
+                return ExitCode::from(1);
+            }
+        }
+    }
+    ExitCode::SUCCESS
+}
+
+fn kernel_cost_one(args: &[String]) -> ExitCode {
+    let mut it = args.iter();
+    let Some(program) = it.next() else {
+        return usage_error("--one takes a program");
+    };
+    let (mut name, mut question, mut base_dir) = (None, None, None::<PathBuf>);
+    let mut bounds = kernel::Bounds {
+        max_steps: None,
+        ..kernel::Bounds::default()
+    };
+    while let Some(a) = it.next() {
+        let Some(v) = it.next() else {
+            return usage_error(&format!("{a} takes a value"));
+        };
+        let num = |v: &str| {
+            v.parse::<u64>()
+                .map_err(|_| format!("{a}: {v} is no number"))
+        };
+        let set = match a.as_str() {
+            "--name" => {
+                name = Some(v.clone());
+                Ok(())
+            }
+            "--question" => match einaf::kernel_cost::question_of(v) {
+                Some(q) => {
+                    question = Some(q);
+                    Ok(())
+                }
+                None => Err(format!("--question {v}: none of EinAf's")),
+            },
+            "--budget" => num(v).map(|n| bounds.budget = n),
+            "--limit" => num(v).map(|n| bounds.limit = n as u32),
+            "--max-steps" => num(v).map(|n| bounds.max_steps = Some(n)),
+            "--clock-us" => {
+                num(v).map(|n| bounds.clock = Some(std::time::Duration::from_micros(n)))
+            }
+            "--base-dir" => {
+                base_dir = Some(v.into());
+                Ok(())
+            }
+            s => Err(format!("unknown option {s}")),
+        };
+        if let Err(e) = set {
+            return usage_error(&e);
+        }
+    }
+    let (Some(name), Some(question)) = (name, question) else {
+        return usage_error("--one takes --name and --question");
+    };
+    match einaf::kernel_cost::one(
+        std::path::Path::new(program),
+        &name,
+        base_dir.as_deref(),
+        question,
+        bounds,
+    ) {
+        Ok(r) => {
+            println!("{}", serde_json::to_string(&r).expect("JSON"));
+            ExitCode::SUCCESS
+        }
+        Err(e) => {
+            eprintln!("error: {e}");
+            ExitCode::from(1)
+        }
+    }
+}
+
 /// `einaf evaluate RECORD...`: each record's `metrics.json` written; the
 /// path of each on stdout.
 pub fn evaluate(args: &[String]) -> ExitCode {
@@ -162,8 +278,8 @@ pub fn evaluate(args: &[String]) -> ExitCode {
     ExitCode::SUCCESS
 }
 
-/// `einaf report RECORD... [--title T] [--out FILE] [--allow-mixed]`: the
-/// table on stdout, or in FILE.
+/// `einaf report RECORD... [--title T] [--out FILE] [--allow-mixed] [--by]
+/// [--episodes]`: the table on stdout, or in FILE.
 pub fn report_cmd(args: &[String]) -> ExitCode {
     let mut opts = ReportOptions::default();
     let (mut dirs, mut out) = (Vec::<PathBuf>::new(), None::<PathBuf>);
@@ -179,6 +295,8 @@ pub fn report_cmd(args: &[String]) -> ExitCode {
                 None => return usage_error("--out takes a file"),
             },
             "--allow-mixed" => opts.allow_mixed = true,
+            "--by" => opts.by = true,
+            "--episodes" => opts.episodes = true,
             s if s.starts_with('-') => return usage_error(&format!("unknown option {s}")),
             s => dirs.push(s.into()),
         }

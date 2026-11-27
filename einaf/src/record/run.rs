@@ -11,7 +11,8 @@
 //! through the one shot, [`crate::from_text::run`], writing each episode's
 //! calls, programs, questions, answer and whole run as it ends; and last
 //! `config.json`, from the plan and from what the calls and the kernel
-//! said, and the derived metrics. A run that fails after its first file is
+//! said, and the derived files: the readings of *certified*
+//! ([`crate::readings`]) and the metrics. A run that fails after its first file is
 //! marked `abandoned` in the index, with why, and its `out/` stays.
 
 use std::collections::BTreeMap;
@@ -205,6 +206,8 @@ pub fn run(
                 format!("recorded at `{commit}`")
             };
             index::set_status(experiments, id, &status)?;
+            let record = super::Record::open(&out)?;
+            crate::readings::write(&record)?;
             let record = super::Record::open(&out)?;
             let metrics = crate::metrics::evaluate(&record);
             std::fs::write(out.join(METRICS), metrics.to_json())
