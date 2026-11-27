@@ -36,7 +36,7 @@ pub struct Program {
 }
 
 /// A string as Ein writes one.
-fn quoted(s: &str) -> String {
+pub(crate) fn quoted(s: &str) -> String {
     let mut out = String::from("\"");
     for c in s.chars() {
         match c {

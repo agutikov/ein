@@ -28,7 +28,10 @@ the program prints, its values formatted by EinAf's formatters, or one of EinAf'
 one; the run's record, each call slim, which replays to the same program and answer. And **the text's analysis**
 ([the text's analysis](09-analysis.md)): a recorded analysis of a text by trained parsers, each sentence's AMR graph
 and its named entities, read from a file EinAf runs no parser to write, and given to step 1 after the text, as the
-parser printed it, a node a line, or Ein facts in a vocabulary of EinAf's own.
+parser printed it, a node a line, or Ein facts in a vocabulary of EinAf's own. And **step 1 read off a parse by
+rules** ([step 1 read off a parse by rules](10-rules.md)): the AMR graphs and a dependency parse of the same text as
+Ein facts, rules over them that name only each parse's closed vocabulary, held to it by a check, and EinAf's pass,
+which makes the relations and the names the rules ask for and writes the step-1 program they come to, with no model.
 
 | page | what |
 |---|---|
@@ -41,6 +44,7 @@ parser printed it, a node a line, or Ein facts in a vocabulary of EinAf's own.
 | [07-steps.md](07-steps.md) | the steps: the catalogue, the prompts, a run, the contract's check, the record, the commands |
 | [08-from-text.md](08-from-text.md) | the one shot: a run and its questions, the answer and its fixed texts, the formatters, the record, the command |
 | [09-analysis.md](09-analysis.md) | the text's analysis: the recorded file, PENMAN read, the three forms and the spelling of AMR in Ein's names, step 1 given one, the record, the commands |
+| [10-rules.md](10-rules.md) | step 1 read off a parse by rules: the dependency parse as facts, the closed vocabularies and their check, the reading's vocabulary and the two rule sets, EinAf's pass and the program again, the commands |
 
 ## What it depends on
 
@@ -59,7 +63,8 @@ with its kind and its place; `einaf::kernel::shapes`, a text's forms read off it
 `einaf::kernel::library`, the standard library's modules as texts, `einaf::kernel::rule_docs`, each rule a text writes
 with its parameters and its `:why`, and `einaf::kernel::stdlib_digest`, the library's manifest digest; and
 `einaf::kernel::root`, which builds root and H as `ein show hyps` does, under the call's bounds, and returns the
-writer of H the kernel reports and root's firings and owes as values. Nothing else in the package names an item of
+writer of H the kernel reports and root's firings and owes as values, and `einaf::kernel::derived`, root and the facts
+its firings derived. Nothing else in the package names an item of
 Ein's crates: `einaf::contract`, the contract's categories, reads the forms, `einaf::probe` reads the kernel through
 them, `einaf::grammar` the vocabularies, and `einaf::catalogue`, `einaf::check` and `einaf::formalize` all of them.
 

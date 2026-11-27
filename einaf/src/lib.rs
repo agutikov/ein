@@ -21,10 +21,12 @@
 //! Ein's two grammar files, a grammar a step of the formalization, and
 //! EinAf's acceptor and sampler of a grammar. [`analysis`] reads a text's
 //! analysis by trained parsers from a recorded file and writes it for step
-//! 1's prompt, as text or as Ein facts.
+//! 1's prompt, as text or as Ein facts; [`by_rules`] reads step 1's facts off
+//! a parse by Ein rules over the parse's closed vocabulary, with no model.
 
 pub mod analysis;
 pub mod answer;
+pub mod by_rules;
 pub mod catalogue;
 pub mod check;
 pub mod contract;

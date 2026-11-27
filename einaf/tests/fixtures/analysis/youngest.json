@@ -235,5 +235,220 @@
    ],
    []
   ]
+ },
+ "dependencies": {
+  "tool": {
+   "name": "spacy",
+   "version": "3.8.18",
+   "model": "en_core_web_trf 3.8.0",
+   "pipeline": [
+    "transformer",
+    "tagger",
+    "parser",
+    "attribute_ruler",
+    "lemmatizer",
+    "ner"
+   ],
+   "device": "cpu",
+   "versions": {
+    "spacy": "3.8.18",
+    "torch": "2.14.1+cu130"
+   }
+  },
+  "sentences": [
+   [
+    {
+     "i": 1,
+     "word": "Ann",
+     "lemma": "Ann",
+     "pos": "PROPN",
+     "tag": "NNP",
+     "morph": "Number=Sing",
+     "head": 2,
+     "dep": "nsubj",
+     "ent": "B-PERSON"
+    },
+    {
+     "i": 2,
+     "word": "is",
+     "lemma": "be",
+     "pos": "AUX",
+     "tag": "VBZ",
+     "morph": "Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin",
+     "head": 0,
+     "dep": "ROOT",
+     "ent": "O"
+    },
+    {
+     "i": 3,
+     "word": "older",
+     "lemma": "old",
+     "pos": "ADJ",
+     "tag": "JJR",
+     "morph": "Degree=Cmp",
+     "head": 2,
+     "dep": "acomp",
+     "ent": "O"
+    },
+    {
+     "i": 4,
+     "word": "than",
+     "lemma": "than",
+     "pos": "ADP",
+     "tag": "IN",
+     "morph": "",
+     "head": 3,
+     "dep": "prep",
+     "ent": "O"
+    },
+    {
+     "i": 5,
+     "word": "Bob",
+     "lemma": "Bob",
+     "pos": "PROPN",
+     "tag": "NNP",
+     "morph": "Number=Sing",
+     "head": 4,
+     "dep": "pobj",
+     "ent": "B-PERSON"
+    },
+    {
+     "i": 6,
+     "word": ".",
+     "lemma": ".",
+     "pos": "PUNCT",
+     "tag": ".",
+     "morph": "PunctType=Peri",
+     "head": 2,
+     "dep": "punct",
+     "ent": "O"
+    }
+   ],
+   [
+    {
+     "i": 1,
+     "word": "Bob",
+     "lemma": "Bob",
+     "pos": "PROPN",
+     "tag": "NNP",
+     "morph": "Number=Sing",
+     "head": 2,
+     "dep": "nsubj",
+     "ent": "B-PERSON"
+    },
+    {
+     "i": 2,
+     "word": "is",
+     "lemma": "be",
+     "pos": "AUX",
+     "tag": "VBZ",
+     "morph": "Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin",
+     "head": 0,
+     "dep": "ROOT",
+     "ent": "O"
+    },
+    {
+     "i": 3,
+     "word": "older",
+     "lemma": "old",
+     "pos": "ADJ",
+     "tag": "JJR",
+     "morph": "Degree=Cmp",
+     "head": 2,
+     "dep": "acomp",
+     "ent": "O"
+    },
+    {
+     "i": 4,
+     "word": "than",
+     "lemma": "than",
+     "pos": "ADP",
+     "tag": "IN",
+     "morph": "",
+     "head": 3,
+     "dep": "prep",
+     "ent": "O"
+    },
+    {
+     "i": 5,
+     "word": "Cy",
+     "lemma": "Cy",
+     "pos": "PROPN",
+     "tag": "NNP",
+     "morph": "Number=Sing",
+     "head": 4,
+     "dep": "pobj",
+     "ent": "B-PERSON"
+    },
+    {
+     "i": 6,
+     "word": ".",
+     "lemma": ".",
+     "pos": "PUNCT",
+     "tag": ".",
+     "morph": "PunctType=Peri",
+     "head": 2,
+     "dep": "punct",
+     "ent": "O"
+    }
+   ],
+   [
+    {
+     "i": 1,
+     "word": "Who",
+     "lemma": "who",
+     "pos": "PRON",
+     "tag": "WP",
+     "morph": "",
+     "head": 2,
+     "dep": "nsubj",
+     "ent": "O"
+    },
+    {
+     "i": 2,
+     "word": "is",
+     "lemma": "be",
+     "pos": "AUX",
+     "tag": "VBZ",
+     "morph": "Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin",
+     "head": 0,
+     "dep": "ROOT",
+     "ent": "O"
+    },
+    {
+     "i": 3,
+     "word": "the",
+     "lemma": "the",
+     "pos": "DET",
+     "tag": "DT",
+     "morph": "Definite=Def|PronType=Art",
+     "head": 4,
+     "dep": "det",
+     "ent": "O"
+    },
+    {
+     "i": 4,
+     "word": "youngest",
+     "lemma": "young",
+     "pos": "ADJ",
+     "tag": "JJS",
+     "morph": "Degree=Sup",
+     "head": 2,
+     "dep": "attr",
+     "ent": "O"
+    },
+    {
+     "i": 5,
+     "word": "?",
+     "lemma": "?",
+     "pos": "PUNCT",
+     "tag": ".",
+     "morph": "PunctType=Peri",
+     "head": 2,
+     "dep": "punct",
+     "ent": "O"
+    }
+   ]
+  ]
  }
 }

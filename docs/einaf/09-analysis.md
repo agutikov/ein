@@ -32,9 +32,10 @@ no GPU.
 | `sentences` | the text's sentences, in order: the parsers' input, a graph each. **A run is given an analysis only of its own text's sentences**, as EinAf splits them (`einaf::contract::sentences`) |
 | `amr` | a parser each, the one a run is given where none is named first: `parser`, its short name; `tool`, the tool, its version, its model and the model's digest, its decoding, as the parser's run recorded them; `aligner`, whose markers the graphs carry, `name` and `kind`, `learned` (the parser aligns each node it makes, by what it learned) or `rule-based`; `graphs`, a sentence each, `n` from 1, the `tokens` the markers index from 0, and `penman`, the graph as the run wrote it with the markers in it, or `null` where the parser wrote none |
 | `entities` | the named entities a second model found: `tool`, and `sentences`, a list a sentence, each entity its `text` and its `label` |
+| `dependencies` | where recorded, that model's whole dependency parse: `tool`, and `sentences`, a sentence's tokens each, a token its position `i` from 1, `word`, `lemma`, `pos` (the coarse tag), `tag` (the fine one), `morph` (`Feature=Value` joined by `\|`), its `head`'s position (0 at the root), its label `dep` and its `ent` (`B-PERSON`, or `O`); written as Ein facts and read by rules ([step 1 read off a parse by rules](10-rules.md)), shown in no form of step 1's prompt |
 
 The six texts' files hold three parsers, SPRING and XFM (`amrlib`, the rule-based aligner RBW's markers `~e.N`) and
-IBM's transition parser (its own markers `~N`), and spaCy's named entities.
+IBM's transition parser (its own markers `~N`), and spaCy's named entities and its dependency parse.
 
 ## 2. PENMAN, read
 
@@ -172,13 +173,14 @@ Step 1's own entry names `steps/step1-analysis.v1.md` and its digest, as every s
 
 ```sh
 einaf analysis show FILE [--parser spring|xfm|ibm] [--form penman|lines|facts] [--entities] [--block]
+einaf analysis show FILE --dependencies
 einaf analysis counts FILE...
 einaf steps run TEXT … [--analysis FILE] [--analysis-parser P] [--analysis-form F] [--analysis-entities]
 einaf from-text TEXT … [--analysis FILE] [--analysis-parser P] [--analysis-form F] [--analysis-entities]
 ```
 
 `show` prints the form alone, for `facts` a program the kernel loads; `--block`, the block as step 1's prompt holds
-it. `counts` prints, for each file and each parser, its graphs of its sentences, its nodes, the nodes its aligner
+it; `--dependencies`, the dependency parse as facts ([step 1 read off a parse by rules § 1](10-rules.md#1-the-dependency-parse-as-facts)). `counts` prints, for each file and each parser, its graphs of its sentences, its nodes, the nodes its aligner
 gave a token and those it did not, and the facts of its facts form. `einaf steps run` and `einaf from-text` print a
 line that names the analysis, its digest, the parser and the form, above the steps.
 

@@ -88,10 +88,11 @@ pub fn analysis(args: &[String]) -> ExitCode {
     }
 }
 
-/// `einaf analysis show FILE [--parser P] [--form F] [--entities] [--block]`.
+/// `einaf analysis show FILE [--parser P] [--form F] [--entities] [--block]`,
+/// or `--dependencies`, the dependency parse as facts.
 fn show(args: &[String]) -> ExitCode {
     let mut choice = Choice::default();
-    let (mut file, mut block) = (None::<PathBuf>, false);
+    let (mut file, mut block, mut dependencies) = (None::<PathBuf>, false, false);
     let mut it = args.iter();
     while let Some(a) = it.next() {
         let r: Result<(), String> = (|| {
@@ -104,6 +105,7 @@ fn show(args: &[String]) -> ExitCode {
                 }
                 "--entities" => choice.entities = true,
                 "--block" => block = true,
+                "--dependencies" => dependencies = true,
                 s if s.starts_with('-') => return Err(format!("unknown option {s}")),
                 s if file.is_none() => file = Some(s.into()),
                 s => return Err(format!("one file only: {s}")),
@@ -118,6 +120,13 @@ fn show(args: &[String]) -> ExitCode {
         return usage_error("analysis show takes a FILE");
     };
     match Given::read(&file, choice) {
+        Ok(g) if dependencies => match analysis::dependencies::program(&g) {
+            Ok(p) => {
+                print!("{}", p.text);
+                ExitCode::SUCCESS
+            }
+            Err(e) => usage_error(&e),
+        },
         Ok(g) => {
             print!("{}", if block { g.block() } else { g.form() });
             ExitCode::SUCCESS

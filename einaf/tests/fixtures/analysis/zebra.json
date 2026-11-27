@@ -919,5 +919,1601 @@
    [],
    []
   ]
+ },
+ "dependencies": {
+  "tool": {
+   "name": "spacy",
+   "version": "3.8.18",
+   "model": "en_core_web_trf 3.8.0",
+   "pipeline": [
+    "transformer",
+    "tagger",
+    "parser",
+    "attribute_ruler",
+    "lemmatizer",
+    "ner"
+   ],
+   "device": "cpu",
+   "versions": {
+    "spacy": "3.8.18",
+    "torch": "2.14.1+cu130"
+   }
+  },
+  "sentences": [
+   [
+    {
+     "i": 1,
+     "word": "There",
+     "lemma": "there",
+     "pos": "PRON",
+     "tag": "EX",
+     "morph": "",
+     "head": 2,
+     "dep": "expl",
+     "ent": "O"
+    },
+    {
+     "i": 2,
+     "word": "are",
+     "lemma": "be",
+     "pos": "VERB",
+     "tag": "VBP",
+     "morph": "Mood=Ind|Tense=Pres|VerbForm=Fin",
+     "head": 0,
+     "dep": "ROOT",
+     "ent": "O"
+    },
+    {
+     "i": 3,
+     "word": "five",
+     "lemma": "five",
+     "pos": "NUM",
+     "tag": "CD",
+     "morph": "NumType=Card",
+     "head": 4,
+     "dep": "nummod",
+     "ent": "B-CARDINAL"
+    },
+    {
+     "i": 4,
+     "word": "houses",
+     "lemma": "house",
+     "pos": "NOUN",
+     "tag": "NNS",
+     "morph": "Number=Plur",
+     "head": 2,
+     "dep": "attr",
+     "ent": "O"
+    },
+    {
+     "i": 5,
+     "word": ".",
+     "lemma": ".",
+     "pos": "PUNCT",
+     "tag": ".",
+     "morph": "PunctType=Peri",
+     "head": 2,
+     "dep": "punct",
+     "ent": "O"
+    }
+   ],
+   [
+    {
+     "i": 1,
+     "word": "The",
+     "lemma": "the",
+     "pos": "DET",
+     "tag": "DT",
+     "morph": "Definite=Def|PronType=Art",
+     "head": 2,
+     "dep": "det",
+     "ent": "O"
+    },
+    {
+     "i": 2,
+     "word": "Englishman",
+     "lemma": "Englishman",
+     "pos": "PROPN",
+     "tag": "NNP",
+     "morph": "Number=Sing",
+     "head": 3,
+     "dep": "nsubj",
+     "ent": "B-NORP"
+    },
+    {
+     "i": 3,
+     "word": "lives",
+     "lemma": "live",
+     "pos": "VERB",
+     "tag": "VBZ",
+     "morph": "Number=Sing|Person=3|Tense=Pres|VerbForm=Fin",
+     "head": 0,
+     "dep": "ROOT",
+     "ent": "O"
+    },
+    {
+     "i": 4,
+     "word": "in",
+     "lemma": "in",
+     "pos": "ADP",
+     "tag": "IN",
+     "morph": "",
+     "head": 3,
+     "dep": "prep",
+     "ent": "O"
+    },
+    {
+     "i": 5,
+     "word": "the",
+     "lemma": "the",
+     "pos": "DET",
+     "tag": "DT",
+     "morph": "Definite=Def|PronType=Art",
+     "head": 7,
+     "dep": "det",
+     "ent": "O"
+    },
+    {
+     "i": 6,
+     "word": "red",
+     "lemma": "red",
+     "pos": "ADJ",
+     "tag": "JJ",
+     "morph": "Degree=Pos",
+     "head": 7,
+     "dep": "amod",
+     "ent": "O"
+    },
+    {
+     "i": 7,
+     "word": "house",
+     "lemma": "house",
+     "pos": "NOUN",
+     "tag": "NN",
+     "morph": "Number=Sing",
+     "head": 4,
+     "dep": "pobj",
+     "ent": "O"
+    },
+    {
+     "i": 8,
+     "word": ".",
+     "lemma": ".",
+     "pos": "PUNCT",
+     "tag": ".",
+     "morph": "PunctType=Peri",
+     "head": 3,
+     "dep": "punct",
+     "ent": "O"
+    }
+   ],
+   [
+    {
+     "i": 1,
+     "word": "The",
+     "lemma": "the",
+     "pos": "DET",
+     "tag": "DT",
+     "morph": "Definite=Def|PronType=Art",
+     "head": 2,
+     "dep": "det",
+     "ent": "O"
+    },
+    {
+     "i": 2,
+     "word": "Spaniard",
+     "lemma": "Spaniard",
+     "pos": "PROPN",
+     "tag": "NNP",
+     "morph": "Number=Sing",
+     "head": 3,
+     "dep": "nsubj",
+     "ent": "O"
+    },
+    {
+     "i": 3,
+     "word": "owns",
+     "lemma": "own",
+     "pos": "VERB",
+     "tag": "VBZ",
+     "morph": "Number=Sing|Person=3|Tense=Pres|VerbForm=Fin",
+     "head": 0,
+     "dep": "ROOT",
+     "ent": "O"
+    },
+    {
+     "i": 4,
+     "word": "the",
+     "lemma": "the",
+     "pos": "DET",
+     "tag": "DT",
+     "morph": "Definite=Def|PronType=Art",
+     "head": 5,
+     "dep": "det",
+     "ent": "O"
+    },
+    {
+     "i": 5,
+     "word": "dog",
+     "lemma": "dog",
+     "pos": "NOUN",
+     "tag": "NN",
+     "morph": "Number=Sing",
+     "head": 3,
+     "dep": "dobj",
+     "ent": "O"
+    },
+    {
+     "i": 6,
+     "word": ".",
+     "lemma": ".",
+     "pos": "PUNCT",
+     "tag": ".",
+     "morph": "PunctType=Peri",
+     "head": 3,
+     "dep": "punct",
+     "ent": "O"
+    }
+   ],
+   [
+    {
+     "i": 1,
+     "word": "Coffee",
+     "lemma": "coffee",
+     "pos": "NOUN",
+     "tag": "NN",
+     "morph": "Number=Sing",
+     "head": 2,
+     "dep": "nsubj",
+     "ent": "O"
+    },
+    {
+     "i": 2,
+     "word": "is",
+     "lemma": "be",
+     "pos": "AUX",
+     "tag": "VBZ",
+     "morph": "Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin",
+     "head": 0,
+     "dep": "ROOT",
+     "ent": "O"
+    },
+    {
+     "i": 3,
+     "word": "drunk",
+     "lemma": "drunk",
+     "pos": "ADJ",
+     "tag": "JJ",
+     "morph": "Degree=Pos",
+     "head": 2,
+     "dep": "acomp",
+     "ent": "O"
+    },
+    {
+     "i": 4,
+     "word": "in",
+     "lemma": "in",
+     "pos": "ADP",
+     "tag": "IN",
+     "morph": "",
+     "head": 2,
+     "dep": "prep",
+     "ent": "O"
+    },
+    {
+     "i": 5,
+     "word": "the",
+     "lemma": "the",
+     "pos": "DET",
+     "tag": "DT",
+     "morph": "Definite=Def|PronType=Art",
+     "head": 7,
+     "dep": "det",
+     "ent": "O"
+    },
+    {
+     "i": 6,
+     "word": "green",
+     "lemma": "green",
+     "pos": "ADJ",
+     "tag": "JJ",
+     "morph": "Degree=Pos",
+     "head": 7,
+     "dep": "amod",
+     "ent": "O"
+    },
+    {
+     "i": 7,
+     "word": "house",
+     "lemma": "house",
+     "pos": "NOUN",
+     "tag": "NN",
+     "morph": "Number=Sing",
+     "head": 4,
+     "dep": "pobj",
+     "ent": "O"
+    },
+    {
+     "i": 8,
+     "word": ".",
+     "lemma": ".",
+     "pos": "PUNCT",
+     "tag": ".",
+     "morph": "PunctType=Peri",
+     "head": 2,
+     "dep": "punct",
+     "ent": "O"
+    }
+   ],
+   [
+    {
+     "i": 1,
+     "word": "The",
+     "lemma": "the",
+     "pos": "DET",
+     "tag": "DT",
+     "morph": "Definite=Def|PronType=Art",
+     "head": 2,
+     "dep": "det",
+     "ent": "O"
+    },
+    {
+     "i": 2,
+     "word": "Ukrainian",
+     "lemma": "Ukrainian",
+     "pos": "PROPN",
+     "tag": "NNP",
+     "morph": "Number=Sing",
+     "head": 3,
+     "dep": "nsubj",
+     "ent": "B-NORP"
+    },
+    {
+     "i": 3,
+     "word": "drinks",
+     "lemma": "drink",
+     "pos": "VERB",
+     "tag": "VBZ",
+     "morph": "Number=Sing|Person=3|Tense=Pres|VerbForm=Fin",
+     "head": 0,
+     "dep": "ROOT",
+     "ent": "O"
+    },
+    {
+     "i": 4,
+     "word": "tea",
+     "lemma": "tea",
+     "pos": "NOUN",
+     "tag": "NN",
+     "morph": "Number=Sing",
+     "head": 3,
+     "dep": "dobj",
+     "ent": "O"
+    },
+    {
+     "i": 5,
+     "word": ".",
+     "lemma": ".",
+     "pos": "PUNCT",
+     "tag": ".",
+     "morph": "PunctType=Peri",
+     "head": 3,
+     "dep": "punct",
+     "ent": "O"
+    }
+   ],
+   [
+    {
+     "i": 1,
+     "word": "The",
+     "lemma": "the",
+     "pos": "DET",
+     "tag": "DT",
+     "morph": "Definite=Def|PronType=Art",
+     "head": 3,
+     "dep": "det",
+     "ent": "O"
+    },
+    {
+     "i": 2,
+     "word": "green",
+     "lemma": "green",
+     "pos": "ADJ",
+     "tag": "JJ",
+     "morph": "Degree=Pos",
+     "head": 3,
+     "dep": "amod",
+     "ent": "O"
+    },
+    {
+     "i": 3,
+     "word": "house",
+     "lemma": "house",
+     "pos": "NOUN",
+     "tag": "NN",
+     "morph": "Number=Sing",
+     "head": 4,
+     "dep": "nsubj",
+     "ent": "O"
+    },
+    {
+     "i": 4,
+     "word": "is",
+     "lemma": "be",
+     "pos": "AUX",
+     "tag": "VBZ",
+     "morph": "Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin",
+     "head": 0,
+     "dep": "ROOT",
+     "ent": "O"
+    },
+    {
+     "i": 5,
+     "word": "immediately",
+     "lemma": "immediately",
+     "pos": "ADV",
+     "tag": "RB",
+     "morph": "",
+     "head": 6,
+     "dep": "advmod",
+     "ent": "O"
+    },
+    {
+     "i": 6,
+     "word": "to",
+     "lemma": "to",
+     "pos": "ADP",
+     "tag": "IN",
+     "morph": "",
+     "head": 4,
+     "dep": "prep",
+     "ent": "O"
+    },
+    {
+     "i": 7,
+     "word": "the",
+     "lemma": "the",
+     "pos": "DET",
+     "tag": "DT",
+     "morph": "Definite=Def|PronType=Art",
+     "head": 8,
+     "dep": "det",
+     "ent": "O"
+    },
+    {
+     "i": 8,
+     "word": "right",
+     "lemma": "right",
+     "pos": "NOUN",
+     "tag": "NN",
+     "morph": "Number=Sing",
+     "head": 6,
+     "dep": "pobj",
+     "ent": "O"
+    },
+    {
+     "i": 9,
+     "word": "of",
+     "lemma": "of",
+     "pos": "ADP",
+     "tag": "IN",
+     "morph": "",
+     "head": 8,
+     "dep": "prep",
+     "ent": "O"
+    },
+    {
+     "i": 10,
+     "word": "the",
+     "lemma": "the",
+     "pos": "DET",
+     "tag": "DT",
+     "morph": "Definite=Def|PronType=Art",
+     "head": 12,
+     "dep": "det",
+     "ent": "O"
+    },
+    {
+     "i": 11,
+     "word": "ivory",
+     "lemma": "ivory",
+     "pos": "NOUN",
+     "tag": "NN",
+     "morph": "Number=Sing",
+     "head": 12,
+     "dep": "compound",
+     "ent": "O"
+    },
+    {
+     "i": 12,
+     "word": "house",
+     "lemma": "house",
+     "pos": "NOUN",
+     "tag": "NN",
+     "morph": "Number=Sing",
+     "head": 9,
+     "dep": "pobj",
+     "ent": "O"
+    },
+    {
+     "i": 13,
+     "word": ".",
+     "lemma": ".",
+     "pos": "PUNCT",
+     "tag": ".",
+     "morph": "PunctType=Peri",
+     "head": 4,
+     "dep": "punct",
+     "ent": "O"
+    }
+   ],
+   [
+    {
+     "i": 1,
+     "word": "The",
+     "lemma": "the",
+     "pos": "DET",
+     "tag": "DT",
+     "morph": "Definite=Def|PronType=Art",
+     "head": 4,
+     "dep": "det",
+     "ent": "O"
+    },
+    {
+     "i": 2,
+     "word": "Old",
+     "lemma": "Old",
+     "pos": "PROPN",
+     "tag": "NNP",
+     "morph": "Number=Sing",
+     "head": 3,
+     "dep": "compound",
+     "ent": "B-PRODUCT"
+    },
+    {
+     "i": 3,
+     "word": "Gold",
+     "lemma": "Gold",
+     "pos": "PROPN",
+     "tag": "NNP",
+     "morph": "Number=Sing",
+     "head": 4,
+     "dep": "compound",
+     "ent": "I-PRODUCT"
+    },
+    {
+     "i": 4,
+     "word": "smoker",
+     "lemma": "smoker",
+     "pos": "NOUN",
+     "tag": "NN",
+     "morph": "Number=Sing",
+     "head": 5,
+     "dep": "nsubj",
+     "ent": "O"
+    },
+    {
+     "i": 5,
+     "word": "owns",
+     "lemma": "own",
+     "pos": "VERB",
+     "tag": "VBZ",
+     "morph": "Number=Sing|Person=3|Tense=Pres|VerbForm=Fin",
+     "head": 0,
+     "dep": "ROOT",
+     "ent": "O"
+    },
+    {
+     "i": 6,
+     "word": "snails",
+     "lemma": "snail",
+     "pos": "NOUN",
+     "tag": "NNS",
+     "morph": "Number=Plur",
+     "head": 5,
+     "dep": "dobj",
+     "ent": "O"
+    },
+    {
+     "i": 7,
+     "word": ".",
+     "lemma": ".",
+     "pos": "PUNCT",
+     "tag": ".",
+     "morph": "PunctType=Peri",
+     "head": 5,
+     "dep": "punct",
+     "ent": "O"
+    }
+   ],
+   [
+    {
+     "i": 1,
+     "word": "Kools",
+     "lemma": "kool",
+     "pos": "NOUN",
+     "tag": "NNS",
+     "morph": "Number=Plur",
+     "head": 3,
+     "dep": "nsubjpass",
+     "ent": "O"
+    },
+    {
+     "i": 2,
+     "word": "are",
+     "lemma": "be",
+     "pos": "AUX",
+     "tag": "VBP",
+     "morph": "Mood=Ind|Tense=Pres|VerbForm=Fin",
+     "head": 3,
+     "dep": "auxpass",
+     "ent": "O"
+    },
+    {
+     "i": 3,
+     "word": "smoked",
+     "lemma": "smoke",
+     "pos": "VERB",
+     "tag": "VBN",
+     "morph": "Aspect=Perf|Tense=Past|VerbForm=Part",
+     "head": 0,
+     "dep": "ROOT",
+     "ent": "O"
+    },
+    {
+     "i": 4,
+     "word": "in",
+     "lemma": "in",
+     "pos": "ADP",
+     "tag": "IN",
+     "morph": "",
+     "head": 3,
+     "dep": "prep",
+     "ent": "O"
+    },
+    {
+     "i": 5,
+     "word": "the",
+     "lemma": "the",
+     "pos": "DET",
+     "tag": "DT",
+     "morph": "Definite=Def|PronType=Art",
+     "head": 7,
+     "dep": "det",
+     "ent": "O"
+    },
+    {
+     "i": 6,
+     "word": "yellow",
+     "lemma": "yellow",
+     "pos": "ADJ",
+     "tag": "JJ",
+     "morph": "Degree=Pos",
+     "head": 7,
+     "dep": "amod",
+     "ent": "O"
+    },
+    {
+     "i": 7,
+     "word": "house",
+     "lemma": "house",
+     "pos": "NOUN",
+     "tag": "NN",
+     "morph": "Number=Sing",
+     "head": 4,
+     "dep": "pobj",
+     "ent": "O"
+    },
+    {
+     "i": 8,
+     "word": ".",
+     "lemma": ".",
+     "pos": "PUNCT",
+     "tag": ".",
+     "morph": "PunctType=Peri",
+     "head": 3,
+     "dep": "punct",
+     "ent": "O"
+    }
+   ],
+   [
+    {
+     "i": 1,
+     "word": "Milk",
+     "lemma": "milk",
+     "pos": "NOUN",
+     "tag": "NN",
+     "morph": "Number=Sing",
+     "head": 2,
+     "dep": "nsubj",
+     "ent": "O"
+    },
+    {
+     "i": 2,
+     "word": "is",
+     "lemma": "be",
+     "pos": "AUX",
+     "tag": "VBZ",
+     "morph": "Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin",
+     "head": 0,
+     "dep": "ROOT",
+     "ent": "O"
+    },
+    {
+     "i": 3,
+     "word": "drunk",
+     "lemma": "drunk",
+     "pos": "ADJ",
+     "tag": "JJ",
+     "morph": "Degree=Pos",
+     "head": 2,
+     "dep": "acomp",
+     "ent": "O"
+    },
+    {
+     "i": 4,
+     "word": "in",
+     "lemma": "in",
+     "pos": "ADP",
+     "tag": "IN",
+     "morph": "",
+     "head": 2,
+     "dep": "prep",
+     "ent": "O"
+    },
+    {
+     "i": 5,
+     "word": "the",
+     "lemma": "the",
+     "pos": "DET",
+     "tag": "DT",
+     "morph": "Definite=Def|PronType=Art",
+     "head": 7,
+     "dep": "det",
+     "ent": "O"
+    },
+    {
+     "i": 6,
+     "word": "middle",
+     "lemma": "middle",
+     "pos": "ADJ",
+     "tag": "JJ",
+     "morph": "Degree=Pos",
+     "head": 7,
+     "dep": "amod",
+     "ent": "O"
+    },
+    {
+     "i": 7,
+     "word": "house",
+     "lemma": "house",
+     "pos": "NOUN",
+     "tag": "NN",
+     "morph": "Number=Sing",
+     "head": 4,
+     "dep": "pobj",
+     "ent": "O"
+    },
+    {
+     "i": 8,
+     "word": ".",
+     "lemma": ".",
+     "pos": "PUNCT",
+     "tag": ".",
+     "morph": "PunctType=Peri",
+     "head": 2,
+     "dep": "punct",
+     "ent": "O"
+    }
+   ],
+   [
+    {
+     "i": 1,
+     "word": "The",
+     "lemma": "the",
+     "pos": "DET",
+     "tag": "DT",
+     "morph": "Definite=Def|PronType=Art",
+     "head": 2,
+     "dep": "det",
+     "ent": "O"
+    },
+    {
+     "i": 2,
+     "word": "Norwegian",
+     "lemma": "Norwegian",
+     "pos": "PROPN",
+     "tag": "NNP",
+     "morph": "Number=Sing",
+     "head": 3,
+     "dep": "nsubj",
+     "ent": "B-NORP"
+    },
+    {
+     "i": 3,
+     "word": "lives",
+     "lemma": "live",
+     "pos": "VERB",
+     "tag": "VBZ",
+     "morph": "Number=Sing|Person=3|Tense=Pres|VerbForm=Fin",
+     "head": 0,
+     "dep": "ROOT",
+     "ent": "O"
+    },
+    {
+     "i": 4,
+     "word": "in",
+     "lemma": "in",
+     "pos": "ADP",
+     "tag": "IN",
+     "morph": "",
+     "head": 3,
+     "dep": "prep",
+     "ent": "O"
+    },
+    {
+     "i": 5,
+     "word": "the",
+     "lemma": "the",
+     "pos": "DET",
+     "tag": "DT",
+     "morph": "Definite=Def|PronType=Art",
+     "head": 7,
+     "dep": "det",
+     "ent": "O"
+    },
+    {
+     "i": 6,
+     "word": "first",
+     "lemma": "first",
+     "pos": "ADJ",
+     "tag": "JJ",
+     "morph": "Degree=Pos",
+     "head": 7,
+     "dep": "amod",
+     "ent": "B-ORDINAL"
+    },
+    {
+     "i": 7,
+     "word": "house",
+     "lemma": "house",
+     "pos": "NOUN",
+     "tag": "NN",
+     "morph": "Number=Sing",
+     "head": 4,
+     "dep": "pobj",
+     "ent": "O"
+    },
+    {
+     "i": 8,
+     "word": ".",
+     "lemma": ".",
+     "pos": "PUNCT",
+     "tag": ".",
+     "morph": "PunctType=Peri",
+     "head": 3,
+     "dep": "punct",
+     "ent": "O"
+    }
+   ],
+   [
+    {
+     "i": 1,
+     "word": "The",
+     "lemma": "the",
+     "pos": "DET",
+     "tag": "DT",
+     "morph": "Definite=Def|PronType=Art",
+     "head": 2,
+     "dep": "det",
+     "ent": "O"
+    },
+    {
+     "i": 2,
+     "word": "man",
+     "lemma": "man",
+     "pos": "NOUN",
+     "tag": "NN",
+     "morph": "Number=Sing",
+     "head": 6,
+     "dep": "nsubj",
+     "ent": "O"
+    },
+    {
+     "i": 3,
+     "word": "who",
+     "lemma": "who",
+     "pos": "PRON",
+     "tag": "WP",
+     "morph": "",
+     "head": 4,
+     "dep": "nsubj",
+     "ent": "O"
+    },
+    {
+     "i": 4,
+     "word": "smokes",
+     "lemma": "smoke",
+     "pos": "VERB",
+     "tag": "VBZ",
+     "morph": "Number=Sing|Person=3|Tense=Pres|VerbForm=Fin",
+     "head": 2,
+     "dep": "relcl",
+     "ent": "O"
+    },
+    {
+     "i": 5,
+     "word": "Chesterfields",
+     "lemma": "Chesterfields",
+     "pos": "PROPN",
+     "tag": "NNP",
+     "morph": "Number=Sing",
+     "head": 4,
+     "dep": "dobj",
+     "ent": "B-PRODUCT"
+    },
+    {
+     "i": 6,
+     "word": "lives",
+     "lemma": "live",
+     "pos": "VERB",
+     "tag": "VBZ",
+     "morph": "Number=Sing|Person=3|Tense=Pres|VerbForm=Fin",
+     "head": 0,
+     "dep": "ROOT",
+     "ent": "O"
+    },
+    {
+     "i": 7,
+     "word": "in",
+     "lemma": "in",
+     "pos": "ADP",
+     "tag": "IN",
+     "morph": "",
+     "head": 6,
+     "dep": "prep",
+     "ent": "O"
+    },
+    {
+     "i": 8,
+     "word": "the",
+     "lemma": "the",
+     "pos": "DET",
+     "tag": "DT",
+     "morph": "Definite=Def|PronType=Art",
+     "head": 9,
+     "dep": "det",
+     "ent": "O"
+    },
+    {
+     "i": 9,
+     "word": "house",
+     "lemma": "house",
+     "pos": "NOUN",
+     "tag": "NN",
+     "morph": "Number=Sing",
+     "head": 7,
+     "dep": "pobj",
+     "ent": "O"
+    },
+    {
+     "i": 10,
+     "word": "next",
+     "lemma": "next",
+     "pos": "ADV",
+     "tag": "RB",
+     "morph": "",
+     "head": 9,
+     "dep": "advmod",
+     "ent": "O"
+    },
+    {
+     "i": 11,
+     "word": "to",
+     "lemma": "to",
+     "pos": "ADP",
+     "tag": "IN",
+     "morph": "",
+     "head": 10,
+     "dep": "prep",
+     "ent": "O"
+    },
+    {
+     "i": 12,
+     "word": "the",
+     "lemma": "the",
+     "pos": "DET",
+     "tag": "DT",
+     "morph": "Definite=Def|PronType=Art",
+     "head": 13,
+     "dep": "det",
+     "ent": "O"
+    },
+    {
+     "i": 13,
+     "word": "man",
+     "lemma": "man",
+     "pos": "NOUN",
+     "tag": "NN",
+     "morph": "Number=Sing",
+     "head": 11,
+     "dep": "pobj",
+     "ent": "O"
+    },
+    {
+     "i": 14,
+     "word": "with",
+     "lemma": "with",
+     "pos": "ADP",
+     "tag": "IN",
+     "morph": "",
+     "head": 13,
+     "dep": "prep",
+     "ent": "O"
+    },
+    {
+     "i": 15,
+     "word": "the",
+     "lemma": "the",
+     "pos": "DET",
+     "tag": "DT",
+     "morph": "Definite=Def|PronType=Art",
+     "head": 16,
+     "dep": "det",
+     "ent": "O"
+    },
+    {
+     "i": 16,
+     "word": "fox",
+     "lemma": "fox",
+     "pos": "NOUN",
+     "tag": "NN",
+     "morph": "Number=Sing",
+     "head": 14,
+     "dep": "pobj",
+     "ent": "O"
+    },
+    {
+     "i": 17,
+     "word": ".",
+     "lemma": ".",
+     "pos": "PUNCT",
+     "tag": ".",
+     "morph": "PunctType=Peri",
+     "head": 6,
+     "dep": "punct",
+     "ent": "O"
+    }
+   ],
+   [
+    {
+     "i": 1,
+     "word": "Kools",
+     "lemma": "kool",
+     "pos": "NOUN",
+     "tag": "NNS",
+     "morph": "Number=Plur",
+     "head": 3,
+     "dep": "nsubjpass",
+     "ent": "O"
+    },
+    {
+     "i": 2,
+     "word": "are",
+     "lemma": "be",
+     "pos": "AUX",
+     "tag": "VBP",
+     "morph": "Mood=Ind|Tense=Pres|VerbForm=Fin",
+     "head": 3,
+     "dep": "auxpass",
+     "ent": "O"
+    },
+    {
+     "i": 3,
+     "word": "smoked",
+     "lemma": "smoke",
+     "pos": "VERB",
+     "tag": "VBN",
+     "morph": "Aspect=Perf|Tense=Past|VerbForm=Part",
+     "head": 0,
+     "dep": "ROOT",
+     "ent": "O"
+    },
+    {
+     "i": 4,
+     "word": "in",
+     "lemma": "in",
+     "pos": "ADP",
+     "tag": "IN",
+     "morph": "",
+     "head": 3,
+     "dep": "prep",
+     "ent": "O"
+    },
+    {
+     "i": 5,
+     "word": "the",
+     "lemma": "the",
+     "pos": "DET",
+     "tag": "DT",
+     "morph": "Definite=Def|PronType=Art",
+     "head": 6,
+     "dep": "det",
+     "ent": "O"
+    },
+    {
+     "i": 6,
+     "word": "house",
+     "lemma": "house",
+     "pos": "NOUN",
+     "tag": "NN",
+     "morph": "Number=Sing",
+     "head": 4,
+     "dep": "pobj",
+     "ent": "O"
+    },
+    {
+     "i": 7,
+     "word": "next",
+     "lemma": "next",
+     "pos": "ADV",
+     "tag": "RB",
+     "morph": "",
+     "head": 6,
+     "dep": "advmod",
+     "ent": "O"
+    },
+    {
+     "i": 8,
+     "word": "to",
+     "lemma": "to",
+     "pos": "ADP",
+     "tag": "IN",
+     "morph": "",
+     "head": 7,
+     "dep": "prep",
+     "ent": "O"
+    },
+    {
+     "i": 9,
+     "word": "the",
+     "lemma": "the",
+     "pos": "DET",
+     "tag": "DT",
+     "morph": "Definite=Def|PronType=Art",
+     "head": 10,
+     "dep": "det",
+     "ent": "O"
+    },
+    {
+     "i": 10,
+     "word": "house",
+     "lemma": "house",
+     "pos": "NOUN",
+     "tag": "NN",
+     "morph": "Number=Sing",
+     "head": 8,
+     "dep": "pobj",
+     "ent": "O"
+    },
+    {
+     "i": 11,
+     "word": "where",
+     "lemma": "where",
+     "pos": "SCONJ",
+     "tag": "WRB",
+     "morph": "",
+     "head": 15,
+     "dep": "advmod",
+     "ent": "O"
+    },
+    {
+     "i": 12,
+     "word": "the",
+     "lemma": "the",
+     "pos": "DET",
+     "tag": "DT",
+     "morph": "Definite=Def|PronType=Art",
+     "head": 13,
+     "dep": "det",
+     "ent": "O"
+    },
+    {
+     "i": 13,
+     "word": "horse",
+     "lemma": "horse",
+     "pos": "NOUN",
+     "tag": "NN",
+     "morph": "Number=Sing",
+     "head": 15,
+     "dep": "nsubjpass",
+     "ent": "O"
+    },
+    {
+     "i": 14,
+     "word": "is",
+     "lemma": "be",
+     "pos": "AUX",
+     "tag": "VBZ",
+     "morph": "Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin",
+     "head": 15,
+     "dep": "auxpass",
+     "ent": "O"
+    },
+    {
+     "i": 15,
+     "word": "kept",
+     "lemma": "keep",
+     "pos": "VERB",
+     "tag": "VBN",
+     "morph": "Aspect=Perf|Tense=Past|VerbForm=Part",
+     "head": 10,
+     "dep": "relcl",
+     "ent": "O"
+    },
+    {
+     "i": 16,
+     "word": ".",
+     "lemma": ".",
+     "pos": "PUNCT",
+     "tag": ".",
+     "morph": "PunctType=Peri",
+     "head": 3,
+     "dep": "punct",
+     "ent": "O"
+    }
+   ],
+   [
+    {
+     "i": 1,
+     "word": "The",
+     "lemma": "the",
+     "pos": "DET",
+     "tag": "DT",
+     "morph": "Definite=Def|PronType=Art",
+     "head": 4,
+     "dep": "det",
+     "ent": "O"
+    },
+    {
+     "i": 2,
+     "word": "Lucky",
+     "lemma": "Lucky",
+     "pos": "PROPN",
+     "tag": "NNP",
+     "morph": "Number=Sing",
+     "head": 3,
+     "dep": "compound",
+     "ent": "B-PRODUCT"
+    },
+    {
+     "i": 3,
+     "word": "Strike",
+     "lemma": "Strike",
+     "pos": "PROPN",
+     "tag": "NNP",
+     "morph": "Number=Sing",
+     "head": 4,
+     "dep": "compound",
+     "ent": "I-PRODUCT"
+    },
+    {
+     "i": 4,
+     "word": "smoker",
+     "lemma": "smoker",
+     "pos": "NOUN",
+     "tag": "NN",
+     "morph": "Number=Sing",
+     "head": 5,
+     "dep": "nsubj",
+     "ent": "O"
+    },
+    {
+     "i": 5,
+     "word": "drinks",
+     "lemma": "drink",
+     "pos": "VERB",
+     "tag": "VBZ",
+     "morph": "Number=Sing|Person=3|Tense=Pres|VerbForm=Fin",
+     "head": 0,
+     "dep": "ROOT",
+     "ent": "O"
+    },
+    {
+     "i": 6,
+     "word": "orange",
+     "lemma": "orange",
+     "pos": "NOUN",
+     "tag": "NN",
+     "morph": "Number=Sing",
+     "head": 7,
+     "dep": "compound",
+     "ent": "O"
+    },
+    {
+     "i": 7,
+     "word": "juice",
+     "lemma": "juice",
+     "pos": "NOUN",
+     "tag": "NN",
+     "morph": "Number=Sing",
+     "head": 5,
+     "dep": "dobj",
+     "ent": "O"
+    },
+    {
+     "i": 8,
+     "word": ".",
+     "lemma": ".",
+     "pos": "PUNCT",
+     "tag": ".",
+     "morph": "PunctType=Peri",
+     "head": 5,
+     "dep": "punct",
+     "ent": "O"
+    }
+   ],
+   [
+    {
+     "i": 1,
+     "word": "The",
+     "lemma": "the",
+     "pos": "DET",
+     "tag": "DT",
+     "morph": "Definite=Def|PronType=Art",
+     "head": 2,
+     "dep": "det",
+     "ent": "O"
+    },
+    {
+     "i": 2,
+     "word": "Japanese",
+     "lemma": "Japanese",
+     "pos": "PROPN",
+     "tag": "NNP",
+     "morph": "Number=Sing",
+     "head": 3,
+     "dep": "nsubj",
+     "ent": "B-NORP"
+    },
+    {
+     "i": 3,
+     "word": "smokes",
+     "lemma": "smoke",
+     "pos": "VERB",
+     "tag": "VBZ",
+     "morph": "Number=Sing|Person=3|Tense=Pres|VerbForm=Fin",
+     "head": 0,
+     "dep": "ROOT",
+     "ent": "O"
+    },
+    {
+     "i": 4,
+     "word": "Parliaments",
+     "lemma": "Parliaments",
+     "pos": "PROPN",
+     "tag": "NNPS",
+     "morph": "Number=Plur",
+     "head": 3,
+     "dep": "dobj",
+     "ent": "B-ORG"
+    },
+    {
+     "i": 5,
+     "word": ".",
+     "lemma": ".",
+     "pos": "PUNCT",
+     "tag": ".",
+     "morph": "PunctType=Peri",
+     "head": 3,
+     "dep": "punct",
+     "ent": "O"
+    }
+   ],
+   [
+    {
+     "i": 1,
+     "word": "The",
+     "lemma": "the",
+     "pos": "DET",
+     "tag": "DT",
+     "morph": "Definite=Def|PronType=Art",
+     "head": 2,
+     "dep": "det",
+     "ent": "O"
+    },
+    {
+     "i": 2,
+     "word": "Norwegian",
+     "lemma": "Norwegian",
+     "pos": "PROPN",
+     "tag": "NNP",
+     "morph": "Number=Sing",
+     "head": 3,
+     "dep": "nsubj",
+     "ent": "B-NORP"
+    },
+    {
+     "i": 3,
+     "word": "lives",
+     "lemma": "live",
+     "pos": "VERB",
+     "tag": "VBZ",
+     "morph": "Number=Sing|Person=3|Tense=Pres|VerbForm=Fin",
+     "head": 0,
+     "dep": "ROOT",
+     "ent": "O"
+    },
+    {
+     "i": 4,
+     "word": "next",
+     "lemma": "next",
+     "pos": "ADV",
+     "tag": "RB",
+     "morph": "",
+     "head": 3,
+     "dep": "advmod",
+     "ent": "O"
+    },
+    {
+     "i": 5,
+     "word": "to",
+     "lemma": "to",
+     "pos": "ADP",
+     "tag": "IN",
+     "morph": "",
+     "head": 4,
+     "dep": "prep",
+     "ent": "O"
+    },
+    {
+     "i": 6,
+     "word": "the",
+     "lemma": "the",
+     "pos": "DET",
+     "tag": "DT",
+     "morph": "Definite=Def|PronType=Art",
+     "head": 8,
+     "dep": "det",
+     "ent": "O"
+    },
+    {
+     "i": 7,
+     "word": "blue",
+     "lemma": "blue",
+     "pos": "ADJ",
+     "tag": "JJ",
+     "morph": "Degree=Pos",
+     "head": 8,
+     "dep": "amod",
+     "ent": "O"
+    },
+    {
+     "i": 8,
+     "word": "house",
+     "lemma": "house",
+     "pos": "NOUN",
+     "tag": "NN",
+     "morph": "Number=Sing",
+     "head": 5,
+     "dep": "pobj",
+     "ent": "O"
+    },
+    {
+     "i": 9,
+     "word": ".",
+     "lemma": ".",
+     "pos": "PUNCT",
+     "tag": ".",
+     "morph": "PunctType=Peri",
+     "head": 3,
+     "dep": "punct",
+     "ent": "O"
+    }
+   ],
+   [
+    {
+     "i": 1,
+     "word": "Who",
+     "lemma": "who",
+     "pos": "PRON",
+     "tag": "WP",
+     "morph": "",
+     "head": 2,
+     "dep": "nsubj",
+     "ent": "O"
+    },
+    {
+     "i": 2,
+     "word": "drinks",
+     "lemma": "drink",
+     "pos": "VERB",
+     "tag": "VBZ",
+     "morph": "Number=Sing|Person=3|Tense=Pres|VerbForm=Fin",
+     "head": 0,
+     "dep": "ROOT",
+     "ent": "O"
+    },
+    {
+     "i": 3,
+     "word": "water",
+     "lemma": "water",
+     "pos": "NOUN",
+     "tag": "NN",
+     "morph": "Number=Sing",
+     "head": 2,
+     "dep": "dobj",
+     "ent": "O"
+    },
+    {
+     "i": 4,
+     "word": "?",
+     "lemma": "?",
+     "pos": "PUNCT",
+     "tag": ".",
+     "morph": "PunctType=Peri",
+     "head": 2,
+     "dep": "punct",
+     "ent": "O"
+    }
+   ],
+   [
+    {
+     "i": 1,
+     "word": "Who",
+     "lemma": "who",
+     "pos": "PRON",
+     "tag": "WP",
+     "morph": "",
+     "head": 2,
+     "dep": "nsubj",
+     "ent": "O"
+    },
+    {
+     "i": 2,
+     "word": "owns",
+     "lemma": "own",
+     "pos": "VERB",
+     "tag": "VBZ",
+     "morph": "Number=Sing|Person=3|Tense=Pres|VerbForm=Fin",
+     "head": 0,
+     "dep": "ROOT",
+     "ent": "O"
+    },
+    {
+     "i": 3,
+     "word": "the",
+     "lemma": "the",
+     "pos": "DET",
+     "tag": "DT",
+     "morph": "Definite=Def|PronType=Art",
+     "head": 4,
+     "dep": "det",
+     "ent": "O"
+    },
+    {
+     "i": 4,
+     "word": "zebra",
+     "lemma": "zebra",
+     "pos": "NOUN",
+     "tag": "NN",
+     "morph": "Number=Sing",
+     "head": 2,
+     "dep": "dobj",
+     "ent": "O"
+    },
+    {
+     "i": 5,
+     "word": "?",
+     "lemma": "?",
+     "pos": "PUNCT",
+     "tag": ".",
+     "morph": "PunctType=Peri",
+     "head": 2,
+     "dep": "punct",
+     "ent": "O"
+    }
+   ]
+  ]
  }
 }

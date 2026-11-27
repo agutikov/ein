@@ -8,9 +8,13 @@
 //! sentences; for each AMR parser, its tool and model, its aligner and
 //! whether that aligner is learned or rule-based, and a graph a sentence in
 //! PENMAN with the aligner's markers; and the named entities a second model
-//! found, a sentence's list each. EinAf reads it and runs no parser: its
-//! tests read the recorded analyses of the six texts with no Python and no
-//! GPU.
+//! found, a sentence's list each; and that model's whole dependency parse
+//! ([`Dependencies`]), a token a word with its tags, its head and its label.
+//! EinAf reads it and runs no parser: its tests read the recorded analyses
+//! of the six texts with no Python and no GPU. The dependency parse is
+//! written as Ein facts by [`dependencies`], in a vocabulary of its own
+//! ([`DEPENDENCIES`]), and read into step 1's facts by rules
+//! ([`crate::by_rules`]); no form of step 1's prompt shows it.
 //!
 //! **The forms** ([`Form`]) are EinAf's: `penman`, each graph as the parser
 //! printed it, the markers removed, under its sentence; `lines`, a node a
@@ -30,6 +34,7 @@
 //! and its digest, the parser's tool, the form, the templates' digests and
 //! the block's.
 
+pub mod dependencies;
 pub mod facts;
 pub mod penman;
 
@@ -64,8 +69,12 @@ pub const ENTITIES: Template = template!("analysis/entities.v1.md");
 /// `:why`, at the top of every facts form; versioned as a prompt is.
 pub const VOCABULARY: Template = template!("analysis/vocabulary.v1.ein");
 
+/// **The vocabulary of a dependency parse as facts**: its declarations, each
+/// with its `:why`, at the top of the parse's facts.
+pub const DEPENDENCIES: Template = template!("analysis/dependencies.v1.ein");
+
 /// Every file of the analysis's prompts.
-pub const TEMPLATES: [Template; 5] = [PENMAN, LINES, FACTS, ENTITIES, VOCABULARY];
+pub const TEMPLATES: [Template; 6] = [PENMAN, LINES, FACTS, ENTITIES, VOCABULARY, DEPENDENCIES];
 
 /// The parser whose graphs a run is given where none is named: SPRING, the
 /// most cells right in the check.
@@ -89,6 +98,40 @@ pub struct Analysis {
     /// The named entities a second model found, where it ran.
     #[serde(default)]
     pub entities: Option<Entities>,
+    /// The second model's whole dependency parse, where it is recorded.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dependencies: Option<Dependencies>,
+}
+
+/// **A dependency parse of the text**, a sentence's tokens each, as the
+/// parser wrote them.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Dependencies {
+    pub tool: serde_json::Value,
+    pub sentences: Vec<Vec<Token>>,
+}
+
+/// **One token of a dependency parse.**
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Token {
+    /// Its position in its sentence, from 1.
+    pub i: usize,
+    pub word: String,
+    pub lemma: String,
+    /// Its coarse tag (Universal Dependencies' part of speech).
+    pub pos: String,
+    /// Its fine tag (the parser's own tag set).
+    pub tag: String,
+    /// Its morphological features, `Feature=Value` joined by `|`, or empty.
+    #[serde(default)]
+    pub morph: String,
+    /// Its head's position, 0 for the sentence's root.
+    pub head: usize,
+    /// Its label, `ROOT` for the root.
+    pub dep: String,
+    /// Its place in an entity and the entity's type, `B-PERSON`, or `O`.
+    #[serde(default)]
+    pub ent: String,
 }
 
 /// **One AMR parser's reading of the text.**
@@ -370,6 +413,23 @@ impl Given {
             .amr
             .iter()
             .find(|p| p.parser == self.choice.parser)
+    }
+
+    /// **The dependency parse**, where the file holds one, a sentence's
+    /// tokens each, in the sentences' order.
+    pub fn dependencies(&self) -> Result<&Dependencies, String> {
+        let d = self
+            .analysis
+            .dependencies
+            .as_ref()
+            .ok_or_else(|| format!("{}: it holds no dependency parse", self.file))?;
+        if d.sentences.len() != self.analysis.sentences.len() {
+            return Err(format!(
+                "{}: the dependency parse is not a sentence's tokens a sentence",
+                self.file
+            ));
+        }
+        Ok(d)
     }
 
     fn the_parse(&self) -> &Parse {
