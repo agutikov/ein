@@ -2,7 +2,8 @@
 
 A short view of where the milestone's phases and stages stand, and what comes next. The milestone's
 [README](README.md) is the plan; [§ The order before P2.3](README.md#the-order-before-p23) is the order, the user's.
-Written at `a7267d6d`, P2.2c's row and track A's plan updated at S2.2c.3's end; nothing here is a ruling.
+Written at `a7267d6d`, P2.2c's row and track A's plan updated at S2.2c.3's end and at its report; nothing here is a
+ruling.
 
 ## Phases and stages
 
@@ -11,7 +12,7 @@ Written at `a7267d6d`, P2.2c's row and track A's plan updated at S2.2c.3's end; 
 | P2.1 the kernel as instrumentation | closed, folder deleted | S2.1.1–S2.1.4 done |
 | [P2.2](p2.2_formalizer/README.md) the formalizer | closed, folder kept | S2.2.0a–S2.2.5 done; [report](p2.2_formalizer/report/README.md), [analysis](p2.2_formalizer/report/ANALYSIS.md) |
 | [P2.2e](p2.2e_kernel_fixes/README.md) Ein's bugs and a clock | closed, folder kept | S2.2e.1–S2.2e.7 done; [report](p2.2e_kernel_fixes/report/README.md) |
-| [P2.2c](p2.2c_decoding_and_model_alone/README.md) a generation that ends, the model alone | **running** (track A: to its end, then a report) | [S2.2c.1](p2.2c_decoding_and_model_alone/s2.2c.1_a_generation_that_ends.md) done (the stop on a loop); [S2.2c.2](p2.2c_decoding_and_model_alone/s2.2c.2_the_model_alone.md) done ([its report](p2.2c_decoding_and_model_alone/alone/README.md): the model alone solves the Zebra text 5 of 5 under its own sampler, and fails the renamed puzzle and both edits); [S2.2c.3](p2.2c_decoding_and_model_alone/s2.2c.3_the_tool_probed.md) done ([its report](p2.2c_decoding_and_model_alone/tool/README.md): offered Ein as a function, the model calls at once and stops reasoning, none of its 72 programs prints an answer, 0 of 9 episodes answer; the tool is not where P2.4 starts; Q-M2.61 raised); **the phase report next** |
+| [P2.2c](p2.2c_decoding_and_model_alone/README.md) a generation that ends, the model alone | **stopped for the user's review**, not closed (track A ended with [the phase report](p2.2c_decoding_and_model_alone/report/README.md)) | [S2.2c.1](p2.2c_decoding_and_model_alone/s2.2c.1_a_generation_that_ends.md) done (the stop on a loop); [S2.2c.2](p2.2c_decoding_and_model_alone/s2.2c.2_the_model_alone.md) done ([its report](p2.2c_decoding_and_model_alone/alone/README.md): the model alone solves the Zebra text 5 of 5 under its own sampler, and fails the renamed puzzle and both edits); [S2.2c.3](p2.2c_decoding_and_model_alone/s2.2c.3_the_tool_probed.md) done ([its report](p2.2c_decoding_and_model_alone/tool/README.md): offered Ein as a function, the model calls at once and stops reasoning, none of its 72 programs prints an answer, 0 of 9 episodes answer; the tool is not where P2.4 starts; Q-M2.61 raised); [the phase report](p2.2c_decoding_and_model_alone/report/README.md) written, every table of the stages written again from the records and identical |
 | [P2.5](p2.5_harness/README.md), ahead of the phase | track B done | [S2.5.1](p2.5_harness/s2.5.1_experiment_record.md) done (the experiment record); [S2.5.3](p2.5_harness/s2.5.3_metrics.md)'s first part done (the metrics, `stated/1`); S2.5.2, S2.5.3's second part, S2.5.4 wait for P2.4 |
 | [P2.2g](p2.2g_names_across_an_import/README.md) names across an import | **stopped for the user's review** (track C) | [S2.2g.1](p2.2g_names_across_an_import/s2.2g.1_every_name_a_module_writes.md) done (the survey); [S2.2g.2](p2.2g_names_across_an_import/s2.2g.2_the_users_reading_worked_out.md) done: [the proposal](p2.2g_names_across_an_import/proposal/README.md); [S2.2g.3](p2.2g_names_across_an_import/s2.2g.3_the_ruling_made_true.md) only on the ruling |
 | [P2.2f](p2.2f_text_analysis/README.md) the text analysed (AMR first) | started, stopped | S2.2f.1, S2.2f.2, [S2.2f.2a](p2.2f_text_analysis/s2.2f.2a_parses_to_step1_by_rules.md) done (track D); [S2.2f.3](p2.2f_text_analysis/s2.2f.3_step1_with_the_analysis.md) and S2.2f.4 wait for the user's word (S2.2c.1, which S2.2f.3 needed, is done) |
@@ -33,8 +34,8 @@ Written at `a7267d6d`, P2.2c's row and track A's plan updated at S2.2c.3's end; 
 
 ## Nearest plans
 
-1. **Track A ends**: S2.2c.3 is done (the tool probed on the renamed puzzle and the two edits: no episode answers);
-   P2.2c's report next, then a stop for review.
+1. **Track A has ended**: P2.2c's report is written ([report](p2.2c_decoding_and_model_alone/report/README.md)), and
+   the phase waits for the user's review; closing it is the user's word.
 2. **One gate on `master`** (`./run_tests.sh`) for the batch: S2.2c.1's EinAf, S2.2f.2a's, S2.5.1's and S2.5.3's.
 3. **On the user's word**: S2.2g.3 on the ruling of P2.2g's proposal; P2.2b; P2.2f's S2.2f.3 and S2.2f.4.
 4. **Then P2.2d, whole**, then **P2.3**, the benchmark, and the Level B gate.

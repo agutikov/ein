@@ -13,7 +13,10 @@ unseen puzzle 4 of 5, and fails the renamed puzzle and the two edits in every ru
 function `ein_solve` in EinAf (`d6212d6a`), its reply what `ein solve` prints, and nine episodes on the three texts the
 model fails alone on, a plan committed first (`1d44770f`); the model calls at once in every episode and stops
 reasoning, none of its 72 programs prints an answer, every episode ends at the guard of 8 calls with no answer (0 of
-9, alone 0 of 15 and an answer every run); the tool is not where P2.4 starts. The phase's report next.
+9, alone 0 of 15 and an answer every run); the tool is not where P2.4 starts.
+**The phase's report written** 2026-11-27 ([`report/README.md`](report/README.md), its outputs written by
+[`make_report.sh`](report/make_report.sh) with no model): **the phase stops here for the user's review, and is not
+closed.**
 **Depends on:** [P2.2](../p2.2_formalizer/README.md), closed: the runtime `einaf::model`, its envelope and its
 replay ([S2.2.2](../p2.2_formalizer/s2.2.2_model_runtime.md), [05-model](../../../docs/einaf/05-model.md)); the
 recorded generations that ran to their budget (S2.2.2's probe, S2.2.4's steps, S2.2.5's one shot); the reading of
