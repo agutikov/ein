@@ -24,7 +24,7 @@ use serde::Serialize;
 use crate::formalize::{Input, Mode};
 use crate::from_text::{self, FromText};
 use crate::kernel::{self, Feedback};
-use crate::model::replay::Replay;
+use crate::model::replay::{InOrder, Replay};
 use crate::model::{Envelope, Recorded, Runtime};
 use crate::prompts;
 
@@ -310,10 +310,6 @@ fn write_record(
     let mut first: Option<Envelope> = None;
     let mut agree = true;
     for inst in instances {
-        let mut replay = match &inst.replay {
-            Some(d) => Some(Replay::from_file(Path::new(&d.path))?),
-            None => None,
-        };
         let answer_line = prompts::answer_line(&inst.answer_line).expect("a checked plan");
         prompts_used.insert(
             answer_line.template.file.to_string(),
@@ -329,13 +325,29 @@ fn write_record(
                 answer_line,
             };
             let mut calls: Vec<Recorded> = Vec::new();
+            // A replay answers each episode afresh: by digest, or in order
+            // from the record's first call.
+            let mut replay: Option<Box<dyn Runtime>> = match (&inst.replay, plan.runtime.as_str()) {
+                (Some(d), "replay-in-order") => {
+                    Some(Box::new(InOrder::from_file(Path::new(&d.path))?))
+                }
+                (Some(d), _) => Some(Box::new(Replay::from_file(Path::new(&d.path))?)),
+                (None, _) => None,
+            };
             let runtime: &mut dyn Runtime = match (&mut replay, &mut model) {
-                (Some(r), _) => r,
+                (Some(r), _) => &mut **r,
                 (None, Some(m)) => &mut **m,
                 (None, None) => unreachable!("a run has a runtime"),
             };
+            let t0 = std::time::Instant::now();
             let mut ft = from_text::run(runtime, &input, &config, &mut calls)
                 .map_err(|e| format!("episode {episode}: {e}"))?;
+            eprintln!(
+                "einaf run: episode {episode}: {} ({} calls), {:.1} s",
+                ft.answer.case.word(),
+                calls.len(),
+                t0.elapsed().as_secs_f64()
+            );
             name_the_commit(&mut ft, repository.commit.as_deref());
 
             // The model the calls came back from.

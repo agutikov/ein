@@ -422,7 +422,7 @@ fn census(r: &Record) -> BTreeMap<&'static str, Value> {
             .count() as u64;
         m.insert(name, Value::Share(n, n_back));
     }
-    let replayed = r.config.model.answered_by == "replay";
+    let replayed = r.config.model.answered_by.starts_with("replay");
     m.insert(
         "wall.model",
         if replayed {

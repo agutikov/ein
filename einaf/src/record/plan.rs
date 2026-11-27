@@ -52,7 +52,11 @@ pub struct Plan {
     pub seeds: Vec<u32>,
     pub model: ModelPlan,
     /// What answers the calls: `model`, the model's file given to `einaf
-    /// run`; or `replay`, each instance's recorded calls.
+    /// run`; `replay`, each instance's recorded calls, a request by the
+    /// call whose digest is its own; or `replay-in-order`, the same calls in
+    /// their order, whatever the requests are (`crate::model::replay::InOrder`):
+    /// a record made under prompts that have changed since, its generations
+    /// read as they were and judged as today's kernel judges them.
     pub runtime: String,
     pub benchmark: BenchmarkPlan,
     pub instances: Vec<InstancePlan>,
@@ -117,7 +121,7 @@ pub struct InstancePlan {
     /// Its family, where the plan says one.
     #[serde(default)]
     pub family: Option<String>,
-    /// Under a `replay` runtime, the recorded calls that answer its
+    /// Under a replay runtime, the recorded calls that answer its
     /// requests, from the repository's root.
     #[serde(default)]
     pub replay: Option<String>,
@@ -196,9 +200,12 @@ impl Plan {
                 self.arm
             ));
         }
-        if !matches!(self.runtime.as_str(), "model" | "replay") {
+        if !matches!(
+            self.runtime.as_str(),
+            "model" | "replay" | "replay-in-order"
+        ) {
             return Err(format!(
-                "the runtime is model or replay, not {}",
+                "the runtime is model, replay or replay-in-order, not {}",
                 self.runtime
             ));
         }
@@ -238,7 +245,7 @@ impl Plan {
                     i.id, i.answer_line
                 ));
             }
-            if self.runtime == "replay" && i.replay.is_none() {
+            if self.runtime != "model" && i.replay.is_none() {
                 return Err(format!(
                     "instance {}: a replay runtime names each instance's recorded calls",
                     i.id

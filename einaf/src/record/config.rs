@@ -191,7 +191,9 @@ pub struct Questions {
 pub struct Model {
     pub name: String,
     /// `model`: the model's file, loaded in EinAf's process; `replay`: each
-    /// call answered by a recorded one, named below.
+    /// call answered by the recorded call of its request's digest;
+    /// `replay-in-order`: by the recorded calls in their order. The records
+    /// read are named below.
     pub answered_by: String,
     /// The recorded calls a replay read, each by its path and digest.
     #[serde(default)]

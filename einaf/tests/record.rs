@@ -103,6 +103,13 @@ fn a_plan_is_checked_before_it_is_registered() {
         &|q| q.instances[0].gold.class = Some("maybe".to_string()),
         "gold class",
     );
+    refused(
+        &|q| q.runtime = "server".to_string(),
+        "model, replay or replay-in-order",
+    );
+    let mut in_order = p.clone();
+    in_order.runtime = "replay-in-order".to_string();
+    in_order.check().expect("in order");
     let mut opened = p.clone();
     opened.benchmark.split = "test".to_string();
     opened.benchmark.opens_test = Some("the Level B run".to_string());
@@ -468,6 +475,8 @@ fn a_run_whose_calls_come_back_from_another_model_is_abandoned_and_its_line_stay
     let s = Scratch::new("einaf-record-pin");
     let mut p = plan();
     p.model.file_sha256 = Some("sha256:00".to_string());
+    // Answered in order, as a record made under other prompts is.
+    p.runtime = "replay-in-order".to_string();
     p.instances.reverse();
     p.instances.truncate(1);
     let path = s.path().join("plan.json");
