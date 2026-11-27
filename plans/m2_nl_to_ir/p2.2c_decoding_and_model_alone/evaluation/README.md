@@ -10,4 +10,6 @@ phase's folder.
 
 ## Index
 
-None yet: the phase is planned and not started.
+None yet. [S2.2c.1](../s2.2c.1_a_generation_that_ends.md) runs the kernel only to judge the step programs of the
+calls it made again, through EinAf's bounded call, and found nothing of Ein: what those programs are refused for
+(an unbound conclusion, a fact the budget cut) is the model's.

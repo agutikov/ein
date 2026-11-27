@@ -38,3 +38,16 @@ for 16 384 tokens.
 **What bears on it.** [S2.5.2](../../p2.5_harness/s2.5.2_baselines.md), which owns the arms' chain; P2.6's
 thinking ablation; [Q-M2.14](Q-M2.14-what-runs-the-model.md)'s control of the sampler
 chain, which the binding gives (any of the four is a request's `sampler` field).
+
+**Measured by [S2.2c.1](../../p2.2c_decoding_and_model_alone/s2.2c.1_a_generation_that_ends.md)** (2026-11-27), for
+the user; the question is not ruled. **The third alternative now exists**: a request's `loop_stop`, `--loop-stop` on
+`einaf steps run` and `einaf from-text`, which ends a generation where its tail is one cycle of tokens four times over,
+over 64 tokens or more, and changes no token before it
+([L-M2.50](../../p2.2c_decoding_and_model_alone/findings/einaf/L-M2.50-a-stop-on-a-loop-ends-every-recorded-loop-and-no-generation-that-ended-by-itself.md)).
+On the probe's 36 runs with thinking on it ends 35, at their 701st to 12 545th token, 106 848 of the 660 672 tokens
+they generated (16.2 %); the 36th, line 32, loops on a block whose heading counts up, which no exact cycle names, and
+runs to its budget as before ([L-M2.51](../../p2.2c_decoding_and_model_alone/findings/model/L-M2.51-a-block-whose-heading-counts-up-is-a-loop-no-exact-cycle-names.md)).
+A thinking that loops then costs its loop's start and four cycles; what it measures is still where the model loops,
+and a stopped thinking writes no answer. The phase's own greedy runs ask for the stop (P2.2c's default 1), which is
+this question's third alternative taken for those runs alone; whether every run does is
+[Q-M2.60](../../p2.2c_decoding_and_model_alone/open_questions/model/Q-M2.60-does-every-run-of-einaf-ask-for-the-stop-on-a-loop.md).

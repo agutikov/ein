@@ -11,4 +11,11 @@ under the same topic; what is ruled stays in the phase's folder.
 
 ## Index
 
-None yet: the phase is planned and not started.
+| Q | title | decided |
+|---|---|---|
+| [Q-M2.60](model/Q-M2.60-does-every-run-of-einaf-ask-for-the-stop-on-a-loop.md) | Does every run of EinAf ask for the stop on a loop? | open; the default, off unless a run asks (S2.2c.1) |
+
+The questions the phase measures and does not rule, the milestone's:
+[Q-M2.27](../../open_questions/model/Q-M2.27-do-the-phase-s-thinking-runs-stay-greedy-when-greedy-thinking-loops.md) and
+[Q-M2.31](../../open_questions/model/Q-M2.31-does-a-step-s-grammar-bound-the-comment-lines-the-model-writes.md), each with
+S2.2c.1's measurement beside it.

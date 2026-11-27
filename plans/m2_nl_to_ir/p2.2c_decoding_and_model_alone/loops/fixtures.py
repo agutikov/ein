@@ -4,9 +4,10 @@ model's file (its vocabulary alone is read): `python3 fixtures.py [--einaf E] [-
 
 - einaf/tests/fixtures/loops/loops.jsonl: every generation P2.2 recorded with its token ids, thinking off, that the
   budget cut in a loop the stop ends (`einaf loops fixture`, the stage's rule), deduplicated by its ids, each with a
-  label `from` in place of its record's path; `--extra` adds the lines of other `einaf loops fixture` outputs (the
-  one shot's calls recorded slim, made again under the stop: their ids from the call made again, their digests from
-  the slim record, which the test holds them to).
+  label `from` in place of its record's path; and, with `--again`, each call of the one shot recorded slim that the
+  stage made again under the stop alone (again/plan.tsv, again/out/stop.jsonl): its ids and pieces from the call made
+  again, its count and its digests from the slim record of the call the budget cut, which the test holds the ids to
+  the stop, the cycle repeated, to.
 - einaf/tests/fixtures/loops/ended.jsonl: the recorded generations that ended by themselves and come closest to the
   rule (the most repeats of a stretch over 64 tokens or more), their ids and the digest of them.
 
@@ -55,7 +56,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--einaf", default=os.path.join(ROOT, "einaf/target/release/einaf"))
     ap.add_argument("--vocab", default=MODEL)
-    ap.add_argument("--extra", nargs="*", default=[])
+    ap.add_argument("--again", action="store_true")
     a = ap.parse_args()
     os.makedirs(OUT, exist_ok=True)
     loops, seen = [], set()
@@ -70,13 +71,32 @@ def main():
             seen.add(r["tokens_sha256"])
             r = {"from": label(r.pop("record"), r.pop("line")), **r}
             loops.append(r)
-    for extra in a.extra:
-        for line in open(extra):
-            r = json.loads(line)
+    if a.again:
+        again = os.path.join(HERE, "../again")
+        order = open(os.path.join(again, "out/stop.order")).read().split()
+        made = open(os.path.join(again, "out/stop.jsonl")).read().splitlines()
+        for l in open(os.path.join(again, "plan.tsv")):
+            f = l.rstrip("\n").split("\t")
+            if f[0] != "call" or not f[4].startswith("from_text/"):
+                continue
+            path, n = f[4].rsplit(":", 1)
+            slim = json.loads(read(os.path.join(P22, path)).splitlines()[int(n) - 1])
+            gen = slim["generation"]
+            assert slim["digest"] == f[3] and gen["envelope"]["generation"]["stop"] == "max-tokens"
+            out = subprocess.run([a.einaf, "loops", "fixture", "--vocab", a.vocab, "--name", f[1], "-"],
+                                 input=made[order.index(f[1])] + "\n", capture_output=True, text=True,
+                                 check=True).stdout
+            r = json.loads(out)
+            parts = path.split("/")
+            r = {"from": f"S2.2.5 {parts[2]} {parts[3]}, call {n}, made again under the stop", **r}
+            r.pop("record"); r.pop("line")
+            e = gen["envelope"]["generation"]
+            r.update(digest=f[3], stop="max-tokens", count=e["thinking"] + e["answer"],
+                     tokens_sha256=e["tokens_sha256"],
+                     answer_sha256="sha256:" + hashlib.sha256(gen["answer"].encode()).hexdigest())
             if r["tokens_sha256"] in seen:
                 continue
             seen.add(r["tokens_sha256"])
-            r.pop("record", None); r.pop("line", None)
             loops.append(r)
     with open(os.path.join(OUT, "loops.jsonl"), "w") as f:
         for r in loops:
