@@ -1,0 +1,157 @@
+;;; The unseen puzzle (texts/unseen.txt), by hand, in the target shape of
+;;; examples/zebra3.1.ein: five stalls in a row and five kinds, the
+;;; stallholders, the stalls' patterns, the goods sold, the hats worn and the
+;;; games played; fourteen clues of the Zebra puzzle's sorts (two values
+;;; together, a stall immediately to the right of another, a value at the
+;;; first or the middle stall, two values next to each other), found by
+;;; unseen_search.py with one solution and every clue needed for it.
+;;;
+;;; The statements are the sentences, one relation a verb, a description
+;;; written as the word it is built on, as zebra3.1.ein writes them: *the
+;;; honey seller* is `Honey`, *the one who wears the cap* `Cap`, *the chess
+;;; player* `Chess`, *the dotted stall* `Dotted`, *the first stall* `First`.
+;;; A verb is one relation in either number: *Cheese is sold* and *apples are
+;;; sold* are both `is-sold-at`.
+;;;
+;;; Answer: Agnes sells wool; Emil wears the turban.
+
+
+;; ──── The statements ───────────────────────────────────────────
+
+;; *There are five stalls* names five things of one kind, and no more.
+(instance First  Stall :source "There are five stalls.")
+(instance Second Stall :source "There are five stalls.")
+(instance Middle Stall :source "There are five stalls.")
+(instance Fourth Stall :source "There are five stalls.")
+(instance Fifth  Stall :source "There are five stalls.")
+
+(is-sold-at    Cheese First        :source "Cheese is sold at the first stall.")
+(plays         Cap    Dominoes     :source "The one who wears the cap plays dominoes.")
+(works-next-to Chess  Dotted       :source "The chess player works next to the dotted stall.")
+(works-next-to Chess  Fringed      :source "The chess player works next to the fringed stall.")
+(works-next-to Cecil  Dice
+  :source "Cecil works at the stall next to the one who plays dice.")
+(is-sold-at    Bread  Dotted       :source "Bread is sold at the dotted stall.")
+(sells         Emil   Apples       :source "Emil sells apples.")
+(is-sold-at    Honey  Middle       :source "Honey is sold at the middle stall.")
+(wears         Bruno  Beret        :source "Bruno wears the beret.")
+(works-at      Agnes  Striped      :source "Agnes works at the striped stall.")
+(wears         Honey  Helmet       :source "The honey seller wears the helmet.")
+(plays         Dora   Cards        :source "Dora plays cards.")
+(works-next-to Bonnet Darts
+  :source "The one who wears the bonnet works at the stall next to the one who plays darts.")
+(is-immediately-to-the-right-of Checked Plain
+  :source "The checked stall is immediately to the right of the plain stall.")
+
+;; *Who sells wool? Who wears the turban?*
+(query
+  :goal (and (sells ?who_wool Wool) (wears ?who_turban Turban))
+  :goal-text "{?who_wool} sells wool. {?who_turban} wears the turban."
+  :expect (model (sells Agnes Wool) (wears Emil Turban)))
+
+
+;; ──── The ontology ─────────────────────────────────────────────
+
+;; The verbs, each with the words its sentences put in its places.
+(relation works-at      Person Stall    :why "{?3} works at a {?4}")
+(relation sells         Person Goods    :why "{?3} sells {?4}")
+(relation wears         Person Hat      :why "{?3} wears a {?4}")
+(relation plays         Person Game     :why "{?3} plays {?4}")
+(relation is-sold-at    Goods Stall     :why "{?3} is sold at a {?4}")
+(relation is-immediately-to-the-right-of Stall Stall
+  :why "a {?3} is immediately to the right of a {?4}")
+(relation works-next-to Person Person   :why "{?3} works at the stall next to {?4}")
+
+;; Their passives, and the verbs a hat's and a game's place are said in,
+;; which the text does not use.
+(relation is-sold-by      Goods Person  :why "{?3} is sold by {?4}")
+(relation is-worn-by      Hat Person    :why "a {?3} is worn by {?4}")
+(relation is-played-by    Game Person   :why "{?3} is played by {?4}")
+(relation is-worked-at-by Stall Person  :why "a {?3} is worked at by {?4}")
+(relation is-worn-at      Hat Stall     :why "a {?3} is worn at a {?4}")
+(relation is-played-at    Game Stall    :why "{?3} is played at a {?4}")
+
+;; What the theory reads the verbs into, and the kinds.
+(relation same-stall      Attribute Attribute :why "{?3} and {?4} are at the same stall")
+(relation next-to         Attribute Attribute :why "{?3}'s stall is next to {?4}'s")
+(relation person-and-stall Person Stall       :why "{?3} and a {?4}")
+(relation goods-and-stall  Goods Stall        :why "{?3} and a {?4}")
+(relation hat-and-stall    Hat Stall          :why "a {?3} and a {?4}")
+(relation game-and-stall   Game Stall         :why "{?3} and a {?4}")
+(relation instance        T T                 :why "{?3} is a {?4}")
+(relation type            T T                 :why "{?3} is a kind of {?4}")
+
+(type Attribute T)
+(type Stall     Attribute)
+(type Pattern   Attribute)
+(type Person    Attribute)
+(type Goods     Attribute)
+(type Hat       Attribute)
+(type Game      Attribute)
+(instance Striped Pattern) (instance Checked Pattern) (instance Dotted Pattern)
+(instance Plain   Pattern) (instance Fringed Pattern)
+(instance Agnes Person) (instance Bruno Person) (instance Cecil Person)
+(instance Dora  Person) (instance Emil  Person)
+(instance Apples Goods) (instance Cheese Goods) (instance Honey Goods)
+(instance Bread  Goods) (instance Wool   Goods)
+(instance Beret  Hat) (instance Cap    Hat) (instance Bonnet Hat)
+(instance Helmet Hat) (instance Turban Hat)
+(instance Chess Game) (instance Cards    Game) (instance Dice Game)
+(instance Darts Game) (instance Dominoes Game)
+
+;; The row the text speaks of, *the first*, *the middle*, *to the right of*,
+;; *next to*, and never states.
+(is-immediately-to-the-right-of Second First)
+(is-immediately-to-the-right-of Middle Second)
+(is-immediately-to-the-right-of Fourth Middle)
+(is-immediately-to-the-right-of Fifth  Fourth)
+
+
+;; ──── The theory ───────────────────────────────────────────────
+
+(import std.algebra :symbols (symmetric includes converse compose top meet))
+(import std.slots)
+
+(config :record-alternative-justifications false)
+
+;; A verb of a shared stall is a part of `same-stall`, a verb of a neighbour
+;; a part of `next-to`.
+(includes works-at    same-stall)
+(includes sells       same-stall)
+(includes wears       same-stall)
+(includes plays       same-stall)
+(includes is-sold-at  same-stall)
+(includes is-immediately-to-the-right-of next-to)
+(includes works-next-to next-to)
+(symmetric same-stall)
+(symmetric next-to)
+
+;; `same-stall`'s classes are the stalls, each holding one value of every
+;; kind, and a stall names its class.
+(slot-partition same-stall instance type Attribute Stall)
+(slot-spatial   same-stall is-immediately-to-the-right-of instance Stall)
+(slot-spatial   same-stall next-to instance Stall)
+
+;; A verb's active and passive are converses.
+(converse sells    is-sold-by)
+(converse wears    is-worn-by)
+(converse plays    is-played-by)
+(converse works-at is-worked-at-by)
+
+;; A verb of place goes through the person who works at the stall.
+(compose is-sold-by   works-at        is-sold-at)
+(compose is-sold-at   is-worked-at-by is-sold-by)
+(compose is-worn-by   works-at        is-worn-at)
+(compose is-worn-at   is-worked-at-by is-worn-by)
+(compose is-played-by works-at        is-played-at)
+(compose is-played-at is-worked-at-by is-played-by)
+
+;; Where a value is, in the verb of its kind.
+(top  person-and-stall instance Person Stall)
+(meet same-stall person-and-stall works-at)
+(top  goods-and-stall  instance Goods Stall)
+(meet same-stall goods-and-stall  is-sold-at)
+(top  hat-and-stall    instance Hat Stall)
+(meet same-stall hat-and-stall    is-worn-at)
+(top  game-and-stall   instance Game Stall)
+(meet same-stall game-and-stall   is-played-at)

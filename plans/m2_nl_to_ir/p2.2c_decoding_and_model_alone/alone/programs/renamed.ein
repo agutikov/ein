@@ -1,0 +1,162 @@
+;;; The renamed puzzle (texts/renamed.txt), by hand, in the target shape of
+;;; examples/zebra3.1.ein: the Zebra puzzle with every noun replaced and its
+;;; statements in another order, the questions kept last.
+;;;
+;;; The map, a noun of the Zebra text to its word here:
+;;;
+;;;   house           cabin           man             woman
+;;;   Englishman      baker           red             oak
+;;;   Spaniard        tailor          green           pine
+;;;   Ukrainian       miller          ivory           birch
+;;;   Norwegian       potter          yellow          cedar
+;;;   Japanese        weaver          blue            maple
+;;;   coffee          cider           dog             goat
+;;;   tea             cocoa           snails          bees
+;;;   milk            broth           fox             owl
+;;;   orange juice    lemonade        horse           donkey
+;;;   water           mead            zebra           llama
+;;;   Old Gold        harp            smoker          player
+;;;   Kools           flutes          Chesterfields   drums
+;;;   Lucky Strike    fiddle          Parliaments     horns
+;;;
+;;; and a verb of smoking is one of playing. The program is zebra3.1.ein's
+;;; with the same map: the statements in the text's order, each with its
+;;; sentence as `:source`, and the questions; the ontology; the theory, the
+;;; library's alone.
+;;;
+;;; Answer: the potter drinks mead; the weaver owns the llama.
+
+
+;; ──── The statements ───────────────────────────────────────────
+
+;; *There are five cabins* names five things of one kind, and no more.
+(instance First  Cabin :source "There are five cabins.")
+(instance Second Cabin :source "There are five cabins.")
+(instance Middle Cabin :source "There are five cabins.")
+(instance Fourth Cabin :source "There are five cabins.")
+(instance Fifth  Cabin :source "There are five cabins.")
+
+(are-played-in Flute  Cedar        :source "Flutes are played in the cedar cabin.")
+(drinks        Fiddle Lemonade     :source "The fiddle player drinks lemonade.")
+(is-drunk-in   Cider  Pine         :source "Cider is drunk in the pine cabin.")
+(lives-next-to Potter Maple        :source "The potter lives next to the maple cabin.")
+(lives-in      Potter First        :source "The potter lives in the first cabin.")
+(owns          Tailor Goat         :source "The tailor owns the goat.")
+(are-played-next-to Flute Donkey
+  :source "Flutes are played in the cabin next to the cabin where the donkey is kept.")
+(is-immediately-to-the-right-of Pine Birch
+  :source "The pine cabin is immediately to the right of the birch cabin.")
+(plays         Weaver Horn         :source "The weaver plays horns.")
+(lives-in      Baker  Oak          :source "The baker lives in the oak cabin.")
+(is-drunk-in   Broth  Middle       :source "Broth is drunk in the middle cabin.")
+(drinks        Miller Cocoa        :source "The miller drinks cocoa.")
+(lives-next-to Drum   Owl
+  :source "The woman who plays drums lives in the cabin next to the woman with the owl.")
+(owns          Harp   Bee          :source "The harp player owns bees.")
+
+;; *Who drinks mead? Who owns the llama?*
+(query
+  :goal (and (drinks ?who_mead Mead) (owns ?who_llama Llama))
+  :goal-text "The {?who_mead} drinks mead. The {?who_llama} owns the llama."
+  :expect (model (drinks Potter Mead) (owns Weaver Llama)))
+
+
+;; ──── The ontology ─────────────────────────────────────────────
+
+(relation lives-in       Woman Cabin      :why "a {?3} lives in a {?4}")
+(relation owns           Woman Animal     :why "a {?3} owns a {?4}")
+(relation is-drunk-in    Drink Cabin      :why "a {?3} is drunk in a {?4}")
+(relation drinks         Woman Drink      :why "a {?3} drinks a {?4}")
+(relation are-played-in  Instrument Cabin :why "{?3}s are played in a {?4}")
+(relation plays          Woman Instrument :why "a {?3} plays {?4}s")
+(relation is-immediately-to-the-right-of Cabin Cabin
+  :why "a {?3} is immediately to the right of a {?4}")
+(relation lives-next-to  Woman Woman      :why "a {?3} lives in the cabin next to a {?4}")
+(relation are-played-next-to Instrument Cabin
+  :why "{?3}s are played in the cabin next to a {?4}")
+
+(relation is-drunk-by    Drink Woman      :why "a {?3} is drunk by a {?4}")
+(relation are-played-by  Instrument Woman :why "{?3}s are played by a {?4}")
+(relation is-owned-by    Animal Woman     :why "a {?3} is owned by a {?4}")
+(relation is-lived-in-by Cabin Woman      :why "a {?3} is lived in by a {?4}")
+(relation is-kept-in     Animal Cabin     :why "a {?3} is kept in a {?4}")
+
+(relation same-cabin     Attribute Attribute :why "a {?3} and a {?4} are in the same cabin")
+(relation next-to        Attribute Attribute :why "a {?3}'s cabin is next to a {?4}'s")
+(relation woman-and-cabin      Trade Cabin      :why "a {?3} and a {?4}")
+(relation drink-and-cabin      Drink Cabin      :why "a {?3} and a {?4}")
+(relation instrument-and-cabin Instrument Cabin :why "a {?3} and a {?4}")
+(relation animal-and-cabin     Animal Cabin     :why "a {?3} and a {?4}")
+(relation instance       T T                 :why "{?3} is a {?4}")
+(relation type           T T                 :why "{?3} is a kind of {?4}")
+
+(type Attribute  T)
+(type Cabin      Attribute)
+(type Wood       Attribute)
+(type Trade      Attribute)
+(type Drink      Attribute)
+(type Instrument Attribute)
+(type Animal     Attribute)
+(instance Oak   Wood) (instance Pine  Wood) (instance Birch Wood)
+(instance Cedar Wood) (instance Maple Wood)
+(instance Baker  Trade) (instance Tailor Trade)
+(instance Miller Trade) (instance Potter Trade)
+(instance Weaver Trade)
+(instance Cider    Drink) (instance Cocoa Drink) (instance Broth Drink)
+(instance Lemonade Drink) (instance Mead  Drink)
+(instance Harp Instrument) (instance Flute  Instrument)
+(instance Drum Instrument) (instance Fiddle Instrument)
+(instance Horn Instrument)
+(instance Goat   Animal) (instance Bee   Animal) (instance Owl Animal)
+(instance Donkey Animal) (instance Llama Animal)
+
+;; The row the text speaks of and never states.
+(is-immediately-to-the-right-of Second First)
+(is-immediately-to-the-right-of Middle Second)
+(is-immediately-to-the-right-of Fourth Middle)
+(is-immediately-to-the-right-of Fifth  Fourth)
+
+
+;; ──── The theory ───────────────────────────────────────────────
+
+(import std.algebra :symbols (symmetric includes converse compose top meet))
+(import std.slots)
+
+(config :record-alternative-justifications false)
+
+(includes lives-in      same-cabin)
+(includes owns          same-cabin)
+(includes is-drunk-in   same-cabin)
+(includes drinks        same-cabin)
+(includes are-played-in same-cabin)
+(includes plays         same-cabin)
+(includes is-immediately-to-the-right-of next-to)
+(includes lives-next-to      next-to)
+(includes are-played-next-to next-to)
+(symmetric same-cabin)
+(symmetric next-to)
+
+(slot-partition same-cabin instance type Attribute Cabin)
+(slot-spatial   same-cabin is-immediately-to-the-right-of instance Cabin)
+(slot-spatial   same-cabin next-to instance Cabin)
+
+(converse drinks   is-drunk-by)
+(converse plays    are-played-by)
+(converse owns     is-owned-by)
+(converse lives-in is-lived-in-by)
+
+(compose is-drunk-by   lives-in       is-drunk-in)
+(compose is-drunk-in   is-lived-in-by is-drunk-by)
+(compose are-played-by lives-in       are-played-in)
+(compose are-played-in is-lived-in-by are-played-by)
+(compose is-owned-by   lives-in       is-kept-in)
+(compose is-kept-in    is-lived-in-by is-owned-by)
+
+(top  woman-and-cabin      instance Trade Cabin)
+(meet same-cabin woman-and-cabin      lives-in)
+(top  drink-and-cabin      instance Drink Cabin)
+(meet same-cabin drink-and-cabin      is-drunk-in)
+(top  instrument-and-cabin instance Instrument Cabin)
+(meet same-cabin instrument-and-cabin are-played-in)
+(top  animal-and-cabin     instance Animal Cabin)
+(meet same-cabin animal-and-cabin     is-kept-in)
