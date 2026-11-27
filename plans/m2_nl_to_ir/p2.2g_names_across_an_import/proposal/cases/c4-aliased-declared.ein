@@ -1,0 +1,12 @@
+;;; Q-M2.43's fourth case: `(import m :as a)`, and the program declares
+;;; `a.likes`. Today the declaration makes `a.likes` a relation of the
+;;; program's own, in silence (E-173's third way).
+(import m :as a)
+(relation a.likes Person Drink :why "{?3} is fond of {?4}")
+(a.likes Ann Tea)
+(rule pdecl () :match (relation ?R ?A ?B) :assert (pdecl ?R ?A ?B)
+  :why "{?R} is declared over {?A} and {?B}")
+(query :goal (a.mfan ?a))
+(query :goal (a.likes ?a ?b))
+(query :goal (a.mdecl ?R ?A ?B))
+(query :goal (pdecl ?R ?A ?B))

@@ -1,0 +1,26 @@
+;;; STAND-IN, written by hand in today's Ein for an Ein that does not exist.
+;;; The user's reading taken literally (m's declarator `m.relation`), cases
+;;; c3, c4 and c5: the program declares the relation it takes from m. Its
+;;; declaration is a fact of the program's `relation`, m's a fact of
+;;; `m.relation`: the user's two facts, `(m.relation m.likes m.Person m.Drink)`
+;;; and `(relation m.likes Person Drink)`. m's rule reads the first alone,
+;;; the program's rule the second alone. (m's declaration is two plain facts,
+;;; as in l0.ein.)
+
+;; m, in place
+(m.relation m.likes m.Person m.Drink)
+(m.relation m.likes)
+(rule m.mfan () :match (m.likes ?a ?b) :assert (m.mfan ?a) :why "{?a} likes {?b}")
+(rule m.mdecl () :match (m.relation ?R ?A ?B) :assert (m.mdecl ?R ?A ?B)
+  :why "{?R} is declared over {?A} and {?B}")
+(m.likes m.Cy m.Milk)
+
+;; the program
+(relation m.likes Person Drink :why "{?3} is fond of {?4}")
+(m.likes Ann Tea)
+(rule pdecl () :match (relation ?R ?A ?B) :assert (pdecl ?R ?A ?B)
+  :why "{?R} is declared over {?A} and {?B}")
+(query :goal (m.mfan ?a))
+(query :goal (m.likes ?a ?b))
+(query :goal (m.mdecl ?R ?A ?B))
+(query :goal (pdecl ?R ?A ?B))

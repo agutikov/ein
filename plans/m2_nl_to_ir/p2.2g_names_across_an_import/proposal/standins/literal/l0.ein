@@ -1,0 +1,30 @@
+;;; STAND-IN, written by hand in today's Ein for an Ein that does not exist.
+;;; The user's reading taken literally: m's declarator is m's own,
+;;; `m.relation`, so m's declaration is `(m.relation m.likes m.Person m.Drink)`
+;;; and m's rule over `(relation ?R ?A ?B)` reads `m.relation`. Case c0,
+;;; `(import m :as a)` and `(a.likes Ann Tea)`.
+;;;
+;;; Where today's Ein cannot follow: a declaration form always writes its
+;;; fact with the kernel's `relation`, so m's declaration is written here as
+;;; two plain facts of `m.relation`, which the kernel reads as no declaration
+;;; (no candidate of `m.likes` in H, no `:why` for its facts). If that
+;;; reading kept the kernel's table (the form, read by the loader) and moved
+;;; only the fact rules read, H would hold `m.likes` candidates; the query
+;;; answers below, at root, would not move.
+
+;; m, in place
+(m.relation m.likes m.Person m.Drink)
+(m.relation m.likes)
+(rule m.mfan () :match (m.likes ?a ?b) :assert (m.mfan ?a) :why "{?a} likes {?b}")
+(rule m.mdecl () :match (m.relation ?R ?A ?B) :assert (m.mdecl ?R ?A ?B)
+  :why "{?R} is declared over {?A} and {?B}")
+(m.likes m.Cy m.Milk)
+
+;; the program
+(m.likes Ann Tea)
+(rule pdecl () :match (relation ?R ?A ?B) :assert (pdecl ?R ?A ?B)
+  :why "{?R} is declared over {?A} and {?B}")
+(query :goal (m.mfan ?a))
+(query :goal (m.likes ?a ?b))
+(query :goal (m.mdecl ?R ?A ?B))
+(query :goal (pdecl ?R ?A ?B))

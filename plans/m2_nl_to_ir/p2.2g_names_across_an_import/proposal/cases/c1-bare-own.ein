@@ -1,0 +1,12 @@
+;;; Q-M2.43's first case: a bare import, and the program's own `likes`,
+;;; declared. Two relations, `likes` and `m.likes`.
+(import m)
+(relation likes Person Drink :why "{?3} is fond of {?4}")
+(likes Ann Tea)
+(rule pdecl () :match (relation ?R ?A ?B) :assert (pdecl ?R ?A ?B)
+  :why "{?R} is declared over {?A} and {?B}")
+(query :goal (m.mfan ?a))
+(query :goal (likes ?a ?b))
+(query :goal (m.likes ?a ?b))
+(query :goal (m.mdecl ?R ?A ?B))
+(query :goal (pdecl ?R ?A ?B))

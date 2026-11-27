@@ -1,0 +1,24 @@
+;;; STAND-IN, written by hand in today's Ein for an Ein that does not exist.
+;;; The user's reading, every name a module writes the module's, with the
+;;; declarator and the kernel's other words the bottom's (one word every file
+;;; shares): case c0, `(import m :as a)` and `(a.likes Ann Tea)`.
+;;;
+;;; m is written in place with every name it writes spelled as m's (`m.Cy`,
+;;; `m.Person`), as Q-M1f.137's twin would be under that reading; this
+;;; directory holds no `m.ein`, so `m.x` is a plain name of the main file.
+
+;; m, in place
+(relation m.likes m.Person m.Drink :why "{?3} likes {?4}")
+(rule m.mfan () :match (m.likes ?a ?b) :assert (m.mfan ?a) :why "{?a} likes {?b}")
+(rule m.mdecl () :match (relation ?R ?A ?B) :assert (m.mdecl ?R ?A ?B)
+  :why "{?R} is declared over {?A} and {?B}")
+(m.likes m.Cy m.Milk)
+
+;; the program: `a.likes` is m's `likes`; `Ann` and `Tea` are the program's
+(m.likes Ann Tea)
+(rule pdecl () :match (relation ?R ?A ?B) :assert (pdecl ?R ?A ?B)
+  :why "{?R} is declared over {?A} and {?B}")
+(query :goal (m.mfan ?a))
+(query :goal (m.likes ?a ?b))
+(query :goal (m.mdecl ?R ?A ?B))
+(query :goal (pdecl ?R ?A ?B))

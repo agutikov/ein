@@ -1,0 +1,10 @@
+;;; Q-M2.43's control: `(import m :as a)` and a fact of `a.likes`, no
+;;; declaration. One relation, m's: m's rule reads the program's fact.
+(import m :as a)
+(a.likes Ann Tea)
+(rule pdecl () :match (relation ?R ?A ?B) :assert (pdecl ?R ?A ?B)
+  :why "{?R} is declared over {?A} and {?B}")
+(query :goal (a.mfan ?a))
+(query :goal (a.likes ?a ?b))
+(query :goal (a.mdecl ?R ?A ?B))
+(query :goal (pdecl ?R ?A ?B))

@@ -1,0 +1,11 @@
+;;; Q-M2.43's fifth case: a bare import, and the program declares `m.likes`,
+;;; m's full name. Refused today (Q-M1f.239).
+(import m)
+(relation m.likes Person Drink :why "{?3} is fond of {?4}")
+(m.likes Ann Tea)
+(rule pdecl () :match (relation ?R ?A ?B) :assert (pdecl ?R ?A ?B)
+  :why "{?R} is declared over {?A} and {?B}")
+(query :goal (m.mfan ?a))
+(query :goal (m.likes ?a ?b))
+(query :goal (m.mdecl ?R ?A ?B))
+(query :goal (pdecl ?R ?A ?B))

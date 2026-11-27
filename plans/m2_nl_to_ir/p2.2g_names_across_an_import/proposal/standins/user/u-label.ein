@@ -1,0 +1,17 @@
+;;; STAND-IN, written by hand in today's Ein for an Ein that does not exist.
+;;; The user's reading, on E-174: S2.2g.1's probe `public/label-hides.ein`
+;;; (the module `lab` declares `(relation owns Person Thing …)`; the program
+;;; writes an object `Thing`), with `lab` in place and its names `lab`'s. The
+;;; module's label is `lab.Thing`, the program's object `Thing`: two atoms, so
+;;; the blind enumerator guesses about the program's `Thing` as it does with
+;;; no import (`public/label-own.ein`).
+
+;; lab, in place
+(relation lab.owns lab.Person lab.Thing :why "{?3} owns {?4}")
+
+;; the program: `(import lab :symbols (owns))`, so `owns` is `lab.owns`
+(relation kind T :why "{?3} is a kind")
+(kind Ann)
+(kind Bo)
+(seen Thing)
+(__closed__ lab.owns)

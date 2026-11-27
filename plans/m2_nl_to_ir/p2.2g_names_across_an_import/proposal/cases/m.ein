@@ -1,0 +1,8 @@
+;;; The module of Q-M2.43's cases: S2.2e.1's (`likes` at two arguments, a
+;;; rule over it, a fact of it), with a rule that reads declarations, so that
+;;; each case shows which declarations the module's rules see.
+(relation likes Person Drink :why "{?3} likes {?4}")
+(rule mfan () :match (likes ?a ?b) :assert (mfan ?a) :why "{?a} likes {?b}")
+(rule mdecl () :match (relation ?R ?A ?B) :assert (mdecl ?R ?A ?B)
+  :why "{?R} is declared over {?A} and {?B}")
+(likes Cy Milk)

@@ -1,0 +1,22 @@
+;;; STAND-IN, written by hand in today's Ein for an Ein that does not exist.
+;;; The user's reading (every name a module writes the module's; the
+;;; declarator the bottom's): cases c1 and c2, the program's own `likes`
+;;; beside m's, under a bare import or an alias. m in place, its names m's.
+
+;; m, in place
+(relation m.likes m.Person m.Drink :why "{?3} likes {?4}")
+(rule m.mfan () :match (m.likes ?a ?b) :assert (m.mfan ?a) :why "{?a} likes {?b}")
+(rule m.mdecl () :match (relation ?R ?A ?B) :assert (m.mdecl ?R ?A ?B)
+  :why "{?R} is declared over {?A} and {?B}")
+(m.likes m.Cy m.Milk)
+
+;; the program: its own `likes`, over its own labels
+(relation likes Person Drink :why "{?3} is fond of {?4}")
+(likes Ann Tea)
+(rule pdecl () :match (relation ?R ?A ?B) :assert (pdecl ?R ?A ?B)
+  :why "{?R} is declared over {?A} and {?B}")
+(query :goal (m.mfan ?a))
+(query :goal (likes ?a ?b))
+(query :goal (m.likes ?a ?b))
+(query :goal (m.mdecl ?R ?A ?B))
+(query :goal (pdecl ?R ?A ?B))

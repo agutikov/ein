@@ -1,0 +1,29 @@
+;;; STAND-IN, written by hand in today's Ein for an Ein that does not exist.
+;;; The recommended design (a name is a module's by declaration; every other
+;;; name, the declarator among them, one word in every file), with Q-M2.43
+;;; answered yes: cases c3, c4 and c5, the program's declaration of the
+;;; relation it takes from m, listed (`likes`), aliased (`a.likes`) or by its
+;;; full name (`m.likes`), is a second declaration of `m.likes`. With the
+;;; same labels the two declarations are one fact of `relation` (the
+;;; knowledge base is a set) and two entries of the kernel's table, each with
+;;; its `:why`.
+;;;
+;;; m is written in place as Q-M1f.137's twin writes it, its declared names in
+;;; full and every other name as written; this directory holds no `m.ein`.
+
+;; m, in place
+(relation m.likes Person Drink :why "{?3} likes {?4}")
+(rule m.mfan () :match (m.likes ?a ?b) :assert (m.mfan ?a) :why "{?a} likes {?b}")
+(rule m.mdecl () :match (relation ?R ?A ?B) :assert (m.mdecl ?R ?A ?B)
+  :why "{?R} is declared over {?A} and {?B}")
+(m.likes Cy Milk)
+
+;; the program
+(relation m.likes Person Drink :why "{?3} is fond of {?4}")
+(m.likes Ann Tea)
+(rule pdecl () :match (relation ?R ?A ?B) :assert (pdecl ?R ?A ?B)
+  :why "{?R} is declared over {?A} and {?B}")
+(query :goal (m.mfan ?a))
+(query :goal (m.likes ?a ?b))
+(query :goal (m.mdecl ?R ?A ?B))
+(query :goal (pdecl ?R ?A ?B))
