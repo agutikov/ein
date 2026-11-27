@@ -16,8 +16,9 @@
 //! `einaf from-text` runs the one shot ([`einaf::from_text`]), a text to a
 //! program and the short answer it prints; `einaf analysis` writes a
 //! text's recorded analysis by trained parsers in one of the forms step 1 is
-//! given it in ([`einaf::analysis`]); `einaf loops` holds the stop on a loop
-//! to recorded generations ([`einaf::model::Detector`]). A call is answered by
+//! given it in ([`einaf::analysis`]); `einaf rules` reads step 1's facts off a
+//! parse by Ein rules ([`einaf::by_rules`]); `einaf loops` holds the stop on a
+//! loop to recorded generations ([`einaf::model::Detector`]). A call is answered by
 //! the model (`--model PATH` or `$EINAF_MODEL`, with the `llama` feature) or
 //! by a record (`--replay FILE`, always).
 
@@ -59,7 +60,10 @@ usage: einaf outcome FILE [QUESTION] [BOUNDS]
                 [ANALYSIS]
        einaf analysis show FILE [--parser spring|xfm|ibm] [--form penman|lines|facts]
                 [--entities] [--block]
+       einaf analysis show FILE --dependencies
        einaf analysis counts FILE...
+       einaf rules run FILE [--parse spring|xfm|ibm|spacy] [--out DIR]
+       einaf rules check
 
 outcome   the outcome of an Ein program under one question about its answer, R:
           invalid, flagged, not decided, inconsistent, incomplete, several or
@@ -147,7 +151,18 @@ analysis  a text's analysis by trained parsers, recorded in FILE
           printed it; lines: a node a line; facts: Ein facts, a program the
           kernel loads), `--entities` the named entities beside them,
           `--block` as step 1's prompt holds it; `counts` each parser's
-          graphs, nodes, nodes aligned to a word, and facts
+          graphs, nodes, nodes aligned to a word, and facts; `show
+          --dependencies` the dependency parse the file records, as Ein facts
+rules     step 1's facts read off a parse by Ein rules, with no model: `run`
+          the rules of einaf/rules/ on one parse of a recorded analysis
+          (--parse: an AMR parser's graphs, spring by default, or spaCy's
+          dependency parse), EinAf's pass, which makes the relations and the
+          names the rules ask for, and the step-1 program it writes, judged
+          at root, under --single and by the contract's check (on stdout, the
+          summary on stderr; --out DIR writes reading.ein, again.ein,
+          step1.ein and summary.json and prints the summary); `check` holds
+          each rule file to its parse's closed vocabulary (einaf/rules/
+          vocabulary/), exit 1 where a rule names anything else
 probe     the probe of Ein written with no grammar: `plan` writes every run
           as JSON lines, `run` makes each call and judges its answer through
           the kernel, a line a run appended to --out (a run already there is
@@ -189,13 +204,14 @@ fn main() -> ExitCode {
         Some("catalogue") => steps_cmd::catalogue_cmd(&args[1..]),
         Some("from-text") => from_text_cmd::from_text(&args[1..]),
         Some("analysis") => analysis_cmd::analysis(&args[1..]),
+        Some("rules") => rules_cmd::rules(&args[1..]),
         Some("loops") => loops_cmd::loops(&args[1..]),
         Some("-h" | "--help") => {
             print!("{USAGE}");
             ExitCode::SUCCESS
         }
         _ => usage_error(
-            "expected a subcommand: outcome, feedback, render, generate, grammar, model, probe, steps, catalogue, from-text, analysis or loops",
+            "expected a subcommand: outcome, feedback, render, generate, grammar, model, probe, steps, catalogue, from-text, analysis, rules or loops",
         ),
     }
 }
@@ -205,6 +221,7 @@ mod from_text_cmd;
 mod grammar_cmd;
 mod loops_cmd;
 mod model_cmd;
+mod rules_cmd;
 mod steps_cmd;
 
 fn usage_error(why: &str) -> ExitCode {

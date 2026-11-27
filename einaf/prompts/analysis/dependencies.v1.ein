@@ -1,0 +1,25 @@
+;; The vocabulary of a text's dependency parse written as Ein facts: each
+;; sentence's tokens, each with its position, its word and its lemma, its
+;; coarse and fine tags, its morphological features, the arc from its head
+;; with its label, and the entity it is part of. Every fact quotes the
+;; sentence it was read from as its :source.
+(relation dep-token Sentence Token Position
+  :why "a {?4} is a token of a {?3}, at the {?5}")
+(relation dep-next Token Token
+  :why "a {?3} is followed by a {?4}")
+(relation dep-word Token Word
+  :why "a {?3} is written as the {?4}")
+(relation dep-lemma Token Lemma
+  :why "a {?3} has the {?4}")
+(relation dep-pos Token Tag
+  :why "a {?3} has the coarse {?4}")
+(relation dep-tag Token Tag
+  :why "a {?3} has the fine {?4}")
+(relation dep-feature Token Feature Value
+  :why "a {?3} has the {?4} of the {?5}")
+(relation dep-arc Head Label Token
+  :why "a {?3} has a {?5} as its {?4}")
+(relation dep-root Sentence Token
+  :why "a {?4} is the root of a {?3}")
+(relation dep-entity Token Type Place
+  :why "a {?3} is in an entity of a {?4}, at the {?5} of it")

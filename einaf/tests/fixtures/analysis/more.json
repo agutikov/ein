@@ -244,5 +244,253 @@
    ],
    []
   ]
+ },
+ "dependencies": {
+  "tool": {
+   "name": "spacy",
+   "version": "3.8.18",
+   "model": "en_core_web_trf 3.8.0",
+   "pipeline": [
+    "transformer",
+    "tagger",
+    "parser",
+    "attribute_ruler",
+    "lemmatizer",
+    "ner"
+   ],
+   "device": "cpu",
+   "versions": {
+    "spacy": "3.8.18",
+    "torch": "2.14.1+cu130"
+   }
+  },
+  "sentences": [
+   [
+    {
+     "i": 1,
+     "word": "Bob",
+     "lemma": "Bob",
+     "pos": "PROPN",
+     "tag": "NNP",
+     "morph": "Number=Sing",
+     "head": 2,
+     "dep": "nsubj",
+     "ent": "B-PERSON"
+    },
+    {
+     "i": 2,
+     "word": "has",
+     "lemma": "have",
+     "pos": "VERB",
+     "tag": "VBZ",
+     "morph": "Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin",
+     "head": 0,
+     "dep": "ROOT",
+     "ent": "O"
+    },
+    {
+     "i": 3,
+     "word": "5",
+     "lemma": "5",
+     "pos": "NUM",
+     "tag": "CD",
+     "morph": "NumType=Card",
+     "head": 4,
+     "dep": "nummod",
+     "ent": "B-CARDINAL"
+    },
+    {
+     "i": 4,
+     "word": "apples",
+     "lemma": "apple",
+     "pos": "NOUN",
+     "tag": "NNS",
+     "morph": "Number=Plur",
+     "head": 2,
+     "dep": "dobj",
+     "ent": "O"
+    },
+    {
+     "i": 5,
+     "word": ".",
+     "lemma": ".",
+     "pos": "PUNCT",
+     "tag": ".",
+     "morph": "PunctType=Peri",
+     "head": 2,
+     "dep": "punct",
+     "ent": "O"
+    }
+   ],
+   [
+    {
+     "i": 1,
+     "word": "Alice",
+     "lemma": "Alice",
+     "pos": "PROPN",
+     "tag": "NNP",
+     "morph": "Number=Sing",
+     "head": 2,
+     "dep": "nsubj",
+     "ent": "B-PERSON"
+    },
+    {
+     "i": 2,
+     "word": "has",
+     "lemma": "have",
+     "pos": "VERB",
+     "tag": "VBZ",
+     "morph": "Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin",
+     "head": 0,
+     "dep": "ROOT",
+     "ent": "O"
+    },
+    {
+     "i": 3,
+     "word": "12",
+     "lemma": "12",
+     "pos": "NUM",
+     "tag": "CD",
+     "morph": "NumType=Card",
+     "head": 4,
+     "dep": "nummod",
+     "ent": "B-CARDINAL"
+    },
+    {
+     "i": 4,
+     "word": "apples",
+     "lemma": "apple",
+     "pos": "NOUN",
+     "tag": "NNS",
+     "morph": "Number=Plur",
+     "head": 2,
+     "dep": "dobj",
+     "ent": "O"
+    },
+    {
+     "i": 5,
+     "word": ".",
+     "lemma": ".",
+     "pos": "PUNCT",
+     "tag": ".",
+     "morph": "PunctType=Peri",
+     "head": 2,
+     "dep": "punct",
+     "ent": "O"
+    }
+   ],
+   [
+    {
+     "i": 1,
+     "word": "Who",
+     "lemma": "who",
+     "pos": "PRON",
+     "tag": "WP",
+     "morph": "",
+     "head": 2,
+     "dep": "nsubj",
+     "ent": "O"
+    },
+    {
+     "i": 2,
+     "word": "has",
+     "lemma": "have",
+     "pos": "VERB",
+     "tag": "VBZ",
+     "morph": "Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin",
+     "head": 0,
+     "dep": "ROOT",
+     "ent": "O"
+    },
+    {
+     "i": 3,
+     "word": "more",
+     "lemma": "more",
+     "pos": "ADJ",
+     "tag": "JJR",
+     "morph": "Degree=Cmp",
+     "head": 4,
+     "dep": "amod",
+     "ent": "O"
+    },
+    {
+     "i": 4,
+     "word": "apples",
+     "lemma": "apple",
+     "pos": "NOUN",
+     "tag": "NNS",
+     "morph": "Number=Plur",
+     "head": 2,
+     "dep": "dobj",
+     "ent": "O"
+    },
+    {
+     "i": 5,
+     "word": ",",
+     "lemma": ",",
+     "pos": "PUNCT",
+     "tag": ",",
+     "morph": "PunctType=Comm",
+     "head": 2,
+     "dep": "punct",
+     "ent": "O"
+    },
+    {
+     "i": 6,
+     "word": "and",
+     "lemma": "and",
+     "pos": "CCONJ",
+     "tag": "CC",
+     "morph": "ConjType=Cmp",
+     "head": 7,
+     "dep": "cc",
+     "ent": "O"
+    },
+    {
+     "i": 7,
+     "word": "by",
+     "lemma": "by",
+     "pos": "ADP",
+     "tag": "IN",
+     "morph": "",
+     "head": 2,
+     "dep": "prep",
+     "ent": "O"
+    },
+    {
+     "i": 8,
+     "word": "how",
+     "lemma": "how",
+     "pos": "SCONJ",
+     "tag": "WRB",
+     "morph": "",
+     "head": 9,
+     "dep": "advmod",
+     "ent": "O"
+    },
+    {
+     "i": 9,
+     "word": "many",
+     "lemma": "many",
+     "pos": "ADJ",
+     "tag": "JJ",
+     "morph": "Degree=Pos",
+     "head": 7,
+     "dep": "pobj",
+     "ent": "O"
+    },
+    {
+     "i": 10,
+     "word": "?",
+     "lemma": "?",
+     "pos": "PUNCT",
+     "tag": ".",
+     "morph": "PunctType=Peri",
+     "head": 7,
+     "dep": "punct",
+     "ent": "O"
+    }
+   ]
+  ]
  }
 }

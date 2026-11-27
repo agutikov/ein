@@ -1,0 +1,141 @@
+# AMR's closed vocabulary: every name a rule over an AMR graph may write (einaf/rules/amr.v1.ein), each as AMR
+# writes it; EinAf's check spells each by EinAf's spelling of AMR in Ein names (a role without its colon, `and`
+# as `and_`) and holds the rules to the list.
+#
+# Source: "Abstract Meaning Representation (AMR) 1.2.6 Specification", May 1, 2019, the file amr.md of
+# github.com/amrisi/amr-guidelines: Part II's roles ("Core :ARGx roles", "Non-core roles",
+# "Roles used in date-entity", "Roles of the form :opx", "Roles of the form :prep-X", "Some conjunctions"),
+# whose every role "has an inverse of the form :X-of" (EinAf reads an inverse as its role, the two nodes swapped,
+# so no inverse is listed); and the special concepts the guidelines fix: the conjunctions, the question's
+# unknown, the named entity's name, the reified frames ("Special Frames for Roles", "Degree", "Reification",
+# "Frequency", "Subsets"), the entities ("Ordinals", "Other entities"), and the values of :polarity and :mode.
+# The named-entity types (person, country, product, ...) are left out: each is also an English word, and no
+# rule needs one.
+#
+# A line is a category, a tab, and the item. Only items read verbatim in amr.md are listed; :opN is listed to
+# :op9.
+
+role	:ARG0
+role	:ARG1
+role	:ARG2
+role	:ARG3
+role	:ARG4
+role	:ARG5
+role	:accompanier
+role	:age
+role	:beneficiary
+role	:concession
+role	:condition
+role	:consist-of
+role	:degree
+role	:destination
+role	:direction
+role	:domain
+role	:duration
+role	:example
+role	:extent
+role	:frequency
+role	:instrument
+role	:li
+role	:location
+role	:manner
+role	:medium
+role	:mod
+role	:mode
+role	:name
+role	:ord
+role	:part
+role	:path
+role	:polarity
+role	:polite
+role	:poss
+role	:purpose
+role	:quant
+role	:range
+role	:scale
+role	:source
+role	:subevent
+role	:time
+role	:topic
+role	:unit
+role	:value
+role	:wiki
+role	:calendar
+role	:century
+role	:day
+role	:dayperiod
+role	:decade
+role	:era
+role	:month
+role	:quarter
+role	:season
+role	:timezone
+role	:weekday
+role	:year
+role	:year2
+role	:op1
+role	:op2
+role	:op3
+role	:op4
+role	:op5
+role	:op6
+role	:op7
+role	:op8
+role	:op9
+role	:prep-against
+role	:prep-along-with
+role	:prep-amid
+role	:prep-among
+role	:prep-as
+role	:prep-at
+role	:prep-by
+role	:prep-for
+role	:prep-from
+role	:prep-in
+role	:prep-in-addition-to
+role	:prep-into
+role	:prep-on
+role	:prep-on-behalf-of
+role	:prep-out-of
+role	:prep-to
+role	:prep-toward
+role	:prep-under
+role	:prep-with
+role	:prep-without
+role	:conj-as-if
+concept	and
+concept	or
+concept	amr-unknown
+concept	amr-choice
+concept	name
+concept	have-org-role-91
+concept	have-rel-role-91
+concept	have-degree-91
+concept	be-located-at-91
+concept	be-destined-for-91
+concept	be-temporally-at-91
+concept	be-from-91
+concept	have-concession-91
+concept	have-condition-91
+concept	have-extent-91
+concept	have-frequency-91
+concept	have-instrument-91
+concept	have-li-91
+concept	have-manner-91
+concept	have-mod-91
+concept	have-name-91
+concept	have-ord-91
+concept	have-part-91
+concept	have-polarity-91
+concept	have-purpose-91
+concept	have-quant-91
+concept	have-subevent-91
+concept	have-value-91
+concept	rate-entity-91
+concept	include-91
+concept	date-entity
+concept	ordinal-entity
+concept	temporal-quantity
+value	-
+value	imperative
+value	expressive

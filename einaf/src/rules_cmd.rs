@@ -1,0 +1,213 @@
+//! `einaf rules`: step 1's facts read off a text's parse by Ein rules, with
+//! no model ([`einaf::by_rules`]): `run`, the rules on one recorded analysis's
+//! parse, the pass, the program again and the step-1 program judged; and
+//! `check`, the rule files held to their parses' closed vocabularies.
+
+use std::path::PathBuf;
+use std::process::ExitCode;
+use std::time::Duration;
+
+use einaf::analysis::{Choice, Given};
+use einaf::by_rules::{self, Parse};
+use einaf::kernel::Bounds;
+
+use crate::usage_error;
+
+/// `einaf rules run|check`.
+pub fn rules(args: &[String]) -> ExitCode {
+    match args.first().map(String::as_str) {
+        Some("run") => run(&args[1..]),
+        Some("check") => check(&args[1..]),
+        _ => usage_error("rules takes `run` or `check`"),
+    }
+}
+
+fn bounds() -> Bounds {
+    Bounds {
+        clock: Some(Duration::from_secs(60)),
+        ..Bounds::default()
+    }
+}
+
+/// `einaf rules run FILE --parse spring|xfm|ibm|spacy [--out DIR]`.
+fn run(args: &[String]) -> ExitCode {
+    let (mut file, mut parse, mut out) = (None::<PathBuf>, None::<Parse>, None::<PathBuf>);
+    let mut it = args.iter();
+    while let Some(a) = it.next() {
+        match a.as_str() {
+            "--parse" => match it.next().and_then(|v| Parse::from_word(v)) {
+                Some(p) => parse = Some(p),
+                None => return usage_error("--parse takes spring, xfm, ibm or spacy"),
+            },
+            "--out" => match it.next() {
+                Some(d) => out = Some(d.into()),
+                None => return usage_error("--out takes a directory"),
+            },
+            s if s.starts_with('-') => return usage_error(&format!("unknown option {s}")),
+            s if file.is_none() => file = Some(s.into()),
+            s => return usage_error(&format!("one file only: {s}")),
+        }
+    }
+    let Some(file) = file else {
+        return usage_error("rules run takes a FILE");
+    };
+    let parse = parse.unwrap_or(Parse::Amr(einaf::analysis::DEFAULT_PARSER.to_string()));
+    let choice = Choice {
+        parser: match &parse {
+            Parse::Amr(p) => p.clone(),
+            Parse::Spacy => einaf::analysis::DEFAULT_PARSER.to_string(),
+        },
+        ..Choice::default()
+    };
+    let given = match Given::read(&file, choice) {
+        Ok(g) => g,
+        Err(e) => return usage_error(&e),
+    };
+    let run = match by_rules::run(&given, &parse, bounds()) {
+        Ok(r) => r,
+        Err(e) => {
+            eprintln!("error: {e}");
+            return ExitCode::from(1);
+        }
+    };
+    let text = given.analysis.sentences.join(" ");
+    let judged = by_rules::judge(&run.written.step1, &text, bounds());
+    let summary = summary(&run, &judged);
+    match out {
+        None => {
+            print!("{}", run.written.step1);
+            eprint!("{summary}");
+        }
+        Some(dir) => {
+            let write = |name: &str, body: &str| -> Result<(), String> {
+                std::fs::write(dir.join(name), body)
+                    .map_err(|e| format!("{}: {e}", dir.join(name).display()))
+            };
+            let json = serde_json::json!({
+                "text": run.text,
+                "parse": run.parse.word(),
+                "parse_facts": run.parse_facts,
+                "derived": run.reading.derived,
+                "counts": run.written.counts,
+                "agrees": run.agrees(),
+                "made": run.made.len(),
+                "micros": [run.micros.0, run.micros.1],
+                "judged": judged,
+            });
+            let done = std::fs::create_dir_all(&dir)
+                .map_err(|e| format!("{}: {e}", dir.display()))
+                .and_then(|_| write("reading.ein", &run.program))
+                .and_then(|_| write("again.ein", &run.again))
+                .and_then(|_| write("step1.ein", &run.written.step1))
+                .and_then(|_| {
+                    write(
+                        "summary.json",
+                        &(serde_json::to_string_pretty(&json).expect("serializes") + "\n"),
+                    )
+                });
+            if let Err(e) = done {
+                eprintln!("error: {e}");
+                return ExitCode::from(1);
+            }
+            print!("{summary}");
+        }
+    }
+    ExitCode::SUCCESS
+}
+
+fn summary(run: &by_rules::Run, j: &by_rules::Judged) -> String {
+    let c = &run.written.counts;
+    let mut s = format!("einaf rules · {} · {}\n", run.text, run.parse.word());
+    s.push_str(&format!(
+        "  the program      {} facts of the parse, the reading's vocabulary and {}; root alive, {} facts derived, {} ms\n",
+        run.parse_facts,
+        run.parse.rules().file,
+        run.reading.derived,
+        run.micros.0 / 1000
+    ));
+    s.push_str(&format!(
+        "  the reading      {} statements, {} denials, {} questions, of {} things; {} uncalled, {} called two ways\n",
+        c.statements, c.denials, c.questions, c.things, c.uncalled, c.ambiguous
+    ));
+    s.push_str(&format!(
+        "  the pass         {} relations ({} declarations), {} names, {} numerals, {} numbers as words, {} memberships\n",
+        c.relations, c.declarations, c.names, c.numerals, c.number_words, c.memberships
+    ));
+    s.push_str(&format!(
+        "  again            derives the {} facts the step-1 program states: {}; {} ms\n",
+        run.written.facts.len(),
+        if run.agrees() { "yes" } else { "NO" },
+        run.micros.1 / 1000
+    ));
+    s.push_str(&format!(
+        "  step 1           {}; --no-search: {}; --single: {}; H from {} ({} candidates)\n",
+        j.refused
+            .as_deref()
+            .map(|r| format!("refused: {r}"))
+            .unwrap_or_else(|| "loads".to_string()),
+        j.no_search,
+        j.single,
+        j.writer.as_deref().unwrap_or("none"),
+        j.candidates
+    ));
+    let mut kinds: std::collections::BTreeMap<&str, usize> = Default::default();
+    for (k, _) in &j.findings {
+        *kinds.entry(k).or_default() += 1;
+    }
+    s.push_str(&format!(
+        "  the check        {} findings at step 1{}\n",
+        j.findings.len(),
+        if kinds.is_empty() {
+            String::new()
+        } else {
+            format!(
+                ": {}",
+                kinds
+                    .iter()
+                    .map(|(k, n)| format!("{k} {n}"))
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            )
+        }
+    ));
+    s
+}
+
+/// `einaf rules check`: every rule file held to its closed vocabulary.
+fn check(args: &[String]) -> ExitCode {
+    if let Some(a) = args.first() {
+        return usage_error(&format!("rules check takes no argument: {a}"));
+    }
+    let files = [
+        (by_rules::AMR, Some(by_rules::AMR_LIST)),
+        (by_rules::SPACY, Some(by_rules::SPACY_LIST)),
+        (by_rules::READING, None),
+    ];
+    let mut bad = 0;
+    for (file, list) in files {
+        match by_rules::vocabulary_check(&file, list.as_ref()) {
+            Ok(found) => {
+                println!(
+                    "einaf/rules/{}: {} names outside {}",
+                    file.file,
+                    found.len(),
+                    list.map(|l| format!("einaf/rules/{}", l.file))
+                        .unwrap_or_else(|| "EinAf's names".to_string())
+                );
+                for o in &found {
+                    println!("  {} in {}", o.name, o.form);
+                }
+                bad += found.len();
+            }
+            Err(e) => {
+                println!("{e}");
+                bad += 1;
+            }
+        }
+    }
+    if bad > 0 {
+        ExitCode::from(1)
+    } else {
+        ExitCode::SUCCESS
+    }
+}

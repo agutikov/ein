@@ -383,5 +383,521 @@
     }
    ]
   ]
+ },
+ "dependencies": {
+  "tool": {
+   "name": "spacy",
+   "version": "3.8.18",
+   "model": "en_core_web_trf 3.8.0",
+   "pipeline": [
+    "transformer",
+    "tagger",
+    "parser",
+    "attribute_ruler",
+    "lemmatizer",
+    "ner"
+   ],
+   "device": "cpu",
+   "versions": {
+    "spacy": "3.8.18",
+    "torch": "2.14.1+cu130"
+   }
+  },
+  "sentences": [
+   [
+    {
+     "i": 1,
+     "word": "Ann",
+     "lemma": "Ann",
+     "pos": "PROPN",
+     "tag": "NNP",
+     "morph": "Number=Sing",
+     "head": 6,
+     "dep": "nsubj",
+     "ent": "B-PERSON"
+    },
+    {
+     "i": 2,
+     "word": ",",
+     "lemma": ",",
+     "pos": "PUNCT",
+     "tag": ",",
+     "morph": "PunctType=Comm",
+     "head": 1,
+     "dep": "punct",
+     "ent": "O"
+    },
+    {
+     "i": 3,
+     "word": "Bob",
+     "lemma": "Bob",
+     "pos": "PROPN",
+     "tag": "NNP",
+     "morph": "Number=Sing",
+     "head": 1,
+     "dep": "conj",
+     "ent": "B-PERSON"
+    },
+    {
+     "i": 4,
+     "word": "and",
+     "lemma": "and",
+     "pos": "CCONJ",
+     "tag": "CC",
+     "morph": "ConjType=Cmp",
+     "head": 3,
+     "dep": "cc",
+     "ent": "O"
+    },
+    {
+     "i": 5,
+     "word": "Cy",
+     "lemma": "Cy",
+     "pos": "PROPN",
+     "tag": "NNP",
+     "morph": "Number=Sing",
+     "head": 3,
+     "dep": "conj",
+     "ent": "B-PERSON"
+    },
+    {
+     "i": 6,
+     "word": "sit",
+     "lemma": "sit",
+     "pos": "VERB",
+     "tag": "VBP",
+     "morph": "Tense=Pres|VerbForm=Fin",
+     "head": 0,
+     "dep": "ROOT",
+     "ent": "O"
+    },
+    {
+     "i": 7,
+     "word": "in",
+     "lemma": "in",
+     "pos": "ADP",
+     "tag": "IN",
+     "morph": "",
+     "head": 6,
+     "dep": "prep",
+     "ent": "O"
+    },
+    {
+     "i": 8,
+     "word": "a",
+     "lemma": "a",
+     "pos": "DET",
+     "tag": "DT",
+     "morph": "Definite=Ind|PronType=Art",
+     "head": 9,
+     "dep": "det",
+     "ent": "O"
+    },
+    {
+     "i": 9,
+     "word": "row",
+     "lemma": "row",
+     "pos": "NOUN",
+     "tag": "NN",
+     "morph": "Number=Sing",
+     "head": 7,
+     "dep": "pobj",
+     "ent": "O"
+    },
+    {
+     "i": 10,
+     "word": "of",
+     "lemma": "of",
+     "pos": "ADP",
+     "tag": "IN",
+     "morph": "",
+     "head": 9,
+     "dep": "prep",
+     "ent": "O"
+    },
+    {
+     "i": 11,
+     "word": "three",
+     "lemma": "three",
+     "pos": "NUM",
+     "tag": "CD",
+     "morph": "NumType=Card",
+     "head": 12,
+     "dep": "nummod",
+     "ent": "B-CARDINAL"
+    },
+    {
+     "i": 12,
+     "word": "chairs",
+     "lemma": "chair",
+     "pos": "NOUN",
+     "tag": "NNS",
+     "morph": "Number=Plur",
+     "head": 10,
+     "dep": "pobj",
+     "ent": "O"
+    },
+    {
+     "i": 13,
+     "word": ".",
+     "lemma": ".",
+     "pos": "PUNCT",
+     "tag": ".",
+     "morph": "PunctType=Peri",
+     "head": 6,
+     "dep": "punct",
+     "ent": "O"
+    }
+   ],
+   [
+    {
+     "i": 1,
+     "word": "Ann",
+     "lemma": "Ann",
+     "pos": "PROPN",
+     "tag": "NNP",
+     "morph": "Number=Sing",
+     "head": 2,
+     "dep": "nsubj",
+     "ent": "B-PERSON"
+    },
+    {
+     "i": 2,
+     "word": "sits",
+     "lemma": "sit",
+     "pos": "VERB",
+     "tag": "VBZ",
+     "morph": "Number=Sing|Person=3|Tense=Pres|VerbForm=Fin",
+     "head": 0,
+     "dep": "ROOT",
+     "ent": "O"
+    },
+    {
+     "i": 3,
+     "word": "next",
+     "lemma": "next",
+     "pos": "ADV",
+     "tag": "RB",
+     "morph": "",
+     "head": 2,
+     "dep": "advmod",
+     "ent": "O"
+    },
+    {
+     "i": 4,
+     "word": "to",
+     "lemma": "to",
+     "pos": "ADP",
+     "tag": "IN",
+     "morph": "",
+     "head": 3,
+     "dep": "prep",
+     "ent": "O"
+    },
+    {
+     "i": 5,
+     "word": "Bob",
+     "lemma": "Bob",
+     "pos": "PROPN",
+     "tag": "NNP",
+     "morph": "Number=Sing",
+     "head": 4,
+     "dep": "pobj",
+     "ent": "B-PERSON"
+    },
+    {
+     "i": 6,
+     "word": ".",
+     "lemma": ".",
+     "pos": "PUNCT",
+     "tag": ".",
+     "morph": "PunctType=Peri",
+     "head": 2,
+     "dep": "punct",
+     "ent": "O"
+    }
+   ],
+   [
+    {
+     "i": 1,
+     "word": "Cy",
+     "lemma": "Cy",
+     "pos": "PROPN",
+     "tag": "NNP",
+     "morph": "Number=Sing",
+     "head": 4,
+     "dep": "nsubj",
+     "ent": "B-PERSON"
+    },
+    {
+     "i": 2,
+     "word": "does",
+     "lemma": "do",
+     "pos": "AUX",
+     "tag": "VBZ",
+     "morph": "Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin",
+     "head": 4,
+     "dep": "aux",
+     "ent": "O"
+    },
+    {
+     "i": 3,
+     "word": "not",
+     "lemma": "not",
+     "pos": "PART",
+     "tag": "RB",
+     "morph": "Polarity=Neg",
+     "head": 4,
+     "dep": "neg",
+     "ent": "O"
+    },
+    {
+     "i": 4,
+     "word": "sit",
+     "lemma": "sit",
+     "pos": "VERB",
+     "tag": "VB",
+     "morph": "VerbForm=Inf",
+     "head": 0,
+     "dep": "ROOT",
+     "ent": "O"
+    },
+    {
+     "i": 5,
+     "word": "in",
+     "lemma": "in",
+     "pos": "ADP",
+     "tag": "IN",
+     "morph": "",
+     "head": 4,
+     "dep": "prep",
+     "ent": "O"
+    },
+    {
+     "i": 6,
+     "word": "the",
+     "lemma": "the",
+     "pos": "DET",
+     "tag": "DT",
+     "morph": "Definite=Def|PronType=Art",
+     "head": 8,
+     "dep": "det",
+     "ent": "O"
+    },
+    {
+     "i": 7,
+     "word": "first",
+     "lemma": "first",
+     "pos": "ADJ",
+     "tag": "JJ",
+     "morph": "Degree=Pos",
+     "head": 8,
+     "dep": "amod",
+     "ent": "B-ORDINAL"
+    },
+    {
+     "i": 8,
+     "word": "chair",
+     "lemma": "chair",
+     "pos": "NOUN",
+     "tag": "NN",
+     "morph": "Number=Sing",
+     "head": 5,
+     "dep": "pobj",
+     "ent": "O"
+    },
+    {
+     "i": 9,
+     "word": ".",
+     "lemma": ".",
+     "pos": "PUNCT",
+     "tag": ".",
+     "morph": "PunctType=Peri",
+     "head": 4,
+     "dep": "punct",
+     "ent": "O"
+    }
+   ],
+   [
+    {
+     "i": 1,
+     "word": "Bob",
+     "lemma": "Bob",
+     "pos": "PROPN",
+     "tag": "NNP",
+     "morph": "Number=Sing",
+     "head": 4,
+     "dep": "nsubj",
+     "ent": "B-PERSON"
+    },
+    {
+     "i": 2,
+     "word": "does",
+     "lemma": "do",
+     "pos": "AUX",
+     "tag": "VBZ",
+     "morph": "Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin",
+     "head": 4,
+     "dep": "aux",
+     "ent": "O"
+    },
+    {
+     "i": 3,
+     "word": "not",
+     "lemma": "not",
+     "pos": "PART",
+     "tag": "RB",
+     "morph": "Polarity=Neg",
+     "head": 4,
+     "dep": "neg",
+     "ent": "O"
+    },
+    {
+     "i": 4,
+     "word": "sit",
+     "lemma": "sit",
+     "pos": "VERB",
+     "tag": "VB",
+     "morph": "VerbForm=Inf",
+     "head": 0,
+     "dep": "ROOT",
+     "ent": "O"
+    },
+    {
+     "i": 5,
+     "word": "in",
+     "lemma": "in",
+     "pos": "ADP",
+     "tag": "IN",
+     "morph": "",
+     "head": 4,
+     "dep": "prep",
+     "ent": "O"
+    },
+    {
+     "i": 6,
+     "word": "the",
+     "lemma": "the",
+     "pos": "DET",
+     "tag": "DT",
+     "morph": "Definite=Def|PronType=Art",
+     "head": 8,
+     "dep": "det",
+     "ent": "O"
+    },
+    {
+     "i": 7,
+     "word": "middle",
+     "lemma": "middle",
+     "pos": "ADJ",
+     "tag": "JJ",
+     "morph": "Degree=Pos",
+     "head": 8,
+     "dep": "amod",
+     "ent": "O"
+    },
+    {
+     "i": 8,
+     "word": "chair",
+     "lemma": "chair",
+     "pos": "NOUN",
+     "tag": "NN",
+     "morph": "Number=Sing",
+     "head": 5,
+     "dep": "pobj",
+     "ent": "O"
+    },
+    {
+     "i": 9,
+     "word": ".",
+     "lemma": ".",
+     "pos": "PUNCT",
+     "tag": ".",
+     "morph": "PunctType=Peri",
+     "head": 4,
+     "dep": "punct",
+     "ent": "O"
+    }
+   ],
+   [
+    {
+     "i": 1,
+     "word": "Who",
+     "lemma": "who",
+     "pos": "PRON",
+     "tag": "WP",
+     "morph": "",
+     "head": 2,
+     "dep": "nsubj",
+     "ent": "O"
+    },
+    {
+     "i": 2,
+     "word": "sits",
+     "lemma": "sit",
+     "pos": "VERB",
+     "tag": "VBZ",
+     "morph": "Number=Sing|Person=3|Tense=Pres|VerbForm=Fin",
+     "head": 0,
+     "dep": "ROOT",
+     "ent": "O"
+    },
+    {
+     "i": 3,
+     "word": "in",
+     "lemma": "in",
+     "pos": "ADP",
+     "tag": "IN",
+     "morph": "",
+     "head": 2,
+     "dep": "prep",
+     "ent": "O"
+    },
+    {
+     "i": 4,
+     "word": "the",
+     "lemma": "the",
+     "pos": "DET",
+     "tag": "DT",
+     "morph": "Definite=Def|PronType=Art",
+     "head": 6,
+     "dep": "det",
+     "ent": "O"
+    },
+    {
+     "i": 5,
+     "word": "first",
+     "lemma": "first",
+     "pos": "ADJ",
+     "tag": "JJ",
+     "morph": "Degree=Pos",
+     "head": 6,
+     "dep": "amod",
+     "ent": "B-ORDINAL"
+    },
+    {
+     "i": 6,
+     "word": "chair",
+     "lemma": "chair",
+     "pos": "NOUN",
+     "tag": "NN",
+     "morph": "Number=Sing",
+     "head": 3,
+     "dep": "pobj",
+     "ent": "O"
+    },
+    {
+     "i": 7,
+     "word": "?",
+     "lemma": "?",
+     "pos": "PUNCT",
+     "tag": ".",
+     "morph": "PunctType=Peri",
+     "head": 2,
+     "dep": "punct",
+     "ent": "O"
+    }
+   ]
+  ]
  }
 }

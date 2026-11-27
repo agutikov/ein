@@ -44,7 +44,8 @@
 //! its fixpoint, as `ein show hyps` builds it; the writer of H the kernel
 //! reports, and root's own narration, each firing and each obligation owed,
 //! as values. What the contract's check reads a selection and a mechanism
-//! off.
+//! off. Beside it ([`derived()`]), the facts root's rules derived, read off
+//! the same narration: what the rules over a parse conclude.
 //!
 //! **And the kernel's trace of an answer** ([`explain()`]): a question
 //! asked as [`call`] asks it, its read-out written as `ein solve --trace`
@@ -53,7 +54,7 @@
 //! Nothing else in EinAf names an item of Ein's crates, and nothing here
 //! calls them but through [`call`], [`forms()`], [`shapes()`], [`parse()`],
 //! [`vocabulary()`], [`library()`], [`rule_docs()`], [`stdlib_digest()`],
-//! [`root()`] and [`explain()`].
+//! [`root()`], [`derived()`] and [`explain()`].
 
 mod feedback;
 mod forms;
@@ -68,7 +69,7 @@ pub use feedback::{
 };
 pub use forms::{Form, Forms, Library, Shape, Written, forms, shapes};
 pub use outcome::{Outcome, Reading};
-pub use root::{Fired, NARRATION_LIMIT, Root, root};
+pub use root::{Derived, Fired, NARRATION_LIMIT, Root, derived, root};
 pub use vocab::{Imported, RuleDoc, Vocabulary, library, rule_docs, vocabulary};
 
 use std::panic::{AssertUnwindSafe, catch_unwind};

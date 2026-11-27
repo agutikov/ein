@@ -1,0 +1,78 @@
+# S2.2f.2a's columns beside S2.2f.1's table (cells.tsv): the step-1 program the rules read off each parse, with no
+# model, judged on the same cells by the same rules of judgement (check/README.md § 2), read on the program and not on
+# the parse: a reading the parse holds and the rules do not carry is N; a parser's misreading the rules carry is W.
+# rules-amr: einaf/rules/amr.v1.ein over SPRING's graphs (the phase's default parser), its step-1 program as
+#     `einaf rules run einaf/tests/fixtures/analysis/<text>.json --parse spring` writes it.
+# rules-spacy: einaf/rules/spacy.v1.ein over spaCy's dependency parse (`--parse spacy`).
+# A verdict `W|R`: wrong as the class defines it, right on the reading alone (a number written as the word the
+#     sentence spells, which no rule may make a numeral of: it would have to name the word).
+# Judged 2026-11-27 by the stage's agent, after the programs were written; the cells are S2.2f.1's.
+id	rules-amr	rules-spacy	note
+a1	R	R	amr: (have-03_ARG0_ARG1 Bob (n z 5) apple). spacy: (have Bob (n z 5) apple).
+a2	R	R	amr: (instance Bob person), (instance apple apple). spacy: Bob PERSON, apple apple.
+a3	R	R	amr: (give-01_ARG0_ARG1_ARG2 he (n z 2) thing Alice). spacy: (give_to He (n z 2) Alice).
+a4	N	N	He carried as he/He: no sentence parse resolves it.
+a5	N	N	amr: the two a thing (kind thing). spacy: a bare 2, no kind.
+a6	R	R	amr: (have-03_ARG0_ARG1 Bob ?x3 apple), the statements' relation. spacy: (have Bob ?x3 apple), the statements' relation (the verb's lemma: has and have one key).
+m1	R	R	both (… Bob (n z 5) apple).
+m2	R	R	both Bob a person, apples.
+m3	R	R	both (… Alice (n (n z 1) 2) apple): the numeral the hand writes.
+m4	R	R	both Alice a person, apples.
+m5	W	R	amr: one unknown, who; SPRING's have-quant-91 carried as a statement, the difference not asked (as SPRING). spacy: (have_by ?x3 more_apple ?x3_2), two unknowns: who, and by how many.
+m6	N	N	no one the more is more than (as every parse).
+s1	R	R	amr: Ann, Bob, Cy person; chair, 1_chair, middle_chair chair. spacy: PERSON x3; chair, first_chair, middle_chair chair.
+s2	R	W|R	amr: (consist-of row (n z 3) chair). spacy: (sit_in_row_of Ann three chair): the number in its fact as the word three.
+s3	R	R	amr: the chairs by their places, 1_chair and middle_chair, the row of 3. spacy: first_chair, middle_chair; the row in the key (judged as the parsers').
+s4	W	R	amr: (sit-01_ARG2_next-to Bob): SPRING drops Ann, carried. spacy: (sit_next_to Ann Bob).
+s5	R	R	nothing but sentence 2's statement for sentence 2, in both.
+s6	R	R	amr: (not (sit-01_ARG1_ARG2 Cy 1_chair)). spacy: (not (sit_in Cy first_chair)).
+s7	R	R	amr: 1_chair (:ord :value 1). spacy: first_chair.
+s8	R	R	amr: (not (sit-01_ARG1_ARG2 Bob middle_chair)). spacy: (not (sit_in Bob middle_chair)).
+s9	R	R	both middle_chair.
+s10	R	R	amr: (sit-01_ARG1_ARG2 ?x5 1_chair), the denials' relation. spacy: (sit_in ?x5 first_chair), the denials' relation (do-support: sit, not sits, both the lemma).
+t1	R	R	both (… Bob (n z 5) apple).
+t2	R	R	both Bob a person, apples.
+t3	R	R	both the 2 in the giving, (n z 2).
+t4	N	N	He unresolved.
+t5	N	N	the two's kind unsaid.
+t6	R	R	amr: (have-03_ARG0_ARG1_mod_together they ?x3 apple). spacy: (have_together they ?x3 apple).
+t7	N	N	they unresolved.
+y1	R	R	amr: (have-degree-91_ARG1_ARG2_old_ARG3_more_ARG4 Ann Bob). spacy: (be_older_than Ann Bob).
+y2	R	R	both persons.
+y3	R	R	both (… Bob Cy).
+y4	R	R	both Cy a person.
+y5	R	R	amr: (have-degree-91_ARG1_ARG2_young_ARG3_most ?x3). spacy: (be_youngest ?x3).
+z1	R	W|R	amr: (quant (n z 5) house): five as a numeral, in its fact; one name house, not five things. spacy: (be five house): the word five.
+z2	R	R	both (instance house house).
+z3	R	R	amr: England_man a man; red-02_house a house, red its property. spacy: Englishman NORP; red_house a house.
+z4	R	N	amr: Spain_person a person; dog. spacy: Spaniard no kind (a PROPN with no entity type, as the parse).
+z5	R	R	amr: (drink-01_ARG1_location coffee green_house), coffee the ARG1. spacy: (be_drunk_in coffee green_house): the parser read drunk as an adjective; the rules carry the sentence's words in its voice, the hand's is-drunk-in.
+z6	R	R	both coffee coffee, green_house a house.
+z7	R	R	amr: Ukraine_person a person, tea. spacy: Ukrainian NORP, tea.
+z8	R	R	amr: (right-04_ARG1_ARG2_time_immediate green-03_house ivory_house). spacy: (be_immediately_to_right_of green_house ivory_house).
+z9	W	R	amr: green-03_house, SPRING's green-03 carried into the name (and parts it from sentence 4's green_house). spacy: green_house, ivory_house.
+z10	R	R	amr: old_gold, one name: the rules call a thing by its modifier and its concept, so SPRING's gold :mod old comes out one name (judged on the program; the parse is W). spacy: Old_Gold_smoker, one name.
+z11	W	R	amr: old_gold a person and a gold (SPRING's gold carried). spacy: Old_Gold_smoker a smoker and a PRODUCT; snail.
+z12	R	R	amr: (smoke-02_ARG1_location Kools yellow_house). spacy: (be_smoked_in kool yellow_house).
+z13	R	N	amr: Kools a product, yellow_house a house. spacy: (instance kool kool), the lemma as its own kind.
+z14	R	R	amr: (drink-01_ARG1_location milk middle_house). spacy: (be_drunk_in milk middle_house), as z5.
+z15	R	R	both middle_house.
+z16	R	R	both milk, middle_house a house.
+z17	R	R	amr: 1_house. spacy: first_house.
+z18	R	R	amr: Norway_person a person, 1_house a house. spacy: Norwegian NORP, first_house a house.
+z19	R	R	amr: the man called Chesterfields by his clause, the man with the fox called fox: two men. spacy: Chesterfields by the relative clause, man (with fox): two men.
+z20	R	R	amr: (live-01_ARG0_location Chesterfields house), (location_next-to house fox). spacy: (live_in Chesterfields house), (next_to house man), (with man fox).
+z21	W	R	amr: Chesterfields a man and a road (SPRING's road carried). spacy: Chesterfields a man and a PRODUCT; fox.
+z22	R	R	amr: (smoke-02_ARG1_location Kools house); the house where the horse is kept called horse. spacy: (be_smoked_in kool house); the house called horse by its relative clause.
+z23	R	R	amr: (location_next-to house horse). spacy: (next_to house horse).
+z24	R	R	both: the house where the horse is kept is the one next to the Kools house, called horse.
+z25	R	N	amr: Kools a product, horse a horse. spacy: kool kool (no kind), horse.
+z26	R	R	amr: Lucky_Strike, juice (orange a :source, not in the name; the hand's Juice). spacy: Lucky_Strike_smoker, orange_juice.
+z27	R	R	amr: Lucky_Strike a person and a product; juice. spacy: Lucky_Strike_smoker a smoker and a PRODUCT; orange_juice a juice.
+z28	W	W	amr: parliament (the legislature). spacy: Parliaments ORG.
+z29	R	R	amr: (live-01_ARG0_location_next-to Norway_person blue_house). spacy: (live_next_to Norwegian blue_house).
+z30	R	R	both blue_house a house.
+z31	R	R	amr: (drink-01_ARG0_ARG1 ?x16 water), sentence 5's relation. spacy: (drink ?x16 water), sentence 5's relation.
+z32	R	R	both water.
+z33	R	R	both ?x17, an unknown of its own.
+z34	R	R	both zebra.

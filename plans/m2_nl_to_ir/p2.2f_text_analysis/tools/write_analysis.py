@@ -14,7 +14,12 @@ entities (`spacy-en_core_web_trf/`: `<text>.tsv`, `<text>.ents.json` and `meta.j
   the model's hash, its decoding; **the aligner** whose markers the graphs carry and whether it is `learned` (IBM's
   parser aligns each node it makes) or `rule-based` (amrlib's RBW, on SPRING's and XFM's graphs); and a graph a
   sentence, its PENMAN as the run wrote it, the aligner's markers in it, and the tokens they index;
-- `entities`: spaCy's named entities a sentence, each its words and its label, with the tool.
+- `entities`: spaCy's named entities a sentence, each its words and its label, with the tool;
+- `dependencies` (S2.2f.2a): spaCy's whole dependency parse a sentence, each token its position from 1, its word,
+  its lemma, its coarse and fine tags, its morphological features, its head's position (0 for the root), its label
+  and its entity, read from the run `--dependencies` names (`spacy-en_core_web_trf/` with the fine tag, the tenth
+  column `run_spacy.py` writes since S2.2f.2a; this checkout's `check/runs/` by default), whose first nine columns
+  must be S2.2f.1's run's, byte for byte.
 
 It gathers and converts nothing: the two forms, as text and as Ein facts, are EinAf's (`einaf analysis`). Standard
 library only, so it runs under any Python 3.8 on, outside the environment. `--check` writes nothing and fails where
@@ -147,7 +152,44 @@ def entities_of(runs, name, sentences):
     return {"tool": tool, "sentences": per}
 
 
-def analysis_of(runs, t):
+def dependencies_of(runs, deps, name, sentences):
+    """spaCy's whole parse of the text, a sentence's tokens each, from the run with the fine tag (`deps`), held to
+    S2.2f.1's run (`runs`) on the nine columns that run wrote."""
+    older = os.path.join(runs, SPACY, f"{name}.tsv")
+    newer = os.path.join(deps, SPACY, f"{name}.tsv")
+    with open(older, encoding="utf-8") as f:
+        old = [line.rstrip("\n") for line in f]
+    with open(newer, encoding="utf-8") as f:
+        new = [line.rstrip("\n") for line in f]
+    if len(old) != len(new) or any(o.split("\t")[:9] != n.split("\t")[:9] for o, n in zip(old, new)):
+        raise SystemExit(f"spacy/{name}: the run with the fine tag is not S2.2f.1's run on its nine columns")
+    split, per = [], []
+    for line in new:
+        if line.startswith("# text = "):
+            split.append(line[len("# text = "):].strip())
+            per.append([])
+        elif line and not line.startswith("#"):
+            s, i, word, lemma, upos, morph, head, dep, ent, tag = line.split("\t")
+            per[int(s) - 1].append({
+                "i": int(i), "word": word, "lemma": lemma, "pos": upos, "tag": tag, "morph": morph,
+                "head": int(head), "dep": dep, "ent": ent,
+            })
+    if split != sentences:
+        raise SystemExit(f"spacy/{name}: its sentences are not the text's")
+    with open(os.path.join(deps, SPACY, "meta.json"), encoding="utf-8") as f:
+        meta = json.load(f)
+    tool = {
+        "name": "spacy",
+        "version": meta["versions"]["spacy"],
+        "model": meta["model"],
+        "pipeline": meta["pipeline"],
+        "device": meta["device"],
+        "versions": meta["versions"],
+    }
+    return {"tool": tool, "sentences": per}
+
+
+def analysis_of(runs, deps, t):
     name, sentences = t["name"], t["sentences"]
     return {
         "schema": SCHEMA,
@@ -156,6 +198,7 @@ def analysis_of(runs, t):
         "sentences": sentences,
         "amr": [amr_of(runs, p, name, sentences) for p in PARSERS],
         "entities": entities_of(runs, name, sentences),
+        "dependencies": dependencies_of(runs, deps, name, sentences),
     }
 
 
@@ -163,6 +206,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--runs", default=os.environ.get("NLP_RUNS") or RUNS)
     ap.add_argument("--out", default=os.path.join(texts.ROOT, "einaf", "tests", "fixtures", "analysis"))
+    ap.add_argument("--dependencies", default=RUNS)
     ap.add_argument("--check", action="store_true")
     a = ap.parse_args()
     runs = a.runs
@@ -171,7 +215,7 @@ def main():
     bad = 0
     os.makedirs(a.out, exist_ok=True)
     for t in texts.all_texts():
-        text = json.dumps(analysis_of(runs, t), indent=1, ensure_ascii=False) + "\n"
+        text = json.dumps(analysis_of(runs, a.dependencies, t), indent=1, ensure_ascii=False) + "\n"
         path = os.path.join(a.out, f"{t['name']}.json")
         if a.check:
             old = open(path, encoding="utf-8").read() if os.path.exists(path) else None

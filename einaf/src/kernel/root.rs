@@ -95,6 +95,53 @@ pub struct Fired {
 /// `bounds`: the clock from the moment of the call, and the cap on one
 /// saturation's firings. A refused program is its findings.
 pub fn root(source: Source<'_>, bounds: Bounds) -> Root {
+    built(source, bounds).0
+}
+
+/// **Root, and every fact a rule derived at root**: [`root()`], and the
+/// facts its narration's `fire` lines derive, each once, as its canonical
+/// s-expression, in the order the narration gives them. A redundant firing
+/// derives nothing new and is not read. What reads a fact a program's rules
+/// conclude at root's fixpoint reads it here.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Derived {
+    pub root: Root,
+    pub facts: Vec<String>,
+}
+
+/// **Build root of `source` and read off what its rules derived**, under
+/// `bounds`, as [`root()`] builds it.
+pub fn derived(source: Source<'_>, bounds: Bounds) -> Derived {
+    let (root, text) = built(source, bounds);
+    let mut facts = Vec::new();
+    let mut seen = std::collections::HashSet::new();
+    for line in text.lines() {
+        let Ok(v) = serde_json::from_str::<serde_json::Value>(line) else {
+            continue;
+        };
+        if v.get("e").and_then(|e| e.as_str()) != Some("fire")
+            || v.get("redundant").and_then(|r| r.as_bool()) == Some(true)
+        {
+            continue;
+        }
+        for d in v
+            .get("derived")
+            .and_then(|d| d.as_array())
+            .into_iter()
+            .flatten()
+        {
+            if let Some(s) = d.as_str()
+                && seen.insert(s.to_string())
+            {
+                facts.push(s.to_string());
+            }
+        }
+    }
+    Derived { root, facts }
+}
+
+/// Root of `source` and its narration, as text.
+fn built(source: Source<'_>, bounds: Bounds) -> (Root, String) {
     let t0 = Instant::now();
     let loaded: Loaded = match source {
         Source::File(path) => program::load_file(path, bounds, t0),
@@ -107,11 +154,12 @@ pub fn root(source: Source<'_>, bounds: Bounds) -> Root {
     let program = match loaded.program {
         Ok(p) => p,
         Err(refusal) => {
-            return Root {
+            let root = Root {
                 refused: refusal.findings.iter().map(finding).collect(),
                 stopped: refusal.findings.is_empty().then(|| refusal.message.clone()),
                 ..Root::default()
             };
+            return (root, String::new());
         }
     };
     let mut copy = program.clone();
@@ -130,7 +178,7 @@ pub fn root(source: Source<'_>, bounds: Bounds) -> Root {
         (String::from_utf8_lossy(&held.0).into_owned(), held.1)
     };
     let (fired, owed) = narration(&text);
-    match built {
+    let root = match built {
         Ok(h) => Root {
             writer: Some(h.rung.as_str().to_string()),
             candidates: h.candidates.len(),
@@ -158,7 +206,8 @@ pub fn root(source: Source<'_>, bounds: Bounds) -> Root {
                 ..Root::default()
             },
         },
-    }
+    };
+    (root, text)
 }
 
 /// The `fire` and `owe` lines of a narration, as values.

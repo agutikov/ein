@@ -1,0 +1,155 @@
+;; The reading of a parse as step 1 reads a text, written by rules over the
+;; parse's facts (einaf/rules/amr.v1.ein over AMR's, einaf/rules/spacy.v1.ein
+;; over spaCy's dependency parse): a statement of a sentence, its denial, a
+;; question; what a thing is called and what kind it is; and the requests by
+;; which a name made of a parse's words is EinAf's to spell. EinAf's, and no
+;; module of Ein's library. A key, a thing and a name hold the parse's own
+;; objects and data; a rule names none of the parse's words.
+
+;; ──── What a sentence says ───────────────────────────────────────
+
+(relation statement Sentence Key Thing
+  :why "a {?3} states that {?5} stands under the {?4}")
+(relation statement Sentence Key Thing Thing
+  :why "a {?3} states that {?5} and {?6} stand under the {?4}")
+(relation statement Sentence Key Thing Thing Thing
+  :why "a {?3} states that {?5}, {?6} and {?7} stand under the {?4}")
+(relation statement Sentence Key Thing Thing Thing Thing
+  :why "a {?3} states that {?5}, {?6}, {?7} and {?8} stand under the {?4}")
+(relation statement Sentence Key Thing Thing Thing Thing Thing
+  :why "a {?3} states that {?5}, {?6}, {?7}, {?8} and {?9} stand under the {?4}")
+(relation denial Sentence Key Thing
+  :why "a {?3} denies that {?5} stands under the {?4}")
+(relation denial Sentence Key Thing Thing
+  :why "a {?3} denies that {?5} and {?6} stand under the {?4}")
+(relation denial Sentence Key Thing Thing Thing
+  :why "a {?3} denies that {?5}, {?6} and {?7} stand under the {?4}")
+(relation denial Sentence Key Thing Thing Thing Thing
+  :why "a {?3} denies that {?5}, {?6}, {?7} and {?8} stand under the {?4}")
+(relation question Sentence Key Thing
+  :why "a {?3} asks of the {?4} with {?5}, where unknown is what is asked")
+(relation question Sentence Key Thing Thing
+  :why "a {?3} asks of the {?4} with {?5} and {?6}, where unknown is what is asked")
+(relation question Sentence Key Thing Thing Thing
+  :why "a {?3} asks of the {?4} with {?5}, {?6} and {?7}, where unknown is what is asked")
+(relation question Sentence Key Thing Thing Thing Thing
+  :why "a {?3} asks of the {?4} with {?5}, {?6}, {?7} and {?8}, where unknown is what is asked")
+(relation question Sentence Key Thing Thing Thing Thing Thing
+  :why "a {?3} asks of the {?4} with {?5}, {?6}, {?7}, {?8} and {?9}, where unknown is what is asked")
+
+;; ──── What a thing is ────────────────────────────────────────────
+
+(relation called Thing Name
+  :why "a {?3} is called by the {?4}")
+(relation kind Sentence Thing Kind
+  :why "in a {?3} a {?4} is of the {?5}")
+
+;; A key or a name made of several of the parse's words, concepts or roles,
+;; in order; a part of a key read through a node of its own, its role and its
+;; concept.
+(relation phrase Part
+  :why "the {?3}, as a phrase")
+(relation phrase Part Part
+  :why "the {?3} and the {?4}, as a phrase")
+(relation phrase Part Part Part
+  :why "the {?3}, the {?4} and the {?5}, as a phrase")
+(relation phrase Part Part Part Part
+  :why "the {?3}, the {?4}, the {?5} and the {?6}, as a phrase")
+(relation phrase Part Part Part Part Part
+  :why "the {?3}, the {?4}, the {?5}, the {?6} and the {?7}, as a phrase")
+(relation phrase Part Part Part Part Part Part
+  :why "the {?3}, the {?4}, the {?5}, the {?6}, the {?7} and the {?8}, as a phrase")
+(relation via Role Concept
+  :why "a {?3} reached through a node of the {?4}")
+
+;; ──── What EinAf is asked to spell ───────────────────────────────
+
+(relation defrel Key
+  :why "EinAf is asked to make a relation of the {?3}, its parts joined")
+(relation defname Phrase
+  :why "EinAf is asked to make a name of the {?3}, its parts joined")
+(relation defnum Value
+  :why "EinAf is asked to write the {?3} as a numeral, where it is one of digits")
+
+;; A statement's key, a denial's and a question's is a relation to make, and
+;; a phrase a thing is called by a name to make: the requests every parse's
+;; reading makes alike.
+(rule request-relation-1 ()
+  :match (or (statement ?s ?k ?a) (denial ?s ?k ?a) (question ?s ?k ?a))
+  :assert (defrel ?k)
+  :why "the {?k} of a sentence is a relation")
+(rule request-relation-2 ()
+  :match (or (statement ?s ?k ?a ?b) (denial ?s ?k ?a ?b) (question ?s ?k ?a ?b))
+  :assert (defrel ?k)
+  :why "the {?k} of a sentence is a relation")
+(rule request-relation-3 ()
+  :match (or (statement ?s ?k ?a ?b ?c) (denial ?s ?k ?a ?b ?c) (question ?s ?k ?a ?b ?c))
+  :assert (defrel ?k)
+  :why "the {?k} of a sentence is a relation")
+(rule request-relation-4 ()
+  :match (or (statement ?s ?k ?a ?b ?c ?d) (denial ?s ?k ?a ?b ?c ?d) (question ?s ?k ?a ?b ?c ?d))
+  :assert (defrel ?k)
+  :why "the {?k} of a sentence is a relation")
+(rule request-relation-5 ()
+  :match (or (statement ?s ?k ?a ?b ?c ?d ?e) (question ?s ?k ?a ?b ?c ?d ?e))
+  :assert (defrel ?k)
+  :why "the {?k} of a sentence is a relation")
+(rule request-name-2 ()
+  :match (called ?t (phrase ?a ?b))
+  :assert (defname (phrase ?a ?b))
+  :why "{?t} is called by a phrase, a name to make")
+(rule request-name-3 ()
+  :match (called ?t (phrase ?a ?b ?c))
+  :assert (defname (phrase ?a ?b ?c))
+  :why "{?t} is called by a phrase, a name to make")
+(rule request-name-4 ()
+  :match (called ?t (phrase ?a ?b ?c ?d))
+  :assert (defname (phrase ?a ?b ?c ?d))
+  :why "{?t} is called by a phrase, a name to make")
+
+;; ──── The program again: a relation EinAf made, under its name ───
+
+;; EinAf's pass writes, beside the declarations of the relations it makes, a
+;; `named` fact for each thing and number, its name, and an activator for
+;; each relation, `(make-statement-2 R K)`, R the relation it made of the key
+;; K: a rule writes a fact under the relation its activator binds, never one
+;; a :match binds.
+(relation named Thing Name
+  :why "a {?3} is written as the {?4}")
+(rule make-statement-1 (?r ?k)
+  :match (and (statement ?s ?k ?a) (named ?a ?x))
+  :assert (?r ?x)
+  :why "{?s} states {?x} under {?r}")
+(rule make-statement-2 (?r ?k)
+  :match (and (statement ?s ?k ?a ?b) (named ?a ?x) (named ?b ?y))
+  :assert (?r ?x ?y)
+  :why "{?s} states {?x} and {?y} under {?r}")
+(rule make-statement-3 (?r ?k)
+  :match (and (statement ?s ?k ?a ?b ?c) (named ?a ?x) (named ?b ?y) (named ?c ?z))
+  :assert (?r ?x ?y ?z)
+  :why "{?s} states {?x}, {?y} and {?z} under {?r}")
+(rule make-statement-4 (?r ?k)
+  :match (and (statement ?s ?k ?a ?b ?c ?d) (named ?a ?x) (named ?b ?y) (named ?c ?z) (named ?d ?w))
+  :assert (?r ?x ?y ?z ?w)
+  :why "{?s} states {?x}, {?y}, {?z} and {?w} under {?r}")
+(rule make-statement-5 (?r ?k)
+  :match (and (statement ?s ?k ?a ?b ?c ?d ?e) (named ?a ?x) (named ?b ?y) (named ?c ?z) (named ?d ?w)
+              (named ?e ?v))
+  :assert (?r ?x ?y ?z ?w ?v)
+  :why "{?s} states {?x}, {?y}, {?z}, {?w} and {?v} under {?r}")
+(rule make-denial-1 (?r ?k)
+  :match (and (denial ?s ?k ?a) (named ?a ?x))
+  :assert (not (?r ?x))
+  :why "{?s} denies {?x} under {?r}")
+(rule make-denial-2 (?r ?k)
+  :match (and (denial ?s ?k ?a ?b) (named ?a ?x) (named ?b ?y))
+  :assert (not (?r ?x ?y))
+  :why "{?s} denies {?x} and {?y} under {?r}")
+(rule make-denial-3 (?r ?k)
+  :match (and (denial ?s ?k ?a ?b ?c) (named ?a ?x) (named ?b ?y) (named ?c ?z))
+  :assert (not (?r ?x ?y ?z))
+  :why "{?s} denies {?x}, {?y} and {?z} under {?r}")
+(rule make-denial-4 (?r ?k)
+  :match (and (denial ?s ?k ?a ?b ?c ?d) (named ?a ?x) (named ?b ?y) (named ?c ?z) (named ?d ?w))
+  :assert (not (?r ?x ?y ?z ?w))
+  :why "{?s} denies {?x}, {?y}, {?z} and {?w} under {?r}")
