@@ -9,9 +9,11 @@ stop, the stop with a bound on comment lines, and the stop with DRY ahead of gre
 **S2.2c.2 done** 2026-11-27 ([its record](s2.2c.2_the_model_alone.md#record), [its report](alone/README.md)): the
 model alone on five texts, 35 runs; under its own chain it solves the Zebra text 5 of 5, naming it first, and the
 unseen puzzle 4 of 5, and fails the renamed puzzle and the two edits in every run.
-**S2.2c.3 started** 2026-11-27 ([the stage](s2.2c.3_the_tool_probed.md)): the function in EinAf (`d6212d6a`) and
-[the plan of episodes](s2.2c.3_the_tool_probed.md#the-plan), nine on the three texts the model fails alone on, committed
-before the first generation.
+**S2.2c.3 done** 2026-11-27 ([its record](s2.2c.3_the_tool_probed.md#record), [its report](tool/README.md)): the
+function `ein_solve` in EinAf (`d6212d6a`), its reply what `ein solve` prints, and nine episodes on the three texts the
+model fails alone on, a plan committed first (`1d44770f`); the model calls at once in every episode and stops
+reasoning, none of its 72 programs prints an answer, every episode ends at the guard of 8 calls with no answer (0 of
+9, alone 0 of 15 and an answer every run); the tool is not where P2.4 starts. The phase's report next.
 **Depends on:** [P2.2](../p2.2_formalizer/README.md), closed: the runtime `einaf::model`, its envelope and its
 replay ([S2.2.2](../p2.2_formalizer/s2.2.2_model_runtime.md), [05-model](../../../docs/einaf/05-model.md)); the
 recorded generations that ran to their budget (S2.2.2's probe, S2.2.4's steps, S2.2.5's one shot); the reading of
@@ -68,7 +70,7 @@ is built towards the goal than after.
 |---|---|---|
 | [S2.2c.1](s2.2c.1_a_generation_that_ends.md) | A generation that ends (**done**) | a detector in `einaf::model` that ends a generation whose tail repeats one cycle, a stop reason of its own, a field of a request so that every record replays; held with no model on every recorded generation (it fires on each recorded loop and on no generation that ended by itself; the forms kept are the forms the budget's cut keeps); a bound on comment lines and a repetition sampler built as options and measured on the calls that looped |
 | [S2.2c.2](s2.2c.2_the_model_alone.md) | The model alone, measured (**done**) | the model reasoning in text, thinking on, under its own sampler with several seeds and greedy with the stop, on the Zebra text, its two edits, the same puzzle with every noun renamed and the sentences reordered, and a puzzle of the same size it cannot have seen: which it solves, which it recalls, where it fails alone; Q-M2.39 and Q-M2.27 with their measurements, for the user |
-| [S2.2c.3](s2.2c.3_the_tool_probed.md) | The tool, probed | a few episodes with Ein offered as a function, on the texts S2.2c.2 found the model fails alone on: whether it calls, what it writes, whether the reply changes its answer; what that says of which arrangement leads P2.4. It has an item only where S2.2c.2 leaves it one |
+| [S2.2c.3](s2.2c.3_the_tool_probed.md) | The tool, probed (**done**) | a few episodes with Ein offered as a function, on the texts S2.2c.2 found the model fails alone on: whether it calls, what it writes, whether the reply changes its answer; what that says of which arrangement leads P2.4. It has an item only where S2.2c.2 leaves it one |
 
 ### Order
 

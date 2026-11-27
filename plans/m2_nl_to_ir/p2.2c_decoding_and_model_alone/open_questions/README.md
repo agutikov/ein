@@ -14,6 +14,7 @@ under the same topic; what is ruled stays in the phase's folder.
 | Q | title | decided |
 |---|---|---|
 | [Q-M2.60](model/Q-M2.60-does-every-run-of-einaf-ask-for-the-stop-on-a-loop.md) | Does every run of EinAf ask for the stop on a loop? | open; the default, off unless a run asks (S2.2c.1) |
+| [Q-M2.61](einaf/Q-M2.61-does-the-tool-s-argument-stay-free-of-a-grammar.md) | Does the tool's argument stay free of a grammar? | open; the default, free, as ruled (S2.2c.3) |
 
 The questions the phase measures and does not rule, the milestone's:
 [Q-M2.27](../../open_questions/model/Q-M2.27-do-the-phase-s-thinking-runs-stay-greedy-when-greedy-thinking-loops.md) and
@@ -23,4 +24,4 @@ S2.2c.1's measurement beside it;
 with S2.2c.2's (the texts the model fails alone on), and Q-M2.27 with S2.2c.2's too (the model's own chain looped in
 no run of 25). S2.2c.2 added its measurement beside Q-M2.60 and
 [Q-M2.40](../../open_questions/einaf/Q-M2.40-is-the-model-reasons-and-ein-checks-its-answer-an-arm.md), and raised no
-question.
+question; S2.2c.3 added its measurement beside Q-M2.40 and raised Q-M2.61.

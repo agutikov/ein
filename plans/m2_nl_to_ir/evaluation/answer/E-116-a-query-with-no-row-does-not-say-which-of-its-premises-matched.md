@@ -23,6 +23,8 @@ sentence.
 `ein solve einaf/contract/zebra/step2.ein --single` and its `--json-summary`'s `queries`; `einaf feedback
 einaf/contract/together/step3.ein --single`, whose `queries[0].classes[0].rows` is `[]`.
 
+Measured by S2.2c.3, 2026-11-27, with a model reading the reply: [E-152](../../p2.2c_decoding_and_model_alone/evaluation/answer/E-152-every-program-the-model-got-to-load-was-answered-one-with-no-row-and-nothing-said-why.md), all 14 of its programs that loaded answered with no row, read as *no solution found*.
+
 ## What it costs the application
 
 Between steps and in a repair, *your question's relation is never derived* is the first thing to say, and *this

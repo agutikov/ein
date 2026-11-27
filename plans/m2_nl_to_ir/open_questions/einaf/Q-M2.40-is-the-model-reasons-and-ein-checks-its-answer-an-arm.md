@@ -44,3 +44,14 @@ from the text and setting it aside as *an error*
 ([L-M2.57](../../p2.2c_decoding_and_model_alone/findings/model/L-M2.57-on-the-two-edits-the-model-alone-never-says-not-determined-or-contradictory.md)).
 A check of the answer would there ask the question the model answered for itself: *is it the only one*, *does it
 satisfy every clue*.
+
+**What [S2.2c.3](../../p2.2c_decoding_and_model_alone/s2.2c.3_the_tool_probed.md) adds** (2026-11-27; the default
+stands): offered Ein as a function, recommended and optional, on the same three texts, **the model did not reason and
+then check**: in 9 of 9 episodes it called in its first turn, after 465 to 1 913 tokens of thinking where alone it
+reasoned 8 238 to 22 529, handed Ein the whole puzzle, and gave no answer within eight calls
+([L-M2.86](../../p2.2c_decoding_and_model_alone/findings/model/L-M2.86-offered-ein-solve-the-model-calls-it-in-its-first-turn-and-stops-reasoning-the-puzzle-out.md),
+[L-M2.87](../../p2.2c_decoding_and_model_alone/findings/model/L-M2.87-with-nothing-holding-the-syntax-no-episode-s-eight-programs-reach-one-that-prints-an-answer.md)).
+So the arrangement the question names does not arise by itself from the tool: a model that reasons first and asks Ein
+to check would have to be asked to, which is alternative 2 or 3. And the guard's failure was seen: when its programs
+failed, the model wrote the answer it recalls as facts of its program
+([L-M2.89](../../p2.2c_decoding_and_model_alone/findings/model/L-M2.89-when-its-programs-failed-the-model-wrote-the-answer-it-recalls-as-facts-of-its-program.md)).
