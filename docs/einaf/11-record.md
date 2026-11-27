@@ -5,8 +5,8 @@ function of a record and names what it came from: the model by its file's digest
 commit and the library's manifest, the prompts by their digests, the machine, the instances with their texts and
 gold answers, every call of the model, every program, every question asked of the kernel with the feedback object
 that answered it, and every answer. A table is made from records and nothing else. The code is
-[`einaf::record`](../../einaf/src/record/mod.rs), the metrics [`einaf::metrics`](../../einaf/src/metrics.rs), the
-commands [`record_cmd.rs`](../../einaf/src/record_cmd.rs).
+[`einaf::record`](../../einaf/src/record/mod.rs), the metrics [`einaf::metrics`](../../einaf/src/metrics.rs) (their
+page is [the metrics](12-metrics.md)), the commands [`record_cmd.rs`](../../einaf/src/record_cmd.rs).
 
 | section | what |
 |---|---|
@@ -53,7 +53,7 @@ plan, with the model or from recorded calls, and `out/` is ignored by git. It is
 | `model` | `name`, for people, and `file_sha256` where the plan pins the file: a call that comes back from another file abandons the run |
 | `runtime` | `model`: the file given to `einaf run`; `replay`: each instance's `replay`, recorded calls, a request answered by the call of its digest; `replay-in-order`: the same calls in their order, whatever the requests are ([the model's runtime § 9](05-model.md#9-replay)), for calls recorded under prompts that have changed since: each generation as the model wrote it then, judged by today's kernel |
 | `benchmark` | `version`, `split`, and `opens_test`, the reason a run reads the split `test`, without which it does not |
-| `instances[]` | `id`, a folder's name; `text`, a file from the repository's root, and `text_sha256`, filled at registration; `answer_line`; `gold`, `answer` (the stand-in reader's gold short answer, [§ 2 of the one shot](08-from-text.md#2-the-answer)) and `class` (`one`, `ambiguous` or `unsatisfiable`); `family`; `replay` |
+| `instances[]` | `id`, a folder's name; `text`, a file from the repository's root, and `text_sha256`, filled at registration; `answer_line`; `gold`: `answer` (the stand-in reader's gold short answer, [§ 2 of the one shot](08-from-text.md#2-the-answer)), `class` (`one`, `ambiguous` or `unsatisfiable`), and where the instance has them `sentence`, `values` (each `{of, value}`), `domain` and `claim` ([the metrics § 3, § 4](12-metrics.md#3-the-answer-read-for-what-it-states)), left out where `null`; `family`; `replay` |
 
 **An arm's name is derived from its fields and checked** (`einaf::record::plan::arm_of`): B0 the model alone,
 thinking off, B1 thinking; B2 the filter, one shot; B3, B4 and B5 the filter repairing at F0, F2 and F8; B6 the tool. A
@@ -72,11 +72,14 @@ shot of [from a text to a short answer](08-from-text.md).
 | `kernel.jsonl` | every question asked of the kernel, a line each and once, `einaf-kernel-line/1`: `instance`, `seed`, `episode`, `step` (`1`, `2`, `2b`: a step's program at root; `complete`: the complete program, whose judgement is the last step's, one call; `answer`: a question the answer needed), `program`, its path in the record, and the feedback object ([the feedback object](03-feedback.md)), whose `kernel.commit` the record sets | taken |
 | `answers.jsonl` | an episode's answer, `einaf-answer-line/1`: its case, whose words, the text scored, the kernel's lines, the answer whole ([§ 2 of the one shot](08-from-text.md#2-the-answer)) | taken |
 | `episodes.jsonl` | each episode whole, `einaf-episode/1`: the one shot's run, `einaf-from-text/1` | taken |
+| `readings.jsonl` | an episode a line, `einaf-reading/1`: its final program's three readings of *certified*, the shape, the answer query's classes, the gold claim's verdict, and the objects of the questions asked for them ([the metrics § 4](12-metrics.md#4-the-readings-of-certified)) | derived, by `einaf readings`, which `einaf run` calls at its end |
+| `kernel_cost.jsonl` | a question a line, `einaf-kernel-cost/1`: each question replayed alone, its walls and its peak memory ([the metrics § 5](12-metrics.md#5-the-kernels-cost-by-replay)) | derived, by `einaf kernel-cost` |
 | `metrics.json` | `einaf-metrics/1` (§ 7) | derived, by `einaf evaluate` |
 
 **The taken files are written once.** `einaf run` writes `machine.json` and `instances.jsonl` first, each episode's
 lines as the episode ends, and `config.json` last, from the plan and from what the calls and the kernel said; then it
-evaluates the record. A **derived** file is a function of the taken ones, written only by the command that owns it,
+takes the readings and evaluates the record. A **derived** file is a function of the taken ones (and, for the
+readings and the replay, of the kernel at the commit that takes them), written only by the command that owns it,
 which names its own commit in it.
 
 ## 4. What was run
@@ -143,15 +146,16 @@ every evaluation lists every metric in that order: a count of nothing is `0`, an
 record is `n/a` with its reason (`na`), never `0`. A metric is `{name, layer, value, numerator, denominator, na,
 wall}`.
 
-| layer | metrics |
-|---|---|
-| `census` | `episodes`, `instances`; `calls`, `calls.failed`; `tokens.prompt`, `tokens.generated`, `tokens.thinking`; `stop.end-of-turn`, `stop.max-tokens`, `stop.context-full`, `stop.loop`; `wall.model` (`n/a` where the calls were replayed: their times are the recorded run's); `kernel.questions`, `kernel.faults`, `kernel.saturations`, `kernel.facts`; `programs.complete`; `outcome.*`, the complete program under `--single` over all of R, each of the seven and `no-program`; `answer.*`, each case of the answer and `answer.given`; `gold.answers`; `record.dirty`, `record.replayed`, `record.on-battery` |
-| `stand-in` | `stand-in.right`, `stand-in.wrong`, `stand-in.no-answer`: the stand-in reader's verdicts ([§ 2 of the one shot](08-from-text.md#2-the-answer)) against the plan's gold short answer, over the episodes that have one |
+**The layers, the answer read for what it states, the readings of *certified* and the kernel's cost by replay are
+[the metrics](12-metrics.md)**: `census`, `h1`, `h2`, `h4`, `certified` and `stand-in`; a share per family, its value
+the families' mean; each episode's scores beside the metrics (`episodes`). `wall.model` is `n/a` where the calls were
+replayed: their times are the recorded run's.
 
 ## 8. The table
 
 `einaf report RECORD…` ([`report.rs`](../../einaf/src/record/report.rs)) writes a markdown table, a row a metric and a
-column a record, from each record's `metrics.json` and `config.json` and nothing else: **there is no way to hand it a
+column a record (`--by`: a row for each family's share and each shape's; `--episodes`: after it, each record's
+episodes, a row each), from each record's `metrics.json` and `config.json` and nothing else: **there is no way to hand it a
 number**. A record with no `metrics.json`, or one evaluated from another `config.json`, is refused. **Its footer names
 each record**: the id, the digest of its `config.json`, its commit, its arm and its split with the split's digest.
 **A dirty record, or records of more than one commit, are refused** unless `--allow-mixed`, and then the caption says
@@ -163,8 +167,10 @@ give the same table, byte for byte.
 ```sh
 einaf register PLAN.json [--experiments DIR]          # the next id on stdout; the plan, the pre-registration, the index line
 einaf run ID [--experiments DIR] [RUNTIME] [--allow-dirty] [--calls whole|slim]   # the record under ID/out/; its path on stdout
+einaf readings RECORD...                              # readings.jsonl of each record: the readings of certified
+einaf kernel-cost RECORD...                           # kernel_cost.jsonl: each question replayed alone; refused on battery
 einaf evaluate RECORD...                              # metrics.json of each record; its path on stdout
-einaf report RECORD... [--title T] [--out FILE] [--allow-mixed]   # the table, on stdout or in FILE
+einaf report RECORD... [--title T] [--out FILE] [--allow-mixed] [--by] [--episodes]   # the table, on stdout or in FILE
 einaf identity                                        # what a record made now would name: the repository, the kernel, the machine, as JSON
 ```
 

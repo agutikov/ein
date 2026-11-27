@@ -1,0 +1,8 @@
+(import std.algebra :symbols (total-owed))
+(relation is-a T T :why "{?3} is a {?4}")
+(relation box-of Apple Box :why "{?3} is packed in {?4}")
+(is-a A1 Apple) (is-a A2 Apple)
+(is-a B1 Box)
+(total-owed box-of is-a)
+(solve :no-search)
+(query :goal (box-of ?a ?b) :goal-text "{?a} is packed in {?b}.")

@@ -1,7 +1,10 @@
 //! **A record, read back**: its configuration checked ([`super::config::check`]),
-//! and each taken file a metric reads, line by line. What `einaf evaluate`
-//! and `einaf report` read, and nothing else: no file outside the record,
-//! no call of the model or of the kernel.
+//! each taken file a metric reads, line by line, and the derived files a
+//! metric reads where they have been written (`readings.jsonl`,
+//! `kernel_cost.jsonl`): a metric over a derived file the record lacks is
+//! `n/a`, naming the command that writes it. What `einaf evaluate` and
+//! `einaf report` read, and nothing else: no file outside the record, no
+//! call of the model or of the kernel.
 
 use std::path::{Path, PathBuf};
 
@@ -9,12 +12,18 @@ use serde::Deserialize;
 use serde::de::DeserializeOwned;
 
 use crate::answer::Answer;
+use crate::formalize::RootSummary;
 use crate::kernel::Feedback;
+use crate::kernel_cost::CostLine;
 use crate::model::{Failure, Generation};
+use crate::readings::ReadingLine;
 
 use super::config::{self, Config, Instance};
 use super::machine::Machine;
-use super::{ANSWERS, CONFIG, GENERATIONS, INSTANCES, KERNEL, MACHINE, digest};
+use super::{
+    ANSWERS, CONFIG, EPISODES, GENERATIONS, INSTANCES, KERNEL, KERNEL_COST, MACHINE, READINGS,
+    digest,
+};
 
 /// **A record**, its taken files read.
 #[derive(Clone, Debug)]
@@ -28,6 +37,15 @@ pub struct Record {
     pub calls: Vec<Call>,
     pub kernel: Vec<KernelLine>,
     pub answers: Vec<AnswerLine>,
+    /// Each episode, as far as a metric reads it: root as the complete
+    /// program's judgement found it.
+    pub episodes: Vec<EpisodeOf>,
+    /// Derived: the readings of *certified*, where `einaf readings` wrote
+    /// them.
+    pub readings: Option<Vec<ReadingLine>>,
+    /// Derived: the kernel's cost by replay, where `einaf kernel-cost` wrote
+    /// it.
+    pub kernel_cost: Option<Vec<CostLine>>,
 }
 
 /// A call as `generations.jsonl` keeps it, whole or slim: what came back.
@@ -54,6 +72,40 @@ pub struct KernelLine {
     /// The program asked, by its path in the record.
     pub program: Option<String>,
     pub feedback: Feedback,
+}
+
+/// A line of `episodes.jsonl`, the parts a metric reads: the complete
+/// program's judgement at root.
+#[derive(Clone, Debug, Deserialize)]
+pub struct EpisodeOf {
+    pub episode: String,
+    pub run: EpisodeRun,
+}
+
+/// The one shot's run, `einaf-from-text/1`, as far as it is read.
+#[derive(Clone, Debug, Deserialize)]
+pub struct EpisodeRun {
+    pub run: EpisodeFormalization,
+}
+
+/// The formalization's run, as far as it is read.
+#[derive(Clone, Debug, Deserialize)]
+pub struct EpisodeFormalization {
+    #[serde(default)]
+    pub complete: Option<EpisodeJudged>,
+}
+
+/// The complete program's judgement, as far as it is read.
+#[derive(Clone, Debug, Deserialize)]
+pub struct EpisodeJudged {
+    pub root: RootSummary,
+}
+
+impl EpisodeOf {
+    /// Root as the complete program's judgement found it.
+    pub fn root(&self) -> Option<&RootSummary> {
+        self.run.run.complete.as_ref().map(|c| &c.root)
+    }
 }
 
 /// A line of `answers.jsonl`.
@@ -91,6 +143,9 @@ impl Record {
             calls: lines(&read(GENERATIONS)?, GENERATIONS)?,
             kernel: lines(&read(KERNEL)?, KERNEL)?,
             answers: lines(&read(ANSWERS)?, ANSWERS)?,
+            episodes: lines(&read(EPISODES)?, EPISODES)?,
+            readings: derived(&dir, READINGS)?,
+            kernel_cost: derived(&dir, KERNEL_COST)?,
             dir,
         })
     }
@@ -98,6 +153,14 @@ impl Record {
     /// The instance an episode is of.
     pub fn instance(&self, id: &str) -> Option<&Instance> {
         self.instances.iter().find(|i| i.id == id)
+    }
+}
+
+/// A derived file's lines, where it has been written.
+fn derived<T: DeserializeOwned>(dir: &Path, name: &str) -> Result<Option<Vec<T>>, String> {
+    match std::fs::read_to_string(dir.join(name)) {
+        Ok(text) => lines(&text, name).map(Some),
+        Err(_) => Ok(None),
     }
 }
 

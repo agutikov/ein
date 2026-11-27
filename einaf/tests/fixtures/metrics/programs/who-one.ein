@@ -1,0 +1,7 @@
+(relation person P :why "{?3} is a person")
+(relation sits P Chair :why "{?3} sits in {?4}")
+(person Ann) (person Bob) (person Cy)
+(sits Ann First :source "Ann sits in the first chair.")
+(sits Bob Second :source "Bob sits in the second chair.")
+(query :goal (sits ?who First) :goal-text "{?who} sits in the first chair.")
+(solve :no-search)

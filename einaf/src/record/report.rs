@@ -8,7 +8,8 @@
 //! one commit, are refused unless the caller allows it, and then the caption
 //! says so; **a record taken on battery has no wall clock in a table**: its
 //! cell is a dash, and the caption says why. The same records give the same
-//! table, byte for byte.
+//! table, byte for byte. A share that is a macro-average over families reads
+//! `n/d (macro x)`: `n/d` the record's counts, `x` the families' mean.
 
 use std::path::PathBuf;
 
@@ -24,6 +25,12 @@ pub struct ReportOptions {
     /// Put a dirty record, or records of more than one commit, in one table,
     /// the caption saying so.
     pub allow_mixed: bool,
+    /// A row for each part a metric is counted by: each family's share, and
+    /// a conditional probability's in each value of the shape.
+    pub by: bool,
+    /// After the table, each record's episodes, a row each: the answer, the
+    /// class the rule says, each verdict, the class each reading says.
+    pub episodes: bool,
 }
 
 /// **The table of `dirs`' records**, as markdown.
@@ -141,6 +148,29 @@ pub fn report(dirs: &[PathBuf], opts: &ReportOptions) -> Result<String, String> 
             s.push_str(&format!(" {cell} |"));
         }
         s.push('\n');
+        if opts.by {
+            let mut keys: Vec<&String> = columns
+                .iter()
+                .filter_map(|(_, m)| m.get(name))
+                .flat_map(|x| x.by.keys())
+                .collect();
+            keys.sort();
+            keys.dedup();
+            for k in keys {
+                s.push_str(&format!("| {name} [{k}] | {layer} |"));
+                for (_, m) in &columns {
+                    let c = m
+                        .get(name)
+                        .and_then(|x| x.by.get(k))
+                        .map_or("—".to_string(), |c| match &c.value {
+                            Some(v) => format!("{}/{} ({v})", c.numerator, c.denominator),
+                            None => format!("{}/{}", c.numerator, c.denominator),
+                        });
+                    s.push_str(&format!(" {c} |"));
+                }
+                s.push('\n');
+            }
+        }
     }
     s.push_str("\nRecords: ");
     let footer: Vec<String> = columns
@@ -164,6 +194,37 @@ pub fn report(dirs: &[PathBuf], opts: &ReportOptions) -> Result<String, String> 
         .collect();
     s.push_str(&footer.join("; "));
     s.push_str(". Written by `einaf report` from the records alone.\n");
+    if opts.episodes {
+        for (r, m) in &columns {
+            s.push_str(&format!(
+                "\n## {}: each episode\n\n| episode | family | class | --single | answer | the rule says | stated/1 | stand-in | single | maximal | described | certified | claim |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|\n",
+                r.config.id
+            ));
+            for e in &m.episodes {
+                let o = |x: &Option<String>| x.clone().unwrap_or_else(|| "—".to_string());
+                s.push_str(&format!(
+                    "| {} | {} | {} | {} | {} | {} | {} | {} | {} | {} | {} | {} | {} |\n",
+                    e.episode,
+                    e.family,
+                    o(&e.class),
+                    o(&e.outcome),
+                    e.answer.replace('\n', " / ").replace('|', "\\|"),
+                    o(&e.said),
+                    o(&e.verdict),
+                    o(&e.stand_in),
+                    o(&e.single),
+                    o(&e.maximal),
+                    o(&e.described),
+                    if e.certified.is_empty() {
+                        "none".to_string()
+                    } else {
+                        e.certified.join(", ")
+                    },
+                    o(&e.claim),
+                ));
+            }
+        }
+    }
     Ok(s)
 }
 
@@ -181,6 +242,7 @@ fn cell(m: &Metric) -> String {
         return "n/a".to_string();
     }
     match (&m.value, m.numerator, m.denominator) {
+        (Some(v), Some(n), Some(d)) if m.average.is_some() => format!("{n}/{d} (macro {v})"),
         (Some(v), Some(n), Some(d)) => format!("{n}/{d} ({v})"),
         (Some(v), _, _) if m.wall => format!("{v} s"),
         (Some(v), _, _) => v.to_string(),

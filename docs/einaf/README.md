@@ -36,7 +36,9 @@ which makes the relations and the names the rules ask for and writes the step-1 
 experiment record](11-record.md)): an experiment registered before it runs, its plan and its pre-registration
 committed; the record its run writes once and git ignores, naming the model by its file's digest, the kernel by the
 commit EinAf was built at and the library read against its manifest, and the machine; its metrics, a function of the
-record alone; and a table made from records and nothing else.
+record alone; and a table made from records and nothing else. And **the metrics** ([the metrics](12-metrics.md)): four
+layers defined once, a share per family and their mean; the answer read for what it states, by its values in their
+places, a program's off its rows; the readings of *certified*, each kept; and the kernel's own cost, by replay.
 
 | page | what |
 |---|---|
@@ -51,6 +53,7 @@ record alone; and a table made from records and nothing else.
 | [09-analysis.md](09-analysis.md) | the text's analysis: the recorded file, PENMAN read, the three forms and the spelling of AMR in Ein's names, step 1 given one, the record, the commands |
 | [10-rules.md](10-rules.md) | step 1 read off a parse by rules: the dependency parse as facts, the closed vocabularies and their check, the reading's vocabulary and the two rule sets, EinAf's pass and the program again, the commands |
 | [11-record.md](11-record.md) | the experiment record: an experiment registered, run, evaluated and tabled; the plan; the record file by file; what was run, key by key; the code, the library and the machine a record names; the metrics; the table; the commands |
+| [12-metrics.md](12-metrics.md) | the metrics: a metric and its families; the answer rule; the answer read for what it states, `stated/1`; the readings of certified; the kernel's cost by replay; the layers; the commands |
 
 ## What it depends on
 
