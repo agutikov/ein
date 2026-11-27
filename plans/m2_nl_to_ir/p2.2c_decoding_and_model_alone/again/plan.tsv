@@ -1,0 +1,53 @@
+# S2.2c.1's plan of the calls that looped, run again with the model, fixed before its first generation.
+# Every call is a request P2.2 recorded, asked again with its prompt, its grammar, its budget (12 288 generated tokens) and
+# its seed as recorded, by `einaf generate --under conditions/CONDITION.json`, one process a condition, the model
+# qwen3.5:4b (the GGUF whose SHA-256 is a9d0a3e1…ac50) on the GPU, thinking off, a context of 65 536 tokens, on AC power,
+# no other model on the card. The conditions, each with the stop on a loop (LoopStop::STAGE: 4 repeats, 64 tokens, a period
+# of 2 048 at most), so that a call that loops again costs its loop and not its budget:
+#   stop        the stop alone: the decoding as recorded, greedy; the call is the recorded one up to its stop
+#   stop-bound  the stop, and the step's grammar bounded to 3 comment lines in a row (no row where the call has no step grammar)
+#   stop-dry    the stop, and DRY ahead of greedy (multiplier 0.8, base 1.75, allowed length 2, the whole context, the
+#               breakers \n : " *), the binding's sampler against repetition
+# Each call's output is judged as its stage judged it, on today's code: its run's record answered in order up to the call,
+# the call's generation in place of the recorded one (`--replay-in-order`), `einaf steps run` (S2.2.4: --cut end) or
+# `einaf from-text` (S2.2.5: --cut keep-forms, --module-dir where its run had one); the run stops at the call's next. The
+# recorded generation, the budget's, is judged the same way beside them.
+#
+# call: the request, made once a condition. row: a judgement, the stage's run and the call's place in it. The fifteen rows
+# are the 7 calls of S2.2.4's steps under their grammars and the 8 of S2.2.5's one shot that ran to the budget; four of the
+# one shot's are S2.2.4's requests (the same digest), so 11 requests make the fifteen. x1 and x2 are S2.2.4's whole program
+# in one call on the Zebra puzzle, under the whole grammar's root and under none, run under stop and stop-dry alone.
+#
+# call	step	request digest	source (P2.2's record from plans/m2_nl_to_ir/p2.2_formalizer/, its line)	conditions
+call	a1	2	sha256:a73999af01995bfa9d3c427d6e5cc108f57463324981a6c56090e677cf49e38f	steps/runs/steps/youngest/calls.jsonl.gz:2	stop stop-bound stop-dry
+call	a2	2	sha256:aa0450f2a36ff4ec1da882202fa5206b013aceb50ca748d36e46aa107ebf2fac	steps/runs/steps/unused/calls.jsonl.gz:2	stop stop-bound stop-dry
+call	a3	3	sha256:2de7d9aff80a75c120112a854f98adb5571385bd9323a456fe2982b9e3845828	steps/runs/steps/unused/calls.jsonl.gz:3	stop stop-bound stop-dry
+call	a4	3	sha256:d91a440c679eb59900203a37eef73631fac0e073393e864d1236f5fa0dbde4d5	steps/runs/steps/boxes12/calls.jsonl.gz:3	stop stop-bound stop-dry
+call	a5	2b	sha256:6fdb893798b99e8b643d82e3033b35bf41e28ed060b6535e48513c208dce0081	steps/runs/steps/boxes13/calls.jsonl.gz:3	stop stop-bound stop-dry
+call	a6	3	sha256:75557a9c9a39dfb8f20f36c96512aedb89d72b258457a8451f4d23916fb53a9b	steps/runs/steps/boxes13/calls.jsonl.gz:4	stop stop-bound stop-dry
+call	a7	3	sha256:6c1b8baca5b43f14a5dd6eed6168f6059786ca00ab51692e473eebbf702e62ee	steps/runs/steps/pencils/calls.jsonl.gz:3	stop stop-bound stop-dry
+call	b1	3	sha256:9b6dfd943a805bfa8f033abbd55787d10453e973a9981d2d7bf4c4f030d3e94e	from_text/runs/library/boxes13/generations.jsonl:4	stop stop-bound stop-dry
+call	b2	2	sha256:eecaff4ca1a3f7a7012a9845062f43ef1d9dcdad0cb78747fc84ea44a972cd5b	from_text/runs/module-dir/boxes12/generations.jsonl:2	stop stop-bound stop-dry
+call	b3	3	sha256:08f3f949335873c89213943ceec51e955e204c221db6d6267b0db62b3a61e3d7	from_text/runs/module-dir/boxes13/generations.jsonl:3	stop stop-bound stop-dry
+call	b4	2	sha256:822943dbac0e8974d5ed2c682f1cdb5d01d2e67b5c11eedc944f9fa68beeecb4	from_text/runs/module-dir/bystander/generations.jsonl:2	stop stop-bound stop-dry
+call	x1	whole	sha256:568ce1a592387df6bb415f7f390035b6346f5f3da35b0c1528a505ca78af59b8	steps/runs/whole/zebra/calls.jsonl.gz:1	stop stop-dry
+call	x2	whole	sha256:c2fd87c52a86c69c11c56a999ec261328e98a2a66d7656cfa2c2057c1ffbc670	steps/runs/whole-free/zebra/calls.jsonl.gz:1	stop stop-dry
+#
+# row	call	stage	command	run's record (from p2.2_formalizer/)	text (steps/texts/)	answer line	gold	flags beside --id, --answer-line, --replay-in-order
+row	r01	a1	S2.2.4	steps	steps/runs/steps/youngest/calls.jsonl.gz	youngest	generic	-	
+row	r02	a2	S2.2.4	steps	steps/runs/steps/unused/calls.jsonl.gz	unused	word	-	
+row	r03	a3	S2.2.4	steps	steps/runs/steps/unused/calls.jsonl.gz	unused	word	-	
+row	r04	a4	S2.2.4	steps	steps/runs/steps/boxes12/calls.jsonl.gz	boxes12	word	-	
+row	r05	a5	S2.2.4	steps	steps/runs/steps/boxes13/calls.jsonl.gz	boxes13	word	-	
+row	r06	a6	S2.2.4	steps	steps/runs/steps/boxes13/calls.jsonl.gz	boxes13	word	-	
+row	r07	a7	S2.2.4	steps	steps/runs/steps/pencils/calls.jsonl.gz	pencils	word	-	
+row	r08	a2	S2.2.5	from-text	from_text/runs/library/unused/generations.jsonl	unused	word	3	
+row	r09	a4	S2.2.5	from-text	from_text/runs/library/boxes12/generations.jsonl	boxes12	word	4	
+row	r10	a5	S2.2.5	from-text	from_text/runs/library/boxes13/generations.jsonl	boxes13	word	@undetermined	
+row	r11	b1	S2.2.5	from-text	from_text/runs/library/boxes13/generations.jsonl	boxes13	word	@undetermined	
+row	r12	a7	S2.2.5	from-text	from_text/runs/library/pencils/generations.jsonl	pencils	word	47|21	
+row	r13	b2	S2.2.5	from-text	from_text/runs/module-dir/boxes12/generations.jsonl	boxes12	word	4	--module-dir examples/word_problems
+row	r14	b3	S2.2.5	from-text	from_text/runs/module-dir/boxes13/generations.jsonl	boxes13	word	@undetermined	--module-dir examples/word_problems
+row	r15	b4	S2.2.5	from-text	from_text/runs/module-dir/bystander/generations.jsonl	bystander	word	9	--module-dir examples/word_problems
+row	x1	x1	S2.2.4	steps	steps/runs/whole/zebra/calls.jsonl.gz	zebra	zebra	-	--mode whole
+row	x2	x2	S2.2.4	steps	steps/runs/whole-free/zebra/calls.jsonl.gz	zebra	zebra	-	--mode whole --no-grammar

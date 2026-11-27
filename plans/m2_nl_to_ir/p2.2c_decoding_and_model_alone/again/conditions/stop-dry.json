@@ -1,0 +1,1 @@
+{"loop_stop": {"repeats": 4, "min_tokens": 64, "max_period": 2048}, "sampler": [{"sampler": "dry", "multiplier": 0.8, "base": 1.75, "allowed_length": 2, "penalty_last_n": -1, "seq_breakers": ["\n", ":", "\"", "*"]}, {"sampler": "greedy"}]}
