@@ -102,9 +102,13 @@ and held to by the chain's choice first, or under no grammar (`--no-grammar`). H
 prompt and grammar is a **request mode**, `thinking-off` today, which a later stage extends. **What the step wrote**
 is its answer's first fenced block, or the whole answer where it wrote none, parsed alone through `einaf::kernel::parse`.
 
-**An output the budget cut** is read as it stands (`--cut end`, this command's reading): cut inside a form, it
-does not parse, and the step ends the run. The one shot reads it as the forms written before the cut
-([from a text to a short answer § 1](08-from-text.md#1-a-run)), `einaf::formalize::Cut::KeepForms`. **A request's
+**An output the budget cut** is read as it stands (`--cut end`, this command's reading by default): cut inside a
+form, it does not parse, and the step ends the run. The one shot reads it as the forms written before the cut
+([from a text to a short answer § 1](08-from-text.md#1-a-run)), `einaf::formalize::Cut::KeepForms` (`--cut
+keep-forms` here). **An output the stop on a loop ended** (`--loop-stop`, which every request then asks for;
+[the model's runtime § 3](05-model.md#the-stop-on-a-loop)) is read as a cut by the budget, under either reading; the
+step's `stop` says which of the two ended it. **The bound on comment lines** (`--comment-lines N`) bounds every step's
+grammar ([the grammars § 3](06-grammars.md#3-a-grammar-a-step)); none by default. **A request's
 seed** is the options' (`seed`, 1), recorded; greedy decoding draws nothing. **A catalogue may carry a directory of
 modules given beside the library** (`einaf::catalogue::Catalogue::with_modules`, `einaf::formalize::run_with`), which
 the one shot's `--module-dir` gives: shown to steps 2 and 3, offered to their grammars, and the directory every step's
@@ -164,7 +168,9 @@ one that names a misspelling.
 
 **A run replays**: `--replay DIR/calls.jsonl` answers each request from the record by its digest, needs no model,
 and gives the run it recorded; a template edited since is a request no record answers, and so is a library whose
-change moves the catalogue's text. A change to the library that leaves the text alone replays, the record of the
+change moves the catalogue's text. `--replay-in-order FILE` answers the run's requests with the record's calls in
+order, whatever the requests ([the model's runtime § 9](05-model.md#9-replay)): such a record is judged again on
+today's code. A change to the library that leaves the text alone replays, the record of the
 replay naming the library it was replayed against.
 
 ## 6. The commands
@@ -173,6 +179,7 @@ replay naming the library it was replayed against.
 einaf steps run TEXT --out DIR --model PATH [--id ID] [--answer-line zebra|word|generic]
      [--mode steps|whole] [--no-grammar] [--request-mode thinking-off]
      [--catalogue whole|minimal] [--max-tokens N] [-T SECONDS]   # with --replay FILE in place of --model
+     [--cut end|keep-forms] [--loop-stop] [--comment-lines N]
      [--analysis FILE [--analysis-parser P] [--analysis-form F] [--analysis-entities]]
 einaf steps check PROGRAM [--text TEXT] [--step 1|2|3] [--catalogue whole|minimal]
 einaf catalogue [--minimal] [--generated] [--grammar] [--tokens MODEL]

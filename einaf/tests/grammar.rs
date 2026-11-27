@@ -528,6 +528,7 @@ fn params(dir: &str, program_of: Option<usize>, catalogue: &Catalogue) -> Params
             kernel::vocabulary(&contract_file(dir, &format!("step{n}.ein")), dir)
                 .expect("a step's program parses")
         }),
+        comment_lines: None,
     }
 }
 
@@ -572,18 +573,24 @@ fn each_steps_grammar_accepts_the_steps_written_by_hand() {
             }
             n += 1;
             let g = rendered(dir, step, &catalogue);
-            let c = Compiled::parse(&g.text).expect("a step's grammar reads");
-            match c.accepts(&g.root, &text).expect("the acceptor runs") {
-                Verdict::Accepted => {}
-                Verdict::Refused { at, line, column } => refused.push(format!(
-                    "{dir}, step {}: refused at {line}:{column}, {:?}, in\n{text}",
-                    step.word(),
-                    &text[at..text.len().min(at + 30)]
-                )),
+            // And under the bound on comment lines, at three in a row.
+            let bounded = steps::bound_comment_lines(&g.text, 3).expect("a step's grammar");
+            for (bound, text_of) in [("", &g.text), (" bounded to 3 comment lines", &bounded)] {
+                let c = Compiled::parse(text_of).expect("a step's grammar reads");
+                match c.accepts(&g.root, &text).expect("the acceptor runs") {
+                    Verdict::Accepted => {}
+                    Verdict::Refused { at, line, column } => refused.push(format!(
+                        "{dir}, step {}{bound}: refused at {line}:{column}, {:?}, in\n{text}",
+                        step.word(),
+                        &text[at..text.len().min(at + 30)]
+                    )),
+                }
             }
         }
     }
-    println!("the steps by hand: {n} parts, each accepted by its step's grammar");
+    println!(
+        "the steps by hand: {n} parts, each accepted by its step's grammar, and bounded to 3 comment lines"
+    );
     assert!(refused.is_empty(), "{}", refused.join("\n\n"));
 }
 
@@ -1146,4 +1153,70 @@ fn the_root_accepts_the_contracts_programs_and_the_corpus_in_its_characters() {
         count(false, "emptied: ", "taken") > 750,
         "the corpus's forms are read"
     );
+}
+
+/// **The bound on comment lines is a parameter of every step's grammar**:
+/// rendered with it, a step's grammar is the grammar rendered without it,
+/// its root and the rule between two forms bounded
+/// ([`steps::bound_comment_lines`], what a recorded request is asked again
+/// under); so many comment lines in a row are taken, before the first form,
+/// between two and after the last, and one more is refused.
+#[test]
+fn the_bound_on_comment_lines_is_the_grammar_rendered_with_it() {
+    let catalogue = Catalogue::library();
+    for dir in TEXTS {
+        for step in Step::ALL {
+            let g = rendered(dir, step, &catalogue);
+            for n in [1, 3, 8] {
+                let program_of = match step {
+                    Step::One => None,
+                    Step::Two => Some(1),
+                    Step::TwoRules | Step::Three => Some(2),
+                };
+                let mut p = params(dir, program_of, &catalogue);
+                p.comment_lines = Some(n);
+                let bounded = steps::render(step, &p);
+                assert_eq!(
+                    steps::bound_comment_lines(&g.text, n).expect("a step's grammar"),
+                    bounded.text,
+                    "{dir}, step {}, {n}",
+                    step.word()
+                );
+                assert_ne!(bounded.text, g.text);
+            }
+        }
+    }
+    assert!(steps::bound_comment_lines("root ::= \"a\"\n", 3).is_err());
+    // Step 1's grammar of the youngest text, bounded to three, on its
+    // forms by hand with comment lines between them.
+    let forms = spans(&part("youngest", 1, false));
+    let mut p = params("youngest", None, &catalogue);
+    p.comment_lines = Some(3);
+    let g = steps::render(Step::One, &p);
+    let c = Compiled::parse(&g.text).expect("reads");
+    let ok = |t: &str| c.accepts(&g.root, t).unwrap().accepted();
+    let comments = |k: usize| {
+        (1..=k)
+            .map(|i| format!(";; note {i}\n"))
+            .collect::<String>()
+    };
+    let with = |before: usize, between: usize, after: usize| {
+        let mut t = comments(before);
+        t.push_str(&forms.join(&format!("\n{}", comments(between))));
+        t.push('\n');
+        t.push_str(&comments(after));
+        t.trim_end().to_string()
+    };
+    for k in 0..=3 {
+        assert!(ok(&with(k, k, k)), "{k} comment lines in a row");
+    }
+    assert!(!ok(&with(4, 0, 0)));
+    assert!(!ok(&with(0, 4, 0)));
+    assert!(!ok(&with(0, 0, 4)));
+    // A blank line between two comment lines leaves them in one row.
+    let mut blank = forms.join("\n");
+    blank = blank.replacen("\n", "\n;; a\n\n;; b\n;; c\n\n;; d\n", 1);
+    assert!(!ok(&blank));
+    let c = Compiled::parse(&rendered("youngest", Step::One, &catalogue).text).expect("reads");
+    assert!(c.accepts(&g.root, &with(40, 40, 40)).unwrap().accepted());
 }

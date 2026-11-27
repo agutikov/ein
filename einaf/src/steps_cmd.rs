@@ -10,7 +10,7 @@ use std::time::Duration;
 
 use einaf::catalogue::{self, Catalogue, Size};
 use einaf::check;
-use einaf::formalize::{self, Input, Mode, Options, RequestMode, Run};
+use einaf::formalize::{self, Cut, Input, Mode, Options, RequestMode, Run};
 use einaf::kernel::{self, Bounds, Source};
 use einaf::model::Recorded;
 use einaf::prompts;
@@ -75,6 +75,16 @@ fn steps_run(args: &[String]) -> ExitCode {
                 "-T" | "--max-time" => {
                     let v = value("-T")?;
                     options.clock_s = v.parse().map_err(|_| format!("-T {v}"))?;
+                }
+                "--loop-stop" => options.loop_stop = Some(einaf::model::LoopStop::STAGE),
+                "--comment-lines" => {
+                    let v = value("--comment-lines")?;
+                    options.comment_lines =
+                        Some(v.parse().map_err(|_| format!("--comment-lines {v}"))?);
+                }
+                "--cut" => {
+                    let v = value("--cut")?;
+                    options.cut = Cut::parse(&v).ok_or(format!("--cut {v}: end or keep-forms"))?;
                 }
                 s if s.starts_with('-') => return Err(format!("unknown option {s}")),
                 s => text = Some(s.into()),
@@ -198,6 +208,17 @@ pub fn summary(run: &Run) -> String {
             st.stop.as_deref().or(st.failure.as_deref()).unwrap_or("-"),
             parsed
         ));
+        if let Some(c) = &st.cut {
+            let by = if st.stop.as_deref() == Some("loop") {
+                "stopped on a loop"
+            } else {
+                "cut by the budget"
+            };
+            s.push_str(&format!(
+                "; {by}: {} forms kept, {} repeats dropped",
+                c.kept, c.repeats
+            ));
+        }
         if let Some(j) = &st.judged {
             let root = j
                 .feedback

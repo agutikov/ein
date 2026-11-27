@@ -364,6 +364,7 @@ fn chat(system: String, user: String, thinking: bool, max_tokens: u32) -> Reques
         max_tokens,
         logprobs: None,
         keep: None,
+        loop_stop: None,
     }
 }
 

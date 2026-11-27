@@ -20,6 +20,7 @@
 //! [The model's runtime](../../../docs/einaf/05-model.md) is this module's
 //! page.
 
+pub mod again;
 pub mod replay;
 pub mod template;
 
@@ -171,6 +172,21 @@ pub enum Sampler {
     },
     /// A draw from what is left, seeded by the request's seed.
     Dist,
+    /// **DRY**, *don't repeat yourself*: a token that would extend a
+    /// sequence the generation already wrote, longer than `allowed_length`,
+    /// is penalised by `multiplier · base^(length − allowed_length)`; a
+    /// sequence breaker ends the sequence matched. Over the last
+    /// `penalty_last_n` generated tokens (`-1`, the context). llama.cpp's
+    /// own sampler against repetition, which the binding exposes beside
+    /// [`Sampler::Penalties`]; it sees the generated tokens only, never the
+    /// prompt's.
+    Dry {
+        multiplier: f32,
+        base: f32,
+        allowed_length: i32,
+        penalty_last_n: i32,
+        seq_breakers: Vec<String>,
+    },
 }
 
 impl Sampler {
@@ -199,6 +215,155 @@ impl Sampler {
             Sampler::Dist,
         ]
     }
+
+    /// **DRY ahead of greedy decoding**, at the values llama.cpp's server
+    /// documents for it (its multiplier is 0 there, off): multiplier 0.8,
+    /// base 1.75, an allowed length of 2, the whole context, and the
+    /// server's sequence breakers, a line break, `:`, `"` and `*`. Still one
+    /// run a request: nothing is drawn.
+    pub fn dry_greedy() -> Vec<Sampler> {
+        vec![
+            Sampler::Dry {
+                multiplier: 0.8,
+                base: 1.75,
+                allowed_length: 2,
+                penalty_last_n: -1,
+                seq_breakers: ["\n", ":", "\"", "*"].map(String::from).to_vec(),
+            },
+            Sampler::Greedy,
+        ]
+    }
+}
+
+/// **The stop on a loop**: what a request asks of the tokens it generates,
+/// so that a generation whose tail repeats one cycle ends there, with the
+/// stop [`Stop::Loop`], instead of at its budget. A cycle is the same
+/// tokens, `period` of them, repeated: the tail of the generation is
+/// `period`-periodic over at least `repeats` periods and at least
+/// `min_tokens` tokens, for a period of at most `max_period`. The first
+/// period that holds, the shortest, is the one named.
+///
+/// It is over tokens and nothing else: a list of facts of one relation
+/// repeats a shape and not a cycle, and a block whose heading counts up is no
+/// cycle either. [`LoopStop::STAGE`] is the rule set on P2.2's recorded
+/// generations.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct LoopStop {
+    /// How many times the cycle stands in the tail, its first time included.
+    pub repeats: u32,
+    /// The fewest tokens the repeated tail spans.
+    pub min_tokens: u32,
+    /// The longest cycle looked for, in tokens.
+    pub max_period: u32,
+}
+
+impl LoopStop {
+    /// **The rule the records set**: a cycle four times over, over 64
+    /// tokens or more, of at most 2 048 tokens. On every recorded
+    /// generation of P2.2 it stops each one the budget cut in a loop, and
+    /// none that ended by itself, whose tails repeat at most 2.25 times over
+    /// 64 tokens or more.
+    pub const STAGE: LoopStop = LoopStop {
+        repeats: 4,
+        min_tokens: 64,
+        max_period: 2048,
+    };
+
+    /// Whether the rule can fire at all: two repeats or more, a period of
+    /// one token or more.
+    pub fn check(&self) -> Result<(), String> {
+        if self.repeats < 2 {
+            return Err(format!(
+                "a loop repeats twice or more, not {}",
+                self.repeats
+            ));
+        }
+        if self.max_period == 0 {
+            return Err("a cycle is one token or more".to_string());
+        }
+        Ok(())
+    }
+
+    /// The matches of the period `p` the tail must run to: a cycle
+    /// `repeats` times over and `min_tokens` tokens or more, its first
+    /// occurrence the `p` tokens the matches follow.
+    fn needed(&self, p: usize) -> usize {
+        let by_repeats = (self.repeats as usize).saturating_sub(1) * p;
+        let by_span = (self.min_tokens as usize).saturating_sub(p);
+        by_repeats.max(by_span).max(1)
+    }
+}
+
+/// **Where a loop was found**: the generated token at which the repeated
+/// tail begins, by its index, and the cycle's length in tokens.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Cycle {
+    pub began_at: usize,
+    pub period: usize,
+}
+
+/// **The detector of a loop**, fed the generated tokens one by one. For
+/// each period `p` up to the rule's longest it keeps how many tokens in a
+/// row, ending at the last, equal the token `p` before: a run of `r` such
+/// tokens is a tail of `r + p` tokens that repeats its first `p`. It reads
+/// each new token against `max_period` earlier ones, and nothing else.
+#[derive(Clone, Debug)]
+pub struct Detector {
+    rule: LoopStop,
+    tokens: Vec<i32>,
+    /// `run[p - 1]`: the matches at period `p` ending at the last token.
+    run: Vec<usize>,
+}
+
+impl Detector {
+    pub fn new(rule: LoopStop) -> Detector {
+        Detector {
+            rule,
+            tokens: Vec::new(),
+            run: vec![0; rule.max_period as usize],
+        }
+    }
+
+    /// **The next generated token**: the cycle the tail now repeats, as the
+    /// rule asks, its shortest period; `None` while it does not.
+    pub fn push(&mut self, token: i32) -> Option<Cycle> {
+        self.tokens.push(token);
+        let n = self.tokens.len();
+        let j = n - 1;
+        let mut found = None;
+        for p in 1..=self.run.len().min(j) {
+            let r = &mut self.run[p - 1];
+            *r = if self.tokens[j - p] == token {
+                *r + 1
+            } else {
+                0
+            };
+            if found.is_none() && *r >= self.rule.needed(p) {
+                found = Some(Cycle {
+                    began_at: n - (*r + p),
+                    period: p,
+                });
+            }
+        }
+        found
+    }
+
+    /// How many tokens it was fed.
+    pub fn len(&self) -> usize {
+        self.tokens.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.tokens.is_empty()
+    }
+}
+
+/// **Where the stop on a loop would end `tokens`**: the count of tokens
+/// generated when it fires (the token it fires at, by its index, plus one),
+/// and the cycle; `None` where it never does.
+pub fn find_loop(rule: LoopStop, tokens: &[i32]) -> Option<(usize, Cycle)> {
+    let mut d = Detector::new(rule);
+    tokens.iter().find_map(|&t| d.push(t).map(|c| (d.len(), c)))
 }
 
 /// **A request for one generation.**
@@ -220,6 +385,13 @@ pub struct Request {
     /// Continue the kept context of this name: the tokens it holds are not
     /// evaluated again where the prompt begins with them.
     pub keep: Option<u32>,
+    /// **The stop on a loop**, where the request asks for it: a generation
+    /// whose tail repeats one cycle as the rule says ends with
+    /// [`Stop::Loop`]. Absent, the generation runs to its end of turn or its
+    /// budget, and the request is as a request was before the field, its
+    /// digest the same.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub loop_stop: Option<LoopStop>,
 }
 
 impl Request {
@@ -237,6 +409,7 @@ impl Request {
             max_tokens,
             logprobs: None,
             keep: None,
+            loop_stop: None,
         }
     }
 
@@ -257,6 +430,10 @@ pub enum Stop {
     MaxTokens,
     /// The context was full.
     ContextFull,
+    /// **The tail repeated one cycle**, as the request's
+    /// [`Request::loop_stop`] asks: where the cycle began and its period are
+    /// the envelope's [`GenerationId::cycle`].
+    Loop,
 }
 
 /// A generated token's log-probability under the model, before the grammar
@@ -421,6 +598,10 @@ pub struct GenerationId {
     /// The answer's tokens.
     pub answer: usize,
     pub stop: Stop,
+    /// Under [`Stop::Loop`], **where the cycle began**, by the generated
+    /// token's index, **and its period**; absent under any other stop.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cycle: Option<Cycle>,
     /// The wall time of the prompt's evaluation, in milliseconds.
     pub prompt_ms: f64,
     /// The wall time of the generation, in milliseconds.
@@ -649,6 +830,64 @@ mod tests {
             split_thinking("(p a)", false),
             (String::new(), "(p a)".to_string())
         );
+    }
+
+    #[test]
+    fn a_tail_that_repeats_one_cycle_is_a_loop() {
+        let rule = LoopStop {
+            repeats: 3,
+            min_tokens: 8,
+            max_period: 16,
+        };
+        // Five tokens, then a cycle of three: three times over is nine
+        // tokens, over the eight the rule asks, so it fires at the
+        // fourteenth token, the cycle begun at the sixth.
+        let mut t = vec![9, 8, 7, 6, 5];
+        t.extend([1, 2, 3].repeat(5));
+        assert_eq!(
+            find_loop(rule, &t),
+            Some((
+                14,
+                Cycle {
+                    began_at: 5,
+                    period: 3
+                }
+            ))
+        );
+        // A run of one token: a period of one, eight tokens long.
+        let mut d = Detector::new(rule);
+        let fired: Vec<_> = (0..10).map(|_| d.push(4)).collect();
+        assert!(fired[..7].iter().all(Option::is_none));
+        assert_eq!(
+            fired[7],
+            Some(Cycle {
+                began_at: 0,
+                period: 1
+            })
+        );
+        // Twice over is not three times over, and a list of facts of one
+        // relation repeats a shape, not a cycle.
+        assert_eq!(find_loop(rule, &[1, 2, 3, 4, 1, 2, 3, 4, 5]), None);
+        let list: Vec<i32> = (0..40).flat_map(|i| [100, 101, 200 + i, 102]).collect();
+        assert_eq!(find_loop(rule, &list), None);
+        // A cycle longer than the rule looks for is none.
+        let long: Vec<i32> = (0..20).collect::<Vec<_>>().repeat(4);
+        assert_eq!(find_loop(rule, &long), None);
+        assert!(LoopStop::STAGE.check().is_ok());
+        assert!(LoopStop { repeats: 1, ..rule }.check().is_err());
+    }
+
+    #[test]
+    fn a_request_with_no_stop_on_a_loop_keeps_its_digest() {
+        let r = Request::chat(vec![Message::new("user", "hi")], false, 8);
+        let json = serde_json::to_string(&r).unwrap();
+        assert!(!json.contains("loop_stop"), "{json}");
+        let mut asked = r.clone();
+        asked.loop_stop = Some(LoopStop::STAGE);
+        assert_ne!(asked.digest(), r.digest());
+        let back: Request = serde_json::from_str(&serde_json::to_string(&asked).unwrap()).unwrap();
+        assert_eq!(back, asked);
+        assert_eq!(serde_json::to_string(&Stop::Loop).unwrap(), "\"loop\"");
     }
 
     #[test]

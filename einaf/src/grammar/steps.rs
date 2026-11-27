@@ -173,6 +173,12 @@ pub struct Params {
     /// Steps 2, 2b and 3: the program of the steps before (step 2's, step
     /// 1's), empty where none is given.
     pub program: Vocabulary,
+    /// **The bound on comment lines**: at most so many comment lines in a
+    /// row, between two forms, before the first or after the last, blank
+    /// lines among them; `None`, as many as the model writes. A marker of a
+    /// missing property step 2 writes between two forms is one of them; the
+    /// marker step 3 writes above a rule is the rule's.
+    pub comment_lines: Option<u32>,
 }
 
 /// **A rendered grammar**: its text, its root, and its text's digest, the
@@ -217,19 +223,8 @@ pub fn render(step: Step, p: &Params) -> Rendered {
         Step::TwoRules => step_rules(&mut g, p),
         Step::Three => step_three(&mut g, p),
     }
-    g.rules.insert(
-        0,
-        Rule::new(
-            ROOT,
-            seq(vec![
-                Expr::star(seq(vec![r("comment"), r("nl")])),
-                r(BODY),
-                Expr::star(seq(vec![r("nl"), r("comment")])),
-            ]),
-        )
-        .doc("the step's forms, comment lines before and after them"),
-    );
-    layout(&mut g);
+    g.rules.insert(0, root_rule(p.comment_lines));
+    layout(&mut g, p.comment_lines);
     let text = g.text();
     Rendered {
         step,
@@ -237,6 +232,100 @@ pub fn render(step: Step, p: &Params) -> Rendered {
         text,
         root: ROOT.to_string(),
     }
+}
+
+/// **The root of a step's grammar**: the step's forms, comment lines before
+/// and after them, each a line of its own; at most `bound` before the first
+/// and after the last where one is given.
+fn root_rule(bound: Option<u32>) -> Rule {
+    let doc = "the step's forms, comment lines before and after them";
+    match bound {
+        None => Rule::new(
+            ROOT,
+            seq(vec![
+                Expr::star(seq(vec![r("comment"), r("nl")])),
+                r(BODY),
+                Expr::star(seq(vec![r("nl"), r("comment")])),
+            ]),
+        )
+        .doc(doc),
+        Some(n) => Rule::new(
+            ROOT,
+            seq(vec![
+                Expr::times(
+                    seq(vec![r("comment"), lit("\n"), Expr::opt(lit("\n"))]),
+                    0,
+                    Some(n),
+                ),
+                r(BODY),
+                Expr::times(
+                    seq(vec![lit("\n"), Expr::opt(lit("\n")), r("comment")]),
+                    0,
+                    Some(n),
+                ),
+            ]),
+        )
+        .doc(doc)
+        .doc(&format!("at most {n} comment lines in a row")),
+    }
+}
+
+/// **What lies between two forms**: a line break or a blank line, and
+/// comment lines, each a line of its own; at most `bound` of them where one
+/// is given.
+fn nl_rule(bound: Option<u32>) -> Rule {
+    let comments = seq(vec![r("comment"), lit("\n"), Expr::opt(lit("\n"))]);
+    let doc = "between two forms: a line break or a blank line, and comment lines, each a line of its own";
+    match bound {
+        None => Rule::new(
+            "nl",
+            seq(vec![lit("\n"), Expr::opt(lit("\n")), Expr::star(comments)]),
+        )
+        .doc(doc),
+        Some(n) => Rule::new(
+            "nl",
+            seq(vec![
+                lit("\n"),
+                Expr::opt(lit("\n")),
+                Expr::times(comments, 0, Some(n)),
+            ]),
+        )
+        .doc(doc)
+        .doc(&format!("at most {n} comment lines in a row")),
+    }
+}
+
+/// **A step's grammar, rendered, bounded to `n` comment lines in a row**:
+/// its text with the root and the rule between two forms written as
+/// [`Params::comment_lines`] writes them, every other rule as it stands. It
+/// is what a request recorded with no bound is asked again under one; a
+/// grammar that has neither rule, or has them as no step writes them, is
+/// refused.
+pub fn bound_comment_lines(text: &str, n: u32) -> Result<String, String> {
+    let mut out = text.to_string();
+    for (unbounded, bounded) in [
+        (root_rule(None), root_rule(Some(n))),
+        (nl_rule(None), nl_rule(Some(n))),
+    ] {
+        let one = |r: &Rule| {
+            Grammar {
+                head: Vec::new(),
+                rules: vec![r.clone()],
+            }
+            .text()
+        };
+        let (from, to) = (one(&unbounded), one(&bounded));
+        match out.matches(from.as_str()).count() {
+            1 => out = out.replacen(from.as_str(), &to, 1),
+            k => {
+                return Err(format!(
+                    "the rule {} is written {k} times as a step writes it, not once",
+                    unbounded.name
+                ));
+            }
+        }
+    }
+    Ok(out)
 }
 
 /// **Render a step's grammar from texts**: the program of the steps before
@@ -336,7 +425,7 @@ fn escaped(s: &str) -> String {
 }
 
 /// The layout's and the lexical rules every step's grammar ends with.
-fn layout(g: &mut Grammar) {
+fn layout(g: &mut Grammar, comment_lines: Option<u32>) {
     let spaces = Expr::times(lit(" "), 1, Some(SPACES));
     g.push(
         Rule::new(
@@ -345,17 +434,7 @@ fn layout(g: &mut Grammar) {
         )
         .doc("between two tokens: a run of spaces, or a line break and an indentation"),
     );
-    g.push(
-        Rule::new(
-            "nl",
-            seq(vec![
-                lit("\n"),
-                Expr::opt(lit("\n")),
-                Expr::star(seq(vec![r("comment"), lit("\n"), Expr::opt(lit("\n"))])),
-            ]),
-        )
-        .doc("between two forms: a line break or a blank line, and comment lines, each a line of its own"),
-    );
+    g.push(nl_rule(comment_lines));
     g.push(Rule::new(
         "comment",
         seq(vec![lit(";"), Expr::star(comment_char())]),

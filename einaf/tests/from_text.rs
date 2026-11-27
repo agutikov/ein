@@ -800,6 +800,7 @@ fn a_directory_of_modules_is_shown_offered_to_the_grammars_and_loaded() {
             sentences: None,
             catalogue: c.grammar(),
             program: kernel::Vocabulary::default(),
+            comment_lines: None,
         },
     );
     let compiled = einaf::grammar::gbnf::Compiled::parse(&g.text).expect("reads");

@@ -10,7 +10,7 @@ no model. The code is [`einaf/src/model/`](../../einaf/src/model/mod.rs).
 |---|---|
 | [1. Building with the model](#1-building-with-the-model) | the feature, the toolchain, the llama.cpp the binding builds |
 | [2. Giving a run the model](#2-giving-a-run-the-model) | the file, by an option or a variable; the context |
-| [3. A request and a generation](#3-a-request-and-a-generation) | what a call takes and returns; the thinking apart from the answer |
+| [3. A request and a generation](#3-a-request-and-a-generation) | what a call takes and returns; the thinking apart from the answer; [the stop on a loop](#the-stop-on-a-loop) and a call made again |
 | [4. The envelope](#4-the-envelope) | what every call returns and every record keeps |
 | [5. The chat template](#5-the-chat-template) | rendered by EinAf, the thinking switch, a declared function |
 | [6. A grammar, and where it begins](#6-a-grammar-and-where-it-begins) | from the first token, or after a trigger |
@@ -63,20 +63,51 @@ A request (`einaf::model::Request`), as JSON:
 | `prompt` | `{"kind": "chat", "messages": [{role, content, reasoning_content?}…], "tools": […]}`, rendered through the model's own template; or `{"kind": "text", "text": …}`, tokenised as it stands |
 | `thinking` | whether the model thinks before it answers: the template opens the thinking block, or closes it empty |
 | `grammar` | `null`, or `{text, root, start, check}`: a GBNF grammar, its root, where it begins (§ 6), and how a token is held to it, `check` (absent, `every-token`) |
-| `sampler` | the chain, in order, each sampler with its parameters: `greedy`, `penalties`, `top-k`, `top-p`, `min-p`, `temp`, `dist` |
+| `sampler` | the chain, in order, each sampler with its parameters: `greedy`, `penalties`, `top-k`, `top-p`, `min-p`, `temp`, `dist`, `dry` |
 | `seed` | the seed of a `dist` sampler |
 | `max_tokens` | the budget of generated tokens, the thinking included |
 | `logprobs` | `null`, or how many alternatives each generated token's log-probability is returned with |
 | `keep` | `null`, or the name of a kept context the call continues (§ 7) |
+| `loop_stop` | absent, or `{repeats, min_tokens, max_period}`: **the stop on a loop** ([below](#the-stop-on-a-loop)); absent, the request is as one was before the field, its digest the same |
 
 `Sampler::greedy()` is greedy decoding; `Sampler::model_default()` is the model's card's chain: a presence penalty of
-1.5, top-k 20, top-p 0.95, temperature 1, then a draw.
+1.5, top-k 20, top-p 0.95, temperature 1, then a draw. **Against repetition** the binding exposes llama.cpp's
+`penalties` (a repeat, frequency and presence penalty over the last tokens) and `dry` (*don't repeat yourself*: a token
+that would extend a sequence already written, longer than `allowed_length`, loses `multiplier · base^(length −
+allowed_length)` of its logit, a sequence breaker ending the match); `Sampler::dry_greedy()` is DRY at the values
+llama.cpp's server documents for it (multiplier 0.8, base 1.75, allowed length 2, the whole context, the breakers
+`\n`, `:`, `"` and `*`) ahead of greedy decoding, still one run a request. The chain is fed the generated tokens
+alone, never the prompt's.
 
 **A generation keeps the thinking apart from the answer**: with thinking on, what the model wrote up to its first
 `</think>` is `thinking`, and what follows, white space at its start removed, is `answer`; a generation that never
 closes its thinking is all thinking. Each token's log-probability is the model's, from its logits before the
-grammar and the chain. **Reaching the budget is a stop, not a failure**: `end-of-turn`, `max-tokens` or
-`context-full`.
+grammar and the chain. **Reaching the budget is a stop, not a failure**: `end-of-turn`, `max-tokens`,
+`context-full`, or `loop` where the request asks for the stop on a loop ([below](#the-stop-on-a-loop)).
+
+### The stop on a loop
+
+**Greedy decoding that has entered a cycle stays in it**, and a grammar holds every token to a text that can still
+become a program without ending one, so such a call runs to its budget. **A request that names `loop_stop` is ended
+where the tail of its generation repeats one cycle**: the same `period` tokens, `period` at most `max_period`, the
+tail `period`-periodic over at least `repeats` periods and at least `min_tokens` tokens; the shortest period that
+holds is the one named. The stop is `loop`, and the envelope's `generation.cycle` says where the repeated tail
+`began_at` (a generated token's index) and its `period`. **What comes back is every token generated up to the stop**:
+the stop changes no token before it, and read as a cut by the budget is read, the output keeps the forms the
+budget's cut keeps ([the steps § 3](07-steps.md#3-a-run)). The rule is over tokens and nothing else: a list of facts
+of one relation repeats a shape and not a cycle, and a block whose heading counts up is no cycle either.
+
+**The detector** (`einaf::model::Detector`, `einaf::model::find_loop`) is fed each generated token once it is
+evaluated; for each period up to the longest it keeps how many tokens in a row, ending at the last, equal the token
+that period before, `max_period` comparisons a token. **`LoopStop::STAGE`**, four repeats over 64 tokens or more, of a
+cycle of 2 048 tokens at most, is the rule the records set: on every generation recorded with its ids it stops each
+one the budget cut in a cycle, and none that ended by itself, the closest of which repeats a stretch two times and a
+quarter; `einaf steps run --loop-stop` and `einaf from-text --loop-stop` ask every request for it.
+
+**A call made again** (`einaf::model::again::Condition`, `einaf generate --under CONDITION.json`): a recorded request
+with a condition's fields in place, `loop_stop`, `comment_lines` (its step grammar bounded,
+[the grammars § 3](06-grammars.md#3-a-grammar-a-step)) and `sampler`, its prompt as it was; so a call whose prompt a
+run can no longer render is asked again as it was asked.
 
 ## 4. The envelope
 
@@ -91,7 +122,7 @@ What every call returns, beside the generation, and every record keeps:
 | `prompt` | `text_sha256` of the rendered text, `tokens_sha256` of its token ids (one a line, in decimal), their count, and how many a kept context `reused` |
 | `sampler` | the `chain` in order, and the `seed` |
 | `grammar` | `sha256` of its text, its `root`, where it was asked to `start`, the generated token it `began_at`; `build_ms`, the wall time of its sampler's making; its `check`, and under `chosen-first` `chosen_again`, the tokens whose first choice it refused |
-| `generation` | the generated `tokens`, the thinking's included and the end of turn not; the counts of `thinking` and `answer` tokens; why it `stop`ped; the wall time of the prompt's evaluation and of the generation, in milliseconds |
+| `generation` | the generated `tokens`, the thinking's included and the end of turn not; the counts of `thinking` and `answer` tokens; why it `stop`ped, and under `loop` the `cycle`, `{began_at, period}`; the wall time of the prompt's evaluation and of the generation, in milliseconds |
 
 A record is JSON lines, a call a line, `einaf::model::Recorded`: the schema `einaf-generation/1`, the request's
 `digest` (SHA-256 of the request as JSON), the request, and the generation or the failure.
@@ -156,7 +187,12 @@ Each is a value, `einaf::model::Failure`, recorded as a call's result; there is 
 **A record answers a request**: `einaf::model::replay::Replay` reads JSON lines, each a recorded call at the top of
 the line or under its `recorded` key, and answers a request with the generation or the failure of the call whose
 digest is the request's, field for field. So a run replayed asks the model nothing, and a record is the input of a
-second run: `--replay FILE` in place of `--model PATH`, on every command that makes a call.
+second run: `--replay FILE` in place of `--model PATH`, on every command that makes a call. **In order**
+(`einaf::model::replay::InOrder`, `--replay-in-order FILE`), a record answers the first request with its first call,
+the second with its second, whatever the requests are, and a request past its last is `not-recorded`: a run whose
+prompts are no longer the ones its record was made with (a catalogue changed since) reads its generations as they
+were and judges each step's program as it judges any; with a call's generation put in its place and the record cut
+after it, the run judges what a call made again gives its step.
 
 **A call as a committed record keeps it is slim** (`einaf::model::Slim`, `einaf-call/1`, written by
 `Recorded::slim`): the request's digest and the generation or the failure, with **no request body**, and the
@@ -172,6 +208,10 @@ writes its calls slim ([from a text to a short answer § 4](08-from-text.md#4-th
 einaf render --template TEMPLATE REQUEST.json        # the prompt a request renders to, as text; no model
 einaf generate --model PATH REQUEST.json...          # a call a request, in order, in one process: a record line each
 einaf generate --replay RECORD.jsonl REQUEST.json    # the same, answered by a record
+einaf generate --model PATH --under CONDITION.json REQUEST.json...   # each request made again under a condition
+einaf loops scan [RULE] RECORD...                    # where the stop on a loop ends each recorded generation; no model
+einaf loops fixture --vocab PATH [RULE] RECORD...    # each loop the budget cut, its tokens to the stop and its cycle's pieces (`llama`)
+einaf loops bound --vocab PATH --comment-lines N RECORD...   # where a step's grammar bounded to N comment lines refuses each (`llama`)
 einaf grammar --json-schema SCHEMA.json              # the GBNF llama.cpp writes for a JSON schema (`llama`); the other `grammar` commands are [the grammars § 6](06-grammars.md#6-the-commands)'s
 einaf model --model PATH                             # the model's pin, the runtime and the context, as JSON (`llama`)
 einaf probe plan --out PLAN.jsonl                    # every run of the probe of Ein written with no grammar, its request whole
@@ -199,6 +239,12 @@ kernel, judged as it was. [`einaf/tests/prompts.rs`](../../einaf/tests/prompts.r
 loads, and every program the probe's plan quotes; and `einaf::kernel::parse` on a fenced answer, read whole two
 errors at the fence's lines, each with its place and its repair, and by its block a program that parses. The template's rendering of the thinking switch, of a system
 message beside a declared function and of a chat with no question, and the readings of an answer, are unit tests of
-[`template.rs`](../../einaf/src/model/template.rs) and [`mod.rs`](../../einaf/src/model/mod.rs). That the binding
+[`template.rs`](../../einaf/src/model/template.rs) and [`mod.rs`](../../einaf/src/model/mod.rs), with the detector's.
+[`einaf/tests/loops.rs`](../../einaf/tests/loops.rs), over the loops recorded with their ids under
+[`einaf/tests/fixtures/loops/`](../../einaf/tests/fixtures/loops/): the stop ends each at the token the fixture names;
+the generation the budget cut is its tokens to the stop and then the cycle again, held to the record's digest of its
+ids and of its text; the forms the one shot keeps of the output up to the stop are those it keeps of the budget's; it
+ends none of the generations that ended by themselves the gate holds; and a run asks every request for the stop and
+reads a stop on a loop as a cut by the budget. That the binding
 renders and tokenises a prompt as llama.cpp's server does, and generates the same tokens, is a measurement by hand,
 not a test: the gate has no model.

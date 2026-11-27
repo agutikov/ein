@@ -68,6 +68,11 @@ pub fn from_text(args: &[String]) -> ExitCode {
                     let v = value("-T")?;
                     o.clock_s = v.parse().map_err(|_| format!("-T {v}"))?;
                 }
+                "--loop-stop" => o.loop_stop = Some(einaf::model::LoopStop::STAGE),
+                "--comment-lines" => {
+                    let v = value("--comment-lines")?;
+                    o.comment_lines = Some(v.parse().map_err(|_| format!("--comment-lines {v}"))?);
+                }
                 "--seed" => {
                     let v = value("--seed")?;
                     o.seed = v.parse().map_err(|_| format!("--seed {v}"))?;
@@ -198,8 +203,13 @@ pub fn progress(ft: &FromText) -> String {
             parsed
         ));
         if let Some(c) = &st.cut {
+            let by = if st.stop.as_deref() == Some("loop") {
+                "stopped on a loop"
+            } else {
+                "cut by the budget"
+            };
             s.push_str(&format!(
-                "; cut by the budget: {} forms kept, {} repeats dropped",
+                "; {by}: {} forms kept, {} repeats dropped",
                 c.kept, c.repeats
             ));
         }

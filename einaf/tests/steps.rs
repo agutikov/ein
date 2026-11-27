@@ -107,6 +107,14 @@ fn the_examples_answer_as_their_texts_ask_under_their_steps_grammars() {
                 c.accepts(&g.root, body).unwrap().accepted(),
                 "{id}: step {k}'s output is refused by its grammar"
             );
+            // And by its grammar bounded to three comment lines in a row.
+            p.comment_lines = Some(3);
+            let g = gsteps::render(step, &p);
+            let c = Compiled::parse(&g.text).expect("a step's grammar reads");
+            assert!(
+                c.accepts(&g.root, body).unwrap().accepted(),
+                "{id}: step {k}'s output is refused by its grammar bounded to 3 comment lines"
+            );
         }
     }
 }

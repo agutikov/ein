@@ -102,7 +102,9 @@ impl RequestMode {
     }
 }
 
-/// **What a step's output the budget of generated tokens cut becomes.**
+/// **What a step's output the budget of generated tokens cut becomes**, and
+/// one the stop on a loop ended ([`model::Stop::Loop`]), which is read as a
+/// cut by the budget.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum Cut {
@@ -148,9 +150,20 @@ pub struct Options {
     /// The seed of every request, recorded; greedy decoding draws nothing.
     #[serde(default = "one")]
     pub seed: u32,
-    /// What an output the budget cut becomes.
+    /// What an output the budget cut becomes, or the stop on a loop ended.
     #[serde(default)]
     pub cut: Cut,
+    /// **The stop on a loop**, asked of every request
+    /// ([`model::Request::loop_stop`]); absent, none, and the requests are
+    /// as they were before it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub loop_stop: Option<model::LoopStop>,
+    /// **The bound on comment lines**: at most so many comment lines between
+    /// two forms, before the first and after the last, in every step's
+    /// grammar ([`gsteps::Params::comment_lines`]); absent, as many as the
+    /// model writes.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub comment_lines: Option<u32>,
 }
 
 impl Default for Options {
@@ -164,6 +177,8 @@ impl Default for Options {
             clock_s: 60,
             seed: 1,
             cut: Cut::End,
+            loop_stop: None,
+            comment_lines: None,
         }
     }
 }
@@ -262,7 +277,8 @@ pub struct StepRun {
     pub output: Option<String>,
     /// Whether the output was read from a fenced block.
     pub fenced: bool,
-    /// Where the budget cut the output and [`Cut::KeepForms`] took the forms
+    /// Where the budget, or the stop on a loop (`stop` says which), cut the
+    /// output and [`Cut::KeepForms`] took the forms
     /// written before the cut: what was dropped. `output` is what was kept.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cut: Option<CutOff>,
@@ -542,6 +558,7 @@ impl Shared<'_> {
             max_tokens: self.options.max_tokens,
             logprobs: None,
             keep: None,
+            loop_stop: self.options.loop_stop,
         }
     }
 
@@ -774,8 +791,12 @@ fn call(
                 None => (g.answer.clone(), false),
             };
             out.fenced = fenced;
-            if g.envelope.generation.stop == model::Stop::MaxTokens
-                && shared.options.cut == Cut::KeepForms
+            // A stop on a loop is read as a cut by the budget: the forms
+            // written before it, under `keep-forms`; `stop` says which.
+            if matches!(
+                g.envelope.generation.stop,
+                model::Stop::MaxTokens | model::Stop::Loop
+            ) && shared.options.cut == Cut::KeepForms
             {
                 let (kept, off) = keep_forms(&text);
                 text = kept;
@@ -812,6 +833,7 @@ fn run_steps(
         }
         let mut p = Params {
             sentences: Some(sentences.clone()),
+            comment_lines: opts.comment_lines,
             ..Params::default()
         };
         if step != Step::One {

@@ -51,7 +51,10 @@ with its local imports found from the directory.
 the cut, every top-level form the output completed, less the one the cut stopped in and every form that repeats one
 written before it, which is the loop greedy decoding runs into under a grammar; a step whose output keeps no form
 ends the run, as one that does not parse does. `--cut end` reads the output as it stands, `einaf steps run`'s
-reading. The step's record says what was kept and dropped.
+reading. The step's record says what was kept and dropped. **The stop on a loop** (`--loop-stop`,
+[the model's runtime § 3](05-model.md#the-stop-on-a-loop)) ends a call whose tail repeats one cycle, and its output
+is read as a cut by the budget: up to the stop, the forms it keeps are the forms the budget's cut keeps. `--comment-lines
+N` bounds every step's grammar to `N` comment lines in a row.
 
 ## 2. The answer
 
@@ -145,7 +148,8 @@ record of the replay names that library.
 ```sh
 einaf from-text TEXT (--model PATH | --replay FILE) [--id ID] [--answer-line zebra|word|generic]
      [--mode steps|whole] [--no-grammar] [--request-mode thinking-off] [--catalogue whole|minimal]
-     [--module-dir DIR] [--max-tokens N] [-T SECONDS] [--seed N] [--cut keep-forms|end] [--no-format]
+     [--module-dir DIR] [--max-tokens N] [-T SECONDS] [--seed N] [--cut keep-forms|end] [--loop-stop]
+     [--comment-lines N] [--no-format]
      [--out FILE] [--explain FILE.md] [--record DIR] [--gold-answer GOLD]
      [--analysis FILE [--analysis-parser P] [--analysis-form F] [--analysis-entities]]
 ```

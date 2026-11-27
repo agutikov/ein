@@ -7,7 +7,8 @@ use std::io::Write;
 use std::path::PathBuf;
 use std::process::ExitCode;
 
-use einaf::model::replay::Replay;
+use einaf::model::again::Condition;
+use einaf::model::replay::{InOrder, Replay};
 use einaf::model::{Prompt, Recorded, Request, Runtime, template};
 use einaf::probe::{self, Line, Planned};
 
@@ -19,6 +20,8 @@ pub(crate) struct RuntimeArgs {
     ctx: u32,
     verbose: bool,
     replay: Option<PathBuf>,
+    /// A record answered in order ([`InOrder`]), whatever the requests.
+    in_order: Option<PathBuf>,
 }
 
 impl RuntimeArgs {
@@ -28,6 +31,7 @@ impl RuntimeArgs {
             ctx: 65_536,
             verbose: false,
             replay: None,
+            in_order: None,
         }
     }
 
@@ -40,6 +44,9 @@ impl RuntimeArgs {
         match a {
             "--model" => self.model = Some(it.next().ok_or("--model takes a path")?.into()),
             "--replay" => self.replay = Some(it.next().ok_or("--replay takes a path")?.into()),
+            "--replay-in-order" => {
+                self.in_order = Some(it.next().ok_or("--replay-in-order takes a path")?.into())
+            }
             "--ctx" => {
                 let v = it.next().ok_or("--ctx takes a number")?;
                 self.ctx = v
@@ -53,6 +60,14 @@ impl RuntimeArgs {
     }
 
     pub(crate) fn open(&self) -> Result<Box<dyn Runtime>, Opened> {
+        if let Some(path) = &self.in_order {
+            let calls = InOrder::from_file(path).map_err(Opened::Usage)?;
+            eprintln!(
+                "einaf: answering in order from {} recorded calls",
+                calls.len()
+            );
+            return Ok(Box::new(calls));
+        }
         if let Some(path) = &self.replay {
             let replay = Replay::from_file(path).map_err(Opened::Usage)?;
             eprintln!("einaf: replaying {} recorded calls", replay.len());
@@ -164,6 +179,7 @@ pub fn render(args: &[String]) -> ExitCode {
 pub fn generate(args: &[String]) -> ExitCode {
     let mut rt = RuntimeArgs::new();
     let mut requests = Vec::new();
+    let mut under = None::<String>;
     let mut it = args.iter();
     while let Some(a) = it.next() {
         match rt.take(a, &mut it) {
@@ -172,6 +188,10 @@ pub fn generate(args: &[String]) -> ExitCode {
             Err(e) => return usage_error(&e),
         }
         match a.as_str() {
+            "--under" => match it.next() {
+                Some(p) => under = Some(p.clone()),
+                None => return usage_error("--under takes a CONDITION.json"),
+            },
             s if s.starts_with('-') => return usage_error(&format!("unknown option {s}")),
             s => requests.push(s.to_string()),
         }
@@ -179,11 +199,28 @@ pub fn generate(args: &[String]) -> ExitCode {
     if requests.is_empty() {
         return usage_error("generate takes a REQUEST.json");
     }
+    // **A call made again** (`--under`): each request with the condition's
+    // fields in place, its prompt as it stands.
+    let condition: Option<Condition> = match &under {
+        None => None,
+        Some(p) => match std::fs::read_to_string(p)
+            .map_err(|e| format!("{p}: {e}"))
+            .and_then(|t| serde_json::from_str(&t).map_err(|e| format!("{p}: {e}")))
+        {
+            Ok(c) => Some(c),
+            Err(e) => return usage_error(&e),
+        },
+    };
     let mut reqs = Vec::new();
     for r in &requests {
-        match read_request(r) {
-            Ok(req) => reqs.push(req),
+        let req = match read_request(r) {
+            Ok(req) => req,
             Err(e) => return usage_error(&e),
+        };
+        match condition.as_ref().map(|c| c.apply(&req)) {
+            None => reqs.push(req),
+            Some(Ok(again)) => reqs.push(again),
+            Some(Err(f)) => return usage_error(&format!("{r}: {f}")),
         }
     }
     let mut runtime = match rt.open() {
@@ -212,8 +249,24 @@ pub fn generate(args: &[String]) -> ExitCode {
             "{}",
             serde_json::to_string(&recorded).expect("a record is JSON")
         );
-        if let Err(f) = &result {
-            eprintln!("einaf: {path}: the call failed: {f}");
+        match &result {
+            Err(f) => eprintln!("einaf: {path}: the call failed: {f}"),
+            Ok(g) => {
+                let made = &g.envelope.generation;
+                let cycle = made
+                    .cycle
+                    .map(|c| format!(", a cycle of {} begun at {}", c.period, c.began_at))
+                    .unwrap_or_default();
+                eprintln!(
+                    "einaf: {path}: {} tokens, {}{cycle}, {:.1} s",
+                    made.count(),
+                    serde_json::to_value(made.stop)
+                        .ok()
+                        .and_then(|v| v.as_str().map(str::to_string))
+                        .unwrap_or_default(),
+                    made.generation_ms / 1e3
+                );
+            }
         }
     }
     ExitCode::SUCCESS

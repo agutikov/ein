@@ -32,8 +32,8 @@ use llama_cpp_2::token::data::LlamaTokenData;
 use llama_cpp_2::token::data_array::LlamaTokenDataArray;
 
 use super::{
-    ContextId, Failure, Generation, GenerationId, GrammarCheck, GrammarId, GrammarStart, ModelPin,
-    Prompt, PromptId, Request, Runtime, RuntimeId, Sampler, SamplerId, Stop, TemplateId,
+    ContextId, Detector, Failure, Generation, GenerationId, GrammarCheck, GrammarId, GrammarStart,
+    ModelPin, Prompt, PromptId, Request, Runtime, RuntimeId, Sampler, SamplerId, Stop, TemplateId,
     TokenLogprob, template,
 };
 use super::{Envelope, SCHEMA, sha256_hex, split_thinking, tokens_digest};
@@ -292,6 +292,20 @@ impl Llama {
             Sampler::MinP { p, min_keep } => LlamaSampler::min_p(p, min_keep),
             Sampler::Temp { t } => LlamaSampler::temp(t),
             Sampler::Dist => LlamaSampler::dist(seed),
+            Sampler::Dry {
+                multiplier,
+                base,
+                allowed_length,
+                penalty_last_n,
+                ref seq_breakers,
+            } => LlamaSampler::dry(
+                self.model,
+                multiplier,
+                base,
+                allowed_length,
+                penalty_last_n,
+                seq_breakers.iter().map(|s| s.as_bytes()),
+            ),
         }
     }
 
@@ -441,6 +455,14 @@ impl Runtime for Llama {
         let mut pos = tokens.len();
         let mut logits_at: i32 =
             ((tokens.len() - reused - 1) % self.context.n_batch as usize) as i32;
+        // **The stop on a loop**, where the request asks for it: each token
+        // generated, evaluated, then read against the ones before it.
+        if let Some(rule) = &req.loop_stop {
+            rule.check()
+                .map_err(|message| Failure::Engine { message })?;
+        }
+        let mut detector = req.loop_stop.map(Detector::new);
+        let mut cycle = None;
         let stop = loop {
             if out.len() >= req.max_tokens as usize {
                 break Stop::MaxTokens;
@@ -515,6 +537,10 @@ impl Runtime for Llama {
             self.decode_one(token.0, pos)?;
             pos += 1;
             logits_at = 0;
+            if let Some(c) = detector.as_mut().and_then(|d| d.push(token.0)) {
+                cycle = Some(c);
+                break Stop::Loop;
+            }
         };
         let generation_ms = t1.elapsed().as_secs_f64() * 1e3;
         if let Some(k) = req.keep {
@@ -583,6 +609,7 @@ impl Runtime for Llama {
                 tokens: out,
                 tokens_sha256: None,
                 stop,
+                cycle,
                 prompt_ms,
                 generation_ms,
             },
@@ -664,6 +691,16 @@ impl Vocab {
             .into_iter()
             .map(|t| t.0)
             .collect()
+    }
+
+    /// A token's piece, its bytes, as a generation's text is made of them
+    /// (a special token's text written out): a piece may hold part of a
+    /// character.
+    pub fn piece_bytes(&self, id: i32) -> Vec<u8> {
+        self.model
+            .vocab()
+            .token_to_piece(LlamaToken(id), true, None)
+            .to_vec()
     }
 
     /// A token's piece as llama.cpp's grammar sampler reads it, a special

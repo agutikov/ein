@@ -16,7 +16,8 @@
 //! `einaf from-text` runs the one shot ([`einaf::from_text`]), a text to a
 //! program and the short answer it prints; `einaf analysis` writes a
 //! text's recorded analysis by trained parsers in one of the forms step 1 is
-//! given it in ([`einaf::analysis`]). A call is answered by
+//! given it in ([`einaf::analysis`]); `einaf loops` holds the stop on a loop
+//! to recorded generations ([`einaf::model::Detector`]). A call is answered by
 //! the model (`--model PATH` or `$EINAF_MODEL`, with the `llama` feature) or
 //! by a record (`--replay FILE`, always).
 
@@ -30,7 +31,10 @@ const USAGE: &str = "\
 usage: einaf outcome FILE [QUESTION] [BOUNDS]
        einaf feedback FILE [QUESTION] [BOUNDS]
        einaf render --template FILE REQUEST.json
-       einaf generate RUNTIME REQUEST.json...
+       einaf generate RUNTIME [--under CONDITION.json] REQUEST.json...
+       einaf loops scan [RULE] RECORD...
+       einaf loops fixture --vocab MODEL [RULE] RECORD...
+       einaf loops bound --vocab MODEL --comment-lines N RECORD...
        einaf grammar write [--check]
        einaf grammar accept [--grammar FILE] [--root NAME] FILE...
        einaf grammar sample [--grammar FILE] [--root NAME] [--seed N] [--count N]
@@ -43,14 +47,15 @@ usage: einaf outcome FILE [QUESTION] [BOUNDS]
        einaf probe run --plan FILE --out FILE RUNTIME [--only PREFIX]...
        einaf steps run TEXT --out DIR RUNTIME [--id ID] [--answer-line zebra|word|generic]
                 [--mode steps|whole] [--no-grammar] [--request-mode thinking-off]
-                [--catalogue whole|minimal] [--max-tokens N] [-T SECONDS] [ANALYSIS]
+                [--catalogue whole|minimal] [--max-tokens N] [-T SECONDS]
+                [--cut end|keep-forms] [--loop-stop] [--comment-lines N] [ANALYSIS]
        einaf steps check PROGRAM [--text TEXT] [--step 1|2|3] [--catalogue whole|minimal]
        einaf catalogue [--minimal] [--generated] [--grammar] [--tokens MODEL]
        einaf from-text TEXT RUNTIME [--id ID] [--answer-line zebra|word|generic]
                 [--mode steps|whole] [--no-grammar] [--request-mode thinking-off]
                 [--catalogue whole|minimal] [--module-dir DIR] [--max-tokens N]
-                [-T SECONDS] [--seed N] [--cut keep-forms|end] [--no-format]
-                [--out FILE] [--explain FILE.md] [--record DIR] [--gold-answer GOLD]
+                [-T SECONDS] [--seed N] [--cut keep-forms|end] [--loop-stop]
+                [--comment-lines N] [--no-format] [--out FILE] [--explain FILE.md] [--record DIR] [--gold-answer GOLD]
                 [ANALYSIS]
        einaf analysis show FILE [--parser spring|xfm|ibm] [--form penman|lines|facts]
                 [--entities] [--block]
@@ -78,7 +83,17 @@ BOUNDS, each set on every call:
 
 render    a request's prompt, rendered through a chat template, as text
 generate  a call of the model a request, in order, in one process; its record
-          as one JSON line a call
+          as one JSON line a call. `--under` makes each request again under
+          a condition (einaf-condition, JSON): a stop on a loop
+          (`loop_stop`), a bound on its step grammar's comment lines
+          (`comment_lines`), a sampler chain (`sampler`), its prompt as it is
+loops     the stop on a loop over recorded generations, with no model: `scan`
+          where the stop would have ended each generation a record holds
+          with its tokens, a JSON line each; `fixture` each one the budget
+          cut in a loop the stop ends, with its tokens to the stop and its
+          cycle's pieces (`llama`, the model's vocabulary alone); `bound` the
+          token at which a step's grammar bounded to N comment lines in a
+          row refuses each recorded generation under one (`llama`)
 grammar   the grammars: `write` writes einaf/grammars/ein.gbnf from ein.l and
           ein.y and its manifest (`--check`: write nothing, exit 1 where they
           differ); `accept` runs EinAf's acceptor of a grammar on files (the
@@ -97,8 +112,13 @@ steps     the formalization in steps: `run` writes a program for a text in three
           grammar inside a fenced block (`--no-grammar`: none), thinking off,
           each step's program judged at root, and writes the run to --out
           (calls.jsonl, every call, which --replay reads; run.json; each
-          step's output; program.ein); `check` runs the contract's check on
-          a program, its findings for a step's program
+          step's output; program.ein); `--cut` what an output the budget or
+          the stop on a loop cut becomes (end, the default: read as it
+          stands; keep-forms: the forms written before the cut);
+          `--loop-stop` asks every call for the stop on a loop;
+          `--comment-lines N` bounds every step's grammar to N comment lines
+          in a row; `check` runs the contract's check on a program, its
+          findings for a step's program
 catalogue the catalogue of the library the steps select from, as a prompt
           shows it (`--minimal`: the relation algebra's alone); the library's
           rules, generated (`--generated`); the catalogue the steps' grammars
@@ -111,9 +131,10 @@ from-text a text to an Ein program and the short answer it prints, one shot:
           the answer query's lines with their values formatted, or EinAf's
           fixed text, and beneath it why; on stderr each call and question
           with its time. `--module-dir` gives a directory of theory modules
-          beside the library; `--cut` what an output the budget cut becomes
-          (keep-forms: the forms written before the cut, repeats dropped; end:
-          the step ends the run); `--no-format`: the kernel's lines as they
+          beside the library; `--cut` what an output the budget or the stop
+          on a loop cut becomes (keep-forms: the forms written before the
+          cut, repeats dropped; end: the step ends the run); `--loop-stop`
+          and `--comment-lines N` as `steps run`'s; `--no-format`: the kernel's lines as they
           stand; `--out` writes the program, `--explain` the kernel's trace of
           the answer as markdown, `--record` the run's record (every call
           slim, with no request body), `--gold-answer` scores the answer by
@@ -143,6 +164,14 @@ RUNTIME, what answers a call:
   --ctx N                the context's length in tokens, 65536 by default
   --verbose              llama.cpp's own log on stderr
   --replay FILE          a record: each request answered by the call it holds
+  --replay-in-order FILE a record answered in order, whatever the requests:
+                         a run judged on generations recorded under prompts
+                         that have changed since
+
+RULE, the stop on a loop `loops` reads the records by (the stage's by default):
+  --repeats K            the times the cycle stands in the tail, 4
+  --min-tokens M         the fewest tokens the repeated tail spans, 64
+  --max-period P         the longest cycle looked for, 2048
 ";
 
 fn main() -> ExitCode {
@@ -159,12 +188,13 @@ fn main() -> ExitCode {
         Some("catalogue") => steps_cmd::catalogue_cmd(&args[1..]),
         Some("from-text") => from_text_cmd::from_text(&args[1..]),
         Some("analysis") => analysis_cmd::analysis(&args[1..]),
+        Some("loops") => loops_cmd::loops(&args[1..]),
         Some("-h" | "--help") => {
             print!("{USAGE}");
             ExitCode::SUCCESS
         }
         _ => usage_error(
-            "expected a subcommand: outcome, feedback, render, generate, grammar, model, probe, steps, catalogue, from-text or analysis",
+            "expected a subcommand: outcome, feedback, render, generate, grammar, model, probe, steps, catalogue, from-text, analysis or loops",
         ),
     }
 }
@@ -172,6 +202,7 @@ fn main() -> ExitCode {
 mod analysis_cmd;
 mod from_text_cmd;
 mod grammar_cmd;
+mod loops_cmd;
 mod model_cmd;
 mod steps_cmd;
 

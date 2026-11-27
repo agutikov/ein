@@ -132,6 +132,14 @@ of a missing property is the comment line `;; missing: ` and the property's word
 above each rule and step 2 writes as any comment, as the steps by hand do ([the contract § 7](04-contract.md#7-the-steps-by-hand)). A program the kernel reads is the same with its comments or
 without them.
 
+**The bound on comment lines** (`einaf::grammar::steps::Params::comment_lines`, `--comment-lines N` on `einaf steps
+run` and `einaf from-text`; none by default): at most `N` comment lines in a row, before the first form, between two
+and after the last, a blank line among them leaving them in one row; a marker step 2 writes between two forms is one
+of them, the marker step 3 writes above a rule the rule's. Rendered with it, a step's grammar is the grammar rendered
+without it with its root and the rule between two forms bounded, which is what a request recorded with no bound is
+asked again under (`einaf::grammar::steps::bound_comment_lines`). Bounded to three, every step by hand and every
+example of the prompts is still accepted.
+
 ## 4. Where a grammar begins, and how an output ends
 
 **Thinking off, from the first token** (`{"at": "first"}`): the grammar holds the whole output. **A grammar begins
@@ -154,7 +162,9 @@ each frame, `einaf::grammar::Frame`'s `fence` and `after_thinking`, alone or tog
 **The end.** The root of a step's grammar is the step's part in synthesis order, inside the fence where there is
 one, so that the end of the turn is allowed only after a whole part (and its closing fence): step 1 after its ontology, with its one answer query written; steps 2, 2b and 3
 after any whole form of theirs, and step 3, which may have nothing to add, before its first too. The model ends its turn where the grammar allows the end of turn and the model takes it.
-Reaching the token budget is the runtime's stop `max-tokens`, a truncated output, never a refusal of the grammar.
+Reaching the token budget is the runtime's stop `max-tokens`, a truncated output, never a refusal of the grammar;
+so is the stop on a loop, `loop`, where the request asks for it
+([the model's runtime § 3](05-model.md#the-stop-on-a-loop)).
 
 ## 5. How a token is held to a grammar
 
