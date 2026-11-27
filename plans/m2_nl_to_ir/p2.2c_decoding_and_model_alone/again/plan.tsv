@@ -8,6 +8,10 @@
 #   stop-bound  the stop, and the step's grammar bounded to 3 comment lines in a row (no row where the call has no step grammar)
 #   stop-dry    the stop, and DRY ahead of greedy (multiplier 0.8, base 1.75, allowed length 2, the whole context, the
 #               breakers \n : " *), the binding's sampler against repetition
+#               (Amended before its second run: its first, on 3f224bca's binding, gave llama.cpp the window -1 as it
+#               stands, which the library clamps to 0, DRY off; its four calls wrote the stop alone's, token for token,
+#               and it was stopped there, kept apart as out/stop-dry-off.*. The binding now gives -1 as the context's
+#               length, as llama.cpp's server does; the condition's file is unchanged, and the run is made again.)
 # Each call's output is judged as its stage judged it, on today's code: its run's record answered in order up to the call,
 # the call's generation in place of the recorded one (`--replay-in-order`), `einaf steps run` (S2.2.4: --cut end) or
 # `einaf from-text` (S2.2.5: --cut keep-forms, --module-dir where its run had one); the run stops at the call's next. The
