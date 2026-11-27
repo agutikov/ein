@@ -10,8 +10,8 @@ topic; what is closed goes with the phase's folder.
 
 ## Index
 
-Filed by S2.2f.1 and S2.2f.2, 2026-11-27, from the phase's reserved block (L-M2.40 to L-M2.49; the next free is
-**L-M2.47**).
+Filed by S2.2f.1, S2.2f.2 and S2.2f.2a, 2026-11-27, from the phase's reserved block (L-M2.40 to L-M2.49, all
+taken; a later stage of the phase takes **L-M2.80** to L-M2.84, as the coordinator set aside).
 
 | id | finding | topic | status | owner |
 |---|---|---|---|---|
@@ -22,3 +22,6 @@ Filed by S2.2f.1 and S2.2f.2, 2026-11-27, from the phase's reserved block (L-M2.
 | [L-M2.44](toolchain/L-M2.44-the-text-analysis-environment-needs-two-pythons-and-four-workarounds.md) | The text-analysis environment needs two Pythons and four workarounds, and takes 47 GB | `toolchain` | open | every stage that runs a parser |
 | [L-M2.45](text-analysis/L-M2.45-the-facts-form-is-four-times-the-text-forms-in-the-models-tokens.md) | The facts form is four times the text forms in the model's tokens, and every form fits step 1's prompt | `text-analysis` | open | [S2.2f.3](../s2.2f.3_step1_with_the_analysis.md), [Q-M2.51](../open_questions/formalizer/Q-M2.51-does-every-fact-of-the-analysis-quote-its-sentence.md) |
 | [L-M2.46](text-analysis/L-M2.46-only-ibms-parser-aligns-a-node-to-its-word-by-what-it-learned.md) | Only IBM's parser aligns a node to its word by what it learned, and the default analysis shows no word | `text-analysis` | open | [Q-M2.50](../open_questions/formalizer/Q-M2.50-does-q11-reach-the-rule-based-parts-of-the-trained-tools.md), [S2.2f.3](../s2.2f.3_step1_with_the_analysis.md) |
+| [L-M2.47](text-analysis/L-M2.47-rules-over-a-parses-closed-vocabulary-reach-step-1-on-as-many-cells-as-the-parse.md) | Rules over a parse's closed vocabulary reach step 1 on as many of the check's cells as the parse itself, with no model | `text-analysis` | open | [S2.2f.3](../s2.2f.3_step1_with_the_analysis.md), [S2.2f.4](../s2.2f.4_verdict.md) |
+| [L-M2.48](text-analysis/L-M2.48-what-a-parse-alone-does-not-reach-is-what-needs-a-word-or-a-context.md) | What a parse alone does not reach by rules is what needs a word or a context, and naming by words joins two things a noun names | `text-analysis` | open | [S2.2f.3](../s2.2f.3_step1_with_the_analysis.md), [S2.2f.4](../s2.2f.4_verdict.md) |
+| [L-M2.49](text-analysis/L-M2.49-the-two-parses-reach-complementary-cells-and-name-a-voice-two-ways.md) | The two parses reach complementary cells, 61 of 68 between them, and name an active and a passive two ways | `text-analysis` | open | [S2.2f.4](../s2.2f.4_verdict.md) |
