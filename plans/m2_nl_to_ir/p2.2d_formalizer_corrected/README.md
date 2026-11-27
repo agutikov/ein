@@ -2,7 +2,7 @@
 
 **Status:** **planned 2026-11-27** on the user's word, *"Ok I agree, do it"*, to the routing of P2.2's results at
 its close (a new phase before P2.3 for what has no owner: the one shot's formalizer corrected where its own
-arrangement made the defects). **Not started**: no stage runs, not even a survey, until the user says so.
+arrangement made the defects). **Not started**: no stage runs, not even a survey, until the user says so. **Postponed 2026-11-27** on the user's word, *"track E - postpone, p2.2d will be run completely in the end before p2.3 after we finish all other p2.2* phases"*: it runs whole, after P2.2b, P2.2c, P2.2f and P2.2g, and before P2.3. So P2.2b's runs no longer wait for it (its *Blocks* line below is the order that was replaced), and when it starts it re-reads its stage files against what those phases built and found.
 **Depends on:** [P2.2](../p2.2_formalizer/README.md), closed: the contract and the steps by hand
 ([S2.2.1](../p2.2_formalizer/s2.2.1_contract.md), `einaf/contract/`), the grammars
 ([S2.2.3](../p2.2_formalizer/s2.2.3_gbnf.md)), the catalogue, the prompts, the check and the steps

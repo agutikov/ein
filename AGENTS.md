@@ -480,23 +480,28 @@ paragraph, no register count, no measurement (the user's rule).
   **P2.2 is closed on the user's word, its folder kept**
   ([its close](plans/m2_nl_to_ir/p2.2_formalizer/README.md#the-close-2026-11-27):
   what it left open is the milestone's ledgers', and where each of its
-  results went is said there). **Four phases are planned before P2.3, and
-  P2.2e, started on the user's word, is closed on it**, its folder kept
-  ([its close](plans/m2_nl_to_ir/p2.2e_kernel_fixes/README.md#the-close-2026-11-27)):
-  [P2.2b](plans/m2_nl_to_ir/p2.2b_guided_thinking/README.md),
-  guided thinking; [P2.2c](plans/m2_nl_to_ir/p2.2c_decoding_and_model_alone/README.md),
-  a generation that ends and the model alone;
+  results went is said there). **P2.2e, started on the user's word, is
+  closed on it**, its folder kept
+  ([its close](plans/m2_nl_to_ir/p2.2e_kernel_fixes/README.md#the-close-2026-11-27)).
+  **Four tracks run side by side, started on the user's word**
+  ([the order](plans/m2_nl_to_ir/README.md#the-order-before-p23)):
+  [P2.2c](plans/m2_nl_to_ir/p2.2c_decoding_and_model_alone/README.md), a
+  generation that ends and the model alone, to its end with a report, in the
+  main checkout and on the GPU; S2.5.1 and S2.5.3's first part, the record and
+  the answer's comparison, in a worktree;
+  [P2.2g](plans/m2_nl_to_ir/p2.2g_names_across_an_import/README.md), what a
+  module's names are in the program that imports it, to a proposal of the
+  whole design of an import and a stop for the user's review, in a worktree;
+  and S2.2f.2a of [P2.2f](plans/m2_nl_to_ir/p2.2f_text_analysis/README.md),
+  the text analysed by trained networks (AMR first; its environment is the
+  gitignored `build/nlp/`, every cache there and nothing under `~`), one
+  stage, in a worktree. Each track takes ids from a block of its own, which
+  the milestone's three ledgers name.
+  [P2.2b](plans/m2_nl_to_ir/p2.2b_guided_thinking/README.md), guided
+  thinking, is planned and not started;
   [P2.2d](plans/m2_nl_to_ir/p2.2d_formalizer_corrected/README.md), the
-  formalizer corrected; [P2.2e](plans/m2_nl_to_ir/p2.2e_kernel_fixes/README.md),
-  Ein's two bugs and a clock, the one of the four that changes Ein
-  ([the order](plans/m2_nl_to_ir/README.md#the-order-before-p23)); and, not in
-  that order, [P2.2f](plans/m2_nl_to_ir/p2.2f_text_analysis/README.md), the
-  text analysed by trained networks before it is formalized, AMR first,
-  started on the user's word in git worktrees beside P2.2e; its environment
-  is the gitignored `build/nlp/`, every cache there and nothing under `~`;
-  and [P2.2g](plans/m2_nl_to_ir/p2.2g_names_across_an_import/README.md),
-  what a module's names are in the program that imports it (Q-M2.43),
-  planned and not started. **No phase
+  formalizer corrected, is postponed by the user to run whole after every
+  other `P2.2x` phase and before P2.3. **No phase or stage
   of M2 starts until the user says so.** M1f, the structure of the hypothesis
   set and the documentation, is closed on the user's word and its plans deleted
   (`git log --diff-filter=D -- plans/m1f_hypothesis_and_documentation`): its

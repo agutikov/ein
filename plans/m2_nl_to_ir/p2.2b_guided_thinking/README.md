@@ -1,7 +1,7 @@
 # P2.2b — Guided thinking: the model decomposes, Ein solves
 
 **Status:** **planned 2026-11-26** on the user's word, *"add new phase p2.2b for guided thinking"*. **Not started**:
-no stage runs, not even a survey, until the user says so.
+no stage runs, not even a survey, until the user says so. **The order changed 2026-11-27** on the user's word, *"p2.2d will be run completely in the end before p2.3 after we finish all other p2.2* phases"*: this phase's runs come **before** [P2.2d](../p2.2d_formalizer_corrected/README.md), on the formalizer as P2.2 left it and the cut that stands, so the dependency on P2.2d written below is the order that was replaced; the phase re-reads its files against the tree when it starts.
 **Depends on:** [P2.2](../p2.2_formalizer/README.md): the steps written by hand on six texts
 ([S2.2.1](../p2.2_formalizer/s2.2.1_contract.md), `einaf/contract/`); the runtime, its records of thinking on, and
 step 1 with the model ([S2.2.2](../p2.2_formalizer/s2.2.2_model_runtime.md)); the grammars, a grammar begun at the

@@ -4,8 +4,7 @@
 [Q-M2.43](open_questions/kernel/Q-M2.43-is-a-programs-declaration-of-a-modules-relation-a-second-declaration-of-it.md),
 which moves here from [P2.2e](../p2.2e_kernel_fixes/README.md): *"in your examples 2 facts are different, imported is
 (m.relation m.likes m.Person m.Drink) and program's is (relation m.likes Person Drink) - I don't yet wknow how to
-import `m.relation` - create a new phase for this question"*. **Not started**: no stage runs, not even the survey,
-until the user says so. **Widened the same day** by the user's generic questions, filed as
+import `m.relation` - create a new phase for this question"*. **Started 2026-11-27** on the user's word, *"track C p2.2g - start with proposal of complete import design and pause for review"*: S2.2g.1 and S2.2g.2 run, in a git worktree, and **S2.2g.2's page is a proposal of the whole design of an import**, every question this phase holds answered in one design with its options, and the phase stops there for the user's review; S2.2g.3 runs only on the user's ruling. **Widened the same day** by the user's generic questions, filed as
 [Q-M2.45](open_questions/kernel/Q-M2.45-what-is-a-module-its-names-the-order-imports-make-and-what-is-public.md):
 *"every module has it's atoms, facts and rules; modules form a lattice with import (are they?); what and where we
 want to be feasible/exposed/public and what hidden/private"*. **[Q-M2.37](open_questions/kernel/Q-M2.37-where-do-a-library-s-descriptions-of-its-rules-live.md)

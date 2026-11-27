@@ -10,7 +10,10 @@ host, which the work has to know and nothing else holds.
 - **An id `L-M2.<n>`**, kept and never reused (M1f's findings were `L-n`, and are the followups' now). **One sequence
   for the milestone and its phases**: a phase takes the next free id, whichever folder it files in. **The next free id
   is L-M2.34.** (L-M2.40 to L-M2.49 are reserved for P2.2f while it runs in a worktree; S2.2f.1 took L-M2.40 to
-  L-M2.44, in the phase's folder.)
+  L-M2.44, in the phase's folder. **While the four tracks of 2026-11-27 run side by side**, each takes ids from a block
+  of its own, so that no two branches take one id: P2.2c (track A) L-M2.50 to L-M2.59, S2.5.1 and S2.5.3 (track B)
+  L-M2.60 to L-M2.69, P2.2g (track C) L-M2.70 to L-M2.79, S2.2f.2a (track D) what is left of P2.2f's block; the
+  sequence on `master` goes on from L-M2.34 below them.)
 - **One file a finding**, `<topic>/L-M2.<n>-<slug>.md`, under a topic folder: its id and title, its status (open, or
   closed and by what), where it was found and its owner, then what was found (the record's words where a record
   states it), the evidence, and what it costs.

@@ -5,7 +5,7 @@ especially AMR"*; **started the same day** on the user's word, *"start p2.2f in 
 the stage's agent or the user makes the environment, *"a, let the agent create build/nlp and start p2.2f"*. Its
 stages run one by one, each in a subagent in a git worktree of its own whose branch is merged into `master` when
 the stage ends, beside [P2.2e](../p2.2e_kernel_fixes/README.md), which runs in the main checkout. S2.2f.1 and
-S2.2f.2 run; **S2.2f.2a** (AMR and spaCy read by rules), added on the user's word, runs no model and waits for nothing but the user's word; **S2.2f.3 waits** for [S2.2c.1](../p2.2c_decoding_and_model_alone/s2.2c.1_a_generation_that_ends.md),
+S2.2f.2 run; **S2.2f.2a** (AMR and spaCy read by rules), added on the user's word, runs no model, and is **started 2026-11-27** on the user's word, *"track D - run one stage"*: it runs alone, in a worktree, and the phase stops after it; **S2.2f.3 waits** for [S2.2c.1](../p2.2c_decoding_and_model_alone/s2.2c.1_a_generation_that_ends.md),
 whose phase is not started, so the phase stops there for the user, or at S2.2f.1 if no tool passes the check.
 **Ids reserved for it while it runs beside P2.2e**, so that two branches never take one id: L-M2.40 to L-M2.49,
 Q-M2.50 to Q-M2.59, E-140 to E-149; the milestone's sequence on `master` goes on below them.

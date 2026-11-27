@@ -1,5 +1,7 @@
 # P2.5 — Baselines, metrics, records (Stages D, H, N)
 
+**Status:** not started as a phase. **[S2.5.1](s2.5.1_experiment_record.md) and [S2.5.3](s2.5.3_metrics.md)'s first part are started 2026-11-27**, ahead of the phase as [§ Order](#order) has them, on the user's word, *"track B - run complete track"*: the two run to their end, in a git worktree, from S2.2c.1's code on; S2.5.2, S2.5.3's second part and S2.5.4 wait for P2.4.
+
 **Depends on:** P2.1: the feedback object
 ([S2.1.3](../../../docs/einaf/03-feedback.md)) is the kernel's side of every record;
 [P2.2](../p2.2_formalizer/README.md): the model's envelope

@@ -2,7 +2,7 @@
 
 **Status:** **planned 2026-11-27** on the user's word, *"Ok I agree, do it"*, to the routing of P2.2's results at
 its close (a new phase before P2.3 for what has no owner: a generation that stops when it loops, and the model
-alone measured). **Not started**: no stage runs, not even a survey, until the user says so.
+alone measured). **Started 2026-11-27** on the user's word, *"track C p2.2g - start with proposal of complete import design and pause for review; track A p2.2c - run to the end, finish with report; track B - run complete track; track D - run one stage; track E - postpone, p2.2d will be run completely in the end before p2.3 after we finish all other p2.2* phases"*: this phase is track A, **run to its end and finished with a report**, in the main checkout, its stages one by one in subagents; it stops there for the user's review and is not closed. It holds the GPU while it runs: the other tracks (S2.5.1 and S2.5.3's first part, P2.2g, S2.2f.2a) run no model and no parser on the card.
 **Depends on:** [P2.2](../p2.2_formalizer/README.md), closed: the runtime `einaf::model`, its envelope and its
 replay ([S2.2.2](../p2.2_formalizer/s2.2.2_model_runtime.md), [05-model](../../../docs/einaf/05-model.md)); the
 recorded generations that ran to their budget (S2.2.2's probe, S2.2.4's steps, S2.2.5's one shot); the reading of
