@@ -1,0 +1,7 @@
+;;; N9 the declarator by the module's name, as the user's reading writes the
+;;; module's declaration: `(m.relation m.likes m.Person m.Drink)`, here
+;;; `(m.relation m.likes Person Drink)` read in a rule's premise.
+(import m)
+(rule pdecl () :match (m.relation ?R ?A ?B) :assert (pdecl ?R ?A ?B) :why "{?R} is declared over {?A} and {?B}")
+(solve :no-search)
+(query :goal (pdecl ?R ?A ?B))

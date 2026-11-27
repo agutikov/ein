@@ -1,0 +1,8 @@
+;;; N12 std.core imported :symbols (inconsistent): its rule short.
+(import std.core :symbols (inconsistent))
+(relation p T :why "p holds of {?3}")
+(p A)
+(about inconsistent)
+(rule bad () :match (p ?x) :assert (false) :why "p of {?x} is wrong")
+(solve :no-search)
+(query :goal (about ?r))

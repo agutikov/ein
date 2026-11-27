@@ -1,0 +1,10 @@
+;;; A diamond: the program imports left and right, each of which imports base.
+;;; The rules list in the order the loader splices the files: the program's
+;;; forms, a module's in place of the first import that reaches it, std.core
+;;; last.
+(rule first () :match (base.b ?x) :assert (first-seen ?x) :why "b holds of {?x}")
+(import left)
+(import right)
+(rule last () :match (base.b ?x) :assert (last-seen ?x) :why "b holds of {?x}")
+(solve :no-search)
+(query :goal (base.b ?x))

@@ -1,0 +1,8 @@
+;;; N1 under :as: the program declares `a.likes`, the module's atom under its
+;;; alias (Q-M2.43's aliased case).
+(import m :as a)
+(relation a.likes Person Drink :why "{?3} is fond of {?4}")
+(a.likes Ann Tea)
+(solve :no-search)
+(query :goal (fan ?a))
+(query :goal (a.likes ?a ?b))

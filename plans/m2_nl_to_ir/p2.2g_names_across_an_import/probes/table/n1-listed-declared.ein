@@ -1,0 +1,7 @@
+;;; N1 under :symbols: the program lists `likes` and declares it again
+;;; (Q-M2.43's listed case).
+(import m :symbols (likes))
+(relation likes Person Drink :why "{?3} is fond of {?4}")
+(likes Ann Tea)
+(solve :no-search)
+(query :goal (fan ?a))

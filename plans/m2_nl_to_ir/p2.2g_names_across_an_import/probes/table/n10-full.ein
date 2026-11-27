@@ -1,0 +1,4 @@
+;;; N10 a kernel word under the module's name: `m.absent`.
+(import m)
+(rule pok () :match (and (m.likes ?a ?b) (m.absent (vetoed ?a))) :assert (pok ?a) :why "{?a} is not vetoed")
+(solve :no-search)

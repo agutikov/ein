@@ -1,0 +1,7 @@
+;;; N11 two modules each declare a rule `false`, with two bodies: two rules of
+;;; one name, since no import qualifies the library's names. Two modules that
+;;; declare a rule of any other name are two full names.
+(import nd)
+(import nd2)
+(nd.p A)
+(solve :no-search)

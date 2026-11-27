@@ -1,0 +1,3 @@
+;;; One side of a cycle.
+(import c2)
+(relation x T :why "x holds of {?3}")

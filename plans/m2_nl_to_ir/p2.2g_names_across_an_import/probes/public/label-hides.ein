@@ -1,0 +1,9 @@
+;;; N5 a module's label meets the program's object: the same program as
+;;; label-own.ein, importing `lab`, which writes `Thing` as a label. The
+;;; program's `Thing` is that atom, and no candidate of H is about it.
+(import lab :symbols (owns))
+(relation kind T :why "{?3} is a kind")
+(kind Ann)
+(kind Bo)
+(seen Thing)
+(__closed__ owns)

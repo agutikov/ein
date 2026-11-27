@@ -1,0 +1,9 @@
+;;; N1 short, unlisted, beside a bare import: the program's `likes` is its own,
+;;; declared, beside m.likes (Q-M1f.236).
+(import m)
+(relation likes Person Drink :why "{?3} is fond of {?4}")
+(likes Ann Tea)
+(solve :no-search)
+(query :goal (fan ?a))
+(query :goal (likes ?a ?b))
+(query :goal (m.likes ?a ?b))

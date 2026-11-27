@@ -1,0 +1,6 @@
+;;; N6 listed: `drinks`, a relation m states facts of and does not declare
+;;; (Q-M1f.250).
+(import m :symbols (drinks))
+(drinks Ann Tea)
+(solve :no-search)
+(query :goal (drinks ?a ?b))

@@ -1,0 +1,4 @@
+;;; A module whose rule concludes a fact of `relation` (row N9): a fact, which
+;;; declares nothing.
+(rule mk () :match () :assert (relation likes2 Person Drink) :why "likes2 is stated over Person and Drink")
+(likes2 Cy Milk)

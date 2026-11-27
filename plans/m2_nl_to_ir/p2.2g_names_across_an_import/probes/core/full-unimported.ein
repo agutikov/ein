@@ -1,0 +1,6 @@
+;;; N12 std.core's full name written with no import of it.
+(relation p T :why "p holds of {?3}")
+(p A)
+(about std.core.inconsistent)
+(solve :no-search)
+(query :goal (about ?r))

@@ -1,0 +1,4 @@
+;;; N13 under :as from n: `b.likes`.
+(import n :as b)
+(b.likes Ann Tea)
+(solve :no-search)

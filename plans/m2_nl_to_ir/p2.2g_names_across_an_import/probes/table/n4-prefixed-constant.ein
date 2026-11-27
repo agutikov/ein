@@ -1,0 +1,4 @@
+;;; N4 prefixed: `m.Cy`, a constant m writes, under the module's name.
+(import m)
+(m.likes m.Cy Tea)
+(solve :no-search)

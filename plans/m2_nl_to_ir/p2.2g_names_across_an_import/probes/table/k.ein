@@ -1,0 +1,4 @@
+;;; A module over m under an alias of its own (row N15): `inner` is k's
+;;; spelling of m.
+(import m :as inner)
+(inner.likes Kim Tea)

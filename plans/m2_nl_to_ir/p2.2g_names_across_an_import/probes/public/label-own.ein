@@ -1,0 +1,6 @@
+;;; N5 the control: the program writes `Thing` as an object of its own and
+;;; imports nothing. `ein show hyps` guesses `kind` over Ann, Bo and Thing.
+(relation kind T :why "{?3} is a kind")
+(kind Ann)
+(kind Bo)
+(seen Thing)

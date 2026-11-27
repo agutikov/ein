@@ -1,0 +1,5 @@
+;;; A library's interface by a name no file declares: std.slots reads
+;;; `(slot-partition …)` facts, a relation it does not declare and states no
+;;; fact of. Listed from the module.
+(import std.slots :symbols (slot-partition))
+(solve :no-search)

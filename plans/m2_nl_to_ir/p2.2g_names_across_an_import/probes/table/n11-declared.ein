@@ -1,0 +1,8 @@
+;;; N11 a module declares `not` and `false`: under a bare import neither takes
+;;; the module's full name (`ein saturate --dump` lists the declaration and the
+;;; rule). A fact of a `not` of two arguments cannot be written at the top: the
+;;; grammar gives `(not X)` its shape.
+(import nd)
+(nd.p A)
+(solve :no-search)
+(query :goal (nd-q ?x))

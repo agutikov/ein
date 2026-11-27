@@ -1,0 +1,5 @@
+;;; N6 by full name: `m.drinks`, a relation m states facts of and does not
+;;; declare.
+(import m)
+(m.drinks Ann Tea)
+(solve :no-search)

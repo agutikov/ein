@@ -1,0 +1,6 @@
+;;; N14 the same module's relation, fact and (query …) written in place: the
+;;; query is the program's.
+(relation m.likes Person Drink :why "{?3} likes {?4}")
+(m.likes Cy Milk)
+(query :goal (m.likes ?a ?b))
+(solve :no-search)

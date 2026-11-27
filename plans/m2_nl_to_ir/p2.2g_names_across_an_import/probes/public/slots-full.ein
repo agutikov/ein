@@ -1,0 +1,4 @@
+;;; The same name by the module's full name: `std.slots.slot-partition`.
+(import std.slots)
+(std.slots.slot-partition same-house instance type Attribute House)
+(solve :no-search)

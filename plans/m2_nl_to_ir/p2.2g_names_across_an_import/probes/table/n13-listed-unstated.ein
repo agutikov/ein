@@ -1,0 +1,4 @@
+;;; N13 under :symbols from n2, which lists `likes` from m and states no fact
+;;; of it.
+(import n2 :symbols (likes))
+(solve :no-search)

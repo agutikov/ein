@@ -1,0 +1,4 @@
+;;; The bottom of a diamond: a relation, a fact and a rule.
+(relation b T :why "b holds of {?3}")
+(b one)
+(rule base-r () :match (b ?x) :assert (base-seen ?x) :why "b holds of {?x}")

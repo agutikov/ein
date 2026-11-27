@@ -1,0 +1,13 @@
+;;; What a program may state and read of a module (Q-M1f.319): a request the
+;;; calculator answers, 2 + 2, and a result it only derives, stated by the
+;;; program, 2 + 2 is 5. Both load; the first query reads the two. The second
+;;; reads a relation of the calculator's circuit, by its full name, which no
+;;; page names as the program's to write.
+(import std.math.decimal-arith :symbols (add sum-of))
+(import std.math.decimal :symbols (n))
+(import std.math.arith :symbols (z))
+(add (n z 2) (n z 2))
+(sum-of (n z 2) (n z 2) (n z 5))
+(solve :no-search)
+(query :goal (sum-of (n z 2) (n z 2) ?s))
+(query :goal (std.math.decimal-arith.add-run ?t ?x ?y ?c ?r))

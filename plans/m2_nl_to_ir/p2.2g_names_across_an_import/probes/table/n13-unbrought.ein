@@ -1,0 +1,4 @@
+;;; N13 a full name of m beside an import that does not reach m (Q-M1f.238).
+(import nd)
+(m.likes Ann Tea)
+(solve :no-search)

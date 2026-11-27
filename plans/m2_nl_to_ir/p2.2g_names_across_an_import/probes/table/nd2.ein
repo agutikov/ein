@@ -1,0 +1,2 @@
+;;; A second module that declares a rule `false`, with another body (row N11).
+(rule false () :match (p ?x) :assert (nd2-q ?x) :why "p holds of {?x}")

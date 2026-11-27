@@ -1,0 +1,2 @@
+;;; A module that writes `Thing` as a label, and states no fact.
+(relation owns Person Thing :why "{?3} owns {?4}")

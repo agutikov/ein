@@ -1,0 +1,7 @@
+;;; N12 std.core imported by the program twice, listed and aliased, after a
+;;; module that imports it too: one copy, last.
+(import cm)
+(import std.core :symbols (inconsistent))
+(import std.core :as c)
+(cm.q A)
+(solve :no-search)

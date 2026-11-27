@@ -1,0 +1,6 @@
+;;; N10 `open` written in a module: the module's hypothesis rule writes H for
+;;; the program's fact `(cand Ann)`.
+(import hm)
+(cand Ann)
+(cand Bo)
+(query :goal (hm.seat ?x))

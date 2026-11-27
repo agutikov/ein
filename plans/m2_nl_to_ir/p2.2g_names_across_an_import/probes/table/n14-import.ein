@@ -1,0 +1,4 @@
+;;; N14 a module's (query …) and (config …) under an import: the program states
+;;; no query of its own.
+(import m)
+(solve :no-search)

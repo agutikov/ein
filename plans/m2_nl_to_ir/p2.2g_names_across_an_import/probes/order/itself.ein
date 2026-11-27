@@ -1,0 +1,7 @@
+;;; A program that imports its own file as a module: the main file has no
+;;; module's name, so its text is read a second time, as the module `itself`.
+(import itself)
+(relation own T :why "own holds of {?3}")
+(own A)
+(solve :no-search)
+(query :goal (own ?x))

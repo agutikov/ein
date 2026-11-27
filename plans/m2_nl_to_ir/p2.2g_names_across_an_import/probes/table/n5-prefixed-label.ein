@@ -1,0 +1,4 @@
+;;; N5 prefixed: `a.Person`, a label m writes, under the alias.
+(import m :as a)
+(relation pal a.Person a.Person :why "{?3} is a pal of {?4}")
+(solve :no-search)

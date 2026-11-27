@@ -1,0 +1,8 @@
+;;; N12 std.core imported bare, first: its rule by its full name.
+(import std.core)
+(relation p T :why "p holds of {?3}")
+(p A)
+(about std.core.inconsistent)
+(rule bad () :match (p ?x) :assert (false) :why "p of {?x} is wrong")
+(solve :no-search)
+(query :goal (about ?r))
