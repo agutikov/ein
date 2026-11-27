@@ -1,6 +1,8 @@
 # L-M2.33 — A slim record replayed and written again loses each call's token digest
 
-**Status:** open
+**Status:** closed by [S2.5.1](../../p2.5_harness/s2.5.1_experiment_record.md) (`b01f1966`):
+`Recorded::slim` keeps the digest a generation carries where it carries no ids, so a slim call replayed and written
+again, slim or whole, is the call it replayed; held by `einaf/tests/record.rs`, on the zebra fixture's three calls.
 **Found:** by [S2.2e.5](../../p2.2e_kernel_fixes/s2.2e.5_recordings_follow_the_library.md), 2026-11-27, checking its new replay test's
 mechanics on a local copy of `einaf/tests/fixtures/from_text/zebra-contradiction/` (not committed)
 **Owner:** none in this phase; the default, [S2.5.1](../../p2.5_harness/s2.5.1_experiment_record.md), which takes

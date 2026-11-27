@@ -32,6 +32,11 @@ parser printed it, a node a line, or Ein facts in a vocabulary of EinAf's own. A
 rules** ([step 1 read off a parse by rules](10-rules.md)): the AMR graphs and a dependency parse of the same text as
 Ein facts, rules over them that name only each parse's closed vocabulary, held to it by a check, and EinAf's pass,
 which makes the relations and the names the rules ask for and writes the step-1 program they come to, with no model.
+**The experiment record** ([the
+experiment record](11-record.md)): an experiment registered before it runs, its plan and its pre-registration
+committed; the record its run writes once and git ignores, naming the model by its file's digest, the kernel by the
+commit EinAf was built at and the library read against its manifest, and the machine; its metrics, a function of the
+record alone; and a table made from records and nothing else.
 
 | page | what |
 |---|---|
@@ -45,6 +50,7 @@ which makes the relations and the names the rules ask for and writes the step-1 
 | [08-from-text.md](08-from-text.md) | the one shot: a run and its questions, the answer and its fixed texts, the formatters, the record, the command |
 | [09-analysis.md](09-analysis.md) | the text's analysis: the recorded file, PENMAN read, the three forms and the spelling of AMR in Ein's names, step 1 given one, the record, the commands |
 | [10-rules.md](10-rules.md) | step 1 read off a parse by rules: the dependency parse as facts, the closed vocabularies and their check, the reading's vocabulary and the two rule sets, EinAf's pass and the program again, the commands |
+| [11-record.md](11-record.md) | the experiment record: an experiment registered, run, evaluated and tabled; the plan; the record file by file; what was run, key by key; the code, the library and the machine a record names; the metrics; the table; the commands |
 
 ## What it depends on
 
@@ -100,7 +106,7 @@ cargo build --release --manifest-path einaf/Cargo.toml        # einaf/target/rel
 cargo test --manifest-path einaf/Cargo.toml --profile gate     # EinAf's tests, a step of the gate after Ein's
 ```
 
-The tests are twelve files under [`einaf/tests/`](../../einaf/tests/), most running programs through the bounded call:
+The tests are fourteen files under [`einaf/tests/`](../../einaf/tests/), most running programs through the bounded call:
 [`outcomes.rs`](../../einaf/tests/outcomes.rs), one test an outcome, on a program that has it, and the programs
 whose saturation has no fixpoint, EinAf's own fixtures under [`einaf/tests/fixtures/`](../../einaf/tests/fixtures/);
 [`corpus.rs`](../../einaf/tests/corpus.rs), every corpus program that is not `slow` asked every question, each outcome
@@ -120,7 +126,9 @@ and each typed failure from calls the binding recorded, and a line of the probe 
 [`from_text.rs`](../../einaf/tests/from_text.rs), the one shot, its answer, its formatters and its record
 ([from a text to a short answer § 6](08-from-text.md#6-held-by)); and [`analysis.rs`](../../einaf/tests/analysis.rs),
 the recorded analyses of the six texts, their forms, the facts loaded and drawn, and step 1 given one
-([the text's analysis § 7](09-analysis.md#7-held-by)).
+([the text's analysis § 7](09-analysis.md#7-held-by)); and [`record.rs`](../../einaf/tests/record.rs), the experiment
+record: a plan registered and run from recorded calls, the record written once, evaluated and tabled
+([the experiment record § 10](11-record.md#10-held-by)).
 
 `corpus.rs` runs the `ein` binary the gate built, `ein.rs/target/gate/ein`, which the gate's step before EinAf's
 builds, or the one `$EIN_BIN` names, and `contract.rs` reads H off its `ein show hyps`; without one each fails,
@@ -145,4 +153,5 @@ The questions are `ein solve`'s: none for a description of R, `--single`, `--min
 [the model's runtime § 10](05-model.md#10-the-commands) states, `grammar`'s in [the grammars § 6](06-grammars.md#6-the-commands),
 `steps` and `catalogue`, which [the steps § 6](07-steps.md#6-the-commands) states, `from-text`, the one shot
 ([from a text to a short answer § 5](08-from-text.md#5-the-command)), and `analysis`, a text's recorded analysis in
-one of its forms ([the text's analysis § 6](09-analysis.md#6-the-commands)).
+one of its forms ([the text's analysis § 6](09-analysis.md#6-the-commands)); and the experiment record's, `register`,
+`run`, `evaluate`, `report` and `identity` ([the experiment record § 9](11-record.md#9-the-commands)).

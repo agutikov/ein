@@ -1,0 +1,202 @@
+{
+  "schema": "einaf-plan/1",
+  "id": "exp-0006",
+  "title": "S2.2.5's one shot, the word theory's modules given, replayed in order from its recorded calls, each question once",
+  "evidence_for": "As the library condition's record, on S2.2.5's 13 runs with examples/word_problems/'s modules given beside the library: the widest condition of the library ablation, labelled so, and no part of a main arm. It is exp-0004 again: exp-0004's kernel.jsonl wrote the last step's questions twice (the step's judgement is the complete program's, one call), which the record's writer no longer does.",
+  "readings": [
+    "Each episode replays to the program S2.2.5 committed for it (program.ein); one that does not is a finding of the replay (a prompt or a library moved), and its line names it.",
+    "The stand-in reader's verdicts are the ones S2.2.5's tables read, unless an answer changed with the kernel or the formatters since; each change is a finding.",
+    "The outcome of a complete program under --single is the kernel's today; one that differs from S2.2.5's is a change of the kernel's, read against its commit."
+  ],
+  "arm": "B2",
+  "variant": "module-dir",
+  "arrangement": "filter",
+  "level": null,
+  "strategy": "one-shot",
+  "thinking": false,
+  "formalization": {
+    "options": {
+      "mode": "steps",
+      "grammar": true,
+      "request": "thinking-off",
+      "catalogue": "whole",
+      "max_tokens": 12288,
+      "clock_s": 60,
+      "seed": 1,
+      "cut": "keep-forms"
+    },
+    "module_dir": "examples/word_problems",
+    "format": true
+  },
+  "seeds": [
+    1
+  ],
+  "model": {
+    "name": "qwen3.5:4b",
+    "file_sha256": null
+  },
+  "runtime": "replay-in-order",
+  "benchmark": {
+    "version": null,
+    "split": "s2.2.5",
+    "opens_test": null
+  },
+  "instances": [
+    {
+      "id": "bob1",
+      "text": "plans/m2_nl_to_ir/p2.2_formalizer/steps/texts/bob1.txt",
+      "text_sha256": "sha256:4dddcbd923da2e550ab1c26320845ca824da6ca6fcc06eafb434dfc9cc7764b7",
+      "answer_line": "word",
+      "gold": {
+        "answer": "3",
+        "class": "one"
+      },
+      "family": "word",
+      "replay": "plans/m2_nl_to_ir/p2.2_formalizer/from_text/runs/module-dir/bob1/generations.jsonl"
+    },
+    {
+      "id": "gap",
+      "text": "plans/m2_nl_to_ir/p2.2_formalizer/steps/texts/gap.txt",
+      "text_sha256": "sha256:1fb3d11f5a2abd44de64a3572b134db2b88adecb66cd992aba9fb387c4ac0140",
+      "answer_line": "word",
+      "gold": {
+        "answer": "@undetermined",
+        "class": "ambiguous"
+      },
+      "family": "word",
+      "replay": "plans/m2_nl_to_ir/p2.2_formalizer/from_text/runs/module-dir/gap/generations.jsonl"
+    },
+    {
+      "id": "gap_fact",
+      "text": "plans/m2_nl_to_ir/p2.2_formalizer/steps/texts/gap_fact.txt",
+      "text_sha256": "sha256:858335611bab7ac089d9de749e429602cd0f5630ac15e42c2710180d7f239ee9",
+      "answer_line": "word",
+      "gold": {
+        "answer": "Bob 3|Alice 6|9",
+        "class": "one"
+      },
+      "family": "word",
+      "replay": "plans/m2_nl_to_ir/p2.2_formalizer/from_text/runs/module-dir/gap_fact/generations.jsonl"
+    },
+    {
+      "id": "contra",
+      "text": "plans/m2_nl_to_ir/p2.2_formalizer/steps/texts/contra.txt",
+      "text_sha256": "sha256:1278e5ffc12089686fd8c2904f0b9d1a8de465685378358a0b052378938edb57",
+      "answer_line": "word",
+      "gold": {
+        "answer": "@contradiction",
+        "class": "unsatisfiable"
+      },
+      "family": "word",
+      "replay": "plans/m2_nl_to_ir/p2.2_formalizer/from_text/runs/module-dir/contra/generations.jsonl"
+    },
+    {
+      "id": "unused",
+      "text": "plans/m2_nl_to_ir/p2.2_formalizer/steps/texts/unused.txt",
+      "text_sha256": "sha256:7d1c38f9837e6318e92ed33d10a942c847f5b00c5c21445444279a9bd0155508",
+      "answer_line": "word",
+      "gold": {
+        "answer": "3",
+        "class": "one"
+      },
+      "family": "word",
+      "replay": "plans/m2_nl_to_ir/p2.2_formalizer/from_text/runs/module-dir/unused/generations.jsonl"
+    },
+    {
+      "id": "bystander",
+      "text": "plans/m2_nl_to_ir/p2.2_formalizer/steps/texts/bystander.txt",
+      "text_sha256": "sha256:0ad6400f16645b77d1fbcb7858f593713394c2c4e8465e8a8e956d7084dc0640",
+      "answer_line": "word",
+      "gold": {
+        "answer": "9",
+        "class": "one"
+      },
+      "family": "word",
+      "replay": "plans/m2_nl_to_ir/p2.2_formalizer/from_text/runs/module-dir/bystander/generations.jsonl"
+    },
+    {
+      "id": "before",
+      "text": "plans/m2_nl_to_ir/p2.2_formalizer/steps/texts/before.txt",
+      "text_sha256": "sha256:54e8dd5d26a1b5ffa572f14b0629d00cbda078c0c831e77589aae98468b81a97",
+      "answer_line": "word",
+      "gold": {
+        "answer": "7",
+        "class": "one"
+      },
+      "family": "word",
+      "replay": "plans/m2_nl_to_ir/p2.2_formalizer/from_text/runs/module-dir/before/generations.jsonl"
+    },
+    {
+      "id": "kinds",
+      "text": "plans/m2_nl_to_ir/p2.2_formalizer/steps/texts/kinds.txt",
+      "text_sha256": "sha256:6c07b0061c89e33ee565a3c11a8b4a965f3f5d3f74ac1394f83c4f04b2d84727",
+      "answer_line": "word",
+      "gold": {
+        "answer": "@undetermined",
+        "class": "ambiguous"
+      },
+      "family": "word",
+      "replay": "plans/m2_nl_to_ir/p2.2_formalizer/from_text/runs/module-dir/kinds/generations.jsonl"
+    },
+    {
+      "id": "kinds_full",
+      "text": "plans/m2_nl_to_ir/p2.2_formalizer/steps/texts/kinds_full.txt",
+      "text_sha256": "sha256:74e40a5bff20e80dc044f4accb6e53801c5e5363363d56688fab5c959933c5a0",
+      "answer_line": "word",
+      "gold": {
+        "answer": "8",
+        "class": "one"
+      },
+      "family": "word",
+      "replay": "plans/m2_nl_to_ir/p2.2_formalizer/from_text/runs/module-dir/kinds_full/generations.jsonl"
+    },
+    {
+      "id": "more",
+      "text": "plans/m2_nl_to_ir/p2.2_formalizer/steps/texts/more.txt",
+      "text_sha256": "sha256:9b79cd4c1d20827d89b23eb963c35d8aef9528f7ef5ca7054f587402726bba16",
+      "answer_line": "word",
+      "gold": {
+        "answer": "Alice 7",
+        "class": "one"
+      },
+      "family": "word",
+      "replay": "plans/m2_nl_to_ir/p2.2_formalizer/from_text/runs/module-dir/more/generations.jsonl"
+    },
+    {
+      "id": "boxes12",
+      "text": "plans/m2_nl_to_ir/p2.2_formalizer/steps/texts/boxes12.txt",
+      "text_sha256": "sha256:e9645d2100ee6419e49eaab13e0a532b970c4379b54cd410f9e8935f1a097111",
+      "answer_line": "word",
+      "gold": {
+        "answer": "4",
+        "class": "one"
+      },
+      "family": "word",
+      "replay": "plans/m2_nl_to_ir/p2.2_formalizer/from_text/runs/module-dir/boxes12/generations.jsonl"
+    },
+    {
+      "id": "boxes13",
+      "text": "plans/m2_nl_to_ir/p2.2_formalizer/steps/texts/boxes13.txt",
+      "text_sha256": "sha256:0b4231c0bd34d9a4c6f3e29d79f11dd98a777d9cb7d2ff8f4059a02f91e1ea6c",
+      "answer_line": "word",
+      "gold": {
+        "answer": "@undetermined",
+        "class": "ambiguous"
+      },
+      "family": "word",
+      "replay": "plans/m2_nl_to_ir/p2.2_formalizer/from_text/runs/module-dir/boxes13/generations.jsonl"
+    },
+    {
+      "id": "pencils",
+      "text": "plans/m2_nl_to_ir/p2.2_formalizer/steps/texts/pencils.txt",
+      "text_sha256": "sha256:b482a9e1bbc95a5963388a342ddead4443fea07f3e201f96d41455a2ca160d43",
+      "answer_line": "word",
+      "gold": {
+        "answer": "47|21",
+        "class": "one"
+      },
+      "family": "word",
+      "replay": "plans/m2_nl_to_ir/p2.2_formalizer/from_text/runs/module-dir/pencils/generations.jsonl"
+    }
+  ]
+}

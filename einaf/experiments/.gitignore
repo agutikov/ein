@@ -1,0 +1,4 @@
+# A run's record, written by `einaf run` under its experiment's out/: written again by running the
+# plan again, kept on the host that ran it, and never committed (the experiment's plan, its pre-registration and
+# the index are).
+out/

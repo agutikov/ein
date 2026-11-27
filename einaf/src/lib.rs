@@ -23,6 +23,9 @@
 //! analysis by trained parsers from a recorded file and writes it for step
 //! 1's prompt, as text or as Ein facts; [`by_rules`] reads step 1's facts off
 //! a parse by Ein rules over the parse's closed vocabulary, with no model.
+//! [`record`] is the experiment record: a plan registered before it runs, the
+//! record a run writes once, and the tables made from records alone;
+//! [`metrics`] what a record is evaluated to.
 
 pub mod analysis;
 pub mod answer;
@@ -35,6 +38,8 @@ pub mod format;
 pub mod from_text;
 pub mod grammar;
 pub mod kernel;
+pub mod metrics;
 pub mod model;
 pub mod probe;
 pub mod prompts;
+pub mod record;

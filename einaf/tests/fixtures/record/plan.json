@@ -1,0 +1,33 @@
+{
+  "schema": "einaf-plan/1",
+  "title": "Two recorded one shots, replayed: the record's own test",
+  "evidence_for": "Nothing of the model: the record's layout, its allocation, its evaluation and its table, on two runs of the one shot recorded before, answered from their calls.",
+  "readings": [
+    "zebra-contradiction: its program is dead at root, and its answer is the contradiction's text, which the stand-in reads right against @contradiction.",
+    "bob1: its program prints Bob has 5 apples., which the stand-in reads wrong against 3."
+  ],
+  "arm": "B2",
+  "variant": null,
+  "arrangement": "filter",
+  "level": null,
+  "strategy": "one-shot",
+  "thinking": false,
+  "formalization": {
+    "options": {"mode": "steps", "grammar": true, "request": "thinking-off", "catalogue": "whole",
+                "max_tokens": 12288, "clock_s": 60, "seed": 1, "cut": "keep-forms"},
+    "module_dir": null,
+    "format": true
+  },
+  "seeds": [1],
+  "model": {"name": "qwen3.5:4b", "file_sha256": null},
+  "runtime": "replay",
+  "benchmark": {"version": null, "split": "fixture", "opens_test": null},
+  "instances": [
+    {"id": "zebra-contradiction", "text": "einaf/tests/fixtures/from_text/zebra-contradiction/text.txt",
+     "answer_line": "zebra", "gold": {"answer": "@contradiction", "class": "unsatisfiable"}, "family": "zebra",
+     "replay": "einaf/tests/fixtures/from_text/zebra-contradiction/generations.jsonl"},
+    {"id": "bob1", "text": "einaf/tests/fixtures/steps/bob1/text.txt",
+     "answer_line": "word", "gold": {"answer": "3", "class": "one"}, "family": "word",
+     "replay": "einaf/tests/fixtures/steps/bob1/calls.jsonl"}
+  ]
+}

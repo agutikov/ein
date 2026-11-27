@@ -690,11 +690,18 @@ impl GenerationId {
 impl Recorded {
     /// **The call as a committed record keeps it** ([`Slim`]): its request's
     /// digest and what came back, with no request body, the generated
-    /// tokens' ids replaced by their digest.
+    /// tokens' ids replaced by their digest. A generation that carries no
+    /// ids and a digest already, one a slim record answered, keeps the digest
+    /// it carries: a slim record replayed and written again is the record it
+    /// replayed.
     pub fn slim(&self) -> Slim {
         let generation = self.generation.clone().map(|mut g| {
             let ids = std::mem::take(&mut g.envelope.generation.tokens);
-            g.envelope.generation.tokens_sha256 = Some(tokens_digest(&ids));
+            let carried = g.envelope.generation.tokens_sha256.take();
+            g.envelope.generation.tokens_sha256 = match carried {
+                Some(digest) if ids.is_empty() => Some(digest),
+                _ => Some(tokens_digest(&ids)),
+            };
             g
         });
         Slim {
