@@ -2,7 +2,8 @@
 
 **Status:** open
 **Found:** by [S2.2g.1](../../s2.2g.1_every_name_a_module_writes.md), 2026-11-27, its census, on `a2a25fb5`
-**Owner:** [S2.2g.2](../../s2.2g.2_the_users_reading_worked_out.md), which asks with its ruling whether P2.2g joins
+**Owner:** the user's ruling of [Q-M2.84](../../open_questions/milestone/Q-M2.84-does-p2-2g-join-the-order-before-p2-3.md),
+which [S2.2g.2](../../s2.2g.2_the_users_reading_worked_out.md) filed: whether P2.2g joins
 [the order before P2.3](../../../README.md#the-order-before-p23)
 
 ## What

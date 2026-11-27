@@ -4,7 +4,7 @@
 **Status:** open
 **Filed:** by [S2.2g.1](../../s2.2g.1_every_name_a_module_writes.md), 2026-11-27, on `a2a25fb5` (the binary of
 `87d5db47`)
-**Owner:** [S2.2g.2](../../s2.2g.2_the_users_reading_worked_out.md), with the constants
+**Owner:** the user's ruling of [Q-M2.83](../../open_questions/kernel/Q-M2.83-is-a-modules-label-the-programs-name-in-h.md), which [S2.2g.2's proposal](../../proposal/README.md) asks with its options (§ 3.4)
 
 ## What
 

@@ -125,3 +125,17 @@ with the same name are load errors"*, by another line than today's.
 
 **The default**: nothing changes until the user rules. Q-M1f.234 and Q-M1f.239 stand, a declaration under an alias
 stays the file's own relation, and the stage holds the two cases that agree with the statement.
+
+## S2.2g.2's proposal (2026-11-27)
+
+[The proposal](../../proposal/README.md) works the five cases, with a rule of the module's and one of the
+program's that read declarations, under today's Ein, the user's reading and the user's literal `m.relation`
+(programs written by hand in today's Ein, said so), and its recommendation
+([§ 1.1](../../proposal/README.md#11-q-m243s-cases)). It finds that today's three spellings of the declaration
+(listed, aliased, in full) load in one form and are refused in two, against Q-M1f.249
+([E-176](../../evaluation/language/E-176-q-m2-43s-three-spellings-of-one-declaration-load-in-one-form-and-are-refused-in-two.md)).
+The options ([§ 3.7](../../proposal/README.md#37-import-shapes-and-spellings-e-173-q-m243-e-176)): **E3a** today;
+**E3b** all three refused, the smallest change; **E3c** all three a second declaration of m's relation, a rule or a
+macro so declared still refused. **The proposal recommends E3c**, with `relation` below every module
+([Q-M2.80](Q-M2.80-is-the-declarator-with-the-kernels-words-and-false-and-not-below-every-module.md)), which answers
+*how to import `m.relation`*: m never had one. The default above stands until the user rules.

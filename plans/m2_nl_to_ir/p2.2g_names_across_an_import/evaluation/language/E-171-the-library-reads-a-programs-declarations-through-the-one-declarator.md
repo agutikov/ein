@@ -5,7 +5,7 @@
 ([Q-M2.43](../../open_questions/kernel/Q-M2.43-is-a-programs-declaration-of-a-modules-relation-a-second-declaration-of-it.md))
 **Filed:** by [S2.2g.1](../../s2.2g.1_every_name_a_module_writes.md), 2026-11-27, on `a2a25fb5` (the binary of
 `87d5db47`)
-**Owner:** [S2.2g.2](../../s2.2g.2_the_users_reading_worked_out.md)
+**Owner:** the user's ruling of [Q-M2.80](../../open_questions/kernel/Q-M2.80-is-the-declarator-with-the-kernels-words-and-false-and-not-below-every-module.md), which [S2.2g.2's proposal](../../proposal/README.md) asks with its options (§ 3.2)
 
 ## What
 

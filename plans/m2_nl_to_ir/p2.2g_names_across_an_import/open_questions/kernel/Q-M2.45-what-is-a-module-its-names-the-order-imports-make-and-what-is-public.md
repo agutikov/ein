@@ -97,3 +97,20 @@ Q-M2.43's cases, a program's declaration of a relation it lists, aliases or name
 
 Nothing changes until the user rules. [S2.2g.2](../../s2.2g.2_the_users_reading_worked_out.md) works this question
 with Q-M2.43, today's answers among its options.
+
+## S2.2g.2's proposal (2026-11-27)
+
+[The proposal](../../proposal/README.md) answers the three questions with options, each worked on programs that run:
+
+- **What a module owns** ([§ 3.1](../../proposal/README.md#31-what-a-module-owns-q-m245-its-first-question)): A1
+  today, the names it declares; A2 the user's reading, every name it writes; A3 every relation it writes.
+  **Recommended: A1**, with a theory's selecting words made its module's names
+  ([Q-M2.82](Q-M2.82-is-each-library-theory-selected-by-its-modules-names.md)).
+- **The order** ([§ 3.3](../../proposal/README.md#33-the-bottom-and-the-order-imports-make-q-m245-its-second-question)):
+  no lattice of modules (286 of the library's 378 pairs have no module above both), and none required; what a
+  program loads forms one. **Recommended: G2**, Ein states a partial order with one bottom, std.core.
+- **Public and private** ([§ 3.8](../../proposal/README.md#38-public-and-private-q-m245-its-third-question)): H1
+  today; H2 public by description, not enforced; H3 an export list; H4 a reservation of a theory's results; H5 the
+  user's reading. **Recommended: H2.**
+
+The default above stands until the user rules.
