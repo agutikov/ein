@@ -500,17 +500,17 @@ paragraph, no register count, no measurement (the user's rule).
   **Four tracks run side by side, started on the user's word**
   ([the order](plans/m2_nl_to_ir/README.md#the-order-before-p23)):
   [P2.2c](plans/m2_nl_to_ir/p2.2c_decoding_and_model_alone/README.md), a
-  generation that ends and the model alone, to its end with a report, in the
-  main checkout and on the GPU; S2.5.1 and S2.5.3's first part, the record and
-  the answer's comparison, in a worktree;
+  generation that ends and the model alone, run to its end and stopped with a
+  report for the user's review; S2.5.1 and S2.5.3's first part, the record and
+  the answer's comparison, done;
   [P2.2g](plans/m2_nl_to_ir/p2.2g_names_across_an_import/README.md), what a
   module's names are in the program that imports it, to a proposal of the
-  whole design of an import and a stop for the user's review, in a worktree;
+  whole design of an import, stopped for the user's review;
   and S2.2f.2a of [P2.2f](plans/m2_nl_to_ir/p2.2f_text_analysis/README.md),
   the text analysed by trained networks (AMR first; its environment is the
   gitignored `build/nlp/`, every cache there and nothing under `~`), one
-  stage, in a worktree. Each track takes ids from a block of its own, which
-  the milestone's three ledgers name.
+  stage, done. Each track took ids from a block of its own, which the
+  milestone's three ledgers name.
   [P2.2b](plans/m2_nl_to_ir/p2.2b_guided_thinking/README.md), guided
   thinking, is planned and not started;
   [P2.2d](plans/m2_nl_to_ir/p2.2d_formalizer_corrected/README.md), the
