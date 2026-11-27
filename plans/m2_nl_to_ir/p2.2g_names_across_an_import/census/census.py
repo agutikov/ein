@@ -809,6 +809,35 @@ def main() -> int:
         (OUT / "engine.txt").write_text("\n".join(f"{r['program']}\t{r['engine']}\t{r['engine_line']}" for r in records) + "\n")
     md.append("")
 
+    # The three readings, at a glance.
+    def constants(r):
+        return bool(r["C1_main_module"] or r["C1_module_module"])
+
+    def declarator(r):
+        return bool(r["C2_reads"])
+
+    def kernel(r):
+        return bool(r["C2k_module_declares"])
+
+    def writes_declared(r):
+        return bool(r["C3_main_writes"])
+
+    md += ["## At a glance", "",
+           "Of the corpus's programs (library modules apart) and EinAf's, how many each reading would reach: a "
+           "module-scoped constant (C1, either kind of meeting), a module-scoped declarator read by rules (C2) or by "
+           "the kernel (C2k), and a module that hid its declared names (the program writes one, C3).", "",
+           "| | corpus programs | of them importing | EinAf's |", "|---|---|---|---|",
+           f"| counted | {len(progs)} | {len(importing)} | {len(ea)} |"]
+    for label, sel in [("C1 constants", constants), ("C2 declarations read by a rule across files", declarator),
+                       ("C2k a module declares a relation", kernel), ("C3 writes a module's declared name", writes_declared),
+                       ("any of the four", lambda r: constants(r) or declarator(r) or kernel(r) or writes_declared(r)),
+                       ("C1 or C2, the two that change what a rule matches", lambda r: constants(r) or declarator(r))]:
+        md.append(f"| {label} | {sum(1 for r in progs if sel(r))} | {sum(1 for r in importing if sel(r))} | "
+                  f"{sum(1 for r in ea if sel(r))} |")
+    untouched = [r for r in importing if not (constants(r) or declarator(r) or kernel(r) or writes_declared(r))]
+    count("importing programs none of the four reaches", untouched, md, limit=40)
+    md.append("")
+
     # C1
     md += ["## C1 — constants that meet across files", ""]
     c1 = [r for r in progs if r["C1_main_module"]]
@@ -1002,7 +1031,7 @@ def main() -> int:
     # The graph
     g = stdlib_graph()
     md += ["## The standard library's import graph", "",
-           f"- modules: {len(g['modules'])}; import edges: {g['edge_count']}; the longest chain below a module: {g['height']} modules",
+           f"- modules: {len(g['modules'])}; import edges: {g['edge_count']}; the most modules below one module, directly or not: {g['height']}",
            f"- bottoms (import nothing): {' '.join(f'`{m}`' for m in g['bottoms'])}",
            f"- tops (no module imports them): {' '.join(f'`{m}`' for m in g['tops'])}",
            f"- pairs of modules: {g['pairs']}; with no common upper bound in the library: {g['pairs_with_no_common_upper_bound']}; "

@@ -4,7 +4,13 @@
 [Q-M2.43](open_questions/kernel/Q-M2.43-is-a-programs-declaration-of-a-modules-relation-a-second-declaration-of-it.md),
 which moves here from [P2.2e](../p2.2e_kernel_fixes/README.md): *"in your examples 2 facts are different, imported is
 (m.relation m.likes m.Person m.Drink) and program's is (relation m.likes Person Drink) - I don't yet wknow how to
-import `m.relation` - create a new phase for this question"*. **Started 2026-11-27** on the user's word, *"track C p2.2g - start with proposal of complete import design and pause for review"*: S2.2g.1 and S2.2g.2 run, in a git worktree, and **S2.2g.2's page is a proposal of the whole design of an import**, every question this phase holds answered in one design with its options, and the phase stops there for the user's review; S2.2g.3 runs only on the user's ruling. **Widened the same day** by the user's generic questions, filed as
+import `m.relation` - create a new phase for this question"*. **Started 2026-11-27** on the user's word, *"track C p2.2g - start with proposal of complete import design and pause for review"*: S2.2g.1 and S2.2g.2 run, in a git worktree, and **S2.2g.2's page is a proposal of the whole design of an import**, every question this phase holds answered in one design with its options, and the phase stops there for the user's review; S2.2g.3 runs only on the user's ruling. **S2.2g.1 is done**
+(2026-11-27, [its record](s2.2g.1_every_name_a_module_writes.md#record)): the table of every name a module writes
+under every import shape, each cell probed; the order the loader builds; what a program may write, state and see;
+and the census, by which 469 of the corpus's 470 programs with an import would read otherwise under at least one
+of the readings, P2.3's attribute programs among them under two
+([L-M2.70](findings/plan/L-M2.70-p2-3s-attribute-programs-would-read-otherwise-under-a-module-scoped-name-or-declarator.md)).
+No change to Ein. **Widened the same day** by the user's generic questions, filed as
 [Q-M2.45](open_questions/kernel/Q-M2.45-what-is-a-module-its-names-the-order-imports-make-and-what-is-public.md):
 *"every module has it's atoms, facts and rules; modules form a lattice with import (are they?); what and where we
 want to be feasible/exposed/public and what hidden/private"*. **[Q-M2.37](open_questions/kernel/Q-M2.37-where-do-a-library-s-descriptions-of-its-rules-live.md)
@@ -91,7 +97,7 @@ The starting point, in Q-M2.45's file, is what the decisions in force say:
 
 | ID | title | ends with |
 |---|---|---|
-| [S2.2g.1](s2.2g.1_every_name_a_module_writes.md) | Every name a module writes, today | a table: each kind of name a module writes against each import shape, what the loaded program holds, which decision says so, which test holds it; the order imports make, as the loader builds it; what of a module a program may write, state and see, today; and, counted by a script, the corpus programs and library modules a module-scoped constant or declarator, or a hidden name, would read otherwise. No change to Ein |
+| [S2.2g.1](s2.2g.1_every_name_a_module_writes.md) | Every name a module writes, today (**done**) | a table: each kind of name a module writes against each import shape, what the loaded program holds, which decision says so, which test holds it; the order imports make, as the loader builds it; what of a module a program may write, state and see, today; and, counted by a script, the corpus programs and library modules a module-scoped constant or declarator, or a hidden name, would read otherwise. No change to Ein |
 | [S2.2g.2](s2.2g.2_the_users_reading_worked_out.md) | The user's reading, worked out | the user's reading written as a page, for Q-M2.45's three questions (what a module owns, the order, public and private), Q-M2.43's cases and Q-M2.37's (where a module's descriptions live); for each, the options, today's among them, each worked on Q-M2.43's probes and on a library program, with what loads, what each query answers, what the kernel would read, and which decisions it supersedes; the coordinator's recommendation; **stops for the user's ruling** |
 | [S2.2g.3](s2.2g.3_the_ruling_made_true.md) | The ruling made true | the decisions under `docs/decisions/`, the loader, the tests and the pages; every corpus answer that moves, with the reason; EinAf following; where the ruling puts a module's descriptions in the library, S2.2d.3's moved there from EinAf's catalogue and held by the gate; the gate (and the nightly). Runs only after the ruling, and only if it changes something |
 
