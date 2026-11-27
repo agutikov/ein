@@ -409,7 +409,15 @@ says Ein; `c/`, `nl2smt/` and `docs/lib/` are outside both projects.
   only, built and tested alone: the decimal numeral, and the word theory's
   quantities by cases under `einaf/src/format/cases/`); a call recorded slim
   (`einaf::model::Slim`, no request body), and a recorded run replays from
-  `einaf/tests/fixtures/from_text/`. Its tests are
+  `einaf/tests/fixtures/from_text/`. **The experiment record**
+  ([`10-record.md`](docs/einaf/10-record.md)): `einaf::record`, an
+  experiment registered before it runs (`einaf register`: its plan and its
+  pre-registration under `einaf/experiments/exp-NNNN/` and its line in the
+  index, committed), its record written once by `einaf run` under its
+  `out/`, which git ignores, naming the commit EinAf was built at
+  (`einaf/build.rs`) and the library read against its manifest; its metrics
+  a function of the record alone (`einaf::metrics`, `einaf evaluate`), and a
+  table from records alone (`einaf report`). Its tests are
   a step of the gate after Ein's: one test an outcome, the command, every
   refused fixture, and every corpus program that is not `slow` under every
   question, held to its group, its exit, its claims and the engine's static
@@ -957,6 +965,9 @@ einaf/target/release/einaf steps run TEXT --out DIR (--model GGUF | --replay REC
 einaf/target/release/einaf steps check PROGRAM [--text TEXT] [--step 1|2|3]   # the contract's check on one program
 einaf/target/release/einaf catalogue [--minimal|--generated|--grammar|--tokens GGUF]   # the catalogue the steps select from, as a prompt shows it
 einaf/target/release/einaf from-text TEXT (--model GGUF | --replay GENERATIONS.jsonl) [--answer-line zebra|word|generic] [--module-dir DIR] [--record DIR] [--explain T.md] [--gold-answer G] [--no-format]   # a text to a program and the short answer it prints, one shot
+einaf/target/release/einaf register PLAN.json                    # an experiment registered before it runs: the next id, its plan and pre-registration under einaf/experiments/
+einaf/target/release/einaf run exp-NNNN [--model GGUF] [--allow-dirty]   # its record, written once under einaf/experiments/exp-NNNN/out/, which git ignores
+einaf/target/release/einaf evaluate RECORD; einaf/target/release/einaf report RECORD... [--allow-mixed]   # a record's metrics.json; a table from records alone
 EIN_TEST_JOBS=1   cargo test … --profile gate --workspace    # the corpus sweeps one unit at a time; the verdicts are the default's
 EIN_TEST_UNITS=u.tsv EIN_TEST_JOBS=1 cargo test … --test id_order_invariance   # every unit's cost and peak memory, one line each
 EIN_CORPUS_SLOW=1 EIN_TEST_SHARD=2/4 cargo test … --test corpus_cores   # one shard of a nightly step

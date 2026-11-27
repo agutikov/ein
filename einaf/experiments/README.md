@@ -13,5 +13,5 @@ the commands are [the experiment record](../../docs/einaf/10-record.md).
 |---|---|---|---|---|---|---|
 | [exp-0001](exp-0001/README.md) | 2026-11-27 | S2.2.5's one shot, the library alone, replayed from its recorded calls | B2 | s2.2.5 | 16 | recorded at `b01f1966` |
 | [exp-0002](exp-0002/README.md) | 2026-11-27 | S2.2.5's one shot, the word theory's modules given, replayed from its recorded calls | B2 (module-dir) | s2.2.5 | 13 | recorded at `cbca712a` |
-| [exp-0003](exp-0003/README.md) | 2026-11-27 | S2.2.5's one shot, the library alone, replayed in order from its recorded calls | B2 | s2.2.5 | 16 | registered |
-| [exp-0004](exp-0004/README.md) | 2026-11-27 | S2.2.5's one shot, the word theory's modules given, replayed in order from its recorded calls | B2 (module-dir) | s2.2.5 | 13 | registered |
+| [exp-0003](exp-0003/README.md) | 2026-11-27 | S2.2.5's one shot, the library alone, replayed in order from its recorded calls | B2 | s2.2.5 | 16 | recorded at `cbca712a` |
+| [exp-0004](exp-0004/README.md) | 2026-11-27 | S2.2.5's one shot, the word theory's modules given, replayed in order from its recorded calls | B2 (module-dir) | s2.2.5 | 13 | recorded at `cbca712a` |
