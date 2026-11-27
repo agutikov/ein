@@ -1,0 +1,7 @@
+;;; N12 `inconsistent` short, with no import that lists it: a name of the
+;;; program's own.
+(relation p T :why "p holds of {?3}")
+(p A)
+(about inconsistent)
+(solve :no-search)
+(query :goal (about ?r))

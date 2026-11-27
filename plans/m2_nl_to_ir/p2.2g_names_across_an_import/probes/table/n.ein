@@ -1,0 +1,7 @@
+;;; A module over m (row N13): it lists `likes` from m, states a fact of it and
+;;; reads it, and declares a relation of its own.
+(import m :symbols (likes))
+(relation rates Person Drink :why "{?3} rates {?4}")
+(likes Dee Tea)
+(rates Dee Tea)
+(rule nfan () :match (likes ?a ?b) :assert (nfan ?a) :why "{?a} likes {?b}")

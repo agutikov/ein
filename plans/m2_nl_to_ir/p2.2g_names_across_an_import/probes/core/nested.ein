@@ -1,0 +1,7 @@
+;;; N12 std.core imported by a module, under its alias: the program sees the
+;;; rule in full, the module's alias giving it no spelling.
+(import cm)
+(cm.q A)
+(about std.core.inconsistent)
+(solve :no-search)
+(query :goal (about ?r))

@@ -10,4 +10,6 @@ topic; what is closed goes with the phase's folder.
 
 ## Index
 
-None yet: the phase is planned and not started.
+| id | title | topic | status | found by |
+|---|---|---|---|---|
+| [L-M2.70](plan/L-M2.70-p2-3s-attribute-programs-would-read-otherwise-under-a-module-scoped-name-or-declarator.md) | P2.3's attribute programs would read otherwise under a module-scoped name or declarator, and as they are under today's reading | `plan` | open; S2.2g.2 asks with its ruling whether the phase joins the order before P2.3 | [S2.2g.1](../s2.2g.1_every_name_a_module_writes.md), its census |

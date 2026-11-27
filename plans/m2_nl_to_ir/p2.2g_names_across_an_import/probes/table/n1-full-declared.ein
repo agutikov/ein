@@ -1,0 +1,7 @@
+;;; N1 by its full name: the program declares `m.likes` beside a bare import
+;;; (Q-M2.43's full-name case).
+(import m)
+(relation m.likes Person Drink :why "{?3} is fond of {?4}")
+(m.likes Ann Tea)
+(solve :no-search)
+(query :goal (fan ?a))

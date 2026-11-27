@@ -1,0 +1,7 @@
+;;; N13 under :symbols from n: `likes`, which n lists from m and states a fact
+;;; of, listed from n (Q-M1f.250).
+(import n :symbols (likes nfan))
+(likes Ann Tea)
+(solve :no-search)
+(query :goal (nfan ?a))
+(query :goal (likes ?a ?b))

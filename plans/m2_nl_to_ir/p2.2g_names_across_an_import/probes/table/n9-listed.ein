@@ -1,0 +1,4 @@
+;;; N9 the declarator in a :symbols list: the user's "how to import
+;;; `m.relation`", written as a list.
+(import m :symbols (relation))
+(solve :no-search)

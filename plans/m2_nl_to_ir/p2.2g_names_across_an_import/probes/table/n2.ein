@@ -1,0 +1,3 @@
+;;; A module over m that lists `likes` and states no fact of it (row N13).
+(import m :symbols (likes))
+(rule n2fan () :match (likes ?a ?b) :assert (n2fan ?a) :why "{?a} likes {?b}")

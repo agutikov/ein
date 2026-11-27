@@ -1,0 +1,3 @@
+;;; A cycle of two modules, c1 and c2, reached from the program.
+(import c1)
+(solve :no-search)

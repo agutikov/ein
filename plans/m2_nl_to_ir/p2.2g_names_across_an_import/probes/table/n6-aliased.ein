@@ -1,0 +1,4 @@
+;;; N6 aliased: `a.drinks`, a relation m states facts of and does not declare.
+(import m :as a)
+(a.drinks Ann Tea)
+(solve :no-search)

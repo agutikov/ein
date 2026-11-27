@@ -1,0 +1,4 @@
+;;; A module that imports std.core under an alias of its own (row N12).
+(import std.core :as c)
+(relation q T :why "q holds of {?3}")
+(rule qbad () :match (q ?x) :assert (false) :why "q of {?x} is wrong")

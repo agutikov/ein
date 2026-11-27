@@ -1,0 +1,3 @@
+;;; A module that imports itself.
+(import selfm)
+(relation s T :why "s holds of {?3}")

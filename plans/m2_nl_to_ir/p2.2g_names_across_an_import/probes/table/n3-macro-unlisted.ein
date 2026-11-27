@@ -1,0 +1,7 @@
+;;; N3 short and unlisted: the program writes `(fond ?a ?b)` beside a bare
+;;; import of m, whose macro is m.fond: here `fond` is a relation of the
+;;; program's own, which nothing states.
+(import m)
+(rule pfond () :match (fond ?a ?b) :assert (pfond ?a) :why "{?a} is fond of {?b}")
+(solve :no-search)
+(query :goal (pfond ?a))

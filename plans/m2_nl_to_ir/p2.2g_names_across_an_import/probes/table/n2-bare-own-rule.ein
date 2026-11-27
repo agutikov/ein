@@ -1,0 +1,8 @@
+;;; N2 beside a bare import: the program's own rule `mfan` is another rule than
+;;; m.mfan, and both fire.
+(import m)
+(relation pal Person Person :why "{?3} is a pal of {?4}")
+(pal Ann Bo)
+(rule mfan () :match (pal ?a ?b) :assert (fan ?a) :why "{?a} has a pal")
+(solve :no-search)
+(query :goal (fan ?a))

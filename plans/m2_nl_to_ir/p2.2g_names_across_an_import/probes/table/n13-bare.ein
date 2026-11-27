@@ -1,0 +1,7 @@
+;;; N13 under a bare import of n: m's `likes`, which n lists, written by its
+;;; full name; and `n.likes`, refused or not, in n13-bare-n-prefix.ein.
+(import n)
+(m.likes Ann Tea)
+(solve :no-search)
+(query :goal (n.nfan ?a))
+(query :goal (m.likes ?a ?b))

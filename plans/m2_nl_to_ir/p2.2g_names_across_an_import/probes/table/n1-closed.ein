@@ -1,0 +1,7 @@
+;;; N1 closed by the program: `(__closed__ m.likes)` keeps the module's relation
+;;; out of what the blind enumerator guesses, as a module may close its own.
+;;; No :no-search: `ein show hyps` lists H, beside bare.ein's.
+(import m)
+(relation pal Person Person :why "{?3} is a pal of {?4}")
+(pal Ann Cy)
+(__closed__ m.likes)

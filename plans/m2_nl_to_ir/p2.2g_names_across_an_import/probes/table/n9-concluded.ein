@@ -1,0 +1,7 @@
+;;; N9 a declaration a module's rule concludes: the program's rule reads it as
+;;; a fact of `relation`; `ein show hyps` on this program (no :no-search) says
+;;; whether the kernel reads it as a declaration.
+(import mk)
+(rule pdecl () :match (relation ?R ?A ?B) :assert (pdecl ?R ?A ?B) :why "{?R} is declared over {?A} and {?B}")
+(solve :no-search)
+(query :goal (pdecl ?R ?A ?B))

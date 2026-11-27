@@ -1,0 +1,4 @@
+;;; The right side of a diamond: base, aliased.
+(import base :as bb)
+(bb.b three)
+(rule right-r () :match (bb.b ?x) :assert (right-seen ?x) :why "b holds of {?x}")

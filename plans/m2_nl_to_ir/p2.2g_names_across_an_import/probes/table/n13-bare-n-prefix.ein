@@ -1,0 +1,5 @@
+;;; N13 under a bare import of n: `n.likes`, n's short name for m.likes,
+;;; written under n's name.
+(import n)
+(n.likes Ann Tea)
+(solve :no-search)

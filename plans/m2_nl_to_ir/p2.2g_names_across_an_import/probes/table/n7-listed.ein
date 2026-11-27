@@ -1,0 +1,3 @@
+;;; N7 listed: `fan`, a relation only m's rule concludes.
+(import m :symbols (fan))
+(solve :no-search)

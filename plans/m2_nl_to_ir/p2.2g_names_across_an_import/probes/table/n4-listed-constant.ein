@@ -1,0 +1,3 @@
+;;; N4 listed: `Cy`, a constant m writes, in a :symbols list.
+(import m :symbols (Cy))
+(solve :no-search)

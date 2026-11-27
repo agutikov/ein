@@ -1,0 +1,3 @@
+;;; A module with a hypothesis rule (row N10): its `open` is the kernel's.
+(relation seat Person :why "{?3} has a seat")
+(rule offer () :match (cand ?x) :assert (open (seat ?x)) :why "{?x} may have a seat")

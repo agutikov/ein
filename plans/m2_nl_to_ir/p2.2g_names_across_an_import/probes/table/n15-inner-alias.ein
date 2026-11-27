@@ -1,0 +1,9 @@
+;;; N15 a module's own alias: k imports m :as inner. The program writes
+;;; `inner.likes`, k's spelling, which is no alias of the program's and no
+;;; module's name.
+(import k)
+(inner.likes Ann Tea)
+(solve :no-search)
+(query :goal (m.likes ?a ?b))
+(query :goal (inner.likes ?a ?b))
+(query :goal (fan ?a))

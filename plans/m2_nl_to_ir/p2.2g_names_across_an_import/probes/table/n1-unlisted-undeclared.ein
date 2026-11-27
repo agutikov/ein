@@ -1,0 +1,7 @@
+;;; N1 short, unlisted and undeclared, beside a selective import of other names
+;;; of m: the program's `likes` is its own, and nothing says so (Q-M1f.236).
+(import m :symbols (tag))
+(likes Ann Tea)
+(solve :no-search)
+(query :goal (fan ?a))
+(query :goal (likes ?a ?b))

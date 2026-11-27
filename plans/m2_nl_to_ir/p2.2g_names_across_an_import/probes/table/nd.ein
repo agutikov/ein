@@ -1,0 +1,5 @@
+;;; A module that declares the library's two names (row N11): a relation
+;;; `not` of two arguments and a rule `false`, which a declarator may bind.
+(relation p T :why "p holds of {?3}")
+(relation not Who What :why "{?3} denies {?4}")
+(rule false () :match (p ?x) :assert (nd-q ?x) :why "p holds of {?x}")

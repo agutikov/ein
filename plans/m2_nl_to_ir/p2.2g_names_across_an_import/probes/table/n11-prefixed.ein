@@ -1,0 +1,4 @@
+;;; N11 a library name under the module's name: `m.not`.
+(import m)
+(m.not (m.likes Ann Tea))
+(solve :no-search)

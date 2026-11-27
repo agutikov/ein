@@ -1,0 +1,5 @@
+;;; The left side of a diamond: base, listed.
+(rule left-before () :match (b ?x) :assert (left-before-seen ?x) :why "b holds of {?x}")
+(import base :symbols (b))
+(b two)
+(rule left-r () :match (b ?x) :assert (left-seen ?x) :why "b holds of {?x}")

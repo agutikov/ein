@@ -1,0 +1,6 @@
+;;; N12 std.core with no import: the program's (false) ends its state by
+;;; std.core.inconsistent, listed last among the rules.
+(relation p T :why "p holds of {?3}")
+(p A)
+(rule bad () :match (p ?x) :assert (false) :why "p of {?x} is wrong")
+(solve :no-search)

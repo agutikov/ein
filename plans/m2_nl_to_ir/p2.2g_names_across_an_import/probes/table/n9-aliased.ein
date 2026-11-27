@@ -1,0 +1,5 @@
+;;; N9 the declarator under the alias: `a.relation`.
+(import m :as a)
+(rule pdecl () :match (a.relation ?R ?A ?B) :assert (pdecl ?R ?A ?B) :why "{?R} is declared over {?A} and {?B}")
+(solve :no-search)
+(query :goal (pdecl ?R ?A ?B))

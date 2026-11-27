@@ -1,0 +1,7 @@
+;;; N12 std.core's rule written in place, under its short name: a rule of the
+;;; program's own, beside std.core.inconsistent, which the load still brings.
+(relation p T :why "p holds of {?3}")
+(p A)
+(rule inconsistent () :match (false) :ein inconsistent :why "a state that derives a contradiction is inconsistent")
+(rule bad () :match (p ?x) :assert (false) :why "p of {?x} is wrong")
+(solve :no-search)

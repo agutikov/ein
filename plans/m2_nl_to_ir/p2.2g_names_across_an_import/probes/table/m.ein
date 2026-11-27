@@ -1,0 +1,32 @@
+;;; S2.2g.1's module: one line for each kind of name a module writes, its row
+;;; of the table after it (N1 to N14). Every program of this folder imports it,
+;;; in one shape a column, or writes it in place.
+
+;; N1 a declared relation; N5 its labels, Person and Drink.
+(relation likes Person Drink :why "{?3} likes {?4}")
+;; N2 declared rules: one over the module's relation, one that matches a
+;; constant the program writes (Tea), one with a parameter, which a fact of its
+;; name activates.
+(rule mfan () :match (likes ?a ?b) :assert (fan ?a) :why "{?a} likes {?b}")
+(rule mtea () :match (likes ?a Tea) :assert (tea-fan ?a) :why "{?a} likes Tea")
+(rule tag (?r) :match (?r ?a ?b) :assert (tagged ?r ?a) :why "{?a} is in a fact of {?r}")
+;; N3 a declared macro.
+(macro fond (?a ?b) (likes ?a ?b) :why "{?a} is fond of {?b}")
+;; N4 constants in a fact: Cy, Milk.
+(likes Cy Milk)
+;; N6 a relation the module states facts of and does not declare.
+(drinks Cy Milk)
+;; N6 a fact of a relation the program declares (pal), which the module does not.
+(pal Cy Dee)
+;; N8 a declared name in an argument's place.
+(about likes)
+;; N9 the declarator, read by a rule of the module: whose declarations does it see?
+(rule decls () :match (relation ?R ?A ?B) :assert (mdecl ?R ?A ?B) :why "{?R} is declared over {?A} and {?B}")
+;; N10 the kernel's words absent and neq, and a constant (Cy) in a guard.
+(rule mveto () :match (and (likes ?a ?b) (absent (vetoed ?a)) (neq ?a Cy)) :assert (mok ?a) :why "{?a} likes {?b}, is not vetoed and is not Cy")
+;; N11 the library's names: a stored negation, and a rule that concludes (false).
+(not (likes Bo Tea))
+(rule mfalse () :match (likes ?a Gin) :assert (false) :why "nobody likes Gin")
+;; N14 what a module states as a program.
+(query :goal (likes ?a ?b))
+(config :record-alternative-justifications false)

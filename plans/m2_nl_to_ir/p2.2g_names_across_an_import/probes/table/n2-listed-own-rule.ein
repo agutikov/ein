@@ -1,0 +1,6 @@
+;;; N2 under :symbols: the program lists `mfan` and declares a rule of that
+;;; name.
+(import m :symbols (mfan))
+(rule mfan () :match (pal ?a ?b) :assert (fan ?a) :why "{?a} has a pal")
+(solve :no-search)
+(query :goal (fan ?a))

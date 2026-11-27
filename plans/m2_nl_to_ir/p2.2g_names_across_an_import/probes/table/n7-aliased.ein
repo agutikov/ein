@@ -1,0 +1,5 @@
+;;; N7 aliased: `a.fan`, a relation only m's rule concludes.
+(import m :as a)
+(a.likes Ann Tea)
+(solve :no-search)
+(query :goal (a.fan ?a))
