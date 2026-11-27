@@ -1,0 +1,37 @@
+# M2 — status
+
+A short view of where the milestone's phases and stages stand, and what comes next. The milestone's
+[README](README.md) is the plan; [§ The order before P2.3](README.md#the-order-before-p23) is the order, the user's.
+Written at `5c1ea86a`; nothing here is a ruling.
+
+## Phases and stages
+
+| phase | state | stages |
+|---|---|---|
+| P2.1 the kernel as instrumentation | closed, folder deleted | S2.1.1–S2.1.4 done |
+| [P2.2](p2.2_formalizer/README.md) the formalizer | closed, folder kept | S2.2.0a–S2.2.5 done; [report](p2.2_formalizer/report/README.md), [analysis](p2.2_formalizer/report/ANALYSIS.md) |
+| [P2.2e](p2.2e_kernel_fixes/README.md) Ein's bugs and a clock | closed, folder kept | S2.2e.1–S2.2e.7 done; [report](p2.2e_kernel_fixes/report/README.md) |
+| [P2.2c](p2.2c_decoding_and_model_alone/README.md) a generation that ends, the model alone | **running** (track A: to its end, then a report) | [S2.2c.1](p2.2c_decoding_and_model_alone/s2.2c.1_a_generation_that_ends.md) done (the stop on a loop); [S2.2c.2](p2.2c_decoding_and_model_alone/s2.2c.2_the_model_alone.md) **running** on the GPU (plan committed); [S2.2c.3](p2.2c_decoding_and_model_alone/s2.2c.3_the_tool_probed.md) next; then the phase report |
+| [P2.5](p2.5_harness/README.md), ahead of the phase | track B done | [S2.5.1](p2.5_harness/s2.5.1_experiment_record.md) done (the experiment record); [S2.5.3](p2.5_harness/s2.5.3_metrics.md)'s first part done (the metrics, `stated/1`); S2.5.2, S2.5.3's second part, S2.5.4 wait for P2.4 |
+| [P2.2g](p2.2g_names_across_an_import/README.md) names across an import | **stopped for the user's review** (track C) | [S2.2g.1](p2.2g_names_across_an_import/s2.2g.1_every_name_a_module_writes.md) done (the survey); [S2.2g.2](p2.2g_names_across_an_import/s2.2g.2_the_users_reading_worked_out.md) done: [the proposal](p2.2g_names_across_an_import/proposal/README.md); [S2.2g.3](p2.2g_names_across_an_import/s2.2g.3_the_ruling_made_true.md) only on the ruling |
+| [P2.2f](p2.2f_text_analysis/README.md) the text analysed (AMR first) | started, stopped | S2.2f.1, S2.2f.2, [S2.2f.2a](p2.2f_text_analysis/s2.2f.2a_parses_to_step1_by_rules.md) done (track D); [S2.2f.3](p2.2f_text_analysis/s2.2f.3_step1_with_the_analysis.md) and S2.2f.4 wait for the user's word (S2.2c.1, which S2.2f.3 needed, is done) |
+| [P2.2b](p2.2b_guided_thinking/README.md) guided thinking | planned, not started | S2.2b.1–S2.2b.3; its runs now come before P2.2d |
+| [P2.2d](p2.2d_formalizer_corrected/README.md) the formalizer corrected | **postponed** by the user: runs whole after every other `P2.2x`, before P2.3 | S2.2d.1–S2.2d.7 |
+| [P2.3](p2.3_benchmark/README.md) to [P2.10](p2.10_result_artifact_demo/README.md) | planned | P2.3 closes Level B; P2.7 Level C; P2.10 with M5 Level D |
+
+## Waiting for the user
+
+- **P2.2g's proposal** ([§ 10](p2.2g_names_across_an_import/proposal/README.md#10-the-questions-for-the-user)):
+  Q-M2.43, Q-M2.45, Q-M2.37 and Q-M2.80 to Q-M2.84. Under its recommendation P2.3 waits for S2.2g.3 (Q-M2.84).
+- **Filed by the tracks, each with its default**: Q-M2.60 (the stop on a loop by default), Q-M2.52 (rules over a
+  parse's labels within Q11), Q-M2.70 (how a record is released), Q-M2.71 (`stated/1` as every arm's rule); and
+  Q-M2.27 and Q-M2.31 with S2.2c.1's measurements beside them.
+- The rest of [the ledger](open_questions/README.md#open), each with the default that stands meanwhile.
+
+## Nearest plans
+
+1. **Track A ends**: S2.2c.2, then S2.2c.3 (the tool probed on the texts the model fails alone), then P2.2c's report
+   and a stop for review.
+2. **One gate on `master`** (`./run_tests.sh`) for the batch: S2.2c.1's EinAf, S2.2f.2a's, S2.5.1's and S2.5.3's.
+3. **On the user's word**: S2.2g.3 on the ruling of P2.2g's proposal; P2.2b; P2.2f's S2.2f.3 and S2.2f.4.
+4. **Then P2.2d, whole**, then **P2.3**, the benchmark, and the Level B gate.
