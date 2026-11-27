@@ -113,5 +113,9 @@ prints**, stdout and stderr byte for byte, against the binary the gate built, on
 and a refusal at the load; a reply past its cap keeps the read-out's first row and the answer query's class; and **an
 episode** under a runtime that answers each turn with a text of the test's: a call the harness cannot read answered by
 its own line, a call run and its reply the function's turn, each request the conversation so far on the kept context
-with what the budget leaves, the answer that ends it, and the guard on the calls that ends one with none. The reading
+with what the budget leaves, the answer that ends it, and the guard on the calls that ends one with none; and **a
+recorded episode replays as recorded**, nine turns and eight calls of the model, its calls answered from
+[`einaf/tests/fixtures/tool_probe/`](../../einaf/tests/fixtures/tool_probe/) (`calls.slim.jsonl`, the text and its
+answer line in `input.json`), every turn's request found by its digest, so every call's program ran again through the
+kernel and gave the reply recorded, and the episode the one in `episode.json` but the kernel's wall times. The reading
 of a call, the cut, and the declaration's parts are unit tests of [`tool_probe.rs`](../../einaf/src/tool_probe.rs).

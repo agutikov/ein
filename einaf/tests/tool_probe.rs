@@ -1,9 +1,10 @@
 //! **The tool, probed, with no model**: the function's reply is what `ein
 //! solve program.ein` prints, stdout and stderr byte for byte, against the
 //! binary the gate built (`$EIN_BIN`, or `ein.rs/target/gate/ein`), on
-//! programs of the corpus and on refused ones; and an episode's turns, its
-//! calls and its ends, under a runtime that answers each turn with a text of
-//! the test's.
+//! programs of the corpus and on refused ones; an episode's turns, its calls
+//! and its ends, under a runtime that answers each turn with a text of the
+//! test's; and an episode of the model, recorded slim under
+//! `tests/fixtures/tool_probe/`, replayed to the episode it recorded.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -260,4 +261,49 @@ fn an_episode_ends_at_its_guard_on_the_calls_with_no_answer() {
     assert_eq!(e.calls.len(), 2);
     assert_eq!(e.turns.len(), 3);
     assert_eq!(e.turns[2].stop, Some(Stop::EndOfTurn));
+}
+
+/// The fixture's episode, every call's wall time left out: the one field a
+/// replay takes again.
+fn without_walls(mut e: tool_probe::Episode) -> tool_probe::Episode {
+    for c in &mut e.calls {
+        c.kernel_ms = 0.0;
+    }
+    e
+}
+
+#[test]
+fn a_recorded_episode_replays_as_recorded() {
+    let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/tool_probe");
+    let read = |name: &str| {
+        std::fs::read_to_string(dir.join(name)).unwrap_or_else(|e| panic!("{name}: {e}"))
+    };
+    let input: serde_json::Value = serde_json::from_str(&read("input.json")).expect("JSON");
+    let recorded: tool_probe::Episode =
+        serde_json::from_str(&read("episode.json")).expect("an episode");
+    let mut replay =
+        einaf::model::replay::Replay::from_jsonl(&read("calls.slim.jsonl")).expect("a record");
+    let text = input["text"].as_str().expect("a text");
+    let line = input["answer_line"].as_str().expect("an answer line");
+    let e = tool_probe::run(
+        &mut replay,
+        &Input {
+            id: &recorded.id,
+            text,
+            answer_line: line,
+        },
+        &recorded.options,
+        &mut Vec::new(),
+        &mut |_| {},
+    );
+    // Every turn answered by its recorded call, which only a request rendered
+    // from the same replies finds: each call's program ran again through the
+    // kernel and gave the reply it recorded.
+    assert!(
+        e.turns.iter().all(|t| t.failure.is_none()),
+        "a turn's request is not the one recorded: {:?}",
+        e.turns.iter().find_map(|t| t.failure.clone())
+    );
+    assert!(!recorded.calls.is_empty(), "the fixture's episode calls");
+    assert_eq!(without_walls(e), without_walls(recorded));
 }
