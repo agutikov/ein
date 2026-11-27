@@ -1,0 +1,26 @@
+;;; STAND-IN, written by hand in today's Ein for an Ein that does not exist.
+;;; The user's reading (every name a module writes the module's; the
+;;; declarator the bottom's), with Q-M2.43 answered yes: cases c3, c4 and
+;;; c5, the program's declaration of the relation it takes from m, listed
+;;; (`likes`), aliased (`a.likes`) or by its full name (`m.likes`). Each is
+;;; m's relation, so the program's declaration is a second fact of
+;;; `relation` over `m.likes`, with the program's own labels:
+;;; `(relation m.likes m.Person m.Drink)` and `(relation m.likes Person Drink)`,
+;;; the user's two facts with `relation` the bottom's.
+
+;; m, in place
+(relation m.likes m.Person m.Drink :why "{?3} likes {?4}")
+(rule m.mfan () :match (m.likes ?a ?b) :assert (m.mfan ?a) :why "{?a} likes {?b}")
+(rule m.mdecl () :match (relation ?R ?A ?B) :assert (m.mdecl ?R ?A ?B)
+  :why "{?R} is declared over {?A} and {?B}")
+(m.likes m.Cy m.Milk)
+
+;; the program
+(relation m.likes Person Drink :why "{?3} is fond of {?4}")
+(m.likes Ann Tea)
+(rule pdecl () :match (relation ?R ?A ?B) :assert (pdecl ?R ?A ?B)
+  :why "{?R} is declared over {?A} and {?B}")
+(query :goal (m.mfan ?a))
+(query :goal (m.likes ?a ?b))
+(query :goal (m.mdecl ?R ?A ?B))
+(query :goal (pdecl ?R ?A ?B))

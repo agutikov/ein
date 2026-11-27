@@ -5,7 +5,7 @@
 ([Q-M2.45](../../open_questions/kernel/Q-M2.45-what-is-a-module-its-names-the-order-imports-make-and-what-is-public.md))
 **Filed:** by [S2.2g.1](../../s2.2g.1_every_name_a_module_writes.md), 2026-11-27, on `a2a25fb5` (the binary of
 `87d5db47`)
-**Owner:** [S2.2g.2](../../s2.2g.2_the_users_reading_worked_out.md), whose options scope these names or keep them
+**Owner:** the user's ruling of [Q-M2.82](../../open_questions/kernel/Q-M2.82-is-each-library-theory-selected-by-its-modules-names.md) and Q-M2.45, which [S2.2g.2's proposal](../../proposal/README.md) asks with its options (§ 3.1, 3.6)
 
 ## What
 

@@ -1,0 +1,7 @@
+;;; E-173's first way: `likes`, which m declares, written short beside an
+;;; import that does not list it, and not declared: the program's own, in
+;;; silence (Q-M1f.236). The recommended design refuses it.
+(import m :symbols (mfan mdecl))
+(likes Ann Tea)
+(query :goal (mfan ?a))
+(query :goal (likes ?a ?b))

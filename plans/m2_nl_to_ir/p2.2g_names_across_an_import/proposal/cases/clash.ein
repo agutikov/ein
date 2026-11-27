@@ -1,0 +1,9 @@
+;;; A module's rule that reads the program's declaration: std.contradiction's
+;;; `clash-of-2` reads `(relation likes Person Drink)` and activates `clash-2`
+;;; for `likes`, so the fact beside its stored negation is a contradiction and
+;;; root is dead. Nothing else in the program says so.
+(import std.contradiction)
+(relation likes Person Drink :why "{?3} likes {?4}")
+(likes Ann Tea)
+(not (likes Ann Tea))
+(query :goal (likes ?a ?b))

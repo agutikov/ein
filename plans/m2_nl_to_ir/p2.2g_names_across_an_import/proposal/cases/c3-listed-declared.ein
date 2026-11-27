@@ -1,0 +1,11 @@
+;;; Q-M2.43's third case: `likes` listed from m and declared again by the
+;;; program. Refused today (Q-M1f.234).
+(import m :symbols (likes mfan mdecl))
+(relation likes Person Drink :why "{?3} is fond of {?4}")
+(likes Ann Tea)
+(rule pdecl () :match (relation ?R ?A ?B) :assert (pdecl ?R ?A ?B)
+  :why "{?R} is declared over {?A} and {?B}")
+(query :goal (mfan ?a))
+(query :goal (likes ?a ?b))
+(query :goal (mdecl ?R ?A ?B))
+(query :goal (pdecl ?R ?A ?B))

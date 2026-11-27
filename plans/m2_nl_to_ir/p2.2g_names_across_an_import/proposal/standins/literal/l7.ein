@@ -1,0 +1,34 @@
+;;; STAND-IN, written by hand in today's Ein for an Ein that does not exist.
+;;; The user's reading taken literally, and the program importing
+;;; `m.relation` (`(import m :symbols (likes mfan mdecl relation))`): the
+;;; program's declarator is then m's, so every declaration it writes is a
+;;; fact of `m.relation`, which m's rules read, and no fact of any other
+;;; module's declarator. It also imports std.contradiction, whose
+;;; `clash-of-N` reads std.contradiction's own declarator under this reading:
+;;; it reads none of the program's declarations, so `likes` beside its
+;;; negation is no contradiction and root stays alive. (Every declaration is
+;;; written as plain facts, as in l0.ein; std.contradiction is imported as it
+;;; is, and its `(relation ?R …)` reads nothing here because the program
+;;; writes no fact of `relation`.)
+
+(import std.contradiction)
+
+;; m, in place
+(m.relation m.likes m.Person m.Drink)
+(m.relation m.likes)
+(rule m.mfan () :match (m.likes ?a ?b) :assert (m.mfan ?a) :why "{?a} likes {?b}")
+(rule m.mdecl () :match (m.relation ?R ?A ?B) :assert (m.mdecl ?R ?A ?B)
+  :why "{?R} is declared over {?A} and {?B}")
+(m.likes m.Cy m.Milk)
+
+;; the program, its declarator m's
+(m.relation m.likes Person Drink)
+(m.relation m.likes)
+(m.relation pal Person Person)
+(m.relation pal)
+(m.likes Ann Tea)
+(not (m.likes Ann Tea))
+(pal Ann Cy)
+(query :goal (m.mfan ?a))
+(query :goal (m.mdecl ?R ?A ?B))
+(query :goal (m.likes ?a ?b))

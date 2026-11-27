@@ -1,0 +1,5 @@
+;;; The user's `m.relation`, asked for as a name of m: listed from m. Refused
+;;; today: m declares no `relation`, and states no fact of it.
+(import m :symbols (likes mfan relation))
+(likes Ann Tea)
+(query :goal (mfan ?a))
