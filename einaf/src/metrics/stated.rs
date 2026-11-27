@@ -635,6 +635,46 @@ mod tests {
         );
     }
 
+    /// Where the two readers part: a line that holds a claim's words in
+    /// two clauses, and a number of the `:goal-text`.
+    #[test]
+    fn the_stand_in_and_the_rule_part_where_a_line_is_not_a_clause() {
+        let both = |a: &Answer, claims: &str| {
+            let g = gold_of(&Gold {
+                answer: Some(claims.to_string()),
+                ..Gold::default()
+            })
+            .unwrap();
+            (crate::answer::score(a, claims).verdict, read(a, &g).verdict)
+        };
+        let swapped = rows(
+            "The {?w} drinks water; the {?z} owns the zebra.",
+            &[&[("w", "Japanese"), ("z", "Norwegian")]],
+        );
+        assert_eq!(
+            both(&swapped, "Norwegian water|Japanese zebra"),
+            ("right".to_string(), "wrong".to_string())
+        );
+        let chairs = rows(
+            "{?a} sits in the first chair; {?b} sits in the second chair.",
+            &[&[("a", "Bob"), ("b", "Ann")]],
+        );
+        assert_eq!(
+            both(&chairs, "Ann first"),
+            ("right".to_string(), "wrong".to_string())
+        );
+        let at = rows("Bob has {?n} apples at t1 in room 2.", &[&[("n", "3")]]);
+        assert_eq!(both(&at, "3"), ("wrong".to_string(), "right".to_string()));
+        let passes = rows(
+            "Bob has {?n} apples.",
+            &[&[("n", "1")], &[("n", "3")], &[("n", "5")]],
+        );
+        assert_eq!(
+            both(&passes, "3"),
+            ("wrong".to_string(), "wrong".to_string())
+        );
+    }
+
     #[test]
     fn the_stand_ins_claims_read_as_values() {
         let g = gold_of(&Gold {
