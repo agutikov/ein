@@ -21,7 +21,10 @@
 //! Ein's two grammar files, a grammar a step of the formalization, and
 //! EinAf's acceptor and sampler of a grammar. [`analysis`] reads a text's
 //! analysis by trained parsers from a recorded file and writes it for step
-//! 1's prompt, as text or as Ein facts.
+//! 1's prompt, as text or as Ein facts. [`record`] is the experiment record:
+//! a plan registered before it runs, the record a run writes once, and the
+//! tables made from records alone; [`metrics`] what a record is evaluated
+//! to.
 
 pub mod analysis;
 pub mod answer;
@@ -33,6 +36,8 @@ pub mod format;
 pub mod from_text;
 pub mod grammar;
 pub mod kernel;
+pub mod metrics;
 pub mod model;
 pub mod probe;
 pub mod prompts;
+pub mod record;

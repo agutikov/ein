@@ -50,9 +50,15 @@
 //! asked as [`call`] asks it, its read-out written as `ein solve --trace`
 //! writes it, markdown, for a reader of the answer.
 //!
+//! **And which kernel and library answer** ([`identity()`],
+//! [`stdlib_id()`], [`default_config()`], [`jobs()`]): what the experiment
+//! record names of the kernel, the library read file by file against its
+//! manifest among it.
+//!
 //! Nothing else in EinAf names an item of Ein's crates, and nothing here
 //! calls them but through [`call`], [`forms()`], [`shapes()`], [`parse()`],
 //! [`vocabulary()`], [`library()`], [`rule_docs()`], [`stdlib_digest()`],
+//! [`stdlib_id()`], [`identity()`], [`default_config()`], [`jobs()`],
 //! [`root()`] and [`explain()`].
 
 mod feedback;
@@ -474,6 +480,87 @@ fn panic_message(payload: &(dyn std::any::Any + Send)) -> String {
 /// feedback object's `kernel.stdlib`.
 pub fn stdlib_digest() -> Option<String> {
     kernel_id().stdlib
+}
+
+/// **Which standard library this process loads**, as a record names it: the
+/// manifest's digest, which of the three places answered, and whether the
+/// files are the ones the manifest lists.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct StdlibId {
+    /// `sha256:` of the manifest, as [`stdlib_digest`] takes it; `null`
+    /// where it could not be read.
+    pub manifest_sha256: Option<String>,
+    /// `override` (`$EIN_STDLIB`), `checkout` (a `stdlib/` found above the
+    /// executable) or `embedded` (the copy compiled in): the first of the
+    /// three the library resolves, `ein_ir::stdlib::resolve_default`.
+    pub from: String,
+    /// The directory read, `<embedded>` for the copy compiled in.
+    pub dir: String,
+    /// How many files the manifest lists.
+    pub files: usize,
+    /// **Each file the manifest lists whose SHA-256 is not the one it lists**,
+    /// or that is missing, by its path in the library. The load tests that
+    /// the manifest is there, not that it is current, so this is EinAf's own
+    /// check: empty, the manifest's digest names these files.
+    pub differ: Vec<String>,
+}
+
+/// **The standard library as this process resolves it**, read file by file
+/// against its manifest.
+pub fn stdlib_id() -> StdlibId {
+    let source = ein_ir::stdlib::resolve_default();
+    let from = match &source {
+        ein_ir::stdlib::Source::Override(_) => "override",
+        ein_ir::stdlib::Source::Checkout(_) => "checkout",
+        ein_ir::stdlib::Source::Embedded => "embedded",
+    }
+    .to_string();
+    let manifest = source.read(ein_ir::stdlib::MARKER);
+    let mut files = 0;
+    let mut differ = Vec::new();
+    for line in manifest.as_deref().unwrap_or("").lines() {
+        let Some((hex, rel)) = line.split_once("  ") else {
+            continue;
+        };
+        files += 1;
+        let same = source
+            .read(rel)
+            .map(|text| program::sha256(text.as_bytes()) == format!("sha256:{hex}"));
+        if same != Some(true) {
+            differ.push(rel.to_string());
+        }
+    }
+    StdlibId {
+        manifest_sha256: manifest.map(|m| program::sha256(m.as_bytes())),
+        from,
+        dir: source.describe(),
+        files,
+        differ,
+    }
+}
+
+/// **The kernel's flags at their defaults**, `(config …)`'s fields as
+/// `--dump-config` lists them, each `true` or `false`: what a program that
+/// writes no `(config …)` runs under. A program's own `(config …)` is in its
+/// text.
+pub fn default_config() -> Vec<(String, bool)> {
+    ein_core::config::rendered_fields(&ein_core::SolverConfig::default())
+        .into_iter()
+        .map(|(name, value)| (name.to_string(), value == "True"))
+        .collect()
+}
+
+/// **The kernel's threads under the bounded call**: the library's own count
+/// for a question asked with no other option, which [`call`] does not
+/// change.
+pub fn jobs() -> usize {
+    explore::Options::new(Question::Single(Part::All).mode()).jobs
+}
+
+/// **Which kernel answers a call**, as every feedback object names it: the
+/// version, the protocol, the library's digest; the commit is the record's.
+pub fn identity() -> KernelId {
+    kernel_id()
 }
 
 /// **Which kernel this is**: the three things `ein --version` prints that a

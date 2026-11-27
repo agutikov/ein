@@ -60,6 +60,11 @@ usage: einaf outcome FILE [QUESTION] [BOUNDS]
        einaf analysis show FILE [--parser spring|xfm|ibm] [--form penman|lines|facts]
                 [--entities] [--block]
        einaf analysis counts FILE...
+       einaf register PLAN.json [--experiments DIR]
+       einaf run ID [--experiments DIR] [RUNTIME] [--allow-dirty] [--calls whole|slim]
+       einaf evaluate RECORD...
+       einaf report RECORD... [--title TEXT] [--out FILE] [--allow-mixed]
+       einaf identity
 
 outcome   the outcome of an Ein program under one question about its answer, R:
           invalid, flagged, not decided, inconsistent, incomplete, several or
@@ -147,6 +152,27 @@ analysis  a text's analysis by trained parsers, recorded in FILE
           kernel loads), `--entities` the named entities beside them,
           `--block` as step 1's prompt holds it; `counts` each parser's
           graphs, nodes, nodes aligned to a word, and facts
+register  an experiment registered before it runs: the plan (einaf-plan/1)
+          checked, the next id given, the plan and its pre-registration
+          written under einaf/experiments/ID/ and its line added to the
+          index; the id on stdout
+run       an experiment run (B2, the one shot, each instance under each
+          seed), its record written once under ID/out/: config.json
+          (einaf-record/1), machine.json, instances.jsonl, generations.jsonl,
+          programs/, kernel.jsonl, answers.jsonl, episodes.jsonl, and the
+          derived metrics.json. Refused where the record would not name its
+          code (a build or a checkout that differs from its commit, a library
+          that is not its manifest's) unless --allow-dirty, and then recorded
+          dirty; refused where the record exists. The plan says what answers
+          the calls: the model (RUNTIME's --model, or $EINAF_MODEL), or each
+          instance's recorded calls. `--calls slim` keeps each call slim
+evaluate  a record's metrics.json (einaf-metrics/1), from its files alone
+report    a table of records' metrics, a column a record, its footer naming
+          each record and its config's digest; a dirty record, or records of
+          two commits, only with --allow-mixed, the caption saying so; no
+          wall clock of a record taken on battery
+identity  what a record made now names of the repository, the kernel and
+          the machine, as JSON
 probe     the probe of Ein written with no grammar: `plan` writes every run
           as JSON lines, `run` makes each call and judges its answer through
           the kernel, a line a run appended to --out (a run already there is
@@ -189,12 +215,17 @@ fn main() -> ExitCode {
         Some("from-text") => from_text_cmd::from_text(&args[1..]),
         Some("analysis") => analysis_cmd::analysis(&args[1..]),
         Some("loops") => loops_cmd::loops(&args[1..]),
+        Some("register") => record_cmd::register(&args[1..]),
+        Some("run") => record_cmd::run_cmd(&args[1..]),
+        Some("evaluate") => record_cmd::evaluate(&args[1..]),
+        Some("report") => record_cmd::report_cmd(&args[1..]),
+        Some("identity") => record_cmd::identity(&args[1..]),
         Some("-h" | "--help") => {
             print!("{USAGE}");
             ExitCode::SUCCESS
         }
         _ => usage_error(
-            "expected a subcommand: outcome, feedback, render, generate, grammar, model, probe, steps, catalogue, from-text, analysis or loops",
+            "expected a subcommand: outcome, feedback, render, generate, grammar, model, probe, steps, catalogue, from-text, analysis, loops, register, run, evaluate, report or identity",
         ),
     }
 }
@@ -204,6 +235,7 @@ mod from_text_cmd;
 mod grammar_cmd;
 mod loops_cmd;
 mod model_cmd;
+mod record_cmd;
 mod steps_cmd;
 
 fn usage_error(why: &str) -> ExitCode {
