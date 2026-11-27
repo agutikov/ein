@@ -10,4 +10,13 @@ phase's folder.
 
 ## Index
 
-None yet.
+| id | title | kind | topic | status | owner |
+|---|---|---|---|---|---|
+| [E-160](library/E-160-the-librarys-digest-names-its-files-only-where-its-manifest-is-current.md) | The library's digest names its files only where its manifest is current | weakness | `library` | open | none; EinAf's record checks the files itself ([S2.5.1](../s2.5.1_experiment_record.md)) |
+
+[S2.5.1](../s2.5.1_experiment_record.md) also checked, against the tree, the three other things its plan knew of the
+kernel identifying itself; each stands as filed: no surface states the commit, and none a memory figure
+([E-26](../../evaluation/bounds/E-26-no-surface-carries-a-time-or-a-memory-figure.md),
+[E-95](../../evaluation/library/E-95-no-library-value-says-which-kernel-it-is.md),
+[E-100](../../evaluation/bounds/E-100-nothing-bounds-a-calls-memory-in-process.md)); a binding row's value reaches a
+caller as text ([E-56](../../evaluation/library/E-56-a-rows-value-reaches-a-caller-of-the-library-as-text.md)).

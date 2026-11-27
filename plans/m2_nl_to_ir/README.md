@@ -220,7 +220,7 @@ them.
 | `einaf/src/` | the kernel as EinAf reads it (the feedback object), the model's runtime, the formalizer, the formatters, the loop, the tool, the record, the metrics, the benchmark's generators |
 | `einaf/prompts/`, `einaf/grammars/` | the prompts, versioned by hash; the grammars, generated |
 | `einaf/benchmark/` | the instances: a text, its gold class and short answer, its canonical program with an `:expect`; the frozen splits |
-| `einaf/experiments/` | the records, immutable, one a run, kept on the host that ran them and never committed ([below](#what-is-committed)) |
+| `einaf/experiments/` | the experiments: each one's plan and pre-registration under `exp-NNNN/`, and the index, committed before its run; its record under `exp-NNNN/out/`, written once, kept on the host that ran it and never committed ([below](#what-is-committed); [S2.5.1](p2.5_harness/s2.5.1_experiment_record.md)) |
 | `docs/einaf/` | EinAf's documentation |
 
 The model's file is not in the repository: a record names it by its SHA, and a run is given its path.

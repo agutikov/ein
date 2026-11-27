@@ -9,4 +9,6 @@ under the same topic; what is ruled goes with the phase's folder.
 
 ## Index
 
-None yet.
+| id | question | topic | status | default that stands |
+|---|---|---|---|---|
+| [Q-M2.70](einaf/Q-M2.70-how-is-a-record-released-now-that-none-is-committed.md) | How is a record released, now that none is committed? | `einaf` | open, the user's | each cited record packed whole and published beside the repository at the Level D gate; until then kept on the host |
