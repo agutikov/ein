@@ -149,7 +149,8 @@ impl GrammarCheck {
 pub enum Sampler {
     /// The most likely token.
     Greedy,
-    /// Repetition penalties over the last `last_n` tokens.
+    /// Repetition penalties over the last `last_n` tokens (`-1`, the
+    /// context).
     Penalties {
         last_n: i32,
         repeat: f32,
@@ -176,7 +177,9 @@ pub enum Sampler {
     /// sequence the generation already wrote, longer than `allowed_length`,
     /// is penalised by `multiplier · base^(length − allowed_length)`; a
     /// sequence breaker ends the sequence matched. Over the last
-    /// `penalty_last_n` generated tokens (`-1`, the context). llama.cpp's
+    /// `penalty_last_n` generated tokens (`-1`, the context, which the
+    /// binding gives llama.cpp as the context's length: the library reads a
+    /// negative window as 0, DRY off). llama.cpp's
     /// own sampler against repetition, which the binding exposes beside
     /// [`Sampler::Penalties`]; it sees the generated tokens only, never the
     /// prompt's.

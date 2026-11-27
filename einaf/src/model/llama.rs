@@ -278,7 +278,12 @@ impl Llama {
         Ok((text, tokens))
     }
 
+    /// A sampler of the chain, as llama.cpp makes it. **A window of `-1`
+    /// tokens is the context's length**, as llama.cpp's server reads it
+    /// before it makes the sampler: the library itself clamps a negative
+    /// window to 0, which turns `penalties` and `dry` off.
     fn sampler(&self, s: &Sampler, seed: u32) -> LlamaSampler {
+        let window = |n: i32| if n < 0 { self.context.n_ctx as i32 } else { n };
         match *s {
             Sampler::Greedy => LlamaSampler::greedy(),
             Sampler::Penalties {
@@ -286,7 +291,13 @@ impl Llama {
                 repeat,
                 frequency,
                 presence,
-            } => LlamaSampler::penalties(self.model.n_vocab(), last_n, repeat, frequency, presence),
+            } => LlamaSampler::penalties(
+                self.model.n_vocab(),
+                window(last_n),
+                repeat,
+                frequency,
+                presence,
+            ),
             Sampler::TopK { k } => LlamaSampler::top_k(k),
             Sampler::TopP { p, min_keep } => LlamaSampler::top_p(p, min_keep),
             Sampler::MinP { p, min_keep } => LlamaSampler::min_p(p, min_keep),
@@ -303,7 +314,7 @@ impl Llama {
                 multiplier,
                 base,
                 allowed_length,
-                penalty_last_n,
+                window(penalty_last_n),
                 seq_breakers.iter().map(|s| s.as_bytes()),
             ),
         }

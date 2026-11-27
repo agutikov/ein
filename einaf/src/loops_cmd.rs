@@ -210,7 +210,10 @@ fn scan(a: &Args) -> Result<(), String> {
 /// **A fixture line**: a generation the budget cut in a loop the stop ends,
 /// and the cycle it repeated to the budget, so that a test rebuilds the whole
 /// generation, its ids and its text, from its tokens to the stop and holds
-/// both to the record's digests.
+/// both to the record's digests. A generation the stop ended gives the same
+/// line, its count and digests its own, to the stop; set against a record of
+/// the call the budget cut, which keeps its digests alone (a slim call), its
+/// rebuilt tokens are that call's.
 #[cfg_attr(not(feature = "llama"), allow(dead_code))]
 #[derive(Serialize)]
 struct Fixture {
@@ -250,7 +253,11 @@ fn fixture(a: &Args) -> Result<(), String> {
             .as_ref()
             .map(|r| r.thinking)
             .unwrap_or(made.thinking > 0);
-        if made.stop != einaf::model::Stop::MaxTokens || made.tokens.is_empty() || thinking {
+        let stopped = matches!(
+            made.stop,
+            einaf::model::Stop::MaxTokens | einaf::model::Stop::Loop
+        );
+        if !stopped || made.tokens.is_empty() || thinking {
             return Ok(());
         }
         n += 1;
@@ -258,6 +265,19 @@ fn fixture(a: &Args) -> Result<(), String> {
             eprintln!("{}:{}: the stop does not fire", g.record, g.line);
             return Ok(());
         };
+        // A generation the stop ended is its own fixture to the stop: the
+        // rule fires at its last token, on the cycle its envelope names.
+        if made.stop == einaf::model::Stop::Loop
+            && (at != made.tokens.len() || made.cycle != Some(cycle))
+        {
+            return Err(format!(
+                "{}:{}: the stop ended it at {} on {:?}, the rule fires at {at} on {cycle:?}",
+                g.record,
+                g.line,
+                made.tokens.len(),
+                made.cycle
+            ));
+        }
         let ids = &made.tokens;
         let p = cycle.period;
         if (cycle.began_at + p..ids.len()).any(|i| ids[i] != ids[i - p]) {

@@ -77,7 +77,9 @@ that would extend a sequence already written, longer than `allowed_length`, lose
 allowed_length)` of its logit, a sequence breaker ending the match); `Sampler::dry_greedy()` is DRY at the values
 llama.cpp's server documents for it (multiplier 0.8, base 1.75, allowed length 2, the whole context, the breakers
 `\n`, `:`, `"` and `*`) ahead of greedy decoding, still one run a request. The chain is fed the generated tokens
-alone, never the prompt's.
+alone, never the prompt's. **A window of `-1`** (`penalties`' `last_n`, `dry`'s `penalty_last_n`) is the context's
+length, which the binding gives llama.cpp as llama.cpp's server does: the library itself reads a negative window as
+0, which turns either sampler off.
 
 **A generation keeps the thinking apart from the answer**: with thinking on, what the model wrote up to its first
 `</think>` is `thinking`, and what follows, white space at its start removed, is `answer`; a generation that never

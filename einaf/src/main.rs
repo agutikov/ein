@@ -90,8 +90,9 @@ generate  a call of the model a request, in order, in one process; its record
 loops     the stop on a loop over recorded generations, with no model: `scan`
           where the stop would have ended each generation a record holds
           with its tokens, a JSON line each; `fixture` each one the budget
-          cut in a loop the stop ends, with its tokens to the stop and its
-          cycle's pieces (`llama`, the model's vocabulary alone); `bound` the
+          cut in a loop the stop ends, or the stop ended, with its tokens to
+          the stop and its cycle's pieces (`llama`, the model's vocabulary
+          alone); `bound` the
           token at which a step's grammar bounded to N comment lines in a
           row refuses each recorded generation under one (`llama`)
 grammar   the grammars: `write` writes einaf/grammars/ein.gbnf from ein.l and
