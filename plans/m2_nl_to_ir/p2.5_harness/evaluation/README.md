@@ -13,6 +13,7 @@ phase's folder.
 | id | title | kind | topic | status | owner |
 |---|---|---|---|---|---|
 | [E-160](library/E-160-the-librarys-digest-names-its-files-only-where-its-manifest-is-current.md) | The library's digest names its files only where its manifest is current | weakness | `library` | open | none; EinAf's record checks the files itself ([S2.5.1](../s2.5.1_experiment_record.md)) |
+| [E-161](bounds/E-161-a-description-of-a-blind-program-takes-gigabytes-before-its-facts-budget.md) | A description of a blind program takes gigabytes before its facts budget | limit | `bounds` | open | none; a case of [E-100](../../evaluation/bounds/E-100-nothing-bounds-a-calls-memory-in-process.md), measured by [S2.5.3](../s2.5.3_metrics.md)'s replay |
 
 [S2.5.1](../s2.5.1_experiment_record.md) also checked, against the tree, the three other things its plan knew of the
 kernel identifying itself; each stands as filed: no surface states the commit, and none a memory figure
