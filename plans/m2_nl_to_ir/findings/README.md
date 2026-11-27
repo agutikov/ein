@@ -13,7 +13,8 @@ host, which the work has to know and nothing else holds.
   L-M2.44, in the phase's folder. **While the four tracks of 2026-11-27 run side by side**, each takes ids from a block
   of its own, so that no two branches take one id: P2.2c (track A) L-M2.50 to L-M2.59, S2.5.1 and S2.5.3 (track B)
   L-M2.60 to L-M2.69, P2.2g (track C) L-M2.70 to L-M2.79, S2.2f.2a (track D) what is left of P2.2f's block; the
-  sequence on `master` goes on from L-M2.34 below them.)
+  sequence on `master` goes on from L-M2.34 below them. P2.2c was given L-M2.85 to L-M2.89 once its block ran out;
+  S2.2c.2 took L-M2.85.)
 - **One file a finding**, `<topic>/L-M2.<n>-<slug>.md`, under a topic folder: its id and title, its status (open, or
   closed and by what), where it was found and its owner, then what was found (the record's words where a record
   states it), the evidence, and what it costs.

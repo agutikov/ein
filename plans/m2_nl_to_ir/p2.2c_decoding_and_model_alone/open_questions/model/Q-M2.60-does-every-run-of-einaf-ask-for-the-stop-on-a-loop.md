@@ -30,3 +30,9 @@ in place of 2 891 s. Under a sampler that draws, a cycle is rarer and the stop c
 **What bears on it.** [S2.5.2](../../../p2.5_harness/s2.5.2_baselines.md), the arms' chain and budget;
 [Q-M2.27](../../../open_questions/model/Q-M2.27-do-the-phase-s-thinking-runs-stay-greedy-when-greedy-thinking-loops.md),
 whose third alternative is the stop.
+
+**What S2.2c.2 adds** (2026-11-27; the default stands): its 35 runs of the model alone all asked for the stop, under
+greedy decoding and under the model's own chain. It ended the 5 greedy runs with thinking on (at 5 422 to 11 772
+tokens, each its own cycle, where the budget was 65 000) and one greedy run with thinking off (at 9 547); under the
+chain it ended none of 25 and changed nothing, every thinking ending by itself
+([L-M2.59](../../findings/model/L-M2.59-greedy-thinking-loops-before-an-answer-on-every-text-and-the-model-s-own-chain-ends-every-thinking.md)).

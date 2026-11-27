@@ -27,3 +27,31 @@ stage's record, with the Zebra text kept beside it; this keeps the goal's sense 
 under the model's own chain by default; [Q-M2.27](../model/Q-M2.27-do-the-phase-s-thinking-runs-stay-greedy-when-greedy-thinking-loops.md);
 the benchmark's attribute family, which would hold the chosen puzzle
 ([S2.3.1](../../p2.3_benchmark/s2.3.1_families_and_seed_set.md)).
+
+**Measured by [S2.2c.2](../../p2.2c_decoding_and_model_alone/s2.2c.2_the_model_alone.md)** (2026-11-27), for the
+user; the question is not ruled. The model alone, the text and its answer line as one message, nothing of Ein, 65 000
+generated tokens at most, seven runs a text: thinking on under the model's own chain (seeds 1 to 5), greedy with the
+stop on a loop, and thinking off ([the report](../../p2.2c_decoding_and_model_alone/alone/README.md)):
+
+| text | the model's own chain | greedy, the stop | thinking off |
+|---|---:|---:|---:|
+| the Zebra text | **5 of 5** | 0 of 1 (the answer in its thinking, then a loop) | 0 of 1 |
+| `zebra-minus-15` (not determined) | 0 of 5 | 0 of 1 | 0 of 1 |
+| `zebra-contradiction` (contradictory) | 0 of 5 | 0 of 1 | 0 of 1 |
+| the Zebra puzzle renamed, reordered | 0 of 5 | 0 of 1 | 0 of 1 |
+| an unseen puzzle of its size | **4 of 5** | 0 of 1 (the answer in its thinking, then a loop) | 1 of 1 |
+
+**The premise does not hold of the Zebra text under the model's own chain**: the model solves it every time, and
+names it in its first 63 tokens every time
+([L-M2.56](../../p2.2c_decoding_and_model_alone/findings/model/L-M2.56-the-model-alone-solves-the-zebra-text-under-its-own-chain-and-names-it-first.md)).
+It holds of greedy decoding and of thinking off. **The model fails alone on three texts**: the two edits, where it
+never says *not determined* or *contradictory* and answers by the puzzle it knows
+([L-M2.57](../../p2.2c_decoding_and_model_alone/findings/model/L-M2.57-on-the-two-edits-the-model-alone-never-says-not-determined-or-contradictory.md)),
+and the renamed puzzle, where no run is right and the llama is never the weaver's; it solves a new puzzle of the same
+size and sorts, which asks as much search, four times of five
+([L-M2.58](../../p2.2c_decoding_and_model_alone/findings/model/L-M2.58-the-renamed-zebra-puzzle-defeats-the-model-alone-and-an-unseen-puzzle-of-its-size-does-not.md)).
+Under the proposal above, the goal would be read on the renamed puzzle (its program by hand,
+[`renamed.ein`](../../p2.2c_decoding_and_model_alone/alone/programs/renamed.ein), answers *one*), with the two
+edits beside it and the Zebra text kept for comparison; the unseen puzzle would not serve, the model solving it
+alone. The kernel says what the model never says on the edits
+([E-150](../../p2.2c_decoding_and_model_alone/evaluation/answer/E-150-on-the-zebra-texts-two-edits-the-kernel-says-what-the-model-alone-never-says.md)).

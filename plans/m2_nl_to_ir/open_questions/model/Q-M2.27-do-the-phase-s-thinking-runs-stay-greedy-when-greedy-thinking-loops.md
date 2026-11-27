@@ -51,3 +51,13 @@ A thinking that loops then costs its loop's start and four cycles; what it measu
 and a stopped thinking writes no answer. The phase's own greedy runs ask for the stop (P2.2c's default 1), which is
 this question's third alternative taken for those runs alone; whether every run does is
 [Q-M2.60](../../p2.2c_decoding_and_model_alone/open_questions/model/Q-M2.60-does-every-run-of-einaf-ask-for-the-stop-on-a-loop.md).
+
+**Measured again by [S2.2c.2](../../p2.2c_decoding_and_model_alone/s2.2c.2_the_model_alone.md)** (2026-11-27), the
+model alone on five puzzle texts, thinking on, a budget of 65 000 tokens; the question is not ruled
+([L-M2.59](../../p2.2c_decoding_and_model_alone/findings/model/L-M2.59-greedy-thinking-loops-before-an-answer-on-every-text-and-the-model-s-own-chain-ends-every-thinking.md)).
+**Greedy with the stop**: 5 runs, 5 loops (cycles of 12 to 196 tokens begun at 5 122 to 11 561), no answer printed;
+two had both answers in their thinking and looped weighing their wording, 84 to 187 s a run. **The model's own
+chain** (the second alternative), seeds 1 to 5 on each text: 25 runs, **no loop, every thinking ended by itself**
+(8 238 to 22 529 tokens, a median of 14 300 tokens and 238 s), an answer in each, 9 of them right (the Zebra text 5,
+the unseen puzzle 4, and none on the edits or the renamed puzzle). On these texts greedy thinking measures where the
+model loops; the chain measures what it answers.

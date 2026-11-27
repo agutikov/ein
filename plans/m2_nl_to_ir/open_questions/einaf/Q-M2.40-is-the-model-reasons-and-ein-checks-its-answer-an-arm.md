@@ -35,3 +35,12 @@ assumption; and the arm is measured on texts whose gold is *undetermined* or *co
 defect 4); [S2.2c.2](../../p2.2c_decoding_and_model_alone/s2.2c.2_the_model_alone.md), which finds the texts the
 model fails alone on, where help can be measured at all; [S2.2c.3](../../p2.2c_decoding_and_model_alone/s2.2c.3_the_tool_probed.md),
 the tool probed on them.
+
+**What [S2.2c.2](../../p2.2c_decoding_and_model_alone/s2.2c.2_the_model_alone.md) adds** (2026-11-27; the default
+stands): on the texts whose gold is *undetermined* or *contradictory*, the model alone answers in each of 14 runs
+and sometimes has the evidence in its thinking: on `zebra-minus-15` one run found two solutions and chose *the standard
+solution*, and on `zebra-contradiction` every run remarked on the added sentence, one deriving the contradiction
+from the text and setting it aside as *an error*
+([L-M2.57](../../p2.2c_decoding_and_model_alone/findings/model/L-M2.57-on-the-two-edits-the-model-alone-never-says-not-determined-or-contradictory.md)).
+A check of the answer would there ask the question the model answered for itself: *is it the only one*, *does it
+satisfy every clue*.

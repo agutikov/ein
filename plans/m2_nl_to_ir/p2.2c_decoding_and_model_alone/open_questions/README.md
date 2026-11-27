@@ -18,4 +18,9 @@ under the same topic; what is ruled stays in the phase's folder.
 The questions the phase measures and does not rule, the milestone's:
 [Q-M2.27](../../open_questions/model/Q-M2.27-do-the-phase-s-thinking-runs-stay-greedy-when-greedy-thinking-loops.md) and
 [Q-M2.31](../../open_questions/model/Q-M2.31-does-a-step-s-grammar-bound-the-comment-lines-the-model-writes.md), each with
-S2.2c.1's measurement beside it.
+S2.2c.1's measurement beside it;
+[Q-M2.39](../../open_questions/milestone/Q-M2.39-what-is-the-minimal-goal-s-instance-if-the-model-alone-solves-the-zebra-text.md),
+with S2.2c.2's (the texts the model fails alone on), and Q-M2.27 with S2.2c.2's too (the model's own chain looped in
+no run of 25). S2.2c.2 added its measurement beside Q-M2.60 and
+[Q-M2.40](../../open_questions/einaf/Q-M2.40-is-the-model-reasons-and-ein-checks-its-answer-an-arm.md), and raised no
+question.

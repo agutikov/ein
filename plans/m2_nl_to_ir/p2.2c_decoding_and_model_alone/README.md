@@ -5,7 +5,10 @@ its close (a new phase before P2.3 for what has no owner: a generation that stop
 alone measured). **Started 2026-11-27** on the user's word, *"track C p2.2g - start with proposal of complete import design and pause for review; track A p2.2c - run to the end, finish with report; track B - run complete track; track D - run one stage; track E - postpone, p2.2d will be run completely in the end before p2.3 after we finish all other p2.2* phases"*: this phase is track A, **run to its end and finished with a report**, in the main checkout, its stages one by one in subagents; it stops there for the user's review and is not closed. It holds the GPU while it runs: the other tracks (S2.5.1 and S2.5.3's first part, P2.2g, S2.2f.2a) run no model and no parser on the card.
 **S2.2c.1 done** 2026-11-27 ([its record](s2.2c.1_a_generation_that_ends.md#record)): the stop on a loop
 (`3f224bca`), held with no model on every recorded generation of P2.2, and the calls that looped made again under the
-stop, the stop with a bound on comment lines, and the stop with DRY ahead of greedy. S2.2c.2 next.
+stop, the stop with a bound on comment lines, and the stop with DRY ahead of greedy.
+**S2.2c.2 done** 2026-11-27 ([its record](s2.2c.2_the_model_alone.md#record), [its report](alone/README.md)): the
+model alone on five texts, 35 runs; under its own chain it solves the Zebra text 5 of 5, naming it first, and the
+unseen puzzle 4 of 5, and fails the renamed puzzle and the two edits in every run. S2.2c.3 next.
 **Depends on:** [P2.2](../p2.2_formalizer/README.md), closed: the runtime `einaf::model`, its envelope and its
 replay ([S2.2.2](../p2.2_formalizer/s2.2.2_model_runtime.md), [05-model](../../../docs/einaf/05-model.md)); the
 recorded generations that ran to their budget (S2.2.2's probe, S2.2.4's steps, S2.2.5's one shot); the reading of
@@ -61,7 +64,7 @@ is built towards the goal than after.
 | ID | title | ends with |
 |---|---|---|
 | [S2.2c.1](s2.2c.1_a_generation_that_ends.md) | A generation that ends (**done**) | a detector in `einaf::model` that ends a generation whose tail repeats one cycle, a stop reason of its own, a field of a request so that every record replays; held with no model on every recorded generation (it fires on each recorded loop and on no generation that ended by itself; the forms kept are the forms the budget's cut keeps); a bound on comment lines and a repetition sampler built as options and measured on the calls that looped |
-| [S2.2c.2](s2.2c.2_the_model_alone.md) | The model alone, measured | the model reasoning in text, thinking on, under its own sampler with several seeds and greedy with the stop, on the Zebra text, its two edits, the same puzzle with every noun renamed and the sentences reordered, and a puzzle of the same size it cannot have seen: which it solves, which it recalls, where it fails alone; Q-M2.39 and Q-M2.27 with their measurements, for the user |
+| [S2.2c.2](s2.2c.2_the_model_alone.md) | The model alone, measured (**done**) | the model reasoning in text, thinking on, under its own sampler with several seeds and greedy with the stop, on the Zebra text, its two edits, the same puzzle with every noun renamed and the sentences reordered, and a puzzle of the same size it cannot have seen: which it solves, which it recalls, where it fails alone; Q-M2.39 and Q-M2.27 with their measurements, for the user |
 | [S2.2c.3](s2.2c.3_the_tool_probed.md) | The tool, probed | a few episodes with Ein offered as a function, on the texts S2.2c.2 found the model fails alone on: whether it calls, what it writes, whether the reply changes its answer; what that says of which arrangement leads P2.4. It has an item only where S2.2c.2 leaves it one |
 
 ### Order

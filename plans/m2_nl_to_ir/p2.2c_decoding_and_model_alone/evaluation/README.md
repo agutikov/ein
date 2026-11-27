@@ -10,6 +10,12 @@ phase's folder.
 
 ## Index
 
-None yet. [S2.2c.1](../s2.2c.1_a_generation_that_ends.md) runs the kernel only to judge the step programs of the
-calls it made again, through EinAf's bounded call, and found nothing of Ein: what those programs are refused for
-(an unbound conclusion, a fact the budget cut) is the model's.
+[S2.2c.1](../s2.2c.1_a_generation_that_ends.md) runs the kernel only to judge the step programs of the calls it made
+again, through EinAf's bounded call, and found nothing of Ein: what those programs are refused for (an unbound
+conclusion, a fact the budget cut) is the model's.
+
+### Strengths
+
+| id | entry | topic | filed by |
+|---|---|---|---|
+| [E-150](answer/E-150-on-the-zebra-texts-two-edits-the-kernel-says-what-the-model-alone-never-says.md) | On the Zebra text's two edits the kernel says what the model alone never says | `answer` | [S2.2c.2](../s2.2c.2_the_model_alone.md) |

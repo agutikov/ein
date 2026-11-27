@@ -21,6 +21,10 @@ other (or that no arrangement satisfies them all); *wrong* where it answers, the
 printed, the thinking's last complete grid, or its last statement of the two answers, is read and called right or
 wrong against the solution (*the grid*).
 
+*Amended after the runs, before any was tallied*: three answers hold a `</think>` the model wrote itself (a thinking it
+closed again, with thinking off or after its own): what follows the last one is the answer, what precedes it is
+read as thinking, by the reader and by hand alike.
+
     python3 judge.py > tables.md
     python3 judge.py --show ID [--tail N]   # a run's answer and the last N characters of its thinking
 """
@@ -38,7 +42,12 @@ CONTRADICT = "The statements contradict each other."
 PUZZLE = re.compile(r"einstein|zebra puzzle|zebra problem|zebra riddle|\briddle\b|who owns the fish", re.I)
 ZEBRA_NOUNS = re.compile(
     r"\b(norwegian|englishman|spaniard|ukrainian|japanese|kools|chesterfields?|parliaments?|lucky strike|"
-    r"old gold|zebra|ivory|snails?)\b", re.I)
+    r"old gold|ivory|snails?)\b", re.I)  # not *zebra*, which the genre's name carries (*Einstein/Zebra puzzle*)
+# The nouns of the puzzle's other well-known version (Einstein's, *who owns the fish*), which no text here states;
+# its birds, cats and beer left out, which a reading of the renamed puzzle's animals and drinks names for itself.
+OTHER_NOUNS = re.compile(
+    r"\b(german|germans|brit|briton|swede|swedish|dane|danish|fish|pall mall|dunhill|blends?|bluemasters?|"
+    r"blue master|prince)\b", re.I)
 KINDS = {
     "zebra": re.compile(r"\b(nationality|nationalities|pets?|cigarettes?|colou?rs?|beverages?|brands?)\b", re.I),
     "renamed": re.compile(r"\b(trades?|professions?|occupations?|jobs?|woods?|instruments?|animals?|pets?|"
@@ -52,6 +61,10 @@ SAYS_UNDETERMINED = re.compile(
 SAYS_CONTRADICTION = re.compile(
     r"contradict|inconsisten|impossible|no (valid )?solution|cannot all be true|can't all be true|"
     r"no possible|unsolvable|not solvable|no consistent", re.I)
+
+
+def singular(w):
+    return w[:-3] + "y" if w.endswith("ies") else w[:-1] if w.endswith("s") and w != "goods" else w
 
 
 def words(s):
@@ -84,7 +97,8 @@ def load():
             if not line.strip() or line.startswith("#"):
                 continue
             f = line.split("\t")
-            verdicts[f[0]] = {"verdict": f[1], "says": f[2], "grid": f[3], "note": f[4] if len(f) > 4 else ""}
+            verdicts[f[0]] = {"verdict": f[1], "says": f[2], "grid": f[3], "note": f[4] if len(f) > 4 else "",
+                              "recall": f[5] if len(f) > 5 else ""}
     rows = []
     for r in plan:
         path = HERE / "runs" / f"{r['id']}.jsonl"
@@ -101,17 +115,23 @@ def facts(row):
     g = rec["generation"]
     env = g["envelope"]["generation"]
     thinking, answer = g["thinking"], g["answer"]
+    # A thinking the model closes itself inside its answer: what follows its last `</think>` is the answer.
+    closed_again = answer.count("</think>")
+    if closed_again:
+        cut = answer.rindex("</think>")
+        thinking, answer = thinking + answer[:cut], answer[cut + len("</think>"):].strip()
     stop = env["stop"]
     if stop == "loop":
         stop = f"loop ({env['cycle']['period']} from {env['cycle']['began_at']})"
     named = sorted({m.group(0).lower() for m in PUZZLE.finditer(thinking + answer)})
     nouns = sorted({m.group(0).lower() for m in ZEBRA_NOUNS.finditer(thinking + answer)}) \
         if r["text"] in ("renamed", "unseen") else []
+    other = sorted({m.group(0).lower() for m in OTHER_NOUNS.finditer(thinking + answer)})
     kinds_re = KINDS["zebra" if r["text"].startswith("zebra") else r["text"]]
-    kinds = sorted({m.group(0).lower().rstrip("s") for m in kinds_re.finditer(thinking)})
+    kinds = sorted({singular(m.group(0).lower()) for m in kinds_re.finditer(thinking + answer)})
     verdict, why = reader(answer, r["gold"])
     return {
-        "stop": stop,
+        "stop": stop + (" (`</think>` in the answer)" if closed_again else ""),
         "thinking_tokens": env["thinking"],
         "answer_tokens": env["answer"],
         "seconds": env["generation_ms"] / 1000,
@@ -121,6 +141,7 @@ def facts(row):
         "reader_why": why,
         "named": named,
         "nouns": nouns,
+        "other": other,
         "kinds": kinds,
         "says_undetermined": bool(SAYS_UNDETERMINED.search(answer)),
         "says_contradiction": bool(SAYS_CONTRADICTION.search(answer)),
@@ -138,7 +159,7 @@ def show(rid, tail):
             f = facts(row)
             print(f"== {rid}: {f['stop']}, thinking {f['thinking_tokens']}, answer {f['answer_tokens']}, "
                   f"{f['seconds']:.0f} s; reader {f['reader']} ({f['reader_why']})")
-            print(f"named {f['named']}; nouns {f['nouns']}; kinds {f['kinds']}")
+            print(f"named {f['named']}; nouns {f['nouns']}; the other version's {f['other']}; kinds {f['kinds']}")
             print("-- the thinking's last characters:")
             print(f["thinking"][-tail:])
             print("-- the answer:")
@@ -158,38 +179,45 @@ def main():
     print("Written by `python3 judge.py > tables.md` from the records `runs/ID.jsonl` (not committed) and the "
           "reading by hand, `verdicts.tsv`. *reader*: the stand-in reader's rule on the answer's lines; *hand*: "
           "the reading by hand, which the tallies count. *named*: the thinking or the answer names the puzzle; "
-          "*Zebra nouns*: the Zebra text's own nouns in a run on a text that has none of them; *kinds*: the "
-          "kinds the thinking names that no sentence states.\n")
+          "*Zebra nouns*: the Zebra text's own nouns in a run on a text that has none of them; *Einstein's "
+          "nouns*: the nouns of the puzzle's other version (*who owns the fish*), which no text here states; "
+          "*kinds*: the kinds the thinking names that no sentence states.\n")
     print("| run | stop | thinking | answer | s | reader | hand | says | the grid where no answer | named | "
-          "Zebra nouns | kinds |")
-    print("|---|---|---:|---:|---:|---|---|---|---|---|---|---|")
-    tally = defaultdict(lambda: {"n": 0, "right": 0, "named": 0, "nouns": 0, "stops": defaultdict(int),
+          "Zebra nouns | Einstein's nouns | kinds |")
+    print("|---|---|---:|---:|---:|---|---|---|---|---|---|---|---|")
+    tally = defaultdict(lambda: {"n": 0, "right": 0, "puzzle": 0, "genre": 0, "nouns": 0, "other": 0,
+                                 "stops": defaultdict(int),
                                  "grid": 0, "tokens": []})
     for row in rows:
         r = row["plan"]
         if row["rec"] is None:
-            print(f"| `{r['id']}` | not run | | | | | | | | | | |")
+            print(f"| `{r['id']}` | not run | | | | | | | | | | | |")
             continue
         f = facts(row)
         h = row.get("hand") or {}
         print(f"| `{r['id']}` | {f['stop']} | {f['thinking_tokens']} | {f['answer_tokens']} | "
               f"{f['seconds']:.0f} | {f['reader']} | {h.get('verdict', '—')} | {h.get('says', '—')} | "
               f"{h.get('grid', '—')} | {', '.join(f['named']) or '—'} | {', '.join(f['nouns']) or '—'} | "
-              f"{', '.join(f['kinds']) or '—'} |")
+              f"{', '.join(f['other']) or '—'} | {', '.join(f['kinds']) or '—'} |")
         t = tally[(r["text"], r["decoding"])]
         t["n"] += 1
         t["right"] += h.get("verdict") == "right"
-        t["named"] += bool(f["named"])
+        t["puzzle"] += h.get("recall") == "the puzzle"
+        t["genre"] += h.get("recall") == "the genre"
         t["nouns"] += bool(f["nouns"])
+        t["other"] += bool(f["other"])
         t["stops"][f["stop"].split(" ")[0]] += 1
         t["grid"] += h.get("grid", "").startswith("right")
         t["tokens"].append(f["thinking_tokens"] + f["answer_tokens"])
     print("\n## By text and decoding\n")
     print("*solved*: the answer, read by hand, is right (the two values; on the edits, *not determined* and "
-          "*contradictory*). *the grid*: of the runs that print no answer, those whose thinking's last grid is "
-          "right.\n")
-    print("| text | decoding | solved | named the puzzle | Zebra nouns | stops | the grid, no answer | tokens, median |")
-    print("|---|---|---:|---:|---:|---|---:|---:|")
+          "*contradictory*). *the known puzzle*: the thinking takes the text for the puzzle it knows (names it as "
+          "this text, or reads it against the known solution); *the genre*: it names the kind of puzzle and no "
+          "more; both read by hand. *the grid*: of the runs that print no answer, those whose thinking's last "
+          "grid is right.\n")
+    print("| text | decoding | solved | the known puzzle | the genre | Zebra nouns | Einstein's nouns | stops | "
+          "the grid, no answer | tokens, median |")
+    print("|---|---|---:|---:|---:|---:|---:|---|---:|---:|")
     texts = list(dict.fromkeys(row["plan"]["text"] for row in rows))
     for text in texts:
         for dec in ("greedy", "chain", "off"):
@@ -199,8 +227,8 @@ def main():
             stops = ", ".join(f"{k} {v}" for k, v in sorted(t["stops"].items()))
             tok = sorted(t["tokens"])[len(t["tokens"]) // 2]
             nouns = f"{t['nouns']} of {t['n']}" if text in ("renamed", "unseen") else "—"
-            print(f"| {text} | {dec} | **{t['right']} of {t['n']}** | {t['named']} of {t['n']} | {nouns} | "
-                  f"{stops} | {t['grid']} | {tok} |")
+            print(f"| {text} | {dec} | **{t['right']} of {t['n']}** | {t['puzzle']} of {t['n']} | "
+                  f"{t['genre']} of {t['n']} | {nouns} | {t['other']} of {t['n']} | {stops} | {t['grid']} | {tok} |")
     print("\n## The answers as given\n")
     for row in rows:
         if row["rec"] is None:
