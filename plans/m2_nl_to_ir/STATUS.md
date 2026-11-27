@@ -36,6 +36,7 @@ ruling.
 
 1. **Track A has ended**: P2.2c's report is written ([report](p2.2c_decoding_and_model_alone/report/README.md)), and
    the phase waits for the user's review; closing it is the user's word.
-2. **One gate on `master`** (`./run_tests.sh`) for the batch: S2.2c.1's EinAf, S2.2f.2a's, S2.5.1's and S2.5.3's.
+2. **The batch's gate is green** on `705e0dcc` (`./run_tests.sh` exited 0; 1 580 tests passed, none failed): S2.2c.1 to
+   S2.2c.3's EinAf, S2.2f.2a's, S2.5.1's and S2.5.3's.
 3. **On the user's word**: S2.2g.3 on the ruling of P2.2g's proposal; P2.2b; P2.2f's S2.2f.3 and S2.2f.4.
 4. **Then P2.2d, whole**, then **P2.3**, the benchmark, and the Level B gate.

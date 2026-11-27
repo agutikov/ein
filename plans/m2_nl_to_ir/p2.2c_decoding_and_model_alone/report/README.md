@@ -41,8 +41,9 @@ this host none was skipped.
 **Written on** `a0b07490`, the phase's last commit before this page's own, which adds only plans
 (EinAf's code as of `d6212d6a`, its last test `e85f19f2`; Ein's as of `87d5db47`, unchanged by the phase), with
 release builds of that tree made for this run, `ein` and an `einaf` with no feature (no llama.cpp linked),
-on AC power, the GPU holding the desktop's compositor alone ([`out/RUN.txt`](out/RUN.txt)). **The gate** was not run for this page: the
-coordinator runs `./run_tests.sh` after it. EinAf's two test files the phase added to, `loops` and `tool_probe`, are
+on AC power, the GPU holding the desktop's compositor alone ([`out/RUN.txt`](out/RUN.txt)). **The gate** is green on `705e0dcc`, the batch's
+last commit (this page and the milestone's status lines): `./run_tests.sh` exited 0, every static check, then Ein's
+and EinAf's tests, 1 580 passed and none failed, then the process's checks and the bench smoke. EinAf's two test files the phase added to, `loops` and `tool_probe`, are
 run here (§ 3).
 
 **Contents**: [1 In one screen](#1-in-one-screen) · [2 The acceptance](#2-the-acceptance-item-by-item) ·
