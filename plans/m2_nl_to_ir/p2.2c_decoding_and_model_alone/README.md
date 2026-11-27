@@ -8,7 +8,10 @@ alone measured). **Started 2026-11-27** on the user's word, *"track C p2.2g - st
 stop, the stop with a bound on comment lines, and the stop with DRY ahead of greedy.
 **S2.2c.2 done** 2026-11-27 ([its record](s2.2c.2_the_model_alone.md#record), [its report](alone/README.md)): the
 model alone on five texts, 35 runs; under its own chain it solves the Zebra text 5 of 5, naming it first, and the
-unseen puzzle 4 of 5, and fails the renamed puzzle and the two edits in every run. S2.2c.3 next.
+unseen puzzle 4 of 5, and fails the renamed puzzle and the two edits in every run.
+**S2.2c.3 started** 2026-11-27 ([the stage](s2.2c.3_the_tool_probed.md)): the function in EinAf (`d6212d6a`) and
+[the plan of episodes](s2.2c.3_the_tool_probed.md#the-plan), nine on the three texts the model fails alone on, committed
+before the first generation.
 **Depends on:** [P2.2](../p2.2_formalizer/README.md), closed: the runtime `einaf::model`, its envelope and its
 replay ([S2.2.2](../p2.2_formalizer/s2.2.2_model_runtime.md), [05-model](../../../docs/einaf/05-model.md)); the
 recorded generations that ran to their budget (S2.2.2's probe, S2.2.4's steps, S2.2.5's one shot); the reading of
