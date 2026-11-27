@@ -47,6 +47,10 @@
 //! off. Beside it ([`derived()`]), the facts root's rules derived, read off
 //! the same narration: what the rules over a parse conclude.
 //!
+//! **And what `ein solve` prints** ([`solve()`]): one question asked as
+//! [`call`] asks it, its object beside the text the binary prints for it,
+//! stdout and stderr ([`Printed`]), rendered from the same run.
+//!
 //! **And the kernel's trace of an answer** ([`explain()`]): a question
 //! asked as [`call`] asks it, its read-out written as `ein solve --trace`
 //! writes it, markdown, for a reader of the answer.
@@ -57,7 +61,7 @@
 //! manifest among it.
 //!
 //! Nothing else in EinAf names an item of Ein's crates, and nothing here
-//! calls them but through [`call`], [`forms()`], [`shapes()`], [`parse()`],
+//! calls them but through [`call`], [`solve()`], [`forms()`], [`shapes()`], [`parse()`],
 //! [`vocabulary()`], [`library()`], [`rule_docs()`], [`stdlib_digest()`],
 //! [`stdlib_id()`], [`identity()`], [`default_config()`], [`jobs()`],
 //! [`root()`], [`derived()`] and [`explain()`].
@@ -65,6 +69,7 @@
 mod feedback;
 mod forms;
 mod outcome;
+mod printed;
 mod program;
 mod root;
 mod vocab;
@@ -75,6 +80,7 @@ pub use feedback::{
 };
 pub use forms::{Form, Forms, Library, Shape, Written, forms, shapes};
 pub use outcome::{Outcome, Reading};
+pub use printed::Printed;
 pub use root::{Derived, Fired, NARRATION_LIMIT, Root, derived, root};
 pub use vocab::{Imported, RuleDoc, Vocabulary, library, rule_docs, vocabulary};
 
@@ -305,6 +311,31 @@ pub enum Source<'a> {
 /// object's `fault` with no outcome, and the other questions are still
 /// asked.
 pub fn call(source: Source<'_>, questions: &[Question], bounds: Bounds) -> Vec<Feedback> {
+    asked(source, questions, bounds, false)
+        .into_iter()
+        .map(|(f, _)| f)
+        .collect()
+}
+
+/// **The bounded call, and what `ein solve` prints of the same run**: `source`
+/// loaded and `question` asked as [`call`] asks it, and beside its
+/// [`Feedback`] the text the binary prints for that question
+/// ([`Printed`]), rendered from the run the object was read from. A panic of
+/// the kernel's prints nothing: the object's `fault` says it.
+pub fn solve(source: Source<'_>, question: Question, bounds: Bounds) -> (Feedback, Printed) {
+    let (f, p) = asked(source, &[question], bounds, true)
+        .pop()
+        .expect("one question, one object");
+    (f, p.unwrap_or_default())
+}
+
+/// [`call`], and where `print` asks, what `ein solve` prints of each run.
+fn asked(
+    source: Source<'_>,
+    questions: &[Question],
+    bounds: Bounds,
+    print: bool,
+) -> Vec<(Feedback, Option<Printed>)> {
     let kernel = kernel_id();
     let t0 = Instant::now();
     let name = match source {
@@ -338,7 +369,12 @@ pub fn call(source: Source<'_>, questions: &[Question], bounds: Bounds) -> Vec<F
             let message = panic_message(payload.as_ref());
             return questions
                 .iter()
-                .map(|&q| feedback::faulted(&shared, q, 0, "panic", message.clone()))
+                .map(|&q| {
+                    (
+                        feedback::faulted(&shared, q, 0, "panic", message.clone()),
+                        None,
+                    )
+                })
                 .collect();
         }
     };
@@ -363,27 +399,29 @@ pub fn call(source: Source<'_>, questions: &[Question], bounds: Bounds) -> Vec<F
                     Ok(p) => p.ask(question, bounds)?,
                     Err(r) => program::Run::refused(question, r.clone()),
                 };
-                Ok::<_, program::EngineError>(feedback::build(
-                    &shared,
-                    &run,
-                    t.elapsed().as_micros() as u64,
-                ))
+                let f = feedback::build(&shared, &run, t.elapsed().as_micros() as u64);
+                let p = print.then(|| printed::of(&run, &loaded.name, bounds, notes));
+                Ok::<_, program::EngineError>((f, p))
             }));
             let ask_us = t.elapsed().as_micros() as u64;
             match asked {
-                Ok(Ok(mut f)) => {
+                Ok(Ok((mut f, p))) => {
                     f.work.ask_us = ask_us;
-                    f
+                    (f, p)
                 }
-                Ok(Err(program::EngineError(m))) => {
-                    feedback::faulted(&shared, question, ask_us, "engine", m)
-                }
-                Err(payload) => feedback::faulted(
-                    &shared,
-                    question,
-                    ask_us,
-                    "panic",
-                    panic_message(payload.as_ref()),
+                Ok(Err(program::EngineError(m))) => (
+                    feedback::faulted(&shared, question, ask_us, "engine", m),
+                    None,
+                ),
+                Err(payload) => (
+                    feedback::faulted(
+                        &shared,
+                        question,
+                        ask_us,
+                        "panic",
+                        panic_message(payload.as_ref()),
+                    ),
+                    None,
                 ),
             }
         })

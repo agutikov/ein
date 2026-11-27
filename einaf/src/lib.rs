@@ -25,7 +25,9 @@
 //! a parse by Ein rules over the parse's closed vocabulary, with no model.
 //! [`record`] is the experiment record: a plan registered before it runs, the
 //! record a run writes once, and the tables made from records alone;
-//! [`metrics`] what a record is evaluated to.
+//! [`metrics`] what a record is evaluated to. [`tool_probe`] probes the tool:
+//! Ein offered to the model as one function in a conversation it leads, the
+//! kernel's reply as `ein solve` prints it.
 
 pub mod analysis;
 pub mod answer;
@@ -45,3 +47,4 @@ pub mod probe;
 pub mod prompts;
 pub mod readings;
 pub mod record;
+pub mod tool_probe;

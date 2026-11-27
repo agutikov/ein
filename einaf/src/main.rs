@@ -18,7 +18,9 @@
 //! text's recorded analysis by trained parsers in one of the forms step 1 is
 //! given it in ([`einaf::analysis`]); `einaf rules` reads step 1's facts off a
 //! parse by Ein rules ([`einaf::by_rules`]); `einaf loops` holds the stop on a
-//! loop to recorded generations ([`einaf::model::Detector`]). A call is answered by
+//! loop to recorded generations ([`einaf::model::Detector`]); `einaf
+//! tool-probe` runs an episode of the tool, probed ([`einaf::tool_probe`]).
+//! A call is answered by
 //! the model (`--model PATH` or `$EINAF_MODEL`, with the `llama` feature) or
 //! by a record (`--replay FILE`, always).
 
@@ -72,6 +74,13 @@ usage: einaf outcome FILE [QUESTION] [BOUNDS]
        einaf report RECORD... [--title TEXT] [--out FILE] [--allow-mixed] [--by]
                 [--episodes]
        einaf identity
+       einaf tool-probe run --text FILE --line FILE --out DIR RUNTIME [--id ID] [--seed N]
+                [--max-calls N] [--budget N] [--reply-chars N] [-T SECONDS] [--greedy]
+                [--thinking-off] [--no-loop-stop] [--no-keep] [--no-system]
+       einaf tool-probe reply PROGRAM [--reply-chars N] [-T SECONDS]
+       einaf tool-probe declaration [--json]
+       einaf tool-probe request --text FILE --line FILE [the options of run]
+       einaf tool-probe tokens MODEL FILE...
 
 outcome   the outcome of an Ein program under one question about its answer, R:
           invalid, flagged, not decided, inconsistent, incomplete, several or
@@ -206,6 +215,14 @@ report    a table of records' metrics, a column a record, its footer naming
           episode, its answer and each verdict
 identity  what a record made now names of the repository, the kernel and
           the machine, as JSON
+tool-probe the tool, probed: `run` one episode, the function ein_solve
+          offered to the model in a conversation on one kept context, each
+          call's program through the bounded call and its reply what `ein
+          solve` prints, cut; its record under --out (calls.jsonl,
+          calls.slim.jsonl, episode.json); `reply` what the function returns
+          for a program, with no model; `declaration` the function as the
+          model is given it; `request` an episode's first request, as JSON;
+          `tokens` a text's length in the model's tokens (`llama`)
 probe     the probe of Ein written with no grammar: `plan` writes every run
           as JSON lines, `run` makes each call and judges its answer through
           the kernel, a line a run appended to --out (a run already there is
@@ -256,6 +273,7 @@ fn main() -> ExitCode {
         Some("evaluate") => record_cmd::evaluate(&args[1..]),
         Some("report") => record_cmd::report_cmd(&args[1..]),
         Some("identity") => record_cmd::identity(&args[1..]),
+        Some("tool-probe") => tool_probe_cmd::tool_probe(&args[1..]),
         Some("-h" | "--help") => {
             print!("{USAGE}");
             ExitCode::SUCCESS
@@ -274,6 +292,7 @@ mod model_cmd;
 mod record_cmd;
 mod rules_cmd;
 mod steps_cmd;
+mod tool_probe_cmd;
 
 fn usage_error(why: &str) -> ExitCode {
     eprintln!("error: {why}\n\n{USAGE}");
