@@ -248,7 +248,16 @@ fn a_record_is_written_once_evaluated_to_one_text_and_tabled_from_records_alone(
     assert!(c.prompts.contains_key("steps/step1.v1.md") && c.prompts.contains_key("catalogue"));
     assert_eq!(c.repository.dirty, !c.repository.why.is_empty());
     // Every feedback object names the record's commit.
-    assert_eq!(r.kernel.len(), 12);
+    // Each question once: steps 1 and 2 at root, the complete program (step
+    // 3's judgement is its, the same call) under --no-search and --single.
+    assert_eq!(r.kernel.len(), 8);
+    let steps: Vec<&str> = r
+        .kernel
+        .iter()
+        .filter(|k| k.episode == "bob1/1")
+        .map(|k| k.step.as_str())
+        .collect();
+    assert_eq!(steps, ["1", "2", "complete", "complete"]);
     assert!(
         r.kernel
             .iter()
@@ -283,7 +292,7 @@ fn a_record_is_written_once_evaluated_to_one_text_and_tabled_from_records_alone(
         ("tokens.thinking", (Some(0), None, false)),
         ("stop.end-of-turn", (Some(6), Some(6), false)),
         ("wall.model", (None, None, true)),
-        ("kernel.questions", (Some(12), None, false)),
+        ("kernel.questions", (Some(8), None, false)),
         ("programs.complete", (Some(2), Some(2), false)),
         ("outcome.inconsistent", (Some(1), Some(2), false)),
         ("outcome.one", (Some(1), Some(2), false)),

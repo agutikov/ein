@@ -406,6 +406,12 @@ fn write_record(
                 if let Some(p) = &s.program {
                     std::fs::write(at.join(&file), p).map_err(|e| format!("{file}: {e}"))?;
                 }
+                // The last step's program is the complete one, and its
+                // judgement is the complete program's, the same call: each
+                // question asked is one line, written below.
+                if s.program.is_some() && s.program == ft.run.program {
+                    continue;
+                }
                 for f in s.judged.iter().flat_map(|j| &j.feedback) {
                     line(
                         &mut kernel_lines,
