@@ -285,14 +285,20 @@ fn a_recorded_episode_replays_as_recorded() {
         einaf::model::replay::Replay::from_jsonl(&read("calls.slim.jsonl")).expect("a record");
     let text = input["text"].as_str().expect("a text");
     let line = input["answer_line"].as_str().expect("an answer line");
-    let e = tool_probe::run(
+    // The episode's own options but its clock, a day: each call runs again
+    // through the kernel, and the recorded 60 s is a bound no replay here
+    // should depend on the machine to stay under. The options are put back
+    // before the comparison, which the clock then does not enter.
+    let mut options = recorded.options.clone();
+    options.clock_s = ein_corpus::FAR.as_secs_f64();
+    let mut e = tool_probe::run(
         &mut replay,
         &Input {
             id: &recorded.id,
             text,
             answer_line: line,
         },
-        &recorded.options,
+        &options,
         &mut Vec::new(),
         &mut |_| {},
     );
@@ -305,5 +311,6 @@ fn a_recorded_episode_replays_as_recorded() {
         e.turns.iter().find_map(|t| t.failure.clone())
     );
     assert!(!recorded.calls.is_empty(), "the fixture's episode calls");
+    e.options = recorded.options.clone();
     assert_eq!(without_walls(e), without_walls(recorded));
 }

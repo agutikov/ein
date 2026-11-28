@@ -85,12 +85,20 @@ fn a_usage_error_exits_two() {
 /// the same object's outcome.
 #[test]
 fn the_feedback_command_prints_the_object() {
-    let (code, out, err) = einaf(&["feedback", "examples/zebra2.ein", "--single", "-T", "60"]);
+    // The clock a day, which no run reaches: what is checked is that `-T`
+    // is read into the object, not how fast the machine is.
+    let (code, out, err) = einaf(&[
+        "feedback",
+        "examples/zebra2.ein",
+        "--single",
+        "-T",
+        ein_corpus::FAR_ARG,
+    ]);
     assert_eq!(code, 0, "{err}");
     let f = einaf::kernel::Feedback::from_json(&out).expect("the object");
     assert_eq!(f.schema, einaf::kernel::SCHEMA);
     assert_eq!(f.asked.question, "--single");
-    assert_eq!(f.asked.clock_us, Some(60_000_000));
+    assert_eq!(f.asked.clock_us, Some(ein_corpus::FAR.as_micros() as u64));
     assert_eq!(f.asked.max_steps, Some(einaf::kernel::DEFAULT_MAX_STEPS));
     let r = f
         .outcome_over(einaf::kernel::Part::All)

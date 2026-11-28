@@ -45,17 +45,18 @@
 //! The cell counts are not written here at all, because the golden beside
 //! this file is the count and a second copy of it is the thing that drifts.
 //!
-//! ## The timeout is not decoration
+//! ## A cell that does not end is named, and killed only where asked
 //!
-//! Every cell runs under `EIN_CORPUS_TIMEOUT` seconds (default 300) and a
-//! cell that outlives it is killed and recorded as `-2`. Without it, the failure mode of a change
-//! that makes some corpus program stop terminating is not a red gate but a
-//! **hung** one, with no output and no name — and this file is the only test
-//! in the workspace that runs unbounded search from a process it did not
-//! write the arguments for. What each cell costs is the manifest's `cost_ms`
-//! beside its entry, and a run costing a large share of the timeout is a red
-//! gate waiting for a slower machine, so a run is declared only where it asks
-//! its fixture something.
+//! A change that makes some corpus program stop terminating would hang this
+//! sweep, and this file is the only test in the workspace that runs
+//! unbounded search from a process it did not write the arguments for. So a
+//! cell still running after five minutes is **named** on stderr, and the
+//! sweep goes on waiting: no verdict here reads the clock, and a slow machine
+//! makes the sweep slower, never red. Where `EIN_CORPUS_TIMEOUT` is set (the
+//! dev host sets 300), a cell that outlives that many seconds is killed and
+//! recorded as `-2`, a failure. What each cell costs is the manifest's
+//! `cost_ms` beside its entry, and a run is declared only where it asks its
+//! fixture something.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -117,20 +118,26 @@ fn include_slow() -> bool {
     on("EIN_CORPUS_SLOW") || on("EIN_BLESS")
 }
 
-/// `EIN_CORPUS_TIMEOUT`, in seconds.
-fn timeout() -> Duration {
-    Duration::from_secs(
-        std::env::var("EIN_CORPUS_TIMEOUT")
-            .ok()
-            .and_then(|s| s.parse().ok())
-            .unwrap_or(300),
-    )
+/// `EIN_CORPUS_TIMEOUT`, in seconds, where it is set: the wall clock past
+/// which a cell is killed. Unset, no cell is killed.
+fn timeout() -> Option<Duration> {
+    std::env::var("EIN_CORPUS_TIMEOUT")
+        .ok()
+        .map(|s| {
+            s.parse()
+                .unwrap_or_else(|_| panic!("EIN_CORPUS_TIMEOUT={s}: not seconds"))
+        })
+        .map(Duration::from_secs)
 }
 
-/// Run one cell, bounded.
+/// How long a cell runs before the sweep names it on stderr, once, and goes
+/// on waiting: a report, never a verdict.
+const STILL_RUNNING: Duration = Duration::from_secs(300);
+
+/// Run one cell, to its end or to `EIN_CORPUS_TIMEOUT`.
 ///
 /// stdout and stderr go to **files** in the cell's own directory rather than
-/// to pipes: a bounded run has to poll for completion, and a child that is
+/// to pipes: the run is polled for completion, and a child that is
 /// filling a 64 KB pipe nobody is draining would deadlock instead of finishing
 /// — `render lattice` on a large puzzle writes far more than that.
 fn run_cell(bin: &str, argv: &[String], repo: &Path, dir: &Path) -> (i32, String, Duration) {
@@ -146,15 +153,24 @@ fn run_cell(bin: &str, argv: &[String], repo: &Path, dir: &Path) -> (i32, String
         .spawn()
         .unwrap_or_else(|e| panic!("{bin} {argv:?}: {e}"));
     let started = Instant::now();
-    let deadline = started + timeout();
+    let deadline = timeout().map(|t| started + t);
+    let mut named = false;
     let mut polls = 0u32;
     let code = loop {
         match child.try_wait().expect("try_wait") {
             Some(s) => break s.code().unwrap_or(-1),
-            None if Instant::now() >= deadline => {
+            None if deadline.is_some_and(|d| Instant::now() >= d) => {
                 let _ = child.kill();
                 let _ = child.wait();
                 break -2;
+            }
+            None if !named && started.elapsed() >= STILL_RUNNING => {
+                named = true;
+                eprintln!(
+                    "corpus_cli: still running after {}s: {bin} {}",
+                    STILL_RUNNING.as_secs(),
+                    argv.join(" ")
+                );
             }
             // Tight at first — most cells are done in under 20 ms and a fixed
             // poll interval would be most of the sweep's wall clock — then
@@ -445,7 +461,10 @@ fn no_cell_crashes() {
                 c.path,
                 c.run,
                 match c.code {
-                    -2 => format!("killed after {}s (EIN_CORPUS_TIMEOUT)", timeout().as_secs()),
+                    -2 => format!(
+                        "killed after {}s (EIN_CORPUS_TIMEOUT)",
+                        timeout().map_or(0, |t| t.as_secs())
+                    ),
                     -1 => "killed by a signal".to_string(),
                     // Not *a* usage error: exit 2 also covers a budget abort
                     // and `ein test`'s load error / nothing-to-check. The
@@ -471,27 +490,34 @@ fn no_cell_crashes() {
 ///
 /// Wide on purpose, and for three reasons at once. The claim being checked is
 /// *which side of the threshold an entry is on*, and that claim survives a
-/// machine four times slower than the one the numbers were taken on — where a
-/// tighter tolerance would only teach people that a red corpus test means "CI
-/// was busy". The sweep runs the gate profile's binary, release codegen with
-/// the debug checks, on the pool, where `cost_ms` is a release measurement.
+/// machine four times slower than the one the numbers were taken on. The
+/// sweep runs the gate profile's binary, release codegen with the debug
+/// checks, on the pool, where `cost_ms` is a release measurement on one core.
 /// And the drift it exists to catch, a `slow` flag left on an entry that
 /// costs a small fraction of the threshold, is far larger than 4×.
 const COST_FACTOR: u32 = 4;
 
-/// **The `slow` flag still describes the sweep it has just run.**
+/// **The `slow` flag still describes the sweep it has just run** — a timing
+/// check, which the dev host runs with `--ignored` and `EIN_CORPUS_SLOW=1`,
+/// on the machine the costs were taken on.
 ///
 /// `ein-corpus`'s `slow_matches_the_recorded_cost` holds the flag against the
-/// number recorded beside it, exactly and without running anything. It cannot
-/// tell whether that number is still *true*; this can, because the cells were
-/// timed on the way past. Two tests, one claim, and the split is the usual
-/// one: the exact half never flakes, the measuring half needs a tolerance.
+/// number recorded beside it, exactly and without running anything, on every
+/// tier. It cannot tell whether that number is still *true*; this can,
+/// because the cells were timed on the way past. Two tests, one claim, and
+/// the split is the usual one: the exact half reads no clock and runs
+/// everywhere, the measuring half needs a tolerance and a known machine.
 ///
-/// Only entries in **this** selection are judged — the default one has no
-/// `slow` entries in it at all, so the "no longer slow" direction is
-/// `EIN_CORPUS_SLOW=1`'s to check and the "slow now" direction is the default
-/// sweep's, which is the selection that would suffer from it.
+/// Three things are judged, each against the entries of this selection: an
+/// entry with no flag whose cells cost the threshold four times over (it
+/// slows every sweep that runs it); an entry with the flag whose cells cost a
+/// quarter of the threshold (the flag leaves it out of the default sweep for
+/// nothing); and a recorded `cost_ms` near enough to the threshold to decide
+/// anything that the sweep now reads more than 4× off. Below a quarter of
+/// the threshold a `cost_ms` is documentation: a 40 ms entry reading 120 ms
+/// says the machine is busy, not that the corpus moved.
 #[test]
+#[ignore = "a timing check: the dev host runs it, with --ignored"]
 fn the_slow_flag_still_describes_the_sweep() {
     let manifest = corpus();
     let mut total: BTreeMap<&str, Duration> = BTreeMap::new();
@@ -501,7 +527,6 @@ fn the_slow_flag_still_describes_the_sweep() {
     let ceiling = (ein_corpus::manifest::SLOW_MS * COST_FACTOR as u64) as u128;
     let floor = (ein_corpus::manifest::SLOW_MS / COST_FACTOR as u64) as u128;
     let mut bad: Vec<String> = Vec::new();
-    let mut drift: Vec<String> = Vec::new();
     for e in &manifest.entry {
         let Some(took) = total.get(e.path.as_str()) else {
             continue; // not in this selection.
@@ -509,8 +534,7 @@ fn the_slow_flag_still_describes_the_sweep() {
         let ms = took.as_millis();
         if !e.slow && ms >= ceiling {
             bad.push(format!(
-                "  {}: {ms} ms of cells and no `slow` flag (threshold {} ms; \
-                 machine load?)",
+                "  {}: {ms} ms of cells and no `slow` flag (threshold {} ms)",
                 e.path,
                 ein_corpus::manifest::SLOW_MS
             ));
@@ -522,49 +546,14 @@ fn the_slow_flag_still_describes_the_sweep() {
                 e.path
             ));
         }
-        // The recorded number, where it is near enough to the threshold to be
-        // deciding anything. Below that it is documentation: a 40 ms entry
-        // reading 120 ms says the machine is busy, not that the corpus moved.
-        //
-        // **Reported by default, asserted only under `EIN_CORPUS_SLOW`.**
-        // This is the tightest wall clock in the workspace: the entries it
-        // judges come in near their recorded `cost_ms` against a 4× band, so
-        // a runner a few times slower than idle reddens it — and a red corpus
-        // test reads as an engine regression, because everything else here
-        // is deterministic by construction. The two flag directions above
-        // keep their default assertion: their headroom is the threshold
-        // itself, and they are what notices an entry crossing it.
-        //
-        // With `EIN_CORPUS_SLOW=1` the cells run on release codegen (the gate
-        // profile, release with the debug checks), which is what `cost_ms`
-        // was measured on — so gating it there does not weaken the band, it
-        // moves it to where it is truer. The cells run on the pool, each
-        // beside the others a worker runs, which the band's 4× is wide enough
-        // for. The nightly runs this target under the gate profile with the
-        // flag set.
         if let Some(c) = e.cost_ms.filter(|c| *c as u128 >= floor) {
             let (c, f) = (c as u128, COST_FACTOR as u128);
             if ms > c * f || ms * f < c {
-                drift.push(format!(
-                    "  {}: recorded cost_ms = {c}, swept in {ms} ms — outside {f}× \
-                     (machine load? this sweep runs on the pool)",
+                bad.push(format!(
+                    "  {}: recorded cost_ms = {c}, swept in {ms} ms — outside {f}×",
                     e.path
                 ));
             }
-        }
-    }
-    if !drift.is_empty() {
-        if include_slow() {
-            bad.extend(drift);
-        } else {
-            // Visible with `-- --nocapture` and on a failing run, and that is
-            // all it is: a report, not a check. The check is the nightly's.
-            eprintln!(
-                "corpus cost drift ({} entry(s)), reported not asserted at this \
-                 tier:\n{}",
-                drift.len(),
-                drift.join("\n")
-            );
         }
     }
     assert!(

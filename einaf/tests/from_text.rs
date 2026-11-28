@@ -79,14 +79,25 @@ fn envelope() -> Generation {
     r.generation.expect("a generation")
 }
 
-/// The one shot in one call, each kernel call under a clock of 5 s: the
-/// fixture with no fixpoint costs the check's narration of root its clock.
+/// The one shot in one call, each kernel call under a clock of a day, which
+/// no run here reaches: no verdict depends on how fast the machine is.
 fn whole() -> Config {
+    whole_under(ein_corpus::FAR.as_secs())
+}
+
+/// [`whole`] under a clock of `clock_s` seconds.
+fn whole_under(clock_s: u64) -> Config {
     let mut c = Config::default();
     c.options.mode = Mode::Whole;
-    c.options.clock_s = 5;
+    c.options.clock_s = clock_s;
     c
 }
+
+/// The clock of `grow.ein`, the fixture with no fixpoint, in seconds, as
+/// `-T` writes it: the check's narration of root runs until a clock stops it,
+/// so its run is meant to reach this one, and a slower machine reaches it no
+/// later.
+const GROW_CLOCK: &str = "5";
 
 /// **The formatters' module is built and tested alone**: `rustc` on its
 /// directory, with no crate beside the standard library, and its own
@@ -192,8 +203,15 @@ fn every_outcome_has_its_line_and_einaf_from_text_replay_prints_it() {
         ("answer/noquery.ein", Case::NoQuery, answer::NO_QUERY),
     ];
     let scratch = Scratch::new("outcomes");
-    let config = whole();
     for (fixture, case, first) in table {
+        // A day for every fixture but the one with no fixpoint, which is
+        // meant to reach its clock.
+        let clock = if fixture == "grow.ein" {
+            GROW_CLOCK
+        } else {
+            ein_corpus::FAR_ARG
+        };
+        let config = whole_under(clock.parse().expect("seconds"));
         let t = std::time::Instant::now();
         let program = read(&format!("tests/fixtures/{fixture}"));
         let name = fixture.replace(['/', '.'], "-");
@@ -206,7 +224,7 @@ fn every_outcome_has_its_line_and_einaf_from_text_replay_prints_it() {
         let out = Command::new(env!("CARGO_BIN_EXE_einaf"))
             .arg("from-text")
             .arg(&text_file)
-            .args(["--id", "item", "--mode", "whole", "-T", "5", "--replay"])
+            .args(["--id", "item", "--mode", "whole", "-T", clock, "--replay"])
             .arg(dir.join("generations.jsonl"))
             .output()
             .expect("einaf runs");
@@ -407,7 +425,7 @@ fn rename(form: &str, renames: &[(String, String)]) -> String {
 fn the_word_problems_print_no_numeral_as_a_term_under_every_import_form() {
     let dir = ein_corpus::repo_root().join("examples/word_problems");
     let bounds = Bounds {
-        clock: Some(std::time::Duration::from_secs(60)),
+        clock: Some(ein_corpus::FAR),
         ..Bounds::default()
     };
     let numeral = |s: &str| {
@@ -494,7 +512,7 @@ fn the_zebra_puzzles_steps_by_hand_go_through_the_one_shot_to_its_answer() {
         answer_line: prompts::answer_line("zebra").expect("an answer line"),
     };
     let mut config = Config::default();
-    config.options.clock_s = 120;
+    config.options.clock_s = ein_corpus::FAR.as_secs();
     let ft = from_text::run(&mut rt, &input, &config, &mut Vec::new()).expect("runs");
     let steps: Vec<&str> = ft.run.steps.iter().map(|s| s.step.as_str()).collect();
     assert_eq!(steps, ["1", "2", "3"]);
@@ -563,7 +581,7 @@ fn a_recorded_run_of_the_model_replays_step_by_step_from_its_slim_record() {
             answer_line: prompts::answer_line(&line).expect("an answer line"),
         };
         let mut config = Config::default();
-        config.options.clock_s = 120;
+        config.options.clock_s = ein_corpus::FAR.as_secs();
         let mut calls = Vec::new();
         let ft = from_text::run(&mut replay, &input, &config, &mut calls).expect("runs");
         assert!(
@@ -698,7 +716,7 @@ fn a_recorded_run_replays_under_a_library_whose_digest_moved_and_whose_catalogue
             "--id".into(),
             id.clone().into(),
             "-T".into(),
-            "120".into(),
+            ein_corpus::FAR_ARG.into(),
             "--replay".into(),
             path.join("generations.jsonl").into(),
             "--record".into(),

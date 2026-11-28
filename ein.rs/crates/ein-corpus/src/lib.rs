@@ -31,6 +31,22 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 pub use manifest::{Corpus, Entry};
 pub use regressions::{Regressions, Row};
 
+/// **A clock no run reaches**: a day, longer than a CI job may run at all.
+///
+/// A test gives it where a run must *finish* and the clock is not what the
+/// test is about, so that no verdict a CI tier reads depends on how fast the
+/// machine is. A clock a run is meant to *reach* (`-T 0.3` on a search that
+/// runs past it) stays as tight as the test wants: a slower machine only
+/// reaches it sooner. And a check of *how long* something took — a run that
+/// ends within some seconds of its clock, a question that answers before a
+/// tight clock because it skipped the work — is a timing check, an
+/// `#[ignore]`d test the dev host runs with `--ignored`, never an assertion
+/// of a test the CI tiers run.
+pub const FAR: std::time::Duration = std::time::Duration::from_secs(86_400);
+
+/// [`FAR`] as `-T` takes it, in seconds.
+pub const FAR_ARG: &str = "86400";
+
 /// The repo root, found from the compiling crate rather than the working
 /// directory, so a test runs the same from anywhere.
 pub fn repo_root() -> PathBuf {

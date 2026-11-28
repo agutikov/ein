@@ -687,7 +687,7 @@ fn each_cap_a_search_stops_at_is_named() {
 #[test]
 fn a_deadline_stops_a_core_search_and_one_not_reached_moves_nothing() {
     let budget = ExplanationBudget::default();
-    let far = Instant::now() + Duration::from_secs(86_400);
+    let far = Instant::now() + ein_corpus::FAR;
     let by = |f: &Fixture, deadline: Option<Instant>| {
         let contradictions = ein_infer::contradiction::detect(&f.kb, &f.terms);
         contradiction_frontier_by(&f.kb, &f.terms, &contradictions, &budget, deadline)
@@ -714,15 +714,40 @@ fn a_deadline_stops_a_core_search_and_one_not_reached_moves_nothing() {
             assert_eq!(past, Ok(unbounded), "{name}: the clock never read");
         }
     }
+    dead_link_stopped_by_a_fifth_of_a_second();
+    assert!(CLOCK_EVERY.is_power_of_two());
+}
+
+/// `dead_link.ein`'s root core's search under a clock a fifth of a second
+/// away: it stops there, `Err(Deadline)`. Returns how long it took.
+fn dead_link_stopped_by_a_fifth_of_a_second() -> Duration {
     let mut dead = load_path("ein.rs/crates/ein-cli/tests/bounded/dead_link.ein");
     dead.saturate();
+    let contradictions = ein_infer::contradiction::detect(&dead.kb, &dead.terms);
     let t = Instant::now();
     assert_eq!(
-        by(&dead, Some(Instant::now() + Duration::from_millis(200))),
+        contradiction_frontier_by(
+            &dead.kb,
+            &dead.terms,
+            &contradictions,
+            &ExplanationBudget::default(),
+            Some(Instant::now() + Duration::from_millis(200)),
+        ),
         Err(Deadline)
     );
-    assert!(t.elapsed() < Duration::from_secs(30), "{:?}", t.elapsed());
-    assert!(CLOCK_EVERY.is_power_of_two());
+    t.elapsed()
+}
+
+/// **The clock stops a core's search promptly**: the search reads it every
+/// [`CLOCK_EVERY`] units of its work, so `dead_link.ein`'s, stopped a fifth
+/// of a second in, ends far within thirty seconds. A timing check, which
+/// [`a_deadline_stops_a_core_search_and_one_not_reached_moves_nothing`] is
+/// without the clock.
+#[test]
+#[ignore = "a timing check: the dev host runs it, with --ignored"]
+fn a_deadline_stops_a_core_search_promptly() {
+    let took = dead_link_stopped_by_a_fifth_of_a_second();
+    assert!(took < Duration::from_secs(30), "{took:?}");
 }
 
 /// **A core's status is one word, read back as written**:

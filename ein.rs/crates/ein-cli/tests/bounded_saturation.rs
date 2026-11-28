@@ -67,9 +67,16 @@ fn fixture(name: &str) -> PathBuf {
 /// milliseconds.
 const CAP: &str = "1000";
 
-/// A clock run must end well within this, whatever the machine: a stop at
-/// the clock is a fraction of a second and a thousand-odd firings past it.
+/// A clock run ends well within this: a stop at the clock is a fraction of a
+/// second and a thousand-odd firings past it. Only the timing twins, the
+/// `…_promptly` tests the dev host runs with `--ignored`, hold a run to it;
+/// the tests the CI tiers run give no patience and read no clock.
 const PATIENCE: Duration = Duration::from_secs(30);
+
+/// Whether a run that took `wall` is past `patience`, where one is given.
+fn late(wall: Duration, patience: Option<Duration>) -> bool {
+    patience.is_some_and(|p| wall > p)
+}
 
 struct Run {
     code: i32,
@@ -156,6 +163,17 @@ const NO_CAP: &str = "1000000000000";
 /// deadline's. `ein oracle` ends the same way, with its own line.
 #[test]
 fn the_clock_ends_a_saturation_with_no_fixpoint() {
+    clock_ends_a_saturation_with_no_fixpoint(None);
+}
+
+/// The same, each run ending within [`PATIENCE`]: the timing form.
+#[test]
+#[ignore = "a timing check: the dev host runs it, with --ignored"]
+fn the_clock_ends_a_saturation_with_no_fixpoint_promptly() {
+    clock_ends_a_saturation_with_no_fixpoint(Some(PATIENCE));
+}
+
+fn clock_ends_a_saturation_with_no_fixpoint(patience: Option<Duration>) {
     let grow = fixture("grow.ein");
     let node = fixture("grow_node.ein");
     let mut failures = Vec::new();
@@ -184,14 +202,14 @@ fn the_clock_ends_a_saturation_with_no_fixpoint() {
                 r.code, r.out, r.err, r.summary
             ));
         }
-        if r.wall > PATIENCE {
+        if late(r.wall, patience) {
             failures.push(format!("{at}: ended after {:?}", r.wall));
         }
     }
     let r = ein(&["oracle", grow.to_str().expect("a path"), "-T", "0.3"]);
     if r.code != 2
         || r.err != "** aborted: --max-time 0.3 s reached before the cube was done **\n"
-        || r.wall > PATIENCE
+        || late(r.wall, patience)
         || !aborted(&r, "--max-time 0.3 s reached before the cube was done")
     {
         failures.push(format!(
@@ -208,7 +226,7 @@ fn the_clock_ends_a_saturation_with_no_fixpoint() {
         "--max-steps",
         NO_CAP,
     ]);
-    if r.code != 2 || !r.out.starts_with("ERROR ") || r.wall > PATIENCE {
+    if r.code != 2 || !r.out.starts_with("ERROR ") || late(r.wall, patience) {
         failures.push(format!(
             "test -T 0.3: exit {}, stdout {:?}, after {:?}",
             r.code, r.out, r.wall
@@ -233,6 +251,17 @@ fn the_clock_ends_a_saturation_with_no_fixpoint() {
 /// no other.
 #[test]
 fn the_clock_ends_a_dead_roots_core_search() {
+    clock_ends_a_dead_roots_core_search(None);
+}
+
+/// The same, each run ending within [`PATIENCE`]: the timing form.
+#[test]
+#[ignore = "a timing check: the dev host runs it, with --ignored"]
+fn the_clock_ends_a_dead_roots_core_search_promptly() {
+    clock_ends_a_dead_roots_core_search(Some(PATIENCE));
+}
+
+fn clock_ends_a_dead_roots_core_search(patience: Option<Duration>) {
     let file = fixture("dead_link.ein");
     let path = file.to_str().expect("a path");
     let dir = Scratch::new("ein-bounded-dead-link");
@@ -257,14 +286,14 @@ fn the_clock_ends_a_dead_roots_core_search() {
                 r.code, r.out, r.err, r.summary
             ));
         }
-        if r.wall > PATIENCE {
+        if late(r.wall, patience) {
             failures.push(format!("{at}: ended after {:?}", r.wall));
         }
     }
     let r = ein(&["oracle", path, "-T", "0.3"]);
     if r.code != 2
         || r.err != "** aborted: --max-time 0.3 s reached before the cube was done **\n"
-        || r.wall > PATIENCE
+        || late(r.wall, patience)
     {
         failures.push(format!(
             "oracle -T 0.3: exit {}, stderr {:?}, after {:?}",
@@ -280,7 +309,7 @@ fn the_clock_ends_a_dead_roots_core_search() {
         "--json-summary",
         summary.to_str().expect("a path"),
     ]);
-    if r.code != 2 || !r.out.starts_with("ERROR ") || r.wall > PATIENCE {
+    if r.code != 2 || !r.out.starts_with("ERROR ") || late(r.wall, patience) {
         failures.push(format!(
             "test -T 0.3 --json-summary: exit {}, stdout {:?}, after {:?}",
             r.code, r.out, r.wall
@@ -297,7 +326,7 @@ fn the_clock_ends_a_dead_roots_core_search() {
             o.deadline = Some(Instant::now() + Duration::from_millis(200));
         },
     ) {
-        Err(ein_infer::SolveError::Deadline) if t.elapsed() < PATIENCE => {}
+        Err(ein_infer::SolveError::Deadline) if !late(t.elapsed(), patience) => {}
         other => failures.push(format!(
             "the library, describe: {:?} after {:?}",
             other.map(|a| a.verdict),
@@ -349,6 +378,21 @@ fn lever_twin(dir: &Scratch, file: &Path) -> PathBuf {
 /// and `--count` under a deadline of 200 ms.
 #[test]
 fn a_question_that_prints_no_core_answers_a_dead_root_within_the_clock() {
+    no_core_question_answers_a_dead_root(ein_corpus::FAR_ARG, ein_corpus::FAR, None);
+}
+
+/// The same under `-T 0.3` and a deadline of 200 ms, which root's core search runs far past, each run ending within [`PATIENCE`]: the timing form.
+#[test]
+#[ignore = "a timing check: the dev host runs it, with --ignored"]
+fn a_question_that_prints_no_core_answers_a_dead_root_within_the_clock_promptly() {
+    no_core_question_answers_a_dead_root("0.3", Duration::from_millis(200), Some(PATIENCE));
+}
+
+fn no_core_question_answers_a_dead_root(
+    clock: &str,
+    deadline: Duration,
+    patience: Option<Duration>,
+) {
     let file = fixture("dead_link.ein");
     let path = file.to_str().expect("a path");
     let dir = Scratch::new("ein-bounded-dead-link-modes");
@@ -362,7 +406,7 @@ fn a_question_that_prints_no_core_answers_a_dead_root_within_the_clock() {
         &["--minimal"][..],
         &["--maximal"][..],
     ] {
-        let mut args = vec!["solve", path, "-T", "0.3"];
+        let mut args = vec!["solve", path, "-T", clock];
         args.extend(question);
         let at = args.join(" ");
         let r = ein(&args);
@@ -374,7 +418,7 @@ fn a_question_that_prints_no_core_answers_a_dead_root_within_the_clock() {
                 .as_ref()
                 .map(|s| (s["region"].clone(), s["verdict"].clone()))
         };
-        if r.code != 0 || t.code != 0 || r.wall > PATIENCE {
+        if r.code != 0 || t.code != 0 || late(r.wall, patience) {
             failures.push(format!(
                 "{at}: exit {} after {:?}, the twin's exit {}; stderr {:?}",
                 r.code, r.wall, t.code, r.err
@@ -386,10 +430,10 @@ fn a_question_that_prints_no_core_answers_a_dead_root_within_the_clock() {
             (a, b) => failures.push(format!("{at}: region and verdict {a:?}, the twin's {b:?}")),
         }
     }
-    let r = ein(&["test", path, "-T", "0.3"]);
-    if r.code != 0 || !r.out.starts_with("ok ") || r.wall > PATIENCE {
+    let r = ein(&["test", path, "-T", clock]);
+    if r.code != 0 || !r.out.starts_with("ok ") || late(r.wall, patience) {
         failures.push(format!(
-            "test -T 0.3: exit {}, stdout {:?}, after {:?}",
+            "test -T {clock}: exit {}, stdout {:?}, after {:?}",
             r.code, r.out, r.wall
         ));
     }
@@ -400,9 +444,9 @@ fn a_question_that_prints_no_core_answers_a_dead_root_within_the_clock() {
         };
         let t = Instant::now();
         match run(&file, mode, |o| {
-            o.deadline = Some(Instant::now() + Duration::from_millis(200));
+            o.deadline = Some(Instant::now() + deadline);
         }) {
-            Ok(a) if a.root_dead && a.exhausted && t.elapsed() < PATIENCE => {}
+            Ok(a) if a.root_dead && a.exhausted && !late(t.elapsed(), patience) => {}
             other => failures.push(format!(
                 "the library, {mode:?}: {:?} after {:?}",
                 other.map(|a| (a.verdict, a.exhausted)),
@@ -439,6 +483,17 @@ fn answer_blocks(r: &Run) -> Option<(J, J)> {
 /// and `verdict` those of the run with no watch.
 #[test]
 fn a_line_mode_takes_no_holes_core_and_a_watch_no_whole_nodes() {
+    line_modes_take_no_holes_core(ein_corpus::FAR_ARG, ein_corpus::FAR_ARG, None);
+}
+
+/// The same under `-T 2` on the hole and `-T 5` on the whole nodes, which their core searches run past, each run ending within [`PATIENCE`]: the timing form.
+#[test]
+#[ignore = "a timing check: the dev host runs it, with --ignored"]
+fn a_line_mode_takes_no_holes_core_and_a_watch_no_whole_nodes_promptly() {
+    line_modes_take_no_holes_core("2", "5", Some(PATIENCE));
+}
+
+fn line_modes_take_no_holes_core(hole_clock: &str, whole_clock: &str, patience: Option<Duration>) {
     let mut failures = Vec::new();
     let hole = fixture("dead_link_hole.ein");
     let path = hole.to_str().expect("a path");
@@ -451,14 +506,14 @@ fn a_line_mode_takes_no_holes_core_and_a_watch_no_whole_nodes() {
         &["--maximal", "-n", "2"][..],
         &["--maximal", "--single"][..],
     ] {
-        let mut args = vec!["solve", path, "-T", "2"];
+        let mut args = vec!["solve", path, "-T", hole_clock];
         args.extend(question);
         let at = args.join(" ");
         let r = ein(&args);
         let mut twin = vec!["solve", lever];
         twin.extend(question);
         let t = ein(&twin);
-        if r.code != 0 || t.code != 0 || r.wall > PATIENCE {
+        if r.code != 0 || t.code != 0 || late(r.wall, patience) {
             failures.push(format!(
                 "{at}: exit {} after {:?}, the twin's exit {}; stderr {:?}",
                 r.code, r.wall, t.code, r.err
@@ -487,7 +542,7 @@ fn a_line_mode_takes_no_holes_core_and_a_watch_no_whole_nodes() {
                 r.code, r.out, r.err, r.summary
             ));
         }
-        if r.wall > PATIENCE {
+        if late(r.wall, patience) {
             failures.push(format!("{at}: ended after {:?}", r.wall));
         }
     }
@@ -498,7 +553,7 @@ fn a_line_mode_takes_no_holes_core_and_a_watch_no_whole_nodes() {
         (&["--single"][..], "--layer-progress"),
         (&["-n", "2"][..], "-v"),
     ] {
-        let mut plain = vec!["solve", path, "-T", "5"];
+        let mut plain = vec!["solve", path, "-T", whole_clock];
         plain.extend(question);
         let mut args = plain.clone();
         args.push(watch);
@@ -507,7 +562,7 @@ fn a_line_mode_takes_no_holes_core_and_a_watch_no_whole_nodes() {
         let p = ein(&plain);
         // Past the header, which echoes the command line.
         let body = |r: &Run| r.out.lines().skip(1).collect::<Vec<_>>().join("\n");
-        if r.code != 0 || p.code != 0 || r.wall > PATIENCE {
+        if r.code != 0 || p.code != 0 || late(r.wall, patience) {
             failures.push(format!(
                 "{at}: exit {} after {:?}, with no watch exit {}; stderr {:?}",
                 r.code,
@@ -668,6 +723,17 @@ fn run(
 /// node's; and [`explore::Options::new`] takes the default cap.
 #[test]
 fn the_library_says_each_stop() {
+    library_says_each_stop(None);
+}
+
+/// The same, the clock's stop ending within [`PATIENCE`]: the timing form.
+#[test]
+#[ignore = "a timing check: the dev host runs it, with --ignored"]
+fn the_library_says_each_stop_promptly() {
+    library_says_each_stop(Some(PATIENCE));
+}
+
+fn library_says_each_stop(patience: Option<Duration>) {
     let describe = Mode {
         which: Which::All,
         ask: Ask::Describe,
@@ -699,7 +765,7 @@ fn the_library_says_each_stop() {
             .expect_err("the clock ends it");
             assert!(matches!(e, ein_infer::SolveError::Deadline), "{name}: {e}");
             assert!(
-                t.elapsed() < PATIENCE,
+                !late(t.elapsed(), patience),
                 "{name}: ended after {:?}",
                 t.elapsed()
             );

@@ -2,7 +2,8 @@
 //! recorded calls, the record it writes, its evaluation, and the table made
 //! from records ([the experiment record](../../docs/einaf/11-record.md)).
 //!
-//! The record is made once, by `einaf run` on [`PLAN`], two one shots
+//! The record is made once, by `einaf run` on [`PLAN`] with its clock a day
+//! (no verdict depends on how fast the machine is), two one shots
 //! recorded before (`zebra-contradiction`, whose program is dead at root, and
 //! `bob1`, whose program prints *Bob has 5 apples.*), each answered from its
 //! calls; every check that needs a record reads that one or a copy of it.
@@ -168,7 +169,17 @@ fn ids_are_allocated_in_order_and_never_reused() {
 fn a_record_is_written_once_evaluated_to_one_text_and_tabled_from_records_alone() {
     let s = Scratch::new("einaf-record");
     let dir = s.path().to_str().unwrap();
-    let (code, out, err) = einaf(&["register", PLAN, "--experiments", dir]);
+    // The fixture's plan with its clock a day: the run replays its calls
+    // through the kernel, and the plan's 60 s is a bound no verdict here
+    // should depend on the machine to stay under.
+    let far = Scratch::new("einaf-record-plan");
+    let far_plan = far.path().join("plan.json");
+    let mut plan: serde_json::Value =
+        serde_json::from_str(&read(&ein_corpus::repo_root().join(PLAN))).unwrap();
+    plan["formalization"]["options"]["clock_s"] = ein_corpus::FAR.as_secs().into();
+    std::fs::write(&far_plan, serde_json::to_string_pretty(&plan).unwrap()).unwrap();
+    let far_plan = far_plan.to_str().unwrap();
+    let (code, out, err) = einaf(&["register", far_plan, "--experiments", dir]);
     assert_eq!((code, out.as_str()), (0, "exp-0001\n"), "{err}");
 
     // A replay plan takes no runtime.
@@ -240,7 +251,7 @@ fn a_record_is_written_once_evaluated_to_one_text_and_tabled_from_records_alone(
     );
     assert_eq!(c.kernel.config.len(), 2);
     assert_eq!(c.kernel.region_budget, 1 << 20);
-    assert_eq!(c.kernel.deadline_s, Some(60));
+    assert_eq!(c.kernel.deadline_s, Some(ein_corpus::FAR.as_secs()));
     assert_eq!(
         c.benchmark.split_digest,
         record::digest(read(&out_dir.join(record::INSTANCES)).as_bytes())

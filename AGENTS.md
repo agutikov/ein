@@ -1030,7 +1030,7 @@ re-takes the set, the binary's two among it.
 |---|---|
 | `EIN_BLESS` | `=1` rewrites a golden instead of comparing it, `06-config.md`'s generated block among them |
 | `EIN_CORPUS_SLOW` | `=1` adds the corpus entries marked slow, the heavy answer dumps, and the slow half of every test that has one |
-| `EIN_CORPUS_TIMEOUT` | the per-run wall budget of the corpus sweep through the binary, in seconds, default 300 |
+| `EIN_CORPUS_TIMEOUT` | the per-run wall budget of the corpus sweep through the binary, in seconds: a cell past it is killed and fails. Unset (every CI tier), no cell is killed, and one still running after 300 s is named on stderr; `--dev-host` sets 300 |
 | `EIN_ID_SEEDS` | how many permutations of the interned ids the id-order sweep runs, default 1 |
 | `EIN_ID_FILES` | points that sweep at a directory instead of the corpus |
 | `EIN_ID_REPORT` | prints that sweep's per-file report |

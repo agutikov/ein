@@ -203,10 +203,11 @@ coverage disappears.
 **An entry is `slow` when its declared runs cost 1 s or more, together**
 (`ein_corpus::manifest::SLOW_MS`). `cost_ms` records that sum, measured on a
 release build, and two tests hold the flag to it: `ein-corpus`'s
-`slow_matches_the_recorded_cost` (exact, arithmetic, never flakes) and
-`corpus_cli`'s `the_slow_flag_still_describes_the_sweep` (the wall clock of
-the sweep it has just run, within a factor of the threshold; the recorded
-`cost_ms` is held within the same factor under `EIN_CORPUS_SLOW=1`).
+`slow_matches_the_recorded_cost` (exact, arithmetic, reads no clock, runs
+everywhere) and `corpus_cli`'s `the_slow_flag_still_describes_the_sweep` (the
+wall clock of the sweep it has just run, within a factor of the threshold,
+and the recorded `cost_ms` within the same factor: a timing check, which the
+dev host runs with `--ignored` and `EIN_CORPUS_SLOW=1`).
 
 **Which entries are slow is a test's to say**, and this page does not copy its
 list: `ein-corpus`'s `the_slow_set_is_exactly_these_sixteen` names them, in

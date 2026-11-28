@@ -8,7 +8,6 @@
 //! the grammars are rendered on narrower than the library's.
 
 use std::collections::BTreeSet;
-use std::time::Duration;
 
 use einaf::catalogue::{self, Catalogue, ENTRIES, Size};
 use einaf::check;
@@ -17,7 +16,7 @@ use einaf::kernel::{self, Bounds, Outcome, Part, Question, Source};
 
 fn bounds() -> Bounds {
     Bounds {
-        clock: Some(Duration::from_secs(60)),
+        clock: Some(ein_corpus::FAR),
         ..Bounds::default()
     }
 }

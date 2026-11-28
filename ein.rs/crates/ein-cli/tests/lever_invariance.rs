@@ -927,8 +927,26 @@ fn no_config_flag_moves_a_line_of_any_mode() {
 /// question asked in process through `Options::new` answers before a
 /// deadline that a core taken at each dead node passes after its first few
 /// nodes, and prints what `ein solve` prints for it.
+///
+/// The sweep asks with a clock no run reaches ([`ein_corpus::FAR`]), so no
+/// verdict reads the machine's speed;
+/// [`the_librarys_question_answers_within_a_minute`] asks with a minute, the
+/// timing form.
 #[test]
 fn the_librarys_question_does_the_binarys_work() {
+    the_librarys_question(ein_corpus::FAR);
+}
+
+/// **The library's question answers `zebra.ein` with the flag on within a
+/// minute**, which a core taken at each dead node passes after its first few
+/// nodes: the timing form of [`the_librarys_question_does_the_binarys_work`].
+#[test]
+#[ignore = "a timing check: the dev host runs it, with --ignored"]
+fn the_librarys_question_answers_within_a_minute() {
+    the_librarys_question(std::time::Duration::from_secs(60));
+}
+
+fn the_librarys_question(clock: std::time::Duration) {
     let path = repo_root().join("examples/zebra.ein");
     let Reach::Known(k) = reach(&path) else {
         panic!("zebra.ein: R is not known");
@@ -951,15 +969,17 @@ fn the_librarys_question_does_the_binarys_work() {
             let at = format!("{file} {}", flags.join(" "));
             let argv = at.trim_end();
             let opts = explore::Options {
-                deadline: Some(std::time::Instant::now() + std::time::Duration::from_secs(60)),
+                deadline: Some(std::time::Instant::now() + clock),
                 ..explore::Options::new(*mode)
             };
             let mut ast = Ast::new();
             let mut terms = ein_core::Terms::new();
             let forms = parse(&mut ast, &text, Some(file.as_str())).expect("the copy parses");
             let mut kb = load(&mut ast, &mut terms, &forms, copy.parent()).expect("it loads");
-            let slow = "in process, the question ran past a minute where `ein solve` answers \
-                        at once: does `Options::new` take cores no surface it prints reads?";
+            let slow = format!(
+                "in process, the question ran past {clock:?} where `ein solve` answers at \
+                 once: does `Options::new` take cores no surface it prints reads?"
+            );
             let r = ein_infer::read_out::run(&mut kb, &mut terms, &ast, &opts)
                 .unwrap_or_else(|e| panic!("{argv}: {e}; {slow}"));
             assert_ne!(

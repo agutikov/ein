@@ -273,22 +273,58 @@ fn a_saturation_with_no_fixpoint_is_not_decided_at_the_kernels_bound() {
 /// clock set here. A description and `--no-search`, whose objects carry
 /// root's core, are *not decided* at the clock, with the deadline's
 /// diagnostic; every other question prints no core and takes none, and is
-/// *inconsistent* in what root's saturation costs, with no deadline. The call
-/// returns about when its clock says.
+/// *inconsistent* in what root's saturation costs, with no deadline.
+///
+/// Here the questions that print no core are asked under a clock of a day,
+/// so no verdict depends on how fast the machine is: one that took the core
+/// would run on rather than fail at the clock.
+/// [`a_dead_roots_call_returns_about_when_its_clock_says`] asks every
+/// question under the one tight clock and times the call.
 #[test]
 fn a_dead_roots_core_search_is_not_decided_at_the_kernels_clock() {
+    a_dead_root(false);
+}
+
+/// **The call returns about when its clock says**: every question under the
+/// 200 ms clock, in one call, within 30 s; the questions that print no core
+/// answer before the clock. A timing check, which the dev host runs.
+#[test]
+#[ignore = "a timing check: the dev host runs it, with --ignored"]
+fn a_dead_roots_call_returns_about_when_its_clock_says() {
+    a_dead_root(true);
+}
+
+/// `timed`: every question under the tight clock, the call timed; otherwise
+/// the questions that print no core under a day.
+fn a_dead_root(timed: bool) {
     let path = ein_corpus::repo_root().join("ein.rs/crates/ein-cli/tests/bounded/dead_link.ein");
-    let clock = Bounds {
+    let tight = Bounds {
         clock: Some(Duration::from_millis(200)),
         ..Bounds::default()
     };
-    let t = std::time::Instant::now();
-    let all: Vec<Feedback> = call(Source::File(&path), &Question::ALL, clock);
-    assert!(t.elapsed() < Duration::from_secs(30), "{:?}", t.elapsed());
+    let far = Bounds {
+        clock: Some(ein_corpus::FAR),
+        ..Bounds::default()
+    };
+    let prints_core = |q: &Question| matches!(q, Question::Describe | Question::NoSearch);
+    let all: Vec<Feedback> = if timed {
+        let t = std::time::Instant::now();
+        let all = call(Source::File(&path), &Question::ALL, tight);
+        assert!(t.elapsed() < Duration::from_secs(30), "{:?}", t.elapsed());
+        all
+    } else {
+        Question::ALL
+            .iter()
+            .flat_map(|q| {
+                let bounds = if prints_core(q) { tight } else { far };
+                call(Source::File(&path), std::slice::from_ref(q), bounds)
+            })
+            .collect()
+    };
     assert_eq!(all.len(), Question::ALL.len());
     for (q, f) in Question::ALL.iter().zip(&all) {
         assert!(f.fault.is_none(), "{:?}", f.fault);
-        let prints_core = matches!(q, Question::Describe | Question::NoSearch);
+        let prints_core = prints_core(q);
         let want = if prints_core {
             Outcome::NotDecided
         } else {

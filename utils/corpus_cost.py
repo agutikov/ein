@@ -166,7 +166,7 @@ def main() -> int:
                     help="stop repeating a cell after this much wall clock (default 20)")
     ap.add_argument("--timeout", type=float, default=300.0, metavar="SEC",
                     help="kill a run after this long, and report the ceiling "
-                         "(default 300, EIN_CORPUS_TIMEOUT's)")
+                         "(default 300, the dev host's EIN_CORPUS_TIMEOUT)")
     ap.add_argument("-k", "--only", default=None, metavar="SUBSTR",
                     help="only entries whose path contains SUBSTR")
     ap.add_argument("-r", "--run", action="append", default=None, metavar="RUN",

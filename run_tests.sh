@@ -132,7 +132,11 @@
 # in it, each over 5 min on the runner or a measurement: the id space
 # permuted eight ways over every program, `stdlib_census.py --check`, and the
 # whole review bundle with its link check (`route_invariance`'s 2^25 half left
-# every tier with Q-M1f.304's (d): no test runs past the default budget). It
+# every tier with Q-M1f.304's (d): no test runs past the default budget).
+# **It is the one tier that reads a clock**: it runs the timing checks, every
+# `#[ignore]`d test of the workspace and of EinAf (`-- --ignored`), and kills a
+# corpus cell past `EIN_CORPUS_TIMEOUT=300`, which no CI tier sets, so that no
+# CI verdict depends on how fast the runner is. It
 # runs a sharded step's shards one after
 # another, as `--nightly` does. Nothing
 # schedules it; the user runs it, here or in the runner's image
@@ -504,6 +508,9 @@ if [[ "${DEV_HOST}" == 1 ]]; then
     rm -rf "${GATE_TMP}"
     mkdir -p "${GATE_TMP}"
     trap 'rm -rf "${GATE_TMP}"' EXIT
+    # A corpus cell past five minutes is killed here and fails; on the CI
+    # tiers it is named on stderr and waited for.
+    export EIN_CORPUS_TIMEOUT=300
 
     # ── deep-corpus, and the slow steps that left it ──
     dev_host_step "deep-corpus: the test binaries, built"
@@ -514,6 +521,12 @@ if [[ "${DEV_HOST}" == 1 ]]; then
 
     dev_host_step "dev host: id_order_invariance, eight seeds, every program"
     EIN_ID_SEEDS="8" EIN_CORPUS_SLOW="1" TMPDIR="${GATE_TMP}" cargo test --manifest-path "${MANIFEST}" -p ein-render --profile gate --test id_order_invariance
+
+    dev_host_step "dev host: the timing checks, every ignored test of the workspace"
+    EIN_CORPUS_SLOW="1" TMPDIR="${GATE_TMP}" cargo test --manifest-path "${MANIFEST}" --profile gate --workspace -- --ignored
+
+    dev_host_step "dev host: EinAf's timing checks, every ignored test"
+    TMPDIR="${GATE_TMP}" cargo test --manifest-path "${SCRIPT_DIR}/einaf/Cargo.toml" --profile gate -- --ignored
 
     dev_host_step "deep-corpus: answer_dump, the heavy_dump runs too"
     EIN_CORPUS_SLOW="1" TMPDIR="${GATE_TMP}" cargo test --manifest-path "${MANIFEST}" -p ein-cli --profile gate --test answer_dump

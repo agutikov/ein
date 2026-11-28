@@ -53,7 +53,7 @@ fn given(text: &str, parser: &str, form: Form, entities: bool) -> Given {
 
 fn bounds() -> Bounds {
     Bounds {
-        clock: Some(std::time::Duration::from_secs(60)),
+        clock: Some(ein_corpus::FAR),
         ..Bounds::default()
     }
 }
@@ -407,6 +407,10 @@ fn step_1_given_an_analysis_holds_it_after_the_text_and_the_record_names_it() {
 fn a_run_given_no_analysis_sends_the_step_1_request_it_sent() {
     let dir = package().join("tests/fixtures/steps/bob1");
     let recorded: Run = serde_json::from_str(&read("tests/fixtures/steps/bob1/run.json")).unwrap();
+    // The run's own options but its clock, a day: the record's 60 s is a
+    // bound no replay here should depend on the machine to stay under.
+    let mut options = recorded.options;
+    options.clock_s = ein_corpus::FAR.as_secs();
     let mut replay = Replay::from_file(&dir.join("calls.jsonl")).expect("the calls");
     let mut calls = Vec::new();
     let again = formalize::run(
@@ -424,7 +428,7 @@ fn a_run_given_no_analysis_sends_the_step_1_request_it_sent() {
             )
             .unwrap(),
         },
-        recorded.options,
+        options,
         &mut calls,
     );
     assert_eq!(again.steps[0].template, recorded.steps[0].template);
@@ -439,7 +443,7 @@ fn a_run_given_no_analysis_sends_the_step_1_request_it_sent() {
     let mut replay = Replay::from_jsonl(&generations).expect("the calls");
     let mut calls = Vec::new();
     let mut config = Config::default();
-    config.options.clock_s = 120;
+    config.options.clock_s = ein_corpus::FAR.as_secs();
     let ft = from_text::run(
         &mut replay,
         &Input {

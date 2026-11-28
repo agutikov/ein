@@ -41,7 +41,7 @@ fn given(text: &str, parse: &Parse) -> Given {
 
 fn bounds() -> Bounds {
     Bounds {
-        clock: Some(std::time::Duration::from_secs(60)),
+        clock: Some(ein_corpus::FAR),
         ..Bounds::default()
     }
 }

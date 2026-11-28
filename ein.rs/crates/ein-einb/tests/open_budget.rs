@@ -6,9 +6,11 @@
 //! the corpus round trips of `roundtrip.rs` it read several times its own
 //! cost on a four-CPU machine, and past its ceiling on the CI runner, with the
 //! code unchanged; alone it reads the open (`taskset -c 0-3 cargo test
-//! --profile gate -p ein-einb --test open_budget -- --nocapture`, against the
-//! same with `--test roundtrip` when the test lived there). Nothing else goes
-//! in this file.
+//! --profile gate -p ein-einb --test open_budget -- --ignored --nocapture`,
+//! against the same with `--test roundtrip` when the test lived there).
+//! Nothing else goes in this file. The size reads no clock and runs on every
+//! tier; the open's time is a timing check, `#[ignore]`d, which the dev host
+//! runs.
 
 use std::path::Path;
 
@@ -27,19 +29,8 @@ fn load(path: &Path) -> Option<(Ast, Terms, Kb, Vec<ein_ir::NodeId>)> {
     Some((ast, terms, kb, forms))
 }
 
-/// Two ceilings: a saturated `zebra2` under 80 KB, and a cold open whose
-/// median is under 6 ms in a build without debug assertions and under 20 ms
-/// in one with them.
-///
-/// The open is timed as a *median* of eleven, because a single one on a shared
-/// runner measures the runner, and alone in its test binary (the module's
-/// head says why). It is still the whole job — digest check,
-/// re-intern, re-parse of `PROGRAM`, registry rebuild, fact replay, index
-/// rebuild — and not a subset chosen to make the number. The re-parse by the
-/// generated parser is most of it; keeping the parsed tree in the container
-/// would be a format bump.
-#[test]
-fn a_saturated_zebra2_is_under_80_kb_and_opens_cold_under_6_ms_or_20_with_assertions() {
+/// A saturated `zebra2`, saved: the container's bytes, and its fact count.
+fn saturated_zebra2() -> (Vec<u8>, usize) {
     let path = repo_root().join("examples/zebra2.ein");
     let (mut ast, mut terms, mut kb, forms) = load(&path).expect("zebra2 loads");
     ein_infer::saturate_events(&ast, &mut terms, &mut kb).expect("saturate");
@@ -55,22 +46,43 @@ fn a_saturated_zebra2_is_under_80_kb_and_opens_cold_under_6_ms_or_20_with_assert
         },
     )
     .expect("save");
-    // Every import brings its module whole, so the container stores
-    // `std.algebra`, `std.bijection` and `std.macro` whole, with their rules
-    // and `std.algebra`'s lemmas. `ein kb save -s examples/zebra2.ein` writes
-    // the file, and the line below prints each section's bytes.
-    assert!(
-        bytes.len() < 80 * 1024,
-        "a saturated zebra2 is {} bytes, over 80 KB",
-        bytes.len()
-    );
+    (bytes, kb.n_facts())
+}
 
+/// **A saturated `zebra2` is under 80 KB.** Every import brings its module
+/// whole, so the container stores `std.algebra`, `std.bijection` and
+/// `std.macro` whole, with their rules and `std.algebra`'s lemmas. `ein kb
+/// save -s examples/zebra2.ein` writes the file.
+#[test]
+fn a_saturated_zebra2_is_under_80_kb() {
+    let (bytes, _) = saturated_zebra2();
     let breakdown: Vec<String> = ein_einb::section_sizes(&bytes)
         .expect("a readable section table")
         .iter()
         .map(|(k, n)| format!("{k:?}={n}"))
         .collect();
+    assert!(
+        bytes.len() < 80 * 1024,
+        "a saturated zebra2 is {} bytes, over 80 KB: {}",
+        bytes.len(),
+        breakdown.join(" ")
+    );
+}
 
+/// **It opens cold in a median under 6 ms in a build without debug
+/// assertions, and under 20 ms in one with them** — a timing check, which the
+/// dev host runs with `--ignored`.
+///
+/// The open is timed as a *median* of eleven, because a single one measures
+/// the machine, and alone in its test binary (the module's head says why).
+/// It is still the whole job — digest check, re-intern, re-parse of
+/// `PROGRAM`, registry rebuild, fact replay, index rebuild — and not a subset
+/// chosen to make the number. The re-parse by the generated parser is most of
+/// it; keeping the parsed tree in the container would be a format bump.
+#[test]
+#[ignore = "a timing check: the dev host runs it, with --ignored"]
+fn a_saturated_zebra2_opens_cold_under_6_ms_or_20_with_assertions() {
+    let (bytes, facts) = saturated_zebra2();
     let mut times: Vec<f64> = Vec::new();
     for _ in 0..11 {
         let mut fresh = Terms::new();
@@ -82,27 +94,19 @@ fn a_saturated_zebra2_is_under_80_kb_and_opens_cold_under_6_ms_or_20_with_assert
     }
     times.sort_by(f64::total_cmp);
     let median = times[times.len() / 2];
-    // The tight ceiling is about the **shipped** engine. A build with debug
+    // The tight ceiling is about the **shipped** engine; a build with debug
     // assertions on (`cargo test`'s dev profile, `opt-level = 1`, or the
-    // `gate` profile) runs on a shared machine, so gating the tight number on
-    // it would be measuring the runner. The number is printed either way,
+    // `gate` profile) gets the wider one. The number is printed either way,
     // which is what a regression is read off (`cargo test [--release] -p
-    // ein-einb --test open_budget -- --nocapture`); what
-    // differs is the ceiling that fails the test.
+    // ein-einb --test open_budget -- --ignored --nocapture`).
     let budget = if cfg!(debug_assertions) { 20.0 } else { 6.0 };
     eprintln!(
-        "einb: saturated zebra2 = {} bytes ({}), {} facts, cold open {median:.3} ms",
-        bytes.len(),
-        breakdown.join(" "),
-        kb.n_facts()
+        "einb: saturated zebra2 = {} bytes, {facts} facts, cold open {median:.3} ms",
+        bytes.len()
     );
-    // The message names the budget, the profile and the suspect: a wall
-    // clock this tight can fail for the machine's sake, and a failure that
-    // said only what it took would not say which.
     assert!(
         median < budget,
-        "cold open took {median:.3} ms against a {budget} ms {} budget \
-         — a real regression, or machine load?",
+        "cold open took {median:.3} ms against a {budget} ms {} budget",
         if cfg!(debug_assertions) {
             "dev"
         } else {

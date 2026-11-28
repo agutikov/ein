@@ -73,10 +73,10 @@ jobs:
       # (`grep -c '^slow *= *true' corpus/corpus.toml`). `slow` is a measured
       # claim, an entry whose declared runs cost 1 s or more together, recorded
       # in `cost_ms`, and two tests hold the flag to it in both directions:
-      # `ein-corpus`'s `slow_matches_the_recorded_cost` and `corpus_cli.rs`'s
-      # `the_slow_flag_still_describes_the_sweep`, whose timing half runs only
-      # under `EIN_CORPUS_SLOW` at release speed, which is this step
-      # (utils/censuses/corpus-cost.md). **Every test step
+      # `ein-corpus`'s `slow_matches_the_recorded_cost`, which reads no clock,
+      # and `corpus_cli.rs`'s `the_slow_flag_still_describes_the_sweep`, a
+      # timing check, `#[ignore]`d, which only `run_tests.sh --dev-host` runs:
+      # no CI verdict reads the clock (utils/censuses/corpus-cost.md). **Every test step
       # here runs the gate profile** (M1f S1f.6.39), release codegen with the
       # debug assertions and overflow checks on, as the per-commit tier does:
       # `--release` until then, which dropped both.

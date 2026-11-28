@@ -262,6 +262,12 @@ DEV_HOST_ONLY = [
      '--profile gate --test id_order_invariance',
      "over 5 min on the runner; the nightly runs one permutation of every corpus program, in "
      "shards, and the per-commit tier one of every program outside tests/ that searches"),
+    ('EIN_CORPUS_SLOW="1" TMPDIR="${GATE_TMP}" cargo test --profile gate --workspace -- --ignored',
+     "the timing checks, every `#[ignore]`d test: a verdict that reads the clock is the dev "
+     "host's alone, so that no CI tier fails for a slow runner (the slow flag's wall-clock "
+     "band, a clock run's patience, a cold open's milliseconds)"),
+    ('TMPDIR="${GATE_TMP}" cargo test --manifest-path einaf/Cargo.toml --profile gate -- --ignored',
+     "EinAf's timing checks, every `#[ignore]`d test, for the same reason"),
     ("python3 utils/stdlib_census.py --check",
      "a measurement, over 5 min on the runner; `stdlib_coverage` is its per-commit gate"),
     ("python3 utils/review_bundle.py",
@@ -407,7 +413,7 @@ def check_nightly() -> list[str]:
 
     # The slow cells and the round trip's slow half, under the gate profile
     # with the flag: a flag dropped from both copies would pass the diff.
-    for target, why in [("corpus_cli", "the slow cells' timing band"),
+    for target, why in [("corpus_cli", "the slow cells' exits and claims"),
                         ("answer_round_trip", "the heavy_dump and slow entries' dumps")]:
         tail = f"cargo test -p ein-cli --profile gate --test {target}"
         if not any('EIN_CORPUS_SLOW="1"' in s and s.endswith(tail) for s in nightly):

@@ -56,9 +56,10 @@ pub struct Entry {
     ///
     /// Recorded for the tail and omitted where it would be noise: an entry
     /// with no `cost_ms` is one the default sweep runs in milliseconds, and
-    /// the sweep itself is what holds that claim up
-    /// (`corpus_cli::the_slow_flag_still_describes_the_sweep`). The figure is
-    /// a measurement taken outside the tests and banked here.
+    /// the sweep itself is what holds that claim up, on the dev host
+    /// (`corpus_cli::the_slow_flag_still_describes_the_sweep`, a timing check
+    /// it runs with `--ignored`). The figure is a measurement taken outside
+    /// the tests and banked here.
     #[serde(default)]
     pub cost_ms: Option<u64>,
     /// **This entry's describe dump writes at least [`HEAVY_DUMP_FILES`]
@@ -306,9 +307,9 @@ mod tests {
     /// that no longer runs — and an entry *losing* it, which is the
     /// measurement working and is worth a line rather than a silent diff.
     /// Whether a recorded `slow = true` is still true wants a stopwatch, and
-    /// is `corpus_cli::the_slow_flag_still_describes_the_sweep`'s under
-    /// `EIN_CORPUS_SLOW=1`; what a default run can assert for nothing is the
-    /// **set**.
+    /// is `corpus_cli::the_slow_flag_still_describes_the_sweep`'s, a timing
+    /// check the dev host runs with `--ignored` and `EIN_CORPUS_SLOW=1`; what
+    /// a run on any machine can assert for nothing is the **set**.
     ///
     /// It is `assert_eq!` on the names rather than a floor on the count,
     /// because a floor over a growing corpus decays.
@@ -356,9 +357,9 @@ mod tests {
     /// The half this cannot see is whether `cost_ms` is still *true*, and
     /// that half is `corpus_cli::the_slow_flag_still_describes_the_sweep`,
     /// which compares it against the sweep it has just run. Two checks, one
-    /// claim: this one is exact and always runs, that one measures and needs
-    /// a tolerance, and asserts its drift only under `EIN_CORPUS_SLOW`,
-    /// because a tolerance tighter than the machine fails on the machine.
+    /// claim: this one is exact and runs on every tier, that one measures and
+    /// needs a tolerance and a known machine, so it is a timing check, which
+    /// the dev host runs with `--ignored`.
     #[test]
     fn slow_matches_the_recorded_cost() {
         let mut bad: Vec<String> = Vec::new();

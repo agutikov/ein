@@ -9,7 +9,6 @@
 
 use std::collections::BTreeMap;
 use std::path::PathBuf;
-use std::time::Duration;
 
 use einaf::catalogue::{self, Catalogue, Size};
 use einaf::check::{self, Kind};
@@ -31,7 +30,7 @@ fn read(rel: &str) -> String {
 
 fn bounds() -> Bounds {
     Bounds {
-        clock: Some(Duration::from_secs(120)),
+        clock: Some(ein_corpus::FAR),
         ..Bounds::default()
     }
 }

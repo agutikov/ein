@@ -243,9 +243,7 @@ fn a_class_mismatch_names_the_class_it_did_not_list() {
 /// relation declared at two counts in a program that imports).
 #[test]
 fn a_query_with_no_expectation_is_never_solved() {
-    let started = std::time::Instant::now();
     let r = ein(&["test", "examples/features"]);
-    let took = started.elapsed();
     assert_eq!(r.code, 0, "{}{}", r.out, r.err);
     assert!(
         r.out.contains("(no expect)  examples/features/04_open.ein"),
@@ -257,17 +255,23 @@ fn a_query_with_no_expectation_is_never_solved() {
         "{}",
         r.summary()
     );
-    // **The margin.** What this runs is `ein test examples/features`, not the
-    // corpus sweep's run of `04_open`, and it takes a small fraction of the
-    // ceiling, so this assertion cannot fail on machine load — it fires only
-    // if something entered a search it was not asked to, which is the
-    // behaviour it exists for. The tight wall-clock band is `corpus_cli`'s
-    // recorded cost, which is behind `EIN_CORPUS_SLOW`.
+}
+
+/// **The same directory, timed**: `ein test examples/features` costs about
+/// 15 ms, and twenty seconds is what it would cost if a query with no
+/// expectation entered a search it was not asked to. A timing check, which
+/// [`a_query_with_no_expectation_is_never_solved`] is without the clock.
+#[test]
+#[ignore = "a timing check: the dev host runs it, with --ignored"]
+fn a_query_with_no_expectation_costs_no_search() {
+    let started = std::time::Instant::now();
+    let r = ein(&["test", "examples/features"]);
+    let took = started.elapsed();
+    assert_eq!(r.code, 0, "{}{}", r.out, r.err);
     assert!(
         took < std::time::Duration::from_secs(20),
         "the directory took {took:?} against ~15 ms — something entered a \
-         search it was not asked to (or, at 1 300× the measured cost, the \
-         machine is in trouble)"
+         search it was not asked to"
     );
 }
 

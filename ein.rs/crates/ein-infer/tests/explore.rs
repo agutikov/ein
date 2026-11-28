@@ -1638,7 +1638,7 @@ fn a_run_that_prints_no_core_takes_none_and_answers_alike() {
         dead_roots += z;
         whole_nodes += t;
     }
-    failures.extend(a_line_mode_takes_no_holes_core());
+    failures.extend(a_line_mode_takes_no_holes_core(ein_corpus::FAR));
     let (f, t) = a_watch_takes_no_whole_nodes_core();
     failures.extend(f);
     whole_nodes += t;
@@ -1725,11 +1725,14 @@ fn a_watch_takes_no_whole_nodes_core() -> (Vec<String>, usize) {
 
 /// The cube's minimal holes' cores on `dead_link_hole.ein`, whose one hole's
 /// core search runs far past its cube: `--maximal` and `--minimal`, which
-/// print no hole, answer within a clock that search runs past, as the
-/// program with `:record-alternative-justifications false` answers them; a
-/// description and `--count`, which print the hole's core (the read-out's
-/// row, the summary's), end at a clock the cube alone is well within.
-fn a_line_mode_takes_no_holes_core() -> Vec<String> {
+/// print no hole, answer within `clock`, as the program with
+/// `:record-alternative-justifications false` answers them; a description
+/// and `--count`, which print the hole's core (the read-out's row, the
+/// summary's), end at a clock the cube alone is well within. The sweep gives
+/// [`ein_corpus::FAR`], so no verdict reads the machine's speed;
+/// [`a_line_mode_answers_within_a_clock_its_holes_core_runs_past`] gives the
+/// clock that hole's search runs past, a timing check.
+fn a_line_mode_takes_no_holes_core(clock: std::time::Duration) -> Vec<String> {
     use std::time::{Duration, Instant};
     let path = dead_link_hole();
     let text = std::fs::read_to_string(&path).expect("the fixture reads");
@@ -1756,7 +1759,7 @@ fn a_line_mode_takes_no_holes_core() -> Vec<String> {
             which,
             ask: Ask::Describe,
         };
-        match (within(mode, Duration::from_secs(5)), with_lever(mode)) {
+        match (within(mode, clock), with_lever(mode)) {
             ((Ok(a), _), Ok(b)) if a.route == explore::Route::Cube && said(&a) == said(&b) => {}
             ((a, took), b) => failures.push(format!(
                 "dead_link_hole.ein {mode:?}: {:?} after {took:?}, with the lever {:?}",
@@ -1780,6 +1783,17 @@ fn a_line_mode_takes_no_holes_core() -> Vec<String> {
         }
     }
     failures
+}
+
+/// **A line mode answers `dead_link_hole.ein` within a clock its hole's core
+/// search runs past**, five seconds: the timing form of
+/// [`a_line_mode_takes_no_holes_core`], which the sweep runs with a clock no
+/// run reaches.
+#[test]
+#[ignore = "a timing check: the dev host runs it, with --ignored"]
+fn a_line_mode_answers_within_a_clock_its_holes_core_runs_past() {
+    let failures = a_line_mode_takes_no_holes_core(std::time::Duration::from_secs(5));
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
 /// **A description asked without N is the description, less N** — *the
