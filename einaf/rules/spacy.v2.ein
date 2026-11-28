@@ -1,0 +1,616 @@
+;; Step 1's reading of a text, read off spaCy's dependency parse by rules: the
+;; facts of einaf/prompts/analysis/dependencies.v1.ein in, the facts of
+;; einaf/rules/reading.v2.ein out, **one fact a sentence**. **A rule names
+;; only the label sets the parser's model declares**
+;; (einaf/rules/vocabulary/spacy.txt: its dependency labels, its coarse and
+;; fine tags, its morphological features and their values, its entity types,
+;; as EinAf spells them) and the names EinAf declares: a word, a lemma and a
+;; position are carried through as data and never matched. EinAf's check
+;; holds the file to that (einaf::by_rules).
+;;
+;; What it reads. **A sentence states** its root, and only its root: a thing
+;; joined by conj gives a fact a conjunct. **A predicate** is the root, or
+;; the verb of a relative clause (relcl) of a thing the sentence speaks of.
+;; **Its key** is the words that make its verb in the sentence's voice, in
+;; this order: a passive auxiliary's lemma; the verb's lemma, or its word
+;; where it is a participle or no verb; an adjectival complement's word and
+;; the preposition under it; an adjectival attribute's word; an adverb's
+;; word and the preposition under it; a preposition of the verb. **Its
+;; things**, in this order: the subject, the passive subject, a nominal
+;; attribute, the object, the object of the complement's, the adverb's and
+;; the verb's prepositions, a dative's; a thing joined by conj distributed, a
+;; cardinal number before the thing it counts, a wh-pronoun, a quantity
+;; asked by a wh-adverb (how many apples) and a thing a wh-adverb modifies
+;; (by how many) unknown. In a relative clause a wh-pronoun is the place of
+;; the thing the clause describes, and is left out. A `neg` makes the
+;; root's fact a denial, an unknown a question.
+;;
+;; **A thing is written** by its name: its modifiers' words (amod,
+;; compound) and its head word (a noun's lemma, any other token's word).
+;; **It is described** where a relative clause, a preposition, or an adverb
+;; with a preposition describes it: its head is that name, each describing
+;; part a clause, the relative clause's key and things, or the preposition's
+;; words (the adverb's before it) and its object, a cardinal number before
+;; it. **A common noun with no modifier and nothing describing it is
+;; described too**, by its lemma and no clause: no two things share the atom
+;; of a noun. **A noun a number counts is called by its name**, the kind
+;; counted. **Its kind** is a noun's lemma, and the entity type of a name
+;; and of a name compounded with it.
+;;
+;; Every `absent` reads a written fact or a relation the rules derive with no
+;; `absent` of their own, so that what the fixpoint holds does not depend on
+;; the order the guards are judged in.
+
+;; ──── spaCy's labels as this reading orders them ─────────────────
+
+(relation dep-thing-label Label
+  :why "a {?3} of a predicate is a thing of its fact")
+(relation dep-preposition-label Label
+  :why "a {?3} of a predicate is a preposition of its key")
+(relation dep-modifier-label Label
+  :why "a {?3} of a thing is part of what it is called")
+(relation dep-question-tag Tag
+  :why "a token of the {?3} asks what a thing is")
+(relation dep-adverb-tag Tag
+  :why "a token of the {?3} is an adverb")
+(relation dep-verb-pos Tag
+  :why "a token of the {?3} is a verb")
+(relation dep-args-next Step Step
+  :why "the things of a {?3} come before those of a {?4}")
+(relation dep-key-next Step Step
+  :why "the words of a {?3} come before those of a {?4}")
+(relation dep-start
+  :why "where a predicate's order starts")
+(relation dep-end
+  :why "the end of a list")
+
+(dep-thing-label nsubj)
+(dep-thing-label nsubjpass)
+(dep-thing-label dobj)
+(dep-preposition-label prep)
+(dep-preposition-label dative)
+(dep-modifier-label amod)
+(dep-modifier-label compound)
+(dep-question-tag WP)
+(dep-question-tag WDT)
+(dep-adverb-tag RB)
+(dep-adverb-tag RBR)
+(dep-adverb-tag RBS)
+(dep-verb-pos VERB)
+(dep-verb-pos AUX)
+(dep-args-next dep-start nsubj)
+(dep-args-next nsubj nsubjpass)
+(dep-args-next nsubjpass attr)
+(dep-args-next attr dobj)
+(dep-args-next dobj acomp)
+(dep-args-next acomp advmod)
+(dep-args-next advmod prep)
+(dep-args-next prep dative)
+(dep-key-next dep-start auxpass)
+(dep-key-next auxpass ROOT)
+(dep-key-next ROOT acomp)
+(dep-key-next acomp attr)
+(dep-key-next attr advmod)
+(dep-key-next advmod prep)
+(dep-key-next prep dative)
+
+;; ──── The relations this reading derives on the way ─────────────
+
+(relation dep-adverb Token
+  :why "a {?3} is an adverb")
+(relation dep-alternative Token Token
+  :why "where a {?3} stands, a {?4} stands too, joined to it by conj")
+(relation dep-predicate Sentence Token Mark
+  :why "in a {?3} a {?4} is a predicate, read as a {?5}")
+(relation dep-slot Head Step Token
+  :why "a {?3}'s fact has, at its {?4}, a {?5}")
+(relation dep-list Part Rest
+  :why "a list whose last part is a {?3}, after a {?4}")
+(relation dep-args-walk Head Step Things Mark
+  :why "a {?3}'s fact, read up to its {?4}: the {?5} so far, reversed, a {?6}")
+(relation dep-key-walk Head Step Key
+  :why "a {?3}'s key, read up to its {?4}: the {?5} so far, reversed")
+(relation dep-key Head Key
+  :why "a {?3}'s fact stands under the {?4}")
+(relation dep-args Head Mark
+  :why "a {?3}'s {?4} is of no thing but the one it describes")
+(relation dep-args Head Mark Thing
+  :why "a {?3}'s {?4} is of a {?5}")
+(relation dep-args Head Mark Thing Thing
+  :why "a {?3}'s {?4} is of a {?5} and a {?6}")
+(relation dep-args Head Mark Thing Thing Thing
+  :why "a {?3}'s {?4} is of a {?5}, a {?6} and a {?7}")
+(relation dep-args Head Mark Thing Thing Thing Thing
+  :why "a {?3}'s {?4} is of a {?5}, a {?6}, a {?7} and a {?8}")
+(relation dep-args Head Mark Thing Thing Thing Thing Thing
+  :why "a {?3}'s {?4} is of a {?5}, a {?6}, a {?7}, a {?8} and a {?9}")
+(relation dep-thing Sentence Token
+  :why "a {?3} speaks of a {?4}")
+(relation dep-head-word Token Word
+  :why "a {?3} is called the {?4} where nothing modifies it")
+(relation dep-name Token Name
+  :why "a {?3} is named by the {?4}, its modifiers and its head")
+(relation dep-describes Token
+  :why "a relative clause or a preposition describes a {?3}")
+(relation dep-counted Token
+  :why "a number counts a {?3}")
+
+;; A thing's modifier: an amod or a compound, but an amod a wh-adverb
+;; modifies (how many), which asks a quantity.
+(macro dep-unmodified (?x)
+  (absent (and (dep-arc ?x ?l-u ?m-u) (dep-modifier-label ?l-u)
+               (absent (and (dep-arc ?m-u advmod ?w-u) (dep-tag ?w-u WRB)))))
+  :why "nothing modifies {?x}")
+
+;; Nothing describes a thing: no relative clause, no preposition with an
+;; object, no adverb with a preposition with an object.
+(macro dep-undescribed (?x)
+  (and (absent (dep-arc ?x relcl ?r-d))
+       (absent (and (dep-arc ?x prep ?q-d) (dep-arc ?q-d pobj ?y-d)))
+       (absent (and (dep-arc ?x advmod ?c-d) (dep-adverb ?c-d) (dep-arc ?c-d prep ?q2-d)
+                    (dep-arc ?q2-d pobj ?y2-d))))
+  :why "nothing describes {?x}")
+
+;; No number counts a thing: no nummod, and no amod a wh-adverb modifies.
+(macro dep-uncounted (?x)
+  (and (absent (dep-arc ?x nummod ?n-c))
+       (absent (and (dep-arc ?x amod ?q-c) (dep-arc ?q-c advmod ?w-c) (dep-tag ?w-c WRB))))
+  :why "no number counts {?x}")
+
+;; ──── A token's shape ────────────────────────────────────────────
+
+(rule dep-adverb-token ()
+  :match (and (dep-tag ?t ?g) (dep-adverb-tag ?g))
+  :assert (dep-adverb ?t)
+  :why "{?t} is an adverb, a {?g}")
+(rule dep-alternative-self ()
+  :match (dep-token ?s ?t ?i)
+  :assert (dep-alternative ?t ?t)
+  :why "{?t} stands where it stands")
+(rule dep-alternative-joined ()
+  :match (and (dep-alternative ?t ?x) (dep-arc ?x conj ?y))
+  :assert (dep-alternative ?t ?y)
+  :why "{?y} is joined to {?x}, which stands where {?t} stands")
+
+;; ──── The predicates: the root, and a relative clause ────────────
+
+(rule dep-predicate-root ()
+  :match (dep-root ?s ?h)
+  :assert (dep-predicate ?s ?h statement)
+  :why "{?h} is the root of {?s}")
+(rule dep-predicate-clause ()
+  :match (and (dep-thing ?s ?x) (dep-arc ?x relcl ?r))
+  :assert (dep-predicate ?s ?r clause)
+  :why "{?r} is a relative clause of {?x}, a thing of {?s}")
+
+;; ──── Where a predicate's things are ─────────────────────────────
+
+(rule dep-slot-thing ()
+  :match (and (dep-predicate ?s ?h ?m) (dep-arc ?h ?l ?y) (dep-thing-label ?l))
+  :assert (dep-slot ?h ?l ?y)
+  :why "{?y} is the {?l} of {?h}")
+(rule dep-slot-attribute ()
+  :match (and (dep-predicate ?s ?h ?m) (dep-arc ?h attr ?y) (absent (dep-pos ?y ADJ)))
+  :assert (dep-slot ?h attr ?y)
+  :why "{?y} is the attribute of {?h}")
+(rule dep-slot-complement ()
+  :match (and (dep-predicate ?s ?h ?m) (dep-arc ?h acomp ?a) (dep-arc ?a prep ?p) (dep-arc ?p pobj ?y))
+  :assert (dep-slot ?h acomp ?y)
+  :why "{?y} is the object of {?p}, under {?a}, the complement of {?h}")
+(rule dep-slot-adverb ()
+  :match (and (dep-predicate ?s ?h ?m) (dep-arc ?h advmod ?a) (dep-adverb ?a) (dep-arc ?a prep ?p)
+              (dep-arc ?p pobj ?y))
+  :assert (dep-slot ?h advmod ?y)
+  :why "{?y} is the object of {?p}, under {?a}, an adverb of {?h}")
+(rule dep-slot-preposition ()
+  :match (and (dep-predicate ?s ?h ?m) (dep-arc ?h ?l ?p) (dep-preposition-label ?l) (dep-arc ?p pobj ?y))
+  :assert (dep-slot ?h ?l ?y)
+  :why "{?y} is the object of {?p}, the {?l} of {?h}")
+
+;; ──── The things, walked in order ────────────────────────────────
+
+(rule dep-args-start ()
+  :match (dep-predicate ?s ?h ?m)
+  :assert (dep-args-walk ?h dep-start dep-end ?m)
+  :why "{?h} is a predicate of {?s}: its things are read in order")
+(rule dep-args-pass-thing ()
+  :match (and (dep-args-walk ?h ?p ?a ?m) (dep-args-next ?p ?l) (dep-thing-label ?l)
+              (absent (dep-arc ?h ?l ?y)))
+  :assert (dep-args-walk ?h ?l ?a ?m)
+  :why "{?h} has no {?l}")
+(rule dep-args-pass-attribute ()
+  :match (and (dep-args-walk ?h ?p ?a ?m) (dep-args-next ?p attr)
+              (absent (and (dep-arc ?h attr ?y) (absent (dep-pos ?y ADJ)))))
+  :assert (dep-args-walk ?h attr ?a ?m)
+  :why "{?h} has no nominal attribute")
+(rule dep-args-pass-complement ()
+  :match (and (dep-args-walk ?h ?p ?a ?m) (dep-args-next ?p acomp)
+              (absent (and (dep-arc ?h acomp ?c) (dep-arc ?c prep ?q) (dep-arc ?q pobj ?y))))
+  :assert (dep-args-walk ?h acomp ?a ?m)
+  :why "{?h} has no complement with an object")
+(rule dep-args-pass-adverb ()
+  :match (and (dep-args-walk ?h ?p ?a ?m) (dep-args-next ?p advmod)
+              (absent (and (dep-arc ?h advmod ?c) (dep-adverb ?c) (dep-arc ?c prep ?q) (dep-arc ?q pobj ?y))))
+  :assert (dep-args-walk ?h advmod ?a ?m)
+  :why "{?h} has no adverb with an object")
+(rule dep-args-pass-preposition ()
+  :match (and (dep-args-walk ?h ?p ?a ?m) (dep-args-next ?p ?l) (dep-preposition-label ?l)
+              (absent (and (dep-arc ?h ?l ?q) (dep-arc ?q pobj ?y))))
+  :assert (dep-args-walk ?h ?l ?a ?m)
+  :why "{?h} has no {?l} with an object")
+
+;; In a relative clause, a wh-pronoun is the place of the thing the clause
+;; describes: it is passed, and the clause is of its other things.
+(rule dep-args-described-place ()
+  :match (and (dep-args-walk ?h ?p ?a clause) (dep-args-next ?p ?l) (dep-slot ?h ?l ?y)
+              (dep-tag ?y ?g) (dep-question-tag ?g))
+  :assert (dep-args-walk ?h ?l ?a clause)
+  :why "{?y}, the {?l} of {?h}, is the place of the thing the clause describes")
+(rule dep-args-asked ()
+  :match (and (dep-args-walk ?h ?p ?a ?m) (neq ?m clause) (dep-args-next ?p ?l) (dep-slot ?h ?l ?y)
+              (dep-tag ?y ?g) (dep-question-tag ?g))
+  :assert (dep-args-walk ?h ?l (dep-list unknown ?a) question)
+  :why "{?y}, the {?l} of {?h}, asks what it is")
+(rule dep-args-asked-quantity ()
+  :match (and (dep-args-walk ?h ?p ?a ?m) (dep-args-next ?p ?l) (dep-slot ?h ?l ?y)
+              (dep-arc ?y amod ?q) (dep-arc ?q advmod ?w) (dep-tag ?w WRB) (dep-alternative ?y ?x)
+              (dep-token ?s ?x ?i))
+  :assert (and (dep-args-walk ?h ?l (dep-list ?x (dep-list unknown ?a)) question) (dep-thing ?s ?x))
+  :why "how many of {?x}, the {?l} of {?h}, is asked")
+(rule dep-args-asked-degree ()
+  :match (and (dep-args-walk ?h ?p ?a ?m) (dep-args-next ?p ?l) (dep-slot ?h ?l ?y)
+              (dep-arc ?y advmod ?w) (dep-tag ?w WRB))
+  :assert (dep-args-walk ?h ?l (dep-list unknown ?a) question)
+  :why "{?y}, the {?l} of {?h}, is asked by a wh-adverb")
+(rule dep-args-quantity ()
+  :match (and (dep-args-walk ?h ?p ?a ?m) (dep-args-next ?p ?l) (dep-slot ?h ?l ?y)
+              (dep-arc ?y nummod ?n) (dep-word ?n ?v) (dep-alternative ?y ?x) (dep-token ?s ?x ?i)
+              (absent (and (dep-arc ?y amod ?q) (dep-arc ?q advmod ?w) (dep-tag ?w WRB))))
+  :assert (and (dep-args-walk ?h ?l (dep-list ?x (dep-list ?v ?a)) ?m) (dep-thing ?s ?x) (defnum ?v))
+  :why "{?v} of {?x} are the {?l} of {?h}")
+(rule dep-args-number ()
+  :match (and (dep-args-walk ?h ?p ?a ?m) (dep-args-next ?p ?l) (dep-slot ?h ?l ?y)
+              (dep-pos ?y NUM) (dep-word ?y ?v))
+  :assert (and (dep-args-walk ?h ?l (dep-list ?v ?a) ?m) (defnum ?v))
+  :why "{?v} is the {?l} of {?h}")
+(rule dep-args-thing ()
+  :match (and (dep-args-walk ?h ?p ?a ?m) (dep-args-next ?p ?l) (dep-slot ?h ?l ?y)
+              (absent (and (dep-tag ?y ?g) (dep-question-tag ?g)))
+              (absent (and (dep-arc ?y amod ?q) (dep-arc ?q advmod ?w) (dep-tag ?w WRB)))
+              (absent (and (dep-arc ?y advmod ?w2) (dep-tag ?w2 WRB)))
+              (absent (dep-arc ?y nummod ?n)) (absent (dep-pos ?y NUM))
+              (dep-alternative ?y ?x) (dep-token ?s ?x ?i))
+  :assert (and (dep-args-walk ?h ?l (dep-list ?x ?a) ?m) (dep-thing ?s ?x))
+  :why "{?x} is the {?l} of {?h}")
+
+;; ──── The key, walked in order ───────────────────────────────────
+
+(rule dep-key-start ()
+  :match (dep-predicate ?s ?h ?m)
+  :assert (dep-key-walk ?h dep-start dep-end)
+  :why "{?h} is a predicate of {?s}: its key is read in order")
+(rule dep-key-passive ()
+  :match (and (dep-key-walk ?h dep-start ?k) (dep-arc ?h auxpass ?t) (dep-lemma ?t ?w))
+  :assert (dep-key-walk ?h auxpass (dep-list ?w ?k))
+  :why "{?h} is passive, its auxiliary {?w}")
+(rule dep-key-active ()
+  :match (and (dep-key-walk ?h dep-start ?k) (absent (dep-arc ?h auxpass ?t)))
+  :assert (dep-key-walk ?h auxpass ?k)
+  :why "{?h} has no passive auxiliary")
+(rule dep-key-verb ()
+  :match (and (dep-key-walk ?h auxpass ?k) (dep-pos ?h ?g) (dep-verb-pos ?g)
+              (absent (dep-feature ?h VerbForm Part)) (dep-lemma ?h ?w))
+  :assert (dep-key-walk ?h ROOT (dep-list ?w ?k))
+  :why "{?h} is a verb, its lemma {?w}")
+(rule dep-key-participle ()
+  :match (and (dep-key-walk ?h auxpass ?k) (dep-feature ?h VerbForm Part) (dep-word ?h ?w))
+  :assert (dep-key-walk ?h ROOT (dep-list ?w ?k))
+  :why "{?h} is a participle, {?w}")
+(rule dep-key-other ()
+  :match (and (dep-key-walk ?h auxpass ?k) (absent (and (dep-pos ?h ?g) (dep-verb-pos ?g)))
+              (absent (dep-feature ?h VerbForm Part)) (dep-word ?h ?w))
+  :assert (dep-key-walk ?h ROOT (dep-list ?w ?k))
+  :why "{?h} is no verb, {?w}")
+(rule dep-key-complement ()
+  :match (and (dep-key-walk ?h ROOT ?k) (dep-arc ?h acomp ?c) (dep-word ?c ?w) (absent (dep-arc ?c prep ?q)))
+  :assert (dep-key-walk ?h acomp (dep-list ?w ?k))
+  :why "{?h} has the complement {?w}")
+(rule dep-key-complement-preposition ()
+  :match (and (dep-key-walk ?h ROOT ?k) (dep-arc ?h acomp ?c) (dep-word ?c ?w) (dep-arc ?c prep ?q)
+              (dep-word ?q ?v))
+  :assert (dep-key-walk ?h acomp (dep-list ?v (dep-list ?w ?k)))
+  :why "{?h} has the complement {?w} {?v}")
+(rule dep-key-no-complement ()
+  :match (and (dep-key-walk ?h ROOT ?k) (absent (dep-arc ?h acomp ?c)))
+  :assert (dep-key-walk ?h acomp ?k)
+  :why "{?h} has no complement")
+(rule dep-key-attribute ()
+  :match (and (dep-key-walk ?h acomp ?k) (dep-arc ?h attr ?c) (dep-pos ?c ADJ) (dep-word ?c ?w))
+  :assert (dep-key-walk ?h attr (dep-list ?w ?k))
+  :why "{?h} has the attribute {?w}")
+(rule dep-key-no-attribute ()
+  :match (and (dep-key-walk ?h acomp ?k) (absent (and (dep-arc ?h attr ?c) (dep-pos ?c ADJ))))
+  :assert (dep-key-walk ?h attr ?k)
+  :why "{?h} has no adjectival attribute")
+(rule dep-key-adverb ()
+  :match (and (dep-key-walk ?h attr ?k) (dep-arc ?h advmod ?c) (dep-adverb ?c) (dep-word ?c ?w)
+              (absent (dep-arc ?c prep ?q)))
+  :assert (dep-key-walk ?h advmod (dep-list ?w ?k))
+  :why "{?h} has the adverb {?w}")
+(rule dep-key-adverb-preposition ()
+  :match (and (dep-key-walk ?h attr ?k) (dep-arc ?h advmod ?c) (dep-adverb ?c) (dep-word ?c ?w)
+              (dep-arc ?c prep ?q) (dep-word ?q ?v))
+  :assert (dep-key-walk ?h advmod (dep-list ?v (dep-list ?w ?k)))
+  :why "{?h} has the adverb {?w} {?v}")
+(rule dep-key-no-adverb ()
+  :match (and (dep-key-walk ?h attr ?k) (absent (and (dep-arc ?h advmod ?c) (dep-adverb ?c))))
+  :assert (dep-key-walk ?h advmod ?k)
+  :why "{?h} has no adverb")
+(rule dep-key-preposition ()
+  :match (and (dep-key-walk ?h ?p ?k) (dep-key-next ?p ?l) (dep-preposition-label ?l) (dep-arc ?h ?l ?q)
+              (dep-word ?q ?w) (absent (and (dep-arc ?q advmod ?a) (dep-adverb ?a))))
+  :assert (dep-key-walk ?h ?l (dep-list ?w ?k))
+  :why "{?h} has the {?l} {?w}")
+(rule dep-key-preposition-adverb ()
+  :match (and (dep-key-walk ?h ?p ?k) (dep-key-next ?p ?l) (dep-preposition-label ?l) (dep-arc ?h ?l ?q)
+              (dep-word ?q ?w) (dep-arc ?q advmod ?a) (dep-adverb ?a) (dep-word ?a ?t))
+  :assert (dep-key-walk ?h ?l (dep-list ?w (dep-list ?t ?k)))
+  :why "{?h} has the {?l} {?t} {?w}")
+(rule dep-key-no-preposition ()
+  :match (and (dep-key-walk ?h ?p ?k) (dep-key-next ?p ?l) (dep-preposition-label ?l)
+              (absent (dep-arc ?h ?l ?q)))
+  :assert (dep-key-walk ?h ?l ?k)
+  :why "{?h} has no {?l}")
+
+;; The walks' end, the last step: the key and the things, each list read
+;; back in its order.
+(rule dep-key-1 ()
+  :match (dep-key-walk ?h dative (dep-list ?w1 dep-end))
+  :assert (dep-key ?h (phrase ?w1))
+  :why "{?h}'s key is {?w1}")
+(rule dep-key-2 ()
+  :match (dep-key-walk ?h dative (dep-list ?w2 (dep-list ?w1 dep-end)))
+  :assert (dep-key ?h (phrase ?w1 ?w2))
+  :why "{?h}'s key is {?w1} {?w2}")
+(rule dep-key-3 ()
+  :match (dep-key-walk ?h dative (dep-list ?w3 (dep-list ?w2 (dep-list ?w1 dep-end))))
+  :assert (dep-key ?h (phrase ?w1 ?w2 ?w3))
+  :why "{?h}'s key is {?w1} {?w2} {?w3}")
+(rule dep-key-4 ()
+  :match (dep-key-walk ?h dative (dep-list ?w4 (dep-list ?w3 (dep-list ?w2 (dep-list ?w1 dep-end)))))
+  :assert (dep-key ?h (phrase ?w1 ?w2 ?w3 ?w4))
+  :why "{?h}'s key is {?w1} {?w2} {?w3} {?w4}")
+(rule dep-key-5 ()
+  :match (dep-key-walk ?h dative (dep-list ?w5 (dep-list ?w4 (dep-list ?w3 (dep-list ?w2 (dep-list ?w1 dep-end))))))
+  :assert (dep-key ?h (phrase ?w1 ?w2 ?w3 ?w4 ?w5))
+  :why "{?h}'s key is {?w1} {?w2} {?w3} {?w4} {?w5}")
+(rule dep-key-6 ()
+  :match (dep-key-walk ?h dative
+                       (dep-list ?w6 (dep-list ?w5 (dep-list ?w4 (dep-list ?w3 (dep-list ?w2 (dep-list ?w1 dep-end)))))))
+  :assert (dep-key ?h (phrase ?w1 ?w2 ?w3 ?w4 ?w5 ?w6))
+  :why "{?h}'s key is {?w1} {?w2} {?w3} {?w4} {?w5} {?w6}")
+(rule dep-args-0 ()
+  :match (dep-args-walk ?h dative dep-end ?m)
+  :assert (dep-args ?h ?m)
+  :why "{?h}'s {?m} is of no other thing")
+(rule dep-args-1 ()
+  :match (dep-args-walk ?h dative (dep-list ?a1 dep-end) ?m)
+  :assert (dep-args ?h ?m ?a1)
+  :why "{?h}'s {?m} is of {?a1}")
+(rule dep-args-2 ()
+  :match (dep-args-walk ?h dative (dep-list ?a2 (dep-list ?a1 dep-end)) ?m)
+  :assert (dep-args ?h ?m ?a1 ?a2)
+  :why "{?h}'s {?m} is of {?a1} and {?a2}")
+(rule dep-args-3 ()
+  :match (dep-args-walk ?h dative (dep-list ?a3 (dep-list ?a2 (dep-list ?a1 dep-end))) ?m)
+  :assert (dep-args ?h ?m ?a1 ?a2 ?a3)
+  :why "{?h}'s {?m} is of {?a1}, {?a2} and {?a3}")
+(rule dep-args-4 ()
+  :match (dep-args-walk ?h dative (dep-list ?a4 (dep-list ?a3 (dep-list ?a2 (dep-list ?a1 dep-end)))) ?m)
+  :assert (dep-args ?h ?m ?a1 ?a2 ?a3 ?a4)
+  :why "{?h}'s {?m} is of {?a1}, {?a2}, {?a3} and {?a4}")
+(rule dep-args-5 ()
+  :match (dep-args-walk ?h dative (dep-list ?a5 (dep-list ?a4 (dep-list ?a3 (dep-list ?a2 (dep-list ?a1 dep-end)))))
+                        ?m)
+  :assert (dep-args ?h ?m ?a1 ?a2 ?a3 ?a4 ?a5)
+  :why "{?h}'s {?m} is of {?a1}, {?a2}, {?a3}, {?a4} and {?a5}")
+
+;; ──── What a sentence states: its root's one fact ────────────────
+
+(rule dep-statement-1 ()
+  :match (and (dep-root ?s ?h) (dep-key ?h ?k) (dep-args ?h statement ?a) (absent (dep-arc ?h neg ?n)))
+  :assert (statement ?s ?k ?a)
+  :why "{?s} states {?h}")
+(rule dep-statement-2 ()
+  :match (and (dep-root ?s ?h) (dep-key ?h ?k) (dep-args ?h statement ?a ?b) (absent (dep-arc ?h neg ?n)))
+  :assert (statement ?s ?k ?a ?b)
+  :why "{?s} states {?h}")
+(rule dep-statement-3 ()
+  :match (and (dep-root ?s ?h) (dep-key ?h ?k) (dep-args ?h statement ?a ?b ?c) (absent (dep-arc ?h neg ?n)))
+  :assert (statement ?s ?k ?a ?b ?c)
+  :why "{?s} states {?h}")
+(rule dep-statement-4 ()
+  :match (and (dep-root ?s ?h) (dep-key ?h ?k) (dep-args ?h statement ?a ?b ?c ?d)
+              (absent (dep-arc ?h neg ?n)))
+  :assert (statement ?s ?k ?a ?b ?c ?d)
+  :why "{?s} states {?h}")
+(rule dep-statement-5 ()
+  :match (and (dep-root ?s ?h) (dep-key ?h ?k) (dep-args ?h statement ?a ?b ?c ?d ?e)
+              (absent (dep-arc ?h neg ?n)))
+  :assert (statement ?s ?k ?a ?b ?c ?d ?e)
+  :why "{?s} states {?h}")
+(rule dep-denial-1 ()
+  :match (and (dep-root ?s ?h) (dep-key ?h ?k) (dep-args ?h statement ?a) (dep-arc ?h neg ?n))
+  :assert (denial ?s ?k ?a)
+  :why "{?s} denies {?h}")
+(rule dep-denial-2 ()
+  :match (and (dep-root ?s ?h) (dep-key ?h ?k) (dep-args ?h statement ?a ?b) (dep-arc ?h neg ?n))
+  :assert (denial ?s ?k ?a ?b)
+  :why "{?s} denies {?h}")
+(rule dep-denial-3 ()
+  :match (and (dep-root ?s ?h) (dep-key ?h ?k) (dep-args ?h statement ?a ?b ?c) (dep-arc ?h neg ?n))
+  :assert (denial ?s ?k ?a ?b ?c)
+  :why "{?s} denies {?h}")
+(rule dep-denial-4 ()
+  :match (and (dep-root ?s ?h) (dep-key ?h ?k) (dep-args ?h statement ?a ?b ?c ?d) (dep-arc ?h neg ?n))
+  :assert (denial ?s ?k ?a ?b ?c ?d)
+  :why "{?s} denies {?h}")
+(rule dep-question-1 ()
+  :match (and (dep-root ?s ?h) (dep-key ?h ?k) (dep-args ?h question ?a))
+  :assert (question ?s ?k ?a)
+  :why "{?s} asks {?h}")
+(rule dep-question-2 ()
+  :match (and (dep-root ?s ?h) (dep-key ?h ?k) (dep-args ?h question ?a ?b))
+  :assert (question ?s ?k ?a ?b)
+  :why "{?s} asks {?h}")
+(rule dep-question-3 ()
+  :match (and (dep-root ?s ?h) (dep-key ?h ?k) (dep-args ?h question ?a ?b ?c))
+  :assert (question ?s ?k ?a ?b ?c)
+  :why "{?s} asks {?h}")
+(rule dep-question-4 ()
+  :match (and (dep-root ?s ?h) (dep-key ?h ?k) (dep-args ?h question ?a ?b ?c ?d))
+  :assert (question ?s ?k ?a ?b ?c ?d)
+  :why "{?s} asks {?h}")
+(rule dep-question-5 ()
+  :match (and (dep-root ?s ?h) (dep-key ?h ?k) (dep-args ?h question ?a ?b ?c ?d ?e))
+  :assert (question ?s ?k ?a ?b ?c ?d ?e)
+  :why "{?s} asks {?h}")
+
+;; ──── What describes a thing: its clauses ────────────────────────
+
+(rule dep-describes-clause ()
+  :match (and (dep-thing ?s ?x) (dep-arc ?x relcl ?r))
+  :assert (dep-describes ?x)
+  :why "a relative clause describes {?x}")
+(rule dep-describes-preposition ()
+  :match (and (dep-thing ?s ?x) (dep-arc ?x prep ?q) (dep-arc ?q pobj ?y))
+  :assert (dep-describes ?x)
+  :why "a preposition describes {?x}")
+(rule dep-describes-adverb ()
+  :match (and (dep-thing ?s ?x) (dep-arc ?x advmod ?c) (dep-adverb ?c) (dep-arc ?c prep ?q) (dep-arc ?q pobj ?y))
+  :assert (dep-describes ?x)
+  :why "an adverb with a preposition describes {?x}")
+
+;; A relative clause: its predicate's key and its other things.
+(rule dep-clause-0 ()
+  :match (and (dep-arc ?x relcl ?r) (dep-key ?r ?k) (dep-args ?r clause))
+  :assert (clause ?x ?k)
+  :why "{?r}, a relative clause, describes {?x}")
+(rule dep-clause-1 ()
+  :match (and (dep-arc ?x relcl ?r) (dep-key ?r ?k) (dep-args ?r clause ?a))
+  :assert (clause ?x ?k ?a)
+  :why "{?r}, a relative clause, describes {?x}")
+(rule dep-clause-2 ()
+  :match (and (dep-arc ?x relcl ?r) (dep-key ?r ?k) (dep-args ?r clause ?a ?b))
+  :assert (clause ?x ?k ?a ?b)
+  :why "{?r}, a relative clause, describes {?x}")
+(rule dep-clause-3 ()
+  :match (and (dep-arc ?x relcl ?r) (dep-key ?r ?k) (dep-args ?r clause ?a ?b ?c))
+  :assert (clause ?x ?k ?a ?b ?c)
+  :why "{?r}, a relative clause, describes {?x}")
+
+;; A preposition, or an adverb with a preposition: its words and its object.
+(rule dep-clause-adverb ()
+  :match (and (dep-thing ?s ?x) (dep-arc ?x advmod ?c) (dep-adverb ?c) (dep-word ?c ?w) (dep-arc ?c prep ?q)
+              (dep-word ?q ?v) (dep-arc ?q pobj ?y) (dep-token ?s ?y ?i))
+  :assert (and (clause ?x (phrase ?w ?v) ?y) (dep-thing ?s ?y))
+  :why "{?x} is described as {?w} {?v} {?y}")
+(rule dep-clause-preposition ()
+  :match (and (dep-thing ?s ?x) (dep-arc ?x prep ?q) (dep-word ?q ?v) (dep-arc ?q pobj ?y) (dep-token ?s ?y ?i)
+              (absent (dep-arc ?y nummod ?n)))
+  :assert (and (clause ?x (phrase ?v) ?y) (dep-thing ?s ?y))
+  :why "{?x} is described as {?v} {?y}")
+(rule dep-clause-preposition-quantity ()
+  :match (and (dep-thing ?s ?x) (dep-arc ?x prep ?q) (dep-word ?q ?v) (dep-arc ?q pobj ?y) (dep-token ?s ?y ?i)
+              (dep-arc ?y nummod ?n) (dep-word ?n ?u))
+  :assert (and (clause ?x (phrase ?v) ?u ?y) (dep-thing ?s ?y) (defnum ?u))
+  :why "{?x} is described as {?v} {?u} of {?y}")
+
+;; ──── What a thing is named, called or described by, and its kind ─
+
+(rule dep-head-noun ()
+  :match (and (dep-pos ?x NOUN) (dep-lemma ?x ?w))
+  :assert (dep-head-word ?x ?w)
+  :why "{?x} is a noun, its lemma {?w}")
+(rule dep-head-other ()
+  :match (and (dep-word ?x ?w) (absent (dep-pos ?x NOUN)))
+  :assert (dep-head-word ?x ?w)
+  :why "{?x} is written {?w}")
+(rule dep-name-one-modifier ()
+  :match (and (dep-thing ?s ?x) (dep-head-word ?x ?h) (dep-arc ?x ?l ?m) (dep-modifier-label ?l)
+              (absent (and (dep-arc ?m advmod ?w0) (dep-tag ?w0 WRB))) (dep-word ?m ?w)
+              (absent (dep-arc ?m compound ?m0))
+              (absent (and (dep-arc ?x ?l2 ?m2) (dep-modifier-label ?l2) (neq ?m2 ?m)
+                           (absent (and (dep-arc ?m2 advmod ?w2) (dep-tag ?w2 WRB))))))
+  :assert (dep-name ?x (phrase ?w ?h))
+  :why "{?x} is the {?h} {?w} modifies")
+(rule dep-name-compounded-modifier ()
+  :match (and (dep-thing ?s ?x) (dep-head-word ?x ?h) (dep-arc ?x ?l ?m) (dep-modifier-label ?l)
+              (dep-word ?m ?w) (dep-arc ?m compound ?m0) (dep-word ?m0 ?w0)
+              (absent (dep-arc ?m0 compound ?m00))
+              (absent (and (dep-arc ?m compound ?m1) (neq ?m1 ?m0)))
+              (absent (and (dep-arc ?x ?l2 ?m2) (dep-modifier-label ?l2) (neq ?m2 ?m))))
+  :assert (dep-name ?x (phrase ?w0 ?w ?h))
+  :why "{?x} is the {?h} {?w0} {?w} modifies")
+(rule dep-name-two-modifiers ()
+  :match (and (dep-thing ?s ?x) (dep-head-word ?x ?h) (dep-arc ?x ?l1 ?m1) (dep-modifier-label ?l1)
+              (dep-arc ?x ?l2 ?m2) (dep-modifier-label ?l2) (dep-next ?m1 ?m2)
+              (dep-word ?m1 ?w1) (dep-word ?m2 ?w2)
+              (absent (and (dep-arc ?x ?l3 ?m3) (dep-modifier-label ?l3) (neq ?m3 ?m1) (neq ?m3 ?m2))))
+  :assert (dep-name ?x (phrase ?w1 ?w2 ?h))
+  :why "{?x} is the {?h} {?w1} {?w2} modify")
+(rule dep-name-word ()
+  :match (and (dep-thing ?s ?x) (dep-unmodified ?x) (dep-head-word ?x ?w))
+  :assert (dep-name ?x ?w)
+  :why "{?x} is named {?w}")
+
+(rule dep-counted-number ()
+  :match (and (dep-thing ?s ?x) (dep-arc ?x nummod ?n))
+  :assert (dep-counted ?x)
+  :why "a number counts {?x}")
+(rule dep-counted-asked ()
+  :match (and (dep-thing ?s ?x) (dep-arc ?x amod ?q) (dep-arc ?q advmod ?w) (dep-tag ?w WRB))
+  :assert (dep-counted ?x)
+  :why "how many of {?x} is asked")
+
+;; Called: a thing no number counts and nothing describes that is no common
+;; noun, or is one with a modifier; and a thing a number counts, the kind it
+;; counts.
+(rule dep-called-name ()
+  :match (and (dep-thing ?s ?x) (dep-name ?x ?n) (absent (dep-pos ?x NOUN)) (dep-uncounted ?x)
+              (dep-undescribed ?x))
+  :assert (called ?x ?n)
+  :why "{?x} is called {?n}")
+(rule dep-called-modified ()
+  :match (and (dep-thing ?s ?x) (dep-name ?x ?n) (dep-pos ?x NOUN) (dep-arc ?x ?l ?m) (dep-modifier-label ?l)
+              (absent (and (dep-arc ?m advmod ?w) (dep-tag ?w WRB))) (dep-uncounted ?x) (dep-undescribed ?x))
+  :assert (called ?x ?n)
+  :why "{?x} is called {?n}, a noun and its modifier")
+(rule dep-called-counted ()
+  :match (and (dep-thing ?s ?x) (dep-name ?x ?n) (dep-counted ?x))
+  :assert (called ?x ?n)
+  :why "{?x} is the {?n} a number counts")
+;; Described: a thing a clause describes, by its name and its clauses; and a
+;; common noun with no modifier, by its lemma alone.
+(rule dep-described ()
+  :match (and (dep-thing ?s ?x) (dep-name ?x ?n) (dep-describes ?x) (dep-uncounted ?x))
+  :assert (described ?x ?n)
+  :why "{?x} is the {?n} its clauses describe")
+(rule dep-described-bare ()
+  :match (and (dep-thing ?s ?x) (dep-name ?x ?n) (dep-pos ?x NOUN) (dep-unmodified ?x) (dep-uncounted ?x)
+              (dep-undescribed ?x))
+  :assert (described ?x ?n)
+  :why "{?x} is a {?n}, a noun nothing modifies or describes")
+
+(rule dep-kind-noun ()
+  :match (and (dep-thing ?s ?x) (dep-pos ?x NOUN) (dep-lemma ?x ?w))
+  :assert (kind ?s ?x ?w)
+  :why "in {?s} {?x} is a {?w}")
+(rule dep-kind-entity ()
+  :match (and (dep-thing ?s ?x) (dep-entity ?x ?g ?i))
+  :assert (kind ?s ?x ?g)
+  :why "in {?s} {?x} is a {?g}")
+(rule dep-kind-compound-entity ()
+  :match (and (dep-thing ?s ?x) (dep-arc ?x compound ?m) (dep-entity ?m ?g ?i))
+  :assert (kind ?s ?x ?g)
+  :why "in {?s} {?x} is named with a {?g}")

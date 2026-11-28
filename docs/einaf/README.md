@@ -31,7 +31,8 @@ and its named entities, read from a file EinAf runs no parser to write, and give
 parser printed it, a node a line, or Ein facts in a vocabulary of EinAf's own. And **step 1 read off a parse by
 rules** ([step 1 read off a parse by rules](10-rules.md)): the AMR graphs and a dependency parse of the same text as
 Ein facts, rules over them that name only each parse's closed vocabulary, held to it by a check, and EinAf's pass,
-which makes the relations and the names the rules ask for and writes the step-1 program they come to, with no model.
+which makes the relations, the names and the descriptions the rules ask for and writes the step-1 program they come
+to, one fact a sentence, with no model.
 **The experiment record** ([the
 experiment record](11-record.md)): an experiment registered before it runs, its plan and its pre-registration
 committed; the record its run writes once and git ignores, naming the model by its file's digest, the kernel by the
@@ -54,7 +55,7 @@ in a conversation the model leads on one kept context, each call's program throu
 | [07-steps.md](07-steps.md) | the steps: the catalogue, the prompts, a run, the contract's check, the record, the commands |
 | [08-from-text.md](08-from-text.md) | the one shot: a run and its questions, the answer and its fixed texts, the formatters, the record, the command |
 | [09-analysis.md](09-analysis.md) | the text's analysis: the recorded file, PENMAN read, the three forms and the spelling of AMR in Ein's names, step 1 given one, the record, the commands |
-| [10-rules.md](10-rules.md) | step 1 read off a parse by rules: the dependency parse as facts, the closed vocabularies and their check, the reading's vocabulary and the two rule sets, EinAf's pass and the program again, the commands |
+| [10-rules.md](10-rules.md) | step 1 read off a parse by rules: the dependency parse as facts, the closed vocabularies and their check, the reading's vocabulary and the two rule sets, one fact a sentence and a thing written as the text names it, EinAf's pass, the descriptions and the program again, the first rules, the commands |
 | [11-record.md](11-record.md) | the experiment record: an experiment registered, run, evaluated and tabled; the plan; the record file by file; what was run, key by key; the code, the library and the machine a record names; the metrics; the table; the commands |
 | [12-metrics.md](12-metrics.md) | the metrics: a metric and its families; the answer rule; the answer read for what it states, `stated/1`; the readings of certified; the kernel's cost by replay; the layers; the commands |
 | [13-tool-probe.md](13-tool-probe.md) | the tool, probed: the function and its description, the reply and its cut, an episode and its five ends, what a call is judged by, the record, the commands |

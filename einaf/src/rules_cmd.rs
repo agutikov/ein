@@ -8,7 +8,7 @@ use std::process::ExitCode;
 use std::time::Duration;
 
 use einaf::analysis::{Choice, Given};
-use einaf::by_rules::{self, Parse};
+use einaf::by_rules::{self, Parse, Version};
 use einaf::kernel::Bounds;
 
 use crate::usage_error;
@@ -29,15 +29,21 @@ fn bounds() -> Bounds {
     }
 }
 
-/// `einaf rules run FILE --parse spring|xfm|ibm|spacy [--out DIR]`.
+/// `einaf rules run FILE [--parse spring|xfm|ibm|spacy] [--rules v1|v2]
+/// [--out DIR]`.
 fn run(args: &[String]) -> ExitCode {
     let (mut file, mut parse, mut out) = (None::<PathBuf>, None::<Parse>, None::<PathBuf>);
+    let mut version = Version::default();
     let mut it = args.iter();
     while let Some(a) = it.next() {
         match a.as_str() {
             "--parse" => match it.next().and_then(|v| Parse::from_word(v)) {
                 Some(p) => parse = Some(p),
                 None => return usage_error("--parse takes spring, xfm, ibm or spacy"),
+            },
+            "--rules" => match it.next().and_then(|v| Version::from_word(v)) {
+                Some(v) => version = v,
+                None => return usage_error("--rules takes v1 or v2"),
             },
             "--out" => match it.next() {
                 Some(d) => out = Some(d.into()),
@@ -63,7 +69,7 @@ fn run(args: &[String]) -> ExitCode {
         Ok(g) => g,
         Err(e) => return usage_error(&e),
     };
-    let run = match by_rules::run(&given, &parse, bounds()) {
+    let run = match by_rules::run(&given, &parse, version, bounds()) {
         Ok(r) => r,
         Err(e) => {
             eprintln!("error: {e}");
@@ -86,6 +92,7 @@ fn run(args: &[String]) -> ExitCode {
             let json = serde_json::json!({
                 "text": run.text,
                 "parse": run.parse.word(),
+                "rules": run.version.word(),
                 "parse_facts": run.parse_facts,
                 "derived": run.reading.derived,
                 "counts": run.written.counts,
@@ -117,11 +124,16 @@ fn run(args: &[String]) -> ExitCode {
 
 fn summary(run: &by_rules::Run, j: &by_rules::Judged) -> String {
     let c = &run.written.counts;
-    let mut s = format!("einaf rules · {} · {}\n", run.text, run.parse.word());
+    let mut s = format!(
+        "einaf rules · {} · {} · {}\n",
+        run.text,
+        run.parse.word(),
+        run.version.word()
+    );
     s.push_str(&format!(
         "  the program      {} facts of the parse, the reading's vocabulary and {}; root alive, {} facts derived, {} ms\n",
         run.parse_facts,
-        run.parse.rules().file,
+        run.parse.rules(run.version).file,
         run.reading.derived,
         run.micros.0 / 1000
     ));
@@ -129,6 +141,12 @@ fn summary(run: &by_rules::Run, j: &by_rules::Judged) -> String {
         "  the reading      {} statements, {} denials, {} questions, of {} things; {} uncalled, {} called two ways\n",
         c.statements, c.denials, c.questions, c.things, c.uncalled, c.ambiguous
     ));
+    if run.version == Version::V2 {
+        s.push_str(&format!(
+            "  the things       {} described ({} with no clause), {} clauses, {} cut short\n",
+            c.descriptions, c.bare, c.clauses, c.cut
+        ));
+    }
     s.push_str(&format!(
         "  the pass         {} relations ({} declarations), {} names, {} numerals, {} numbers as words, {} memberships\n",
         c.relations, c.declarations, c.names, c.numerals, c.number_words, c.memberships
@@ -155,7 +173,7 @@ fn summary(run: &by_rules::Run, j: &by_rules::Judged) -> String {
         *kinds.entry(k).or_default() += 1;
     }
     s.push_str(&format!(
-        "  the check        {} findings at step 1{}\n",
+        "  the check        {} findings at step 1{}; {} of a fact inside a fact at step 2\n",
         j.findings.len(),
         if kinds.is_empty() {
             String::new()
@@ -168,7 +186,8 @@ fn summary(run: &by_rules::Run, j: &by_rules::Judged) -> String {
                     .collect::<Vec<_>>()
                     .join(", ")
             )
-        }
+        },
+        j.nested_findings.len()
     ));
     s
 }
@@ -178,13 +197,8 @@ fn check(args: &[String]) -> ExitCode {
     if let Some(a) = args.first() {
         return usage_error(&format!("rules check takes no argument: {a}"));
     }
-    let files = [
-        (by_rules::AMR, Some(by_rules::AMR_LIST)),
-        (by_rules::SPACY, Some(by_rules::SPACY_LIST)),
-        (by_rules::READING, None),
-    ];
     let mut bad = 0;
-    for (file, list) in files {
+    for (file, list) in by_rules::rule_files() {
         match by_rules::vocabulary_check(&file, list.as_ref()) {
             Ok(found) => {
                 println!(

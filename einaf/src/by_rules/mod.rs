@@ -9,17 +9,22 @@
 //! Ein's library: [`AMR`] over the analysis's facts
 //! ([`crate::analysis::VOCABULARY`]), [`SPACY`] over the dependency parse's
 //! ([`crate::analysis::DEPENDENCIES`]); both conclude the facts of one
-//! reading's vocabulary, [`READING`]: a sentence's `statement`, `denial` and
-//! `question`, each under a key and of things in order; what a thing is
-//! `called` and its `kind`; and the requests `defrel` (a key is a relation
-//! to make), `defname` (a phrase is a name to make) and `defnum` (a value is
-//! a number). **A rule names no word**: a concept, a word, a lemma and a
+//! reading's vocabulary, [`READING`]: **one fact a sentence**, its
+//! `statement`, `denial` or `question`, under a key and of things in order;
+//! a thing `called` by a name, or `described` by a head and the `clause`s
+//! that describe it, each a key and the clause's other things; a thing's
+//! `kind`; and the requests `defrel` (a key is a relation to make),
+//! `defname` (a phrase is a name to make) and `defnum` (a value is a
+//! number). **A rule names no word**: a concept, a word, a lemma and a
 //! position are data the rules carry from the parse's facts into the
 //! reading's. **The closed vocabularies** are lists,
 //! `einaf/rules/vocabulary/amr.txt` (AMR's roles and special concepts, from
 //! the AMR guidelines) and `spacy.txt` (the label sets the parser's model
 //! declares); a rule file names nothing else but the names EinAf declares
-//! and the words of Ein's language.
+//! and the words of Ein's language. **The first rules** ([`Version::V1`]:
+//! [`READING_V1`], [`AMR_V1`], [`SPACY_V1`]) are kept beside: they read a
+//! sentence's prepositions and relative clauses into facts of their own, and
+//! call a thing by a bare noun or by its relative clause's object.
 //!
 //! **The program** ([`program`]) is the parse's facts, the reading's
 //! vocabulary and the parse's rules, with `(solve :no-search)`; root's
@@ -28,18 +33,25 @@
 //! EinAf's spelling ([`crate::analysis::name`]): a key's parts joined
 //! (`(phrase be drunk in)` is `be_drunk_in`), a phrase a thing is called by
 //! the same way, a number of digits as the calculator's numeral (`12` is
-//! `(n (n z 1) 2)`). It writes two texts. **The step-1 program**: the
-//! statements and the denials as facts under the new relations, each with
-//! its sentence as its `:source`, the questions as one answer query, the
-//! relations' declarations, and the things' kinds as `instance` facts, each
-//! quoting the first sentence that names the thing. **The pass's part of the
-//! program again**: the declarations, a `named` fact a thing and a number
-//! giving its name, and an activator a relation, `(make-statement-2 R K)`,
-//! by which the reading's rules write each statement under its relation at
-//! root. A rule cannot write a fact whose relation a `:match` bound, only one
-//! an activator's parameter binds, so the relation the pass makes needs the
-//! activator the pass writes. The program loaded again derives, under the
-//! new relations, exactly the facts the step-1 program writes.
+//! `(n (n z 1) 2)`), and a described thing as a nested term, `(the HEAD
+//! CLAUSE …)`, each clause a fact of its key's relation over its things,
+//! written the same way: `(the man (smoke Chesterfields))`, `(the dog)`. It
+//! writes two texts. **The step-1 program**: the statements and the denials
+//! as facts under the new relations, each with its sentence as its
+//! `:source`, the questions as one answer query, the relations'
+//! declarations (`the` and each clause's relation, at each count written,
+//! among them), and the things' kinds as `instance` facts, each quoting the
+//! first sentence that names the thing. **The pass's part of the program
+//! again**: the declarations; a `named` fact a called thing and a number,
+//! its name, and a `headed` fact a described thing, its head; and the
+//! activators, `(make-statement-2 R K)` a relation and
+//! `(make-description-1 T R K)` a described thing, by which the reading's
+//! rules build each description from its clause and write each statement
+//! under its relation at root. A rule cannot write a fact, or a fact inside
+//! one, whose relation a `:match` bound, only one an activator's parameter
+//! binds, so the relation the pass makes needs the activator the pass
+//! writes. The program loaded again derives, under the new relations,
+//! exactly the facts the step-1 program writes.
 
 pub mod sexpr;
 
@@ -62,12 +74,21 @@ macro_rules! rules_file {
 }
 
 /// **The reading's vocabulary**, which every parse's rules conclude, with
-/// the requests' rules and the activated rules the pass's part reads.
-pub const READING: Template = rules_file!("reading.v1.ein");
+/// the requests' rules and the activated rules the pass's part reads: one
+/// fact a sentence, a thing called or described.
+pub const READING: Template = rules_file!("reading.v2.ein");
 /// **The rules over AMR's graphs.**
-pub const AMR: Template = rules_file!("amr.v1.ein");
+pub const AMR: Template = rules_file!("amr.v2.ein");
 /// **The rules over spaCy's dependency parse.**
-pub const SPACY: Template = rules_file!("spacy.v1.ein");
+pub const SPACY: Template = rules_file!("spacy.v2.ein");
+/// **The first reading's vocabulary**: a sentence's prepositions and
+/// relative clauses as facts of their own, a thing called and never
+/// described.
+pub const READING_V1: Template = rules_file!("reading.v1.ein");
+/// **The first rules over AMR's graphs.**
+pub const AMR_V1: Template = rules_file!("amr.v1.ein");
+/// **The first rules over spaCy's dependency parse.**
+pub const SPACY_V1: Template = rules_file!("spacy.v1.ein");
 /// **AMR's closed vocabulary**, a category and an item a line.
 pub const AMR_LIST: Template = rules_file!("vocabulary/amr.txt");
 /// **spaCy's closed vocabulary**, a category and an item a line.
@@ -80,6 +101,14 @@ pub const EIN_WORDS: [&str; 8] = ["and", "or", "absent", "not", "neq", "eq", "op
 /// **EinAf's own constants a rule writes**, beside the names its
 /// vocabularies declare: the thing a question asks.
 pub const EINAF_CONSTANTS: [&str; 1] = ["unknown"];
+
+/// How deep a description may nest before the pass writes the innermost one
+/// by its head alone.
+pub const MAX_DEPTH: usize = 8;
+
+/// The contract's check's message on a numeral inside a fact, `(n z 5)`,
+/// whose relation the calculator declares: no description's.
+const NUMERAL_FINDING: &str = "a fact of n,";
 
 /// **Which parse the rules read**: an AMR parser's graphs, or the dependency
 /// parse.
@@ -110,11 +139,13 @@ impl Parse {
         }
     }
 
-    /// The rules that read it.
-    pub fn rules(&self) -> Template {
-        match self {
-            Parse::Amr(_) => AMR,
-            Parse::Spacy => SPACY,
+    /// The rules of `version` that read it.
+    pub fn rules(&self, version: Version) -> Template {
+        match (self, version) {
+            (Parse::Amr(_), Version::V2) => AMR,
+            (Parse::Spacy, Version::V2) => SPACY,
+            (Parse::Amr(_), Version::V1) => AMR_V1,
+            (Parse::Spacy, Version::V1) => SPACY_V1,
         }
     }
 
@@ -123,6 +154,45 @@ impl Parse {
         match self {
             Parse::Amr(_) => AMR_LIST,
             Parse::Spacy => SPACY_LIST,
+        }
+    }
+}
+
+/// **Which rules read the parse**: the first ones, which make a fact of a
+/// sentence's prepositions and relative clauses, or the ones that write a
+/// sentence as one fact and a described thing as a nested term, the
+/// default.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Version {
+    V1,
+    #[default]
+    V2,
+}
+
+impl Version {
+    /// `v1` or `v2`.
+    pub fn from_word(s: &str) -> Option<Version> {
+        match s {
+            "v1" => Some(Version::V1),
+            "v2" => Some(Version::V2),
+            _ => None,
+        }
+    }
+
+    /// Its word on the command line.
+    pub fn word(self) -> &'static str {
+        match self {
+            Version::V1 => "v1",
+            Version::V2 => "v2",
+        }
+    }
+
+    /// The reading's vocabulary its rules conclude.
+    pub fn reading(self) -> Template {
+        match self {
+            Version::V1 => READING_V1,
+            Version::V2 => READING,
         }
     }
 }
@@ -143,15 +213,16 @@ fn parse_facts(given: &Given, parse: &Parse) -> Result<String, String> {
         .to_string())
 }
 
-/// **The program the rules read a parse in**: the parse's facts, the
-/// reading's vocabulary, the parse's rules, and `(solve :no-search)`; `given`
-/// read with the AMR parser named where the parse is one.
-pub fn program(given: &Given, parse: &Parse) -> Result<String, String> {
+/// **The program the rules of `version` read a parse in**: the parse's
+/// facts, the reading's vocabulary, the parse's rules, and `(solve
+/// :no-search)`; `given` read with the AMR parser named where the parse is
+/// one.
+pub fn program(given: &Given, parse: &Parse, version: Version) -> Result<String, String> {
     Ok(format!(
         "{}\n\n{}\n{}\n(solve :no-search)\n",
         parse_facts(given, parse)?,
-        READING.text.trim_end(),
-        parse.rules().text.trim_end()
+        version.reading().text.trim_end(),
+        parse.rules(version).text.trim_end()
     ))
 }
 
@@ -198,14 +269,26 @@ pub struct Said {
     pub things: Vec<Sx>,
 }
 
+/// **A clause that describes a thing**: a key, and the clause's things but
+/// the one it describes.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub struct Clause {
+    pub key: Sx,
+    pub things: Vec<Sx>,
+}
+
 /// **The reading at root**: what the rules concluded of the reading's
 /// vocabulary.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Reading {
     pub said: BTreeSet<Said>,
-    /// What each thing is called; more than one is an ambiguity the rules
-    /// left.
+    /// What each thing is called; more than one, or a thing both called and
+    /// described, is an ambiguity the rules left.
     pub called: BTreeMap<Sx, BTreeSet<Sx>>,
+    /// The head each described thing is described by.
+    pub described: BTreeMap<Sx, BTreeSet<Sx>>,
+    /// The clauses that describe each described thing.
+    pub clauses: BTreeMap<Sx, BTreeSet<Clause>>,
     /// The sentence, the thing and its kind.
     pub kinds: BTreeSet<(usize, Sx, Sx)>,
     pub defrel: BTreeSet<Sx>,
@@ -248,6 +331,15 @@ pub fn read(derived: &[String]) -> Result<Reading, String> {
         match (head, args) {
             ("called", [t, n]) => {
                 r.called.entry(t.clone()).or_default().insert(n.clone());
+            }
+            ("described", [t, h]) => {
+                r.described.entry(t.clone()).or_default().insert(h.clone());
+            }
+            ("clause", [t, k, things @ ..]) => {
+                r.clauses.entry(t.clone()).or_default().insert(Clause {
+                    key: k.clone(),
+                    things: things.to_vec(),
+                });
             }
             ("kind", [s, t, k]) => {
                 let n = sentence_number(s).ok_or_else(|| format!("{text}: no sentence"))?;
@@ -311,10 +403,10 @@ pub struct Counts {
     pub denials: usize,
     pub questions: usize,
     /// The relations the requests asked for, and their declarations, a count
-    /// of places each.
+    /// of places each; `the` is neither.
     pub relations: usize,
     pub declarations: usize,
-    /// The things the statements, denials and questions are of.
+    /// The things the statements, denials, questions and clauses are of.
     pub things: usize,
     /// The names made of phrases.
     pub names: usize,
@@ -322,10 +414,23 @@ pub struct Counts {
     /// rule makes a numeral of.
     pub numerals: usize,
     pub number_words: usize,
-    /// Things no rule called anything, written as their node or token.
+    /// Things no rule called or described, written as their node or token.
     pub uncalled: usize,
-    /// Things the rules called more than one thing; the first is written.
+    /// Things the rules called or described more than one way; the first
+    /// name, else the first head, is written.
     pub ambiguous: usize,
+    /// Things written as a description, those of them with no clause (a
+    /// bare noun), and the clauses written inside descriptions.
+    #[serde(default)]
+    pub descriptions: usize,
+    #[serde(default)]
+    pub bare: usize,
+    #[serde(default)]
+    pub clauses: usize,
+    /// Descriptions cut short: one that holds itself, or one nested deeper
+    /// than [`MAX_DEPTH`], written by its head alone.
+    #[serde(default)]
+    pub cut: usize,
     /// The `instance` facts.
     pub memberships: usize,
 }
@@ -341,26 +446,79 @@ pub struct Written {
     pub counts: Counts,
 }
 
-/// A name the step-1 program writes for a thing.
+/// What the step-1 program writes for a thing: its name, or its description.
 struct Names<'a> {
     reading: &'a Reading,
 }
 
 impl Names<'_> {
-    fn of(&self, thing: &Sx) -> String {
+    /// A described thing's head, spelled.
+    fn head(&self, thing: &Sx) -> Option<String> {
+        let head = self.reading.described.get(thing)?.iter().next()?;
+        Some(match head {
+            Sx::Atom(a) => a.clone(),
+            p => spell(p),
+        })
+    }
+
+    /// The name a thing is called by, a number's numeral, or the thing as
+    /// the parse has it; `None` for a thing the rules describe and do not
+    /// call.
+    fn called(&self, thing: &Sx) -> Option<String> {
         if let Some(called) = self.reading.called.get(thing) {
             let first = called.iter().next().expect("a set of one or more");
-            return match first {
+            return Some(match first {
                 Sx::Atom(a) => a.clone(),
                 p => spell(p),
-            };
+            });
+        }
+        if self.reading.described.contains_key(thing) {
+            return None;
         }
         if let Sx::Atom(a) = thing
             && self.reading.defnum.contains(a)
         {
-            return numeral(a).unwrap_or_else(|| a.clone());
+            return Some(numeral(a).unwrap_or_else(|| a.clone()));
         }
-        thing.to_string()
+        Some(thing.to_string())
+    }
+
+    /// What a thing is written as, a description nested, and the
+    /// descriptions cut short on the way.
+    fn of(&self, thing: &Sx) -> String {
+        self.term(thing, &mut Vec::new(), &mut 0)
+    }
+
+    fn term(&self, thing: &Sx, visiting: &mut Vec<Sx>, cut: &mut usize) -> String {
+        if let Some(n) = self.called(thing) {
+            return n;
+        }
+        let head = self.head(thing).expect("a described thing has a head");
+        let clauses = self.reading.clauses.get(thing);
+        if clauses.is_none_or(BTreeSet::is_empty) {
+            return format!("(the {head})");
+        }
+        if visiting.contains(thing) || visiting.len() >= MAX_DEPTH {
+            *cut += 1;
+            return format!("(the {head})");
+        }
+        visiting.push(thing.clone());
+        let mut parts = vec![head];
+        for c in clauses.into_iter().flatten() {
+            let r = spell(&c.key);
+            let args: Vec<String> = c
+                .things
+                .iter()
+                .map(|t| self.term(t, visiting, cut))
+                .collect();
+            parts.push(if args.is_empty() {
+                format!("({r})")
+            } else {
+                format!("({r} {})", args.join(" "))
+            });
+        }
+        visiting.pop();
+        format!("(the {})", parts.join(" "))
     }
 }
 
@@ -368,19 +526,40 @@ fn quoted(s: &str) -> String {
     analysis::facts::quoted(s)
 }
 
+/// A relation the pass declares: its name, its count of places, the key it
+/// is made of, and whether a clause writes it (its places all after its
+/// words) or a statement (its first place before them).
+struct Made {
+    relation: String,
+    count: usize,
+    key: Sx,
+    clause: bool,
+}
+
 /// **The pass**: the relations and names the reading asks for, spelled, and
 /// the step-1 program they come to, its sentences `sentences`; `header` the
-/// program's first comment, a line each.
-pub fn write(reading: &Reading, sentences: &[String], header: &[String]) -> Written {
+/// program's first comment, a line each. Under [`Version::V1`] every
+/// thing's kind is a membership; under [`Version::V2`] a called thing's
+/// alone, and none whose name is its kind (a kind a number counts).
+pub fn write(
+    reading: &Reading,
+    sentences: &[String],
+    header: &[String],
+    version: Version,
+) -> Written {
     let names = Names { reading };
     let mut c = Counts::default();
-    let mut things: BTreeSet<&Sx> = BTreeSet::new();
     // A relation a key and a count of places, in the order of its first use.
-    let mut relations: Vec<(String, usize, Sx)> = Vec::new();
-    fn keyed(relations: &mut Vec<(String, usize, Sx)>, key: &Sx, n: usize) -> String {
+    let mut relations: Vec<Made> = Vec::new();
+    fn keyed(relations: &mut Vec<Made>, key: &Sx, n: usize, clause: bool) -> String {
         let r = spell(key);
-        if !relations.iter().any(|(q, m, _)| *q == r && *m == n) {
-            relations.push((r.clone(), n, key.clone()));
+        if !relations.iter().any(|m| m.relation == r && m.count == n) {
+            relations.push(Made {
+                relation: r.clone(),
+                count: n,
+                key: key.clone(),
+                clause,
+            });
         }
         r
     }
@@ -389,12 +568,16 @@ pub fn write(reading: &Reading, sentences: &[String], header: &[String]) -> Writ
     let mut goals: Vec<String> = Vec::new();
     let mut asked: BTreeMap<usize, Vec<String>> = BTreeMap::new();
     let mut activators: BTreeSet<String> = BTreeSet::new();
+    // Every thing written, the statements' and their descriptions', in the
+    // order the walk reaches them.
+    let mut things: BTreeSet<Sx> = BTreeSet::new();
+    let mut walk: Vec<Sx> = Vec::new();
     for s in &reading.said {
         let sentence = sentences
             .get(s.sentence - 1)
             .map(String::as_str)
             .unwrap_or("");
-        let r = keyed(&mut relations, &s.key, s.things.len());
+        let r = keyed(&mut relations, &s.key, s.things.len(), false);
         let mut args = Vec::new();
         for t in &s.things {
             if t.atom() == Some("unknown") && s.mode == Mode::Question {
@@ -408,11 +591,20 @@ pub fn write(reading: &Reading, sentences: &[String], header: &[String]) -> Writ
                 args.push(v);
                 continue;
             }
-            things.insert(t);
+            if things.insert(t.clone()) {
+                walk.push(t.clone());
+            }
             args.push(names.of(t));
         }
         let fact = format!("({r} {})", args.join(" "));
         let n = s.things.len();
+        // The first reading's activators are a relation's; the reading's, a
+        // sentence's fact's, so that no rule finds a statement by its key
+        // alone, a fact an activator binds.
+        let at = match version {
+            Version::V1 => String::new(),
+            Version::V2 => format!("S{} ", s.sentence),
+        };
         match s.mode {
             Mode::Statement => {
                 c.statements += 1;
@@ -422,17 +614,43 @@ pub fn write(reading: &Reading, sentences: &[String], header: &[String]) -> Writ
                     quoted(sentence)
                 ));
                 facts.push(fact);
-                activators.insert(format!("(make-statement-{n} {r} {})", s.key));
+                activators.insert(format!("(make-statement-{n} {at}{r} {})", s.key));
             }
             Mode::Denial => {
                 c.denials += 1;
                 statements.push_str(&format!("(not {fact} :source {})\n", quoted(sentence)));
                 facts.push(format!("(not {fact})"));
-                activators.insert(format!("(make-denial-{n} {r} {})", s.key));
+                activators.insert(format!("(make-denial-{n} {at}{r} {})", s.key));
             }
             Mode::Question => {
                 c.questions += 1;
                 goals.push(fact);
+            }
+        }
+    }
+    // The descriptions' things, and the relations their clauses are made of.
+    let mut the_counts: BTreeSet<usize> = BTreeSet::new();
+    let mut i = 0;
+    while i < walk.len() {
+        let t = walk[i].clone();
+        i += 1;
+        if names.called(&t).is_some() {
+            continue;
+        }
+        let clauses = reading.clauses.get(&t);
+        let n = clauses.map(BTreeSet::len).unwrap_or(0);
+        c.descriptions += 1;
+        if n == 0 {
+            c.bare += 1;
+        }
+        the_counts.insert(1 + n);
+        for cl in clauses.into_iter().flatten() {
+            c.clauses += 1;
+            keyed(&mut relations, &cl.key, cl.things.len(), true);
+            for x in &cl.things {
+                if things.insert(x.clone()) {
+                    walk.push(x.clone());
+                }
             }
         }
     }
@@ -442,7 +660,7 @@ pub fn write(reading: &Reading, sentences: &[String], header: &[String]) -> Writ
         .count();
     c.relations = relations
         .iter()
-        .map(|(r, _, _)| r)
+        .map(|m| &m.relation)
         .collect::<BTreeSet<_>>()
         .len();
     c.declarations = relations.len();
@@ -455,40 +673,67 @@ pub fn write(reading: &Reading, sentences: &[String], header: &[String]) -> Writ
         }
     }
     for t in &things {
-        match reading.called.get(t).map(BTreeSet::len) {
-            None if t.atom().is_some_and(|a| reading.defnum.contains(a)) => {}
-            None => c.uncalled += 1,
-            Some(1) => {}
-            Some(_) => c.ambiguous += 1,
+        let ways = reading.called.get(t).map(BTreeSet::len).unwrap_or(0)
+            + reading.described.get(t).map(BTreeSet::len).unwrap_or(0);
+        match ways {
+            0 if t.atom().is_some_and(|a| reading.defnum.contains(a)) => {}
+            0 => c.uncalled += 1,
+            1 => {}
+            _ => c.ambiguous += 1,
         }
     }
-    let declarations: Vec<String> = relations
+    let mut declarations: Vec<String> = relations
         .iter()
-        .map(|(r, n, key)| {
-            let words = spell(key).replace('_', " ");
-            let slots: Vec<String> = (0..*n).map(|i| format!("{{?{}}}", i + 3)).collect();
+        .map(|m| {
+            let words = spell(&m.key).replace('_', " ");
+            let slots: Vec<String> = (0..m.count).map(|i| format!("{{?{}}}", i + 3)).collect();
             let why = match slots.split_first() {
+                Some(_) if m.clause => format!("{words} {}", slots.join(" ")),
                 Some((first, [])) => format!("{first} {words}"),
                 Some((first, rest)) => format!("{first} {words} {}", rest.join(" ")),
                 None => words,
             };
             format!(
-                "(relation {r}{} :why {})",
-                " Thing".repeat(*n),
+                "(relation {}{} :why {})",
+                m.relation,
+                " Thing".repeat(m.count),
                 quoted(&why)
             )
         })
         .collect();
+    for n in &the_counts {
+        let why = match n {
+            1 => "the {?3}".to_string(),
+            _ => {
+                let rest: Vec<String> = (1..*n).map(|i| format!("{{?{}}}", i + 3)).collect();
+                format!("the {{?3}}, {}", rest.join(", "))
+            }
+        };
+        declarations.push(format!(
+            "(relation the Thing{} :why {})",
+            " Clause".repeat(n - 1),
+            quoted(&why)
+        ));
+    }
     // The kinds: a thing's name and its kind, once, quoting the first
     // sentence that names it.
     let mut memberships = String::new();
     let mut seen: BTreeSet<(String, String)> = BTreeSet::new();
     for (n, t, k) in &reading.kinds {
-        let thing = names.of(t);
+        let thing = match version {
+            Version::V1 => names.of(t),
+            Version::V2 => match names.called(t) {
+                Some(name) if things.contains(t) => name,
+                _ => continue,
+            },
+        };
         let kind = match k {
             Sx::Atom(a) => a.clone(),
             p => spell(p),
         };
+        if version == Version::V2 && thing == kind {
+            continue;
+        }
         if seen.insert((thing.clone(), kind.clone())) {
             let sentence = sentences.get(n - 1).map(String::as_str).unwrap_or("");
             memberships.push_str(&format!(
@@ -531,7 +776,9 @@ pub fn write(reading: &Reading, sentences: &[String], header: &[String]) -> Writ
     }
     step1.push_str("(relation instance Thing Kind :why \"{?3} is a {?4}\")\n\n");
     step1.push_str(&memberships);
-    // The pass's part of the program again.
+    // The pass's part of the program again: a called thing's name; a
+    // described thing's head and its activator, or, described by two clauses
+    // or more, its description whole.
     let mut part = String::from(
         ";; ──── EinAf's pass: the relations the requests asked for, the names, the activators ────\n",
     );
@@ -547,8 +794,42 @@ pub fn write(reading: &Reading, sentences: &[String], header: &[String]) -> Writ
         if t.atom() == Some("unknown") {
             continue;
         }
-        part.push_str(&format!("(named {t} {})\n", names.of(t)));
+        if let Some(n) = names.called(t) {
+            part.push_str(&format!("(named {t} {n})\n"));
+            continue;
+        }
+        let head = names.head(t).expect("a described thing has a head");
+        let clauses: Vec<&Clause> = reading.clauses.get(t).into_iter().flatten().collect();
+        let mut cut = 0;
+        let whole = names.term(t, &mut Vec::new(), &mut cut);
+        if cut > 0 {
+            // A description cut short is no fixpoint of the rules that build
+            // one: it is written whole.
+            part.push_str(&format!("(named {t} {whole})\n"));
+            continue;
+        }
+        match clauses.as_slice() {
+            [] => {
+                part.push_str(&format!("(headed {t} {head})\n(make-bare {t})\n"));
+            }
+            [cl] => {
+                part.push_str(&format!(
+                    "(headed {t} {head})\n(make-description-{} {t} {} {})\n",
+                    cl.things.len(),
+                    spell(&cl.key),
+                    cl.key
+                ));
+            }
+            _ => {
+                part.push_str(&format!("(named {t} {whole})\n"));
+            }
+        }
     }
+    let mut cut = 0;
+    for t in &walk {
+        names.term(t, &mut Vec::new(), &mut cut);
+    }
+    c.cut = cut;
     Written {
         step1,
         part,
@@ -566,6 +847,7 @@ pub fn write(reading: &Reading, sentences: &[String], header: &[String]) -> Writ
 pub struct Run {
     pub text: String,
     pub parse: Parse,
+    pub version: Version,
     /// The parse's facts, counted.
     pub parse_facts: usize,
     /// The program the rules read the parse in.
@@ -593,16 +875,21 @@ impl Run {
     }
 }
 
-/// **Run the rules on a given analysis's parse**, under `bounds`: the program,
-/// root, the reading, the pass, and the program again. A program the kernel
-/// refuses is an error, with its first finding.
-pub fn run(given: &Given, parse: &Parse, bounds: kernel::Bounds) -> Result<Run, String> {
+/// **Run the rules of `version` on a given analysis's parse**, under
+/// `bounds`: the program, root, the reading, the pass, and the program
+/// again. A program the kernel refuses is an error, with its first finding.
+pub fn run(
+    given: &Given,
+    parse: &Parse,
+    version: Version,
+    bounds: kernel::Bounds,
+) -> Result<Run, String> {
     use crate::kernel::Source;
     let parse_facts = match parse {
         Parse::Amr(_) => analysis::facts::program(given).facts,
         Parse::Spacy => analysis::dependencies::program(given)?.facts,
     };
-    let program = program(given, parse)?;
+    let program = program(given, parse, version)?;
     let t0 = std::time::Instant::now();
     let first = kernel::derived(
         Source::Text {
@@ -620,13 +907,13 @@ pub fn run(given: &Given, parse: &Parse, bounds: kernel::Bounds) -> Result<Run, 
             "Step 1 of the text `{}`, read off {}'s parse by EinAf's rules ({}), with no model:",
             given.analysis.text,
             parse.word(),
-            parse.rules().file
+            parse.rules(version).file
         ),
         "the statements, the answer query, the relations the rules asked for and the kinds of the things,"
             .to_string(),
         "each name spelled by EinAf's pass. Every statement quotes its sentence.".to_string(),
     ];
-    let written = write(&reading, &given.analysis.sentences, &header);
+    let written = write(&reading, &given.analysis.sentences, &header, version);
     let again = again(&program, &written.part);
     let t1 = std::time::Instant::now();
     let second = kernel::derived(
@@ -639,40 +926,33 @@ pub fn run(given: &Given, parse: &Parse, bounds: kernel::Bounds) -> Result<Run, 
     );
     let micros1 = t1.elapsed().as_micros();
     refused(&second.root, "the program again")?;
+    let head_of = |sx: &Sx| -> Option<String> {
+        if sx.head() == Some("not") {
+            sx.items()?.get(1)?.head().map(str::to_string)
+        } else {
+            sx.head().map(str::to_string)
+        }
+    };
     let ours: BTreeSet<String> = written
         .facts
         .iter()
-        .filter_map(|f| {
-            let sx = sexpr::read(f).ok()?;
-            let inner = if sx.head() == Some("not") {
-                sx.items()?.get(1)?.head()?.to_string()
-            } else {
-                sx.head()?.to_string()
-            };
-            Some(inner)
-        })
+        .filter_map(|f| head_of(&sexpr::read(f).ok()?))
         .collect();
     let made = second
         .facts
         .iter()
         .filter(|f| {
-            sexpr::read(f).ok().is_some_and(|sx| {
-                let head = if sx.head() == Some("not") {
-                    sx.items()
-                        .and_then(|i| i.get(1))
-                        .and_then(|x| x.head())
-                        .map(str::to_string)
-                } else {
-                    sx.head().map(str::to_string)
-                };
-                head.is_some_and(|h| ours.contains(&h))
-            })
+            sexpr::read(f)
+                .ok()
+                .and_then(|sx| head_of(&sx))
+                .is_some_and(|h| ours.contains(&h))
         })
         .cloned()
         .collect();
     Ok(Run {
         text: given.analysis.text.clone(),
         parse: parse.clone(),
+        version,
         parse_facts,
         program,
         root: first.root,
@@ -688,7 +968,9 @@ pub fn run(given: &Given, parse: &Parse, bounds: kernel::Bounds) -> Result<Run, 
 /// **A step-1 program judged as a step's program is**: at root
 /// (`--no-search`) and under `--single`, the writer of H and its
 /// candidates, and the contract's check at step 1, a finding a kind and a
-/// message each.
+/// message each; and, of the check at step 2, the findings on a fact inside
+/// a fact (`undeclared`, `wrong-count`), which a description is, but a
+/// numeral's, which the calculator a later step imports declares.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Judged {
     pub no_search: String,
@@ -697,6 +979,8 @@ pub struct Judged {
     pub candidates: usize,
     pub monotone: bool,
     pub findings: Vec<(String, String)>,
+    #[serde(default)]
+    pub nested_findings: Vec<(String, String)>,
     /// The kernel's refusal, where it refused the program.
     pub refused: Option<String>,
 }
@@ -734,16 +1018,20 @@ pub fn judge(step1: &str, text: &str, bounds: kernel::Bounds) -> Judged {
     let root = kernel::root(src(), bounds);
     let catalogue = crate::catalogue::Catalogue::new(crate::catalogue::Size::Whole);
     let generated = crate::catalogue::generated();
-    let checked = crate::check::check(&crate::check::Input {
-        program: step1,
-        name: "step1.ein",
-        step: 1,
-        text,
-        catalogue: &catalogue,
-        generated: &generated,
-        step1: None,
-        root: &root,
-    });
+    let at = |step: u8| {
+        crate::check::check(&crate::check::Input {
+            program: step1,
+            name: "step1.ein",
+            step,
+            text,
+            catalogue: &catalogue,
+            generated: &generated,
+            step1: None,
+            root: &root,
+        })
+    };
+    let checked = at(1);
+    let nested = at(2);
     Judged {
         no_search: fb.first().map(word).unwrap_or_default(),
         single: fb.get(1).map(word).unwrap_or_default(),
@@ -753,6 +1041,19 @@ pub fn judge(step1: &str, text: &str, bounds: kernel::Bounds) -> Judged {
         findings: checked
             .findings
             .iter()
+            .map(|f| (f.kind.name().to_string(), f.message.clone()))
+            .collect(),
+        nested_findings: nested
+            .findings
+            .iter()
+            .filter(|f| {
+                f.from_step == 2
+                    && matches!(
+                        f.kind,
+                        crate::check::Kind::Undeclared | crate::check::Kind::WrongCount
+                    )
+                    && !f.message.starts_with(NUMERAL_FINDING)
+            })
             .map(|f| (f.kind.name().to_string(), f.message.clone()))
             .collect(),
         refused,
@@ -826,12 +1127,13 @@ fn declared(text: &str) -> BTreeSet<String> {
 }
 
 /// **Every name EinAf declares that a rule may write**: the relations of the
-/// analysis's two vocabularies and of the reading's, and the rules and
-/// macros of the reading.
+/// analysis's two vocabularies and of the readings', and the rules and
+/// macros of the readings.
 pub fn einaf_names() -> BTreeSet<String> {
     let mut out = declared(analysis::VOCABULARY.text);
     out.extend(declared(analysis::DEPENDENCIES.text));
     out.extend(declared(READING.text));
+    out.extend(declared(READING_V1.text));
     out.extend(EINAF_CONSTANTS.iter().map(|s| s.to_string()));
     out
 }
@@ -882,8 +1184,8 @@ fn written_names(form: &Sx, out: &mut Vec<String>) {
 }
 
 /// **Hold a rule file to its parse's closed vocabulary** (`list`; none for a
-/// file of no parse, the reading's): every name it writes is in the list, is
-/// a name EinAf declares or the file declares, or is a word of Ein's. The
+/// file of no parse, a reading's): every name it writes is in the list, is a
+/// name EinAf declares or the file declares, or is a word of Ein's. The
 /// offences, none where the file keeps to it.
 pub fn vocabulary_check(file: &Template, list: Option<&Template>) -> Result<Vec<Offence>, String> {
     let mut allowed = einaf_names();
@@ -918,6 +1220,19 @@ pub fn vocabulary_check(file: &Template, list: Option<&Template>) -> Result<Vec<
     Ok(out)
 }
 
+/// **Every rule file with the list it is held to**: the rules over each
+/// parse, of both versions, and the two readings, held to no parse's list.
+pub fn rule_files() -> [(Template, Option<Template>); 6] {
+    [
+        (AMR, Some(AMR_LIST)),
+        (SPACY, Some(SPACY_LIST)),
+        (READING, None),
+        (AMR_V1, Some(AMR_LIST)),
+        (SPACY_V1, Some(SPACY_LIST)),
+        (READING_V1, None),
+    ]
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -947,5 +1262,67 @@ mod tests {
         let found = vocabulary_check(&file, Some(&AMR_LIST)).unwrap();
         let names: Vec<&str> = found.iter().map(|o| o.name.as_str()).collect();
         assert_eq!(names, ["drink-01", "person"]);
+    }
+
+    /// A described thing is a nested term, each clause under its key's
+    /// relation, its things written the same way; a bare noun is `(the H)`;
+    /// a thing that holds itself is cut to its head.
+    #[test]
+    fn a_description_is_written_as_a_nested_term() {
+        let facts = [
+            "(statement S1 (phrase live in) t2 t9)",
+            "(described t2 man)",
+            "(clause t2 (phrase smoke) t5)",
+            "(called t5 Chesterfields)",
+            "(described t9 house)",
+            "(clause t9 (phrase next to) t13)",
+            "(described t13 man)",
+            "(clause t13 (phrase with) t16)",
+            "(described t16 fox)",
+            "(described t20 house)",
+            "(clause t20 (phrase next to) t20)",
+            "(statement S2 (phrase be) t20)",
+        ];
+        let r = read(&facts.map(String::from)).unwrap();
+        let w = write(
+            &r,
+            &["One.".to_string(), "Two.".to_string()],
+            &[],
+            Version::V2,
+        );
+        assert!(
+            w.step1.contains(
+                "(live_in (the man (smoke Chesterfields)) (the house (next_to (the man (with (the fox))))) :source \"One.\")"
+            ),
+            "{}",
+            w.step1
+        );
+        assert!(
+            w.step1
+                .contains("(be (the house (next_to (the house))) :source"),
+            "{}",
+            w.step1
+        );
+        for d in [
+            "(relation the Thing :why \"the {?3}\")",
+            "(relation the Thing Clause :why \"the {?3}, {?4}\")",
+            "(relation smoke Thing :why \"smoke {?3}\")",
+            "(relation next_to Thing :why \"next to {?3}\")",
+            "(relation live_in Thing Thing :why \"{?3} live in {?4}\")",
+        ] {
+            assert!(w.step1.contains(d), "{d}\n{}", w.step1);
+        }
+        let c = &w.counts;
+        assert_eq!(
+            (c.descriptions, c.bare, c.clauses, c.cut, c.uncalled),
+            (5, 1, 4, 1, 0)
+        );
+        assert!(w.part.contains("(make-bare t16)"), "{}", w.part);
+        assert!(
+            w.part
+                .contains("(make-description-1 t2 smoke (phrase smoke))"),
+            "{}",
+            w.part
+        );
     }
 }

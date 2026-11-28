@@ -1,0 +1,562 @@
+;; Step 1's reading of a text, read off its AMR graphs by rules: the facts of
+;; einaf/prompts/analysis/vocabulary.v1.ein in, the facts of
+;; einaf/rules/reading.v2.ein out, **one fact a sentence**. **A rule names
+;; only AMR's closed vocabulary** (einaf/rules/vocabulary/amr.txt: its roles
+;; and its special concepts, as EinAf spells them) and the names EinAf
+;; declares: a concept, a name's words and a constant are carried through as
+;; data and never matched. EinAf's check holds the file to that
+;; (einaf::by_rules).
+;;
+;; What it reads. **A sentence states** its graph's top where the top is an
+;; event (a node with an argument role), each event a top `and` joins, or an
+;; event no node holds that holds a top which is no event. **A fact's key**
+;; is its event's concept and its roles in the order below, a role reached
+;; through a node with an :op1 (next-to) and a degree frame's attribute and
+;; degree, and an event's modifier, written with that node's concept; **its
+;; things** are the role fillers in the same order, an `and` filler
+;; distributed, a quantity a number before its thing, amr-unknown asked.
+;; :polarity - makes it a denial, an unknown a question.
+;;
+;; **A thing is written** by its :name; else by a modifier and its concept
+;; (:mod, :ord, an event of one :ARG1 filler that holds it); else by its
+;; concept. **It is described** where a clause describes it: an event no
+;; node holds, which holds it in an argument role while another node holds
+;; it too (:ARG0-of, :location-of), the clause the event's key and its other
+;; things, the thing's own role left out; or a role of its own, :location,
+;; :consist-of, :part, :poss, :accompanier or :source, the clause the role
+;; (through a node with an :op1, its concept too) and its filler. **A thing
+;; with no name, no modifier and no clause is described too**, by its concept
+;; and no clause: no two things share the atom of a concept. **A thing a
+;; quantity counts is called by its name**, the kind counted, and so is a
+;; quantity's node. **Its kind** is its concept, a named thing's the concept
+;; above its :name.
+;;
+;; Every `absent` reads a written fact or a relation the rules derive with no
+;; `absent` of their own, so that what the fixpoint holds does not depend on
+;; the order the guards are judged in (docs/ein/reasoning/02-kb-evolution/
+;; 03-absent-and-naf.md, a guard settled by the closure).
+
+;; ──── AMR's roles as this reading orders them ────────────────────
+
+(relation amr-argument-role Role
+  :why "a {?3} is a role whose filler is a thing of its event's fact")
+(relation amr-event-modifier Role
+  :why "a {?3} of an event is part of its fact's key")
+(relation amr-next Role Role
+  :why "a {?3} is followed by a {?4} in a fact's order")
+(relation amr-thing-relation Role
+  :why "a {?3} of a thing is a clause that describes it")
+(relation amr-op Role
+  :why "a {?3} is one of a list's members")
+(relation amr-degree-frame Concept
+  :why "a {?3} is a frame whose attribute and degree are part of its key")
+(relation amr-degree-role Role
+  :why "a {?3} of a degree frame is part of its key")
+(relation amr-start
+  :why "where a fact's order starts")
+(relation amr-end
+  :why "the end of a list")
+(relation amr-none
+  :why "the thing a sentence's fact describes, which is none")
+
+(amr-argument-role domain)
+(amr-argument-role ARG0)
+(amr-argument-role ARG1)
+(amr-argument-role ARG2)
+(amr-argument-role ARG3)
+(amr-argument-role ARG4)
+(amr-argument-role ARG5)
+(amr-argument-role location)
+(amr-argument-role destination)
+(amr-event-modifier time)
+(amr-event-modifier manner)
+(amr-event-modifier mod)
+(amr-next amr-start domain)
+(amr-next domain ARG0)
+(amr-next ARG0 ARG1)
+(amr-next ARG1 ARG2)
+(amr-next ARG2 ARG3)
+(amr-next ARG3 ARG4)
+(amr-next ARG4 ARG5)
+(amr-next ARG5 location)
+(amr-next location destination)
+(amr-next destination time)
+(amr-next time manner)
+(amr-next manner mod)
+(amr-thing-relation location)
+(amr-thing-relation consist-of)
+(amr-thing-relation part)
+(amr-thing-relation poss)
+(amr-thing-relation accompanier)
+(amr-thing-relation source)
+(amr-op op1)
+(amr-op op2)
+(amr-op op3)
+(amr-op op4)
+(amr-op op5)
+(amr-op op6)
+(amr-degree-frame have-degree-91)
+(amr-degree-frame have-quant-91)
+(amr-degree-role ARG2)
+(amr-degree-role ARG3)
+
+;; ──── The relations this reading derives on the way ─────────────
+
+(relation amr-event Node
+  :why "a {?3} has an argument of its own: an event")
+(relation amr-held-by Node Node
+  :why "a {?3} is the filler of a role of a {?4}")
+(relation amr-via Node
+  :why "a {?3} relates its :op1 to what holds it")
+(relation amr-degree-slot Node Role
+  :why "the {?4} of a {?3}, a degree frame, is part of its key")
+(relation amr-stated Sentence Node
+  :why "a {?3} states a {?4}")
+(relation amr-clause-of Node Node
+  :why "a {?3} is described by a {?4}, an event no node holds")
+(relation amr-describes Node
+  :why "a clause describes a {?3}")
+(relation amr-list Part Rest
+  :why "a list whose last part is a {?3}, after a {?4}")
+(relation amr-walk Node Head Role Key Things Mark
+  :why "a {?3}'s fact, of a {?4}, read up to its {?5}: the {?6} and the {?7} so far, reversed, a {?8}")
+(relation amr-key Node Head Key
+  :why "a {?3}'s fact, of a {?4}, stands under the {?5}")
+(relation amr-args Node Head Mark
+  :why "a {?3}'s {?5}, of a {?4}, is of no other thing")
+(relation amr-args Node Head Mark Thing
+  :why "a {?3}'s {?5}, of a {?4}, is of a {?6}")
+(relation amr-args Node Head Mark Thing Thing
+  :why "a {?3}'s {?5}, of a {?4}, is of a {?6} and a {?7}")
+(relation amr-args Node Head Mark Thing Thing Thing
+  :why "a {?3}'s {?5}, of a {?4}, is of a {?6}, a {?7} and a {?8}")
+(relation amr-args Node Head Mark Thing Thing Thing Thing
+  :why "a {?3}'s {?5}, of a {?4}, is of a {?6}, a {?7}, a {?8} and a {?9}")
+(relation amr-args Node Head Mark Thing Thing Thing Thing Thing
+  :why "a {?3}'s {?5}, of a {?4}, is of a {?6}, a {?7}, a {?8}, a {?9} and a {?10}")
+(relation amr-thing Sentence Node
+  :why "a {?3} speaks of a {?4}")
+(relation amr-named Node Name
+  :why "a {?3} has the :name {?4}")
+(relation amr-modified Node Name
+  :why "a {?3} is called by a modifier and its concept, {?4}")
+(relation amr-base Node Name
+  :why "a {?3} is called {?4} by what it has of its own")
+
+;; A thing has no modifier: no :mod, no :ord with its value, and no event of
+;; one filler, held by no node, whose :ARG1 it is.
+(macro amr-unmodified (?x)
+  (and (absent (amr-role ?x mod ?m-x))
+       (absent (and (amr-role ?x ord ?o-x) (amr-const ?o-x value ?v-x)))
+       (absent (and (amr-role ?p-x ARG1 ?x) (amr-event ?p-x) (absent (amr-top ?s-x ?p-x))
+                    (absent (amr-held-by ?p-x ?q-x))
+                    (absent (and (amr-role ?p-x ?r-x ?y-x) (amr-argument-role ?r-x) (neq ?r-x ARG1))))))
+  :why "{?x} has no modifier")
+
+;; A thing is described by no clause: no role of its own that describes it,
+;; and no event no node holds that holds it in an argument role while
+;; another node holds it, but an event of one :ARG1 filler, its modifier.
+(macro amr-undescribed (?x)
+  (and (absent (and (amr-role ?x ?r-d ?y-d) (amr-thing-relation ?r-d)))
+       (absent (and (amr-role ?p-d ?r1-d ?x) (amr-argument-role ?r1-d) (amr-event ?p-d)
+                    (absent (amr-top ?s-d ?p-d)) (absent (amr-held-by ?p-d ?q-d))
+                    (amr-held-by ?x ?o-d) (neq ?o-d ?p-d)
+                    (absent (and (eq ?r1-d ARG1)
+                                 (absent (and (amr-role ?p-d ?r2-d ?z-d) (amr-argument-role ?r2-d)
+                                              (neq ?r2-d ARG1))))))))
+  :why "no clause describes {?x}")
+
+;; No quantity counts a thing, and it is no quantity's node.
+(macro amr-uncounted (?x)
+  (and (absent (amr-const ?x quant ?v-c)) (absent (amr-role ?x quant ?q-c)) (absent (amr-role ?y-c quant ?x)))
+  :why "no quantity counts {?x}, and it is none")
+
+;; ──── The graph's shape ──────────────────────────────────────────
+
+(rule amr-event-by-role ()
+  :match (and (amr-role ?n ?r ?x) (amr-argument-role ?r) (neq ?r location) (neq ?r destination))
+  :assert (amr-event ?n)
+  :why "{?n} has the argument {?r}")
+(rule amr-event-by-constant ()
+  :match (and (amr-const ?n ?r ?v) (amr-argument-role ?r) (neq ?r location) (neq ?r destination))
+  :assert (amr-event ?n)
+  :why "{?n} has the argument {?r}")
+(rule amr-held ()
+  :match (amr-role ?p ?r ?x)
+  :assert (amr-held-by ?x ?p)
+  :why "{?x} fills the {?r} of {?p}")
+(rule amr-via-node ()
+  :match (and (amr-role ?x op1 ?y) (amr-node ?s ?x ?c) (neq ?c and_) (neq ?c or_))
+  :assert (amr-via ?x)
+  :why "{?x} relates {?y} to what holds it")
+(rule amr-degree-node ()
+  :match (and (amr-node ?s ?n ?f) (amr-degree-frame ?f) (amr-degree-role ?r) (amr-role ?n ?r ?x))
+  :assert (amr-degree-slot ?n ?r)
+  :why "the {?r} of {?n}, a {?f}, is part of its key")
+
+;; ──── What a sentence states ─────────────────────────────────────
+
+(rule amr-stated-top ()
+  :match (and (amr-top ?s ?n) (amr-event ?n))
+  :assert (amr-stated ?s ?n)
+  :why "{?n}, the top of {?s}, is an event")
+(rule amr-stated-joined ()
+  :match (and (amr-top ?s ?t) (amr-node ?s ?t and_) (amr-role ?t ?o ?n) (amr-op ?o) (amr-event ?n))
+  :assert (amr-stated ?s ?n)
+  :why "{?n} is one of the events the top of {?s} joins")
+(rule amr-stated-clause ()
+  :match (and (amr-top ?s ?t) (absent (amr-event ?t)) (amr-role ?p ?r ?t) (amr-event ?p)
+              (absent (amr-top ?s ?p)) (absent (amr-held-by ?p ?q)))
+  :assert (amr-stated ?s ?p)
+  :why "{?p}, held by no node, holds {?t}, the top of {?s}, which is no event")
+
+;; ──── What describes a thing: an event no node holds ─────────────
+
+(rule amr-clause-of-role ()
+  :match (and (amr-thing ?s ?x) (amr-role ?p ?r1 ?x) (amr-argument-role ?r1) (neq ?r1 ARG1) (amr-event ?p)
+              (absent (amr-top ?s ?p)) (absent (amr-held-by ?p ?q)) (amr-held-by ?x ?o) (neq ?o ?p))
+  :assert (and (amr-clause-of ?x ?p) (amr-describes ?x))
+  :why "{?p}, held by no node, holds {?x} as its {?r1}")
+(rule amr-clause-of-arg1 ()
+  :match (and (amr-thing ?s ?x) (amr-role ?p ARG1 ?x) (amr-event ?p)
+              (absent (amr-top ?s ?p)) (absent (amr-held-by ?p ?q)) (amr-held-by ?x ?o) (neq ?o ?p)
+              (amr-role ?p ?r2 ?y) (amr-argument-role ?r2) (neq ?r2 ARG1))
+  :assert (and (amr-clause-of ?x ?p) (amr-describes ?x))
+  :why "{?p}, held by no node, holds {?x} as its ARG1 and {?y} as its {?r2}")
+(rule amr-describes-role ()
+  :match (and (amr-thing ?s ?x) (amr-role ?x ?r ?y) (amr-thing-relation ?r))
+  :assert (amr-describes ?x)
+  :why "{?x}'s {?r} describes it")
+
+;; The walk: an event's roles one after another in the order of amr-next,
+;; each adding to the key and to the things, or passing; of a sentence's
+;; fact, the head amr-none, of a clause, the thing it describes, whose role
+;; is passed.
+(rule amr-walk-start ()
+  :match (amr-stated ?s ?n)
+  :assert (amr-walk ?n amr-none amr-start amr-end amr-end statement)
+  :why "{?s} states {?n}: its roles are read in order")
+(rule amr-walk-start-clause ()
+  :match (amr-clause-of ?x ?p)
+  :assert (amr-walk ?p ?x amr-start amr-end amr-end clause)
+  :why "{?p} describes {?x}: its other roles are read in order")
+(rule amr-walk-pass ()
+  :match (and (amr-walk ?n ?h ?p ?k ?a ?m) (amr-next ?p ?r)
+              (absent (amr-role ?n ?r ?x)) (absent (amr-const ?n ?r ?v)))
+  :assert (amr-walk ?n ?h ?r ?k ?a ?m)
+  :why "{?n} has no {?r}")
+(rule amr-walk-head ()
+  :match (and (amr-walk ?n ?h ?p ?k ?a ?m) (amr-next ?p ?r) (amr-role ?n ?r ?h))
+  :assert (amr-walk ?n ?h ?r ?k ?a ?m)
+  :why "the {?r} of {?n} is {?h}, the thing it describes")
+(rule amr-walk-thing ()
+  :match (and (amr-walk ?n ?h ?p ?k ?a ?m) (amr-next ?p ?r) (amr-argument-role ?r)
+              (absent (amr-degree-slot ?n ?r)) (amr-role ?n ?r ?x) (neq ?x ?h) (amr-node ?s ?x ?c)
+              (neq ?c and_) (neq ?c or_) (neq ?c amr-unknown) (absent (amr-via ?x))
+              (absent (amr-role ?x quant ?q)) (absent (amr-const ?x quant ?v)))
+  :assert (and (amr-walk ?n ?h ?r (amr-list ?r ?k) (amr-list ?x ?a) ?m) (amr-thing ?s ?x))
+  :why "{?x} fills the {?r} of {?n}")
+(rule amr-walk-joined ()
+  :match (and (amr-walk ?n ?h ?p ?k ?a ?m) (amr-next ?p ?r) (amr-argument-role ?r)
+              (absent (amr-degree-slot ?n ?r)) (amr-role ?n ?r ?x) (neq ?x ?h) (amr-node ?s ?x and_)
+              (amr-role ?x ?o ?y) (amr-op ?o))
+  :assert (and (amr-walk ?n ?h ?r (amr-list ?r ?k) (amr-list ?y ?a) ?m) (amr-thing ?s ?y))
+  :why "{?y} is one of the fillers of the {?r} of {?n}")
+(rule amr-walk-via ()
+  :match (and (amr-walk ?n ?h ?p ?k ?a ?m) (amr-next ?p ?r) (amr-argument-role ?r)
+              (absent (amr-degree-slot ?n ?r)) (amr-role ?n ?r ?x) (neq ?x ?h) (amr-via ?x) (amr-node ?s ?x ?c)
+              (amr-role ?x op1 ?y))
+  :assert (and (amr-walk ?n ?h ?r (amr-list (via ?r ?c) ?k) (amr-list ?y ?a) ?m) (amr-thing ?s ?y))
+  :why "{?y} fills the {?r} of {?n} through {?x}, a {?c}")
+(rule amr-walk-unknown ()
+  :match (and (amr-walk ?n ?h ?p ?k ?a ?m) (amr-next ?p ?r) (amr-argument-role ?r)
+              (absent (amr-degree-slot ?n ?r)) (amr-role ?n ?r ?x) (amr-node ?s ?x amr-unknown))
+  :assert (amr-walk ?n ?h ?r (amr-list ?r ?k) (amr-list unknown ?a) question)
+  :why "the {?r} of {?n} is asked")
+(rule amr-walk-quantity ()
+  :match (and (amr-walk ?n ?h ?p ?k ?a ?m) (amr-next ?p ?r) (amr-argument-role ?r)
+              (absent (amr-degree-slot ?n ?r)) (amr-role ?n ?r ?x) (neq ?x ?h) (amr-const ?x quant ?v)
+              (amr-node ?s ?x ?c))
+  :assert (and (amr-walk ?n ?h ?r (amr-list ?r ?k) (amr-list ?x (amr-list ?v ?a)) ?m) (amr-thing ?s ?x)
+               (defnum ?v))
+  :why "the {?r} of {?n} is {?v} of {?x}")
+(rule amr-walk-quantity-asked ()
+  :match (and (amr-walk ?n ?h ?p ?k ?a ?m) (amr-next ?p ?r) (amr-argument-role ?r)
+              (absent (amr-degree-slot ?n ?r)) (amr-role ?n ?r ?x) (neq ?x ?h) (amr-role ?x quant ?q)
+              (amr-node ?s ?q amr-unknown) (amr-node ?s ?x ?c))
+  :assert (and (amr-walk ?n ?h ?r (amr-list ?r ?k) (amr-list ?x (amr-list unknown ?a)) question)
+               (amr-thing ?s ?x))
+  :why "how much of {?x} fills the {?r} of {?n} is asked")
+(rule amr-walk-quantity-node ()
+  :match (and (amr-walk ?n ?h ?p ?k ?a ?m) (amr-next ?p ?r) (amr-argument-role ?r)
+              (absent (amr-degree-slot ?n ?r)) (amr-role ?n ?r ?x) (neq ?x ?h) (amr-role ?x quant ?q)
+              (amr-node ?s ?q ?d) (neq ?d amr-unknown) (amr-node ?s ?x ?c))
+  :assert (and (amr-walk ?n ?h ?r (amr-list ?r ?k) (amr-list ?x (amr-list ?q ?a)) ?m) (amr-thing ?s ?x)
+               (amr-thing ?s ?q))
+  :why "the {?r} of {?n} is a {?d} of {?x}")
+(rule amr-walk-constant ()
+  :match (and (amr-walk ?n ?h ?p ?k ?a ?m) (amr-next ?p ?r) (amr-argument-role ?r)
+              (absent (amr-degree-slot ?n ?r)) (amr-const ?n ?r ?v))
+  :assert (and (amr-walk ?n ?h ?r (amr-list ?r ?k) (amr-list ?v ?a) ?m) (defnum ?v))
+  :why "{?v} fills the {?r} of {?n}")
+(rule amr-walk-degree ()
+  :match (and (amr-walk ?n ?h ?p ?k ?a ?m) (amr-next ?p ?r) (amr-degree-slot ?n ?r) (amr-role ?n ?r ?x)
+              (amr-node ?s ?x ?c))
+  :assert (amr-walk ?n ?h ?r (amr-list (via ?r ?c) ?k) ?a ?m)
+  :why "the {?r} of {?n}, a {?c}, is part of its key")
+(rule amr-walk-modifier ()
+  :match (and (amr-walk ?n ?h ?p ?k ?a ?m) (amr-next ?p ?r) (amr-event-modifier ?r) (amr-role ?n ?r ?x)
+              (amr-node ?s ?x ?c))
+  :assert (amr-walk ?n ?h ?r (amr-list (via ?r ?c) ?k) ?a ?m)
+  :why "the {?r} of {?n}, a {?c}, is part of its key")
+(rule amr-walk-modifier-constant ()
+  :match (and (amr-walk ?n ?h ?p ?k ?a ?m) (amr-next ?p ?r) (amr-event-modifier ?r) (amr-const ?n ?r ?v))
+  :assert (amr-walk ?n ?h ?r (amr-list (via ?r ?v) ?k) ?a ?m)
+  :why "the {?r} of {?n}, {?v}, is part of its key")
+
+;; The walk's end, the last role of the order: the key and the things, each
+;; list read back in its order.
+(rule amr-key-0 ()
+  :match (and (amr-walk ?n ?h mod amr-end ?a ?m) (amr-node ?s ?n ?c))
+  :assert (amr-key ?n ?h (phrase ?c))
+  :why "{?n}, a {?c}, has no part")
+(rule amr-key-1 ()
+  :match (and (amr-walk ?n ?h mod (amr-list ?p1 amr-end) ?a ?m) (amr-node ?s ?n ?c))
+  :assert (amr-key ?n ?h (phrase ?c ?p1))
+  :why "{?n}, a {?c}, has the part {?p1}")
+(rule amr-key-2 ()
+  :match (and (amr-walk ?n ?h mod (amr-list ?p2 (amr-list ?p1 amr-end)) ?a ?m) (amr-node ?s ?n ?c))
+  :assert (amr-key ?n ?h (phrase ?c ?p1 ?p2))
+  :why "{?n}, a {?c}, has the parts {?p1} and {?p2}")
+(rule amr-key-3 ()
+  :match (and (amr-walk ?n ?h mod (amr-list ?p3 (amr-list ?p2 (amr-list ?p1 amr-end))) ?a ?m)
+              (amr-node ?s ?n ?c))
+  :assert (amr-key ?n ?h (phrase ?c ?p1 ?p2 ?p3))
+  :why "{?n}, a {?c}, has the parts {?p1}, {?p2} and {?p3}")
+(rule amr-key-4 ()
+  :match (and (amr-walk ?n ?h mod (amr-list ?p4 (amr-list ?p3 (amr-list ?p2 (amr-list ?p1 amr-end)))) ?a ?m)
+              (amr-node ?s ?n ?c))
+  :assert (amr-key ?n ?h (phrase ?c ?p1 ?p2 ?p3 ?p4))
+  :why "{?n}, a {?c}, has the parts {?p1}, {?p2}, {?p3} and {?p4}")
+(rule amr-key-5 ()
+  :match (and (amr-walk ?n ?h mod (amr-list ?p5 (amr-list ?p4 (amr-list ?p3 (amr-list ?p2 (amr-list ?p1 amr-end)))))
+                        ?a ?m)
+              (amr-node ?s ?n ?c))
+  :assert (amr-key ?n ?h (phrase ?c ?p1 ?p2 ?p3 ?p4 ?p5))
+  :why "{?n}, a {?c}, has the parts {?p1}, {?p2}, {?p3}, {?p4} and {?p5}")
+(rule amr-args-0 ()
+  :match (amr-walk ?n ?h mod ?k amr-end ?m)
+  :assert (amr-args ?n ?h ?m)
+  :why "{?n}'s {?m} is of no other thing")
+(rule amr-args-1 ()
+  :match (amr-walk ?n ?h mod ?k (amr-list ?a1 amr-end) ?m)
+  :assert (amr-args ?n ?h ?m ?a1)
+  :why "{?n}'s {?m} is of {?a1}")
+(rule amr-args-2 ()
+  :match (amr-walk ?n ?h mod ?k (amr-list ?a2 (amr-list ?a1 amr-end)) ?m)
+  :assert (amr-args ?n ?h ?m ?a1 ?a2)
+  :why "{?n}'s {?m} is of {?a1} and {?a2}")
+(rule amr-args-3 ()
+  :match (amr-walk ?n ?h mod ?k (amr-list ?a3 (amr-list ?a2 (amr-list ?a1 amr-end))) ?m)
+  :assert (amr-args ?n ?h ?m ?a1 ?a2 ?a3)
+  :why "{?n}'s {?m} is of {?a1}, {?a2} and {?a3}")
+(rule amr-args-4 ()
+  :match (amr-walk ?n ?h mod ?k (amr-list ?a4 (amr-list ?a3 (amr-list ?a2 (amr-list ?a1 amr-end)))) ?m)
+  :assert (amr-args ?n ?h ?m ?a1 ?a2 ?a3 ?a4)
+  :why "{?n}'s {?m} is of {?a1}, {?a2}, {?a3} and {?a4}")
+(rule amr-args-5 ()
+  :match (amr-walk ?n ?h mod ?k (amr-list ?a5 (amr-list ?a4 (amr-list ?a3 (amr-list ?a2 (amr-list ?a1 amr-end)))))
+                   ?m)
+  :assert (amr-args ?n ?h ?m ?a1 ?a2 ?a3 ?a4 ?a5)
+  :why "{?n}'s {?m} is of {?a1}, {?a2}, {?a3}, {?a4} and {?a5}")
+
+(rule amr-statement-1 ()
+  :match (and (amr-stated ?s ?n) (amr-key ?n amr-none ?k) (amr-args ?n amr-none statement ?a)
+              (absent (amr-negative ?n)))
+  :assert (statement ?s ?k ?a)
+  :why "{?s} states {?n}")
+(rule amr-statement-2 ()
+  :match (and (amr-stated ?s ?n) (amr-key ?n amr-none ?k) (amr-args ?n amr-none statement ?a ?b)
+              (absent (amr-negative ?n)))
+  :assert (statement ?s ?k ?a ?b)
+  :why "{?s} states {?n}")
+(rule amr-statement-3 ()
+  :match (and (amr-stated ?s ?n) (amr-key ?n amr-none ?k) (amr-args ?n amr-none statement ?a ?b ?c)
+              (absent (amr-negative ?n)))
+  :assert (statement ?s ?k ?a ?b ?c)
+  :why "{?s} states {?n}")
+(rule amr-statement-4 ()
+  :match (and (amr-stated ?s ?n) (amr-key ?n amr-none ?k) (amr-args ?n amr-none statement ?a ?b ?c ?d)
+              (absent (amr-negative ?n)))
+  :assert (statement ?s ?k ?a ?b ?c ?d)
+  :why "{?s} states {?n}")
+(rule amr-statement-5 ()
+  :match (and (amr-stated ?s ?n) (amr-key ?n amr-none ?k) (amr-args ?n amr-none statement ?a ?b ?c ?d ?e)
+              (absent (amr-negative ?n)))
+  :assert (statement ?s ?k ?a ?b ?c ?d ?e)
+  :why "{?s} states {?n}")
+(rule amr-denial-1 ()
+  :match (and (amr-stated ?s ?n) (amr-key ?n amr-none ?k) (amr-args ?n amr-none statement ?a)
+              (amr-negative ?n))
+  :assert (denial ?s ?k ?a)
+  :why "{?s} denies {?n}")
+(rule amr-denial-2 ()
+  :match (and (amr-stated ?s ?n) (amr-key ?n amr-none ?k) (amr-args ?n amr-none statement ?a ?b)
+              (amr-negative ?n))
+  :assert (denial ?s ?k ?a ?b)
+  :why "{?s} denies {?n}")
+(rule amr-denial-3 ()
+  :match (and (amr-stated ?s ?n) (amr-key ?n amr-none ?k) (amr-args ?n amr-none statement ?a ?b ?c)
+              (amr-negative ?n))
+  :assert (denial ?s ?k ?a ?b ?c)
+  :why "{?s} denies {?n}")
+(rule amr-denial-4 ()
+  :match (and (amr-stated ?s ?n) (amr-key ?n amr-none ?k) (amr-args ?n amr-none statement ?a ?b ?c ?d)
+              (amr-negative ?n))
+  :assert (denial ?s ?k ?a ?b ?c ?d)
+  :why "{?s} denies {?n}")
+(rule amr-question-1 ()
+  :match (and (amr-stated ?s ?n) (amr-key ?n amr-none ?k) (amr-args ?n amr-none question ?a))
+  :assert (question ?s ?k ?a)
+  :why "{?s} asks {?n}")
+(rule amr-question-2 ()
+  :match (and (amr-stated ?s ?n) (amr-key ?n amr-none ?k) (amr-args ?n amr-none question ?a ?b))
+  :assert (question ?s ?k ?a ?b)
+  :why "{?s} asks {?n}")
+(rule amr-question-3 ()
+  :match (and (amr-stated ?s ?n) (amr-key ?n amr-none ?k) (amr-args ?n amr-none question ?a ?b ?c))
+  :assert (question ?s ?k ?a ?b ?c)
+  :why "{?s} asks {?n}")
+(rule amr-question-4 ()
+  :match (and (amr-stated ?s ?n) (amr-key ?n amr-none ?k) (amr-args ?n amr-none question ?a ?b ?c ?d))
+  :assert (question ?s ?k ?a ?b ?c ?d)
+  :why "{?s} asks {?n}")
+(rule amr-question-5 ()
+  :match (and (amr-stated ?s ?n) (amr-key ?n amr-none ?k) (amr-args ?n amr-none question ?a ?b ?c ?d ?e))
+  :assert (question ?s ?k ?a ?b ?c ?d ?e)
+  :why "{?s} asks {?n}")
+
+;; A top that is no event and that no event holds states its quantity.
+(rule amr-top-quantity ()
+  :match (and (amr-top ?s ?t) (absent (amr-event ?t)) (amr-const ?t quant ?v)
+              (absent (and (amr-role ?p ?r ?t) (amr-event ?p) (absent (amr-top ?s ?p))
+                           (absent (amr-held-by ?p ?q)))))
+  :assert (and (statement ?s (phrase quant) ?v ?t) (amr-thing ?s ?t) (defnum ?v))
+  :why "{?s} states that there are {?v} of {?t}")
+(rule amr-top-quantity-asked ()
+  :match (and (amr-top ?s ?t) (absent (amr-event ?t)) (amr-role ?t quant ?u) (amr-node ?s ?u amr-unknown)
+              (absent (and (amr-role ?p ?r ?t) (amr-event ?p) (absent (amr-top ?s ?p))
+                           (absent (amr-held-by ?p ?q)))))
+  :assert (and (question ?s (phrase quant) unknown ?t) (amr-thing ?s ?t))
+  :why "{?s} asks how many of {?t} there are")
+
+;; ──── A thing's clauses ──────────────────────────────────────────
+
+;; An event no node holds: its key and its other things.
+(rule amr-clause-0 ()
+  :match (and (amr-clause-of ?x ?p) (amr-key ?p ?x ?k) (amr-args ?p ?x ?m))
+  :assert (clause ?x ?k)
+  :why "{?p} describes {?x}")
+(rule amr-clause-1 ()
+  :match (and (amr-clause-of ?x ?p) (amr-key ?p ?x ?k) (amr-args ?p ?x ?m ?a))
+  :assert (clause ?x ?k ?a)
+  :why "{?p} describes {?x}")
+(rule amr-clause-2 ()
+  :match (and (amr-clause-of ?x ?p) (amr-key ?p ?x ?k) (amr-args ?p ?x ?m ?a ?b))
+  :assert (clause ?x ?k ?a ?b)
+  :why "{?p} describes {?x}")
+(rule amr-clause-3 ()
+  :match (and (amr-clause-of ?x ?p) (amr-key ?p ?x ?k) (amr-args ?p ?x ?m ?a ?b ?c))
+  :assert (clause ?x ?k ?a ?b ?c)
+  :why "{?p} describes {?x}")
+
+;; A role of the thing's own: the role, and its filler.
+(rule amr-clause-related ()
+  :match (and (amr-thing ?s ?x) (amr-role ?x ?r ?y) (amr-thing-relation ?r) (absent (amr-via ?y))
+              (absent (amr-const ?y quant ?v)))
+  :assert (and (clause ?x (phrase ?r) ?y) (amr-thing ?s ?y))
+  :why "{?x} is described by its {?r}, {?y}")
+(rule amr-clause-related-via ()
+  :match (and (amr-thing ?s ?x) (amr-role ?x ?r ?y) (amr-thing-relation ?r) (amr-via ?y)
+              (amr-node ?s ?y ?c) (amr-role ?y op1 ?z))
+  :assert (and (clause ?x (phrase (via ?r ?c)) ?z) (amr-thing ?s ?z))
+  :why "{?x} is described by its {?r}, {?z} through {?y}, a {?c}")
+(rule amr-clause-related-quantity ()
+  :match (and (amr-thing ?s ?x) (amr-role ?x ?r ?y) (amr-thing-relation ?r) (amr-const ?y quant ?v))
+  :assert (and (clause ?x (phrase ?r) ?v ?y) (amr-thing ?s ?y) (defnum ?v))
+  :why "{?x} is described by its {?r}, {?v} of {?y}")
+
+;; ──── What a thing is named, called or described by, and its kind ─
+
+(rule amr-named-node ()
+  :match (and (amr-role ?x name ?m) (amr-name ?m ?w))
+  :assert (amr-named ?x ?w)
+  :why "{?x} has the :name {?w}")
+(rule amr-modified-by-name ()
+  :match (and (amr-node ?s ?x ?c) (absent (amr-role ?x name ?z)) (amr-role ?x mod ?m) (amr-named ?m ?w))
+  :assert (amr-modified ?x (phrase ?w ?c))
+  :why "{?x}, a {?c}, has the :mod {?w}")
+(rule amr-modified-by-concept ()
+  :match (and (amr-node ?s ?x ?c) (absent (amr-role ?x name ?z)) (amr-role ?x mod ?m)
+              (absent (amr-role ?m name ?z2)) (amr-node ?s ?m ?d))
+  :assert (amr-modified ?x (phrase ?d ?c))
+  :why "{?x}, a {?c}, has the :mod {?d}")
+(rule amr-modified-by-ordinal ()
+  :match (and (amr-node ?s ?x ?c) (absent (amr-role ?x name ?z)) (amr-role ?x ord ?o)
+              (amr-const ?o value ?v))
+  :assert (amr-modified ?x (phrase ?v ?c))
+  :why "{?x}, a {?c}, is the {?v}th")
+(rule amr-modified-by-event ()
+  :match (and (amr-node ?s ?x ?c) (absent (amr-role ?x name ?z)) (amr-role ?p ARG1 ?x) (amr-event ?p)
+              (amr-node ?s ?p ?d) (absent (amr-top ?s ?p)) (absent (amr-held-by ?p ?q))
+              (absent (and (amr-role ?p ?r ?y) (amr-argument-role ?r) (neq ?r ARG1))))
+  :assert (amr-modified ?x (phrase ?d ?c))
+  :why "{?x}, a {?c}, is the one filler of {?p}, a {?d}")
+(rule amr-base-named ()
+  :match (amr-named ?x ?w)
+  :assert (amr-base ?x ?w)
+  :why "{?x} is called by its :name, {?w}")
+(rule amr-base-modified ()
+  :match (amr-modified ?x ?p)
+  :assert (amr-base ?x ?p)
+  :why "{?x} is called by a modifier and its concept, {?p}")
+(rule amr-base-concept ()
+  :match (and (amr-node ?s ?x ?c) (absent (amr-role ?x name ?z)) (amr-unmodified ?x))
+  :assert (amr-base ?x ?c)
+  :why "{?x} is called by its concept, {?c}")
+
+;; Called: a named or a modified thing no clause describes and no quantity
+;; counts; a thing a quantity counts, the kind it counts; a quantity's node.
+(rule amr-called-named ()
+  :match (and (amr-thing ?s ?x) (amr-named ?x ?w) (amr-undescribed ?x) (amr-uncounted ?x))
+  :assert (called ?x ?w)
+  :why "{?x} is called {?w}")
+(rule amr-called-modified ()
+  :match (and (amr-thing ?s ?x) (amr-modified ?x ?p) (absent (amr-role ?x name ?z)) (amr-undescribed ?x)
+              (amr-uncounted ?x))
+  :assert (called ?x ?p)
+  :why "{?x} is called {?p}")
+(rule amr-called-counted ()
+  :match (or (and (amr-thing ?s ?x) (amr-base ?x ?n) (amr-const ?x quant ?v))
+             (and (amr-thing ?s ?x) (amr-base ?x ?n) (amr-role ?x quant ?q)))
+  :assert (called ?x ?n)
+  :why "{?x} is the {?n} a quantity counts")
+(rule amr-called-quantity ()
+  :match (and (amr-thing ?s ?x) (amr-base ?x ?n) (amr-role ?y quant ?x))
+  :assert (called ?x ?n)
+  :why "{?x} is the quantity of {?y}, {?n}")
+;; Described: a thing a clause describes, by its name and its clauses; and a
+;; thing with no name, no modifier and no clause, by its concept alone.
+(rule amr-described ()
+  :match (and (amr-thing ?s ?x) (amr-describes ?x) (amr-base ?x ?n) (amr-uncounted ?x))
+  :assert (described ?x ?n)
+  :why "{?x} is the {?n} its clauses describe")
+(rule amr-described-bare ()
+  :match (and (amr-thing ?s ?x) (amr-node ?s ?x ?c) (absent (amr-role ?x name ?z)) (amr-unmodified ?x)
+              (amr-uncounted ?x) (amr-undescribed ?x))
+  :assert (described ?x ?c)
+  :why "{?x} is a {?c}, with no name, no modifier and no clause")
+(rule amr-kind ()
+  :match (and (amr-thing ?s ?x) (amr-node ?s ?x ?c))
+  :assert (kind ?s ?x ?c)
+  :why "in {?s} {?x} is a {?c}")
