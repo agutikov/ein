@@ -1,0 +1,215 @@
+;; The reading of a parse as step 1 reads a text, written by rules over the
+;; parse's facts (einaf/rules/amr.v2.ein over AMR's, einaf/rules/spacy.v2.ein
+;; over spaCy's dependency parse): **one fact a sentence**, its statement,
+;; its denial or its question, of things in order; a thing **called** by a
+;; name, or **described**, a head and the clauses that describe it, which
+;; EinAf's pass writes as a nested term, (the man (smoke Chesterfields)); a
+;; thing's kind; and the requests by which a name made of a parse's words is
+;; EinAf's to spell. EinAf's, and no module of Ein's library. A key, a thing,
+;; a head and a name hold the parse's own objects and data; a rule names none
+;; of the parse's words.
+
+;; ──── What a sentence says ───────────────────────────────────────
+
+(relation statement Sentence Key Thing
+  :why "a {?3} states that {?5} stands under the {?4}")
+(relation statement Sentence Key Thing Thing
+  :why "a {?3} states that {?5} and {?6} stand under the {?4}")
+(relation statement Sentence Key Thing Thing Thing
+  :why "a {?3} states that {?5}, {?6} and {?7} stand under the {?4}")
+(relation statement Sentence Key Thing Thing Thing Thing
+  :why "a {?3} states that {?5}, {?6}, {?7} and {?8} stand under the {?4}")
+(relation statement Sentence Key Thing Thing Thing Thing Thing
+  :why "a {?3} states that {?5}, {?6}, {?7}, {?8} and {?9} stand under the {?4}")
+(relation denial Sentence Key Thing
+  :why "a {?3} denies that {?5} stands under the {?4}")
+(relation denial Sentence Key Thing Thing
+  :why "a {?3} denies that {?5} and {?6} stand under the {?4}")
+(relation denial Sentence Key Thing Thing Thing
+  :why "a {?3} denies that {?5}, {?6} and {?7} stand under the {?4}")
+(relation denial Sentence Key Thing Thing Thing Thing
+  :why "a {?3} denies that {?5}, {?6}, {?7} and {?8} stand under the {?4}")
+(relation question Sentence Key Thing
+  :why "a {?3} asks of the {?4} with {?5}, where unknown is what is asked")
+(relation question Sentence Key Thing Thing
+  :why "a {?3} asks of the {?4} with {?5} and {?6}, where unknown is what is asked")
+(relation question Sentence Key Thing Thing Thing
+  :why "a {?3} asks of the {?4} with {?5}, {?6} and {?7}, where unknown is what is asked")
+(relation question Sentence Key Thing Thing Thing Thing
+  :why "a {?3} asks of the {?4} with {?5}, {?6}, {?7} and {?8}, where unknown is what is asked")
+(relation question Sentence Key Thing Thing Thing Thing Thing
+  :why "a {?3} asks of the {?4} with {?5}, {?6}, {?7}, {?8} and {?9}, where unknown is what is asked")
+
+;; ──── What a thing is ────────────────────────────────────────────
+
+;; A thing is called by a name (a name the parse holds, or a head with its
+;; modifiers, as a phrase), or described: by a head (its word, or its
+;; modifiers and its word) and the clauses the parse describes it by, each a
+;; key and the clause's other things in order, the thing's own place left
+;; out. A described thing with no clause is a bare noun, (the dog).
+(relation called Thing Name
+  :why "a {?3} is called by the {?4}")
+(relation described Thing Head
+  :why "a {?3} is described, its head the {?4}")
+(relation clause Thing Key
+  :why "a {?3} is described by a clause under the {?4}")
+(relation clause Thing Key Thing
+  :why "a {?3} is described by a clause under the {?4}, of {?5}")
+(relation clause Thing Key Thing Thing
+  :why "a {?3} is described by a clause under the {?4}, of {?5} and {?6}")
+(relation clause Thing Key Thing Thing Thing
+  :why "a {?3} is described by a clause under the {?4}, of {?5}, {?6} and {?7}")
+(relation kind Sentence Thing Kind
+  :why "in a {?3} a {?4} is of the {?5}")
+
+;; A key or a name made of several of the parse's words, concepts or roles,
+;; in order; a part of a key read through a node of its own, its role and its
+;; concept.
+(relation phrase Part
+  :why "the {?3}, as a phrase")
+(relation phrase Part Part
+  :why "the {?3} and the {?4}, as a phrase")
+(relation phrase Part Part Part
+  :why "the {?3}, the {?4} and the {?5}, as a phrase")
+(relation phrase Part Part Part Part
+  :why "the {?3}, the {?4}, the {?5} and the {?6}, as a phrase")
+(relation phrase Part Part Part Part Part
+  :why "the {?3}, the {?4}, the {?5}, the {?6} and the {?7}, as a phrase")
+(relation phrase Part Part Part Part Part Part
+  :why "the {?3}, the {?4}, the {?5}, the {?6}, the {?7} and the {?8}, as a phrase")
+(relation via Role Concept
+  :why "a {?3} reached through a node of the {?4}")
+
+;; ──── What EinAf is asked to spell ───────────────────────────────
+
+(relation defrel Key
+  :why "EinAf is asked to make a relation of the {?3}, its parts joined")
+(relation defname Phrase
+  :why "EinAf is asked to make a name of the {?3}, its parts joined")
+(relation defnum Value
+  :why "EinAf is asked to write the {?3} as a numeral, where it is one of digits")
+
+;; A statement's key, a denial's, a question's and a clause's is a relation
+;; to make, and a phrase a thing is called by or described with a name to
+;; make: the requests every parse's reading makes alike.
+(rule request-relation-1 ()
+  :match (or (statement ?s ?k ?a) (denial ?s ?k ?a) (question ?s ?k ?a))
+  :assert (defrel ?k)
+  :why "the {?k} of a sentence is a relation")
+(rule request-relation-2 ()
+  :match (or (statement ?s ?k ?a ?b) (denial ?s ?k ?a ?b) (question ?s ?k ?a ?b))
+  :assert (defrel ?k)
+  :why "the {?k} of a sentence is a relation")
+(rule request-relation-3 ()
+  :match (or (statement ?s ?k ?a ?b ?c) (denial ?s ?k ?a ?b ?c) (question ?s ?k ?a ?b ?c))
+  :assert (defrel ?k)
+  :why "the {?k} of a sentence is a relation")
+(rule request-relation-4 ()
+  :match (or (statement ?s ?k ?a ?b ?c ?d) (denial ?s ?k ?a ?b ?c ?d) (question ?s ?k ?a ?b ?c ?d))
+  :assert (defrel ?k)
+  :why "the {?k} of a sentence is a relation")
+(rule request-relation-5 ()
+  :match (or (statement ?s ?k ?a ?b ?c ?d ?e) (question ?s ?k ?a ?b ?c ?d ?e))
+  :assert (defrel ?k)
+  :why "the {?k} of a sentence is a relation")
+(rule request-clause ()
+  :match (or (clause ?t ?k) (clause ?t ?k ?a) (clause ?t ?k ?a ?b) (clause ?t ?k ?a ?b ?c))
+  :assert (defrel ?k)
+  :why "the {?k} of a clause describing {?t} is a relation")
+(rule request-name-2 ()
+  :match (or (called ?t (phrase ?a ?b)) (described ?t (phrase ?a ?b)))
+  :assert (defname (phrase ?a ?b))
+  :why "{?t} is called or described by a phrase, a name to make")
+(rule request-name-3 ()
+  :match (or (called ?t (phrase ?a ?b ?c)) (described ?t (phrase ?a ?b ?c)))
+  :assert (defname (phrase ?a ?b ?c))
+  :why "{?t} is called or described by a phrase, a name to make")
+(rule request-name-4 ()
+  :match (or (called ?t (phrase ?a ?b ?c ?d)) (described ?t (phrase ?a ?b ?c ?d)))
+  :assert (defname (phrase ?a ?b ?c ?d))
+  :why "{?t} is called or described by a phrase, a name to make")
+
+;; ──── The program again: a relation EinAf made, under its name ───
+
+;; EinAf's pass writes, beside the declarations of the relations it makes, a
+;; `named` fact for each thing it calls and each number, its name; a
+;; `headed` fact for each thing it describes, its head spelled; an activator
+;; for each sentence's fact, `(make-statement-2 S R K)`, R the relation it
+;; made of the key K; and an activator for each described thing,
+;; `(make-description-1 T R K)`, R the relation of its clause's key K. A
+;; rule writes a fact, or a fact inside one, under the relation its activator
+;; binds, never one a :match binds; so the description, (the man (smoke
+;; Chesterfields)), is built at root from the reading's clause and the names
+;; of its things. Each activator binds a name first, the sentence or the
+;; thing, beside the key, a fact.
+(relation named Thing Name
+  :why "a {?3} is written as the {?4}")
+(relation headed Thing Head
+  :why "a {?3} is described with the head {?4}")
+(relation the Head
+  :why "the {?3}")
+(relation the Head Clause
+  :why "the {?3} {?4}")
+(relation the Head Clause Clause
+  :why "the {?3} {?4} and {?5}")
+(rule make-statement-1 (?s ?r ?k)
+  :match (and (statement ?s ?k ?a) (named ?a ?x))
+  :assert (?r ?x)
+  :why "{?s} states {?x} under {?r}")
+(rule make-statement-2 (?s ?r ?k)
+  :match (and (statement ?s ?k ?a ?b) (named ?a ?x) (named ?b ?y))
+  :assert (?r ?x ?y)
+  :why "{?s} states {?x} and {?y} under {?r}")
+(rule make-statement-3 (?s ?r ?k)
+  :match (and (statement ?s ?k ?a ?b ?c) (named ?a ?x) (named ?b ?y) (named ?c ?z))
+  :assert (?r ?x ?y ?z)
+  :why "{?s} states {?x}, {?y} and {?z} under {?r}")
+(rule make-statement-4 (?s ?r ?k)
+  :match (and (statement ?s ?k ?a ?b ?c ?d) (named ?a ?x) (named ?b ?y) (named ?c ?z) (named ?d ?w))
+  :assert (?r ?x ?y ?z ?w)
+  :why "{?s} states {?x}, {?y}, {?z} and {?w} under {?r}")
+(rule make-statement-5 (?s ?r ?k)
+  :match (and (statement ?s ?k ?a ?b ?c ?d ?e) (named ?a ?x) (named ?b ?y) (named ?c ?z) (named ?d ?w)
+              (named ?e ?v))
+  :assert (?r ?x ?y ?z ?w ?v)
+  :why "{?s} states {?x}, {?y}, {?z}, {?w} and {?v} under {?r}")
+(rule make-denial-1 (?s ?r ?k)
+  :match (and (denial ?s ?k ?a) (named ?a ?x))
+  :assert (not (?r ?x))
+  :why "{?s} denies {?x} under {?r}")
+(rule make-denial-2 (?s ?r ?k)
+  :match (and (denial ?s ?k ?a ?b) (named ?a ?x) (named ?b ?y))
+  :assert (not (?r ?x ?y))
+  :why "{?s} denies {?x} and {?y} under {?r}")
+(rule make-denial-3 (?s ?r ?k)
+  :match (and (denial ?s ?k ?a ?b ?c) (named ?a ?x) (named ?b ?y) (named ?c ?z))
+  :assert (not (?r ?x ?y ?z))
+  :why "{?s} denies {?x}, {?y} and {?z} under {?r}")
+(rule make-denial-4 (?s ?r ?k)
+  :match (and (denial ?s ?k ?a ?b ?c ?d) (named ?a ?x) (named ?b ?y) (named ?c ?z) (named ?d ?w))
+  :assert (not (?r ?x ?y ?z ?w))
+  :why "{?s} denies {?x}, {?y}, {?z} and {?w} under {?r}")
+
+;; A description, by its number of things in its one clause; a bare noun has
+;; none. The pass writes `named` itself for a thing described by two clauses
+;; or more.
+(rule make-bare (?t)
+  :match (headed ?t ?h)
+  :assert (named ?t (the ?h))
+  :why "{?t} is the {?h}")
+(rule make-description-0 (?t ?r ?k)
+  :match (and (clause ?t ?k) (headed ?t ?h))
+  :assert (named ?t (the ?h (?r)))
+  :why "{?t} is the {?h} that {?r}")
+(rule make-description-1 (?t ?r ?k)
+  :match (and (clause ?t ?k ?a) (headed ?t ?h) (named ?a ?x))
+  :assert (named ?t (the ?h (?r ?x)))
+  :why "{?t} is the {?h} that {?r} {?x}")
+(rule make-description-2 (?t ?r ?k)
+  :match (and (clause ?t ?k ?a ?b) (headed ?t ?h) (named ?a ?x) (named ?b ?y))
+  :assert (named ?t (the ?h (?r ?x ?y)))
+  :why "{?t} is the {?h} that {?r} {?x} {?y}")
+(rule make-description-3 (?t ?r ?k)
+  :match (and (clause ?t ?k ?a ?b ?c) (headed ?t ?h) (named ?a ?x) (named ?b ?y) (named ?c ?z))
+  :assert (named ?t (the ?h (?r ?x ?y ?z)))
+  :why "{?t} is the {?h} that {?r} {?x} {?y} {?z}")

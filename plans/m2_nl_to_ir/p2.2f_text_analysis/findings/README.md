@@ -12,7 +12,7 @@ topic; what is closed goes with the phase's folder.
 
 Filed by S2.2f.1, S2.2f.2 and S2.2f.2a, 2026-11-27, from the phase's reserved block (L-M2.40 to L-M2.49, all
 taken; a later stage of the phase takes **L-M2.80** to L-M2.84, as the coordinator set aside). L-M2.80 filed 2026-11-29
-from the user's review of S2.2f.2a; the next free is **L-M2.81**.
+from the user's review of S2.2f.2a; L-M2.81 and L-M2.82 by S2.2f.2b the same day; the next free is **L-M2.83**.
 
 | id | finding | topic | status | owner |
 |---|---|---|---|---|
@@ -26,4 +26,6 @@ from the user's review of S2.2f.2a; the next free is **L-M2.81**.
 | [L-M2.47](text-analysis/L-M2.47-rules-over-a-parses-closed-vocabulary-reach-step-1-on-as-many-cells-as-the-parse.md) | Rules over a parse's closed vocabulary reach step 1 on as many of the check's cells as the parse itself, with no model | `text-analysis` | open | [S2.2f.3](../s2.2f.3_step1_with_the_analysis.md), [S2.2f.4](../s2.2f.4_verdict.md) |
 | [L-M2.48](text-analysis/L-M2.48-what-a-parse-alone-does-not-reach-is-what-needs-a-word-or-a-context.md) | What a parse alone does not reach by rules is what needs a word or a context, and naming by words joins two things a noun names | `text-analysis` | open | [S2.2f.3](../s2.2f.3_step1_with_the_analysis.md), [S2.2f.4](../s2.2f.4_verdict.md) |
 | [L-M2.49](text-analysis/L-M2.49-the-two-parses-reach-complementary-cells-and-name-a-voice-two-ways.md) | The two parses reach complementary cells, 61 of 68 between them, and name an active and a passive two ways | `text-analysis` | open | [S2.2f.4](../s2.2f.4_verdict.md) |
-| [L-M2.80](text-analysis/L-M2.80-the-rules-split-a-sentence-into-facts-that-do-not-carry-it.md) | The rules' step 1 splits a sentence into facts that do not carry it (the user's review, 2026-11-29) | `text-analysis` | open | [S2.2f.2b](../s2.2f.2b_one_fact_a_sentence.md) |
+| [L-M2.80](text-analysis/L-M2.80-the-rules-split-a-sentence-into-facts-that-do-not-carry-it.md) | The rules' step 1 splits a sentence into facts that do not carry it (the user's review, 2026-11-29) | `text-analysis` | closed by S2.2f.2b (L-M2.81) | [S2.2f.2b](../s2.2f.2b_one_fact_a_sentence.md) |
+| [L-M2.81](text-analysis/L-M2.81-one-fact-a-sentence-carries-every-sentence-the-parse-read-right.md) | One fact a sentence carries every sentence the parse read right (34 of 34 over spaCy, 30 over SPRING), and the check's cells do not see the difference | `text-analysis` | open | [S2.2f.2c](../s2.2f.2c_the_rules_step_1_to_the_answer.md), [S2.2f.4](../s2.2f.4_verdict.md) |
+| [L-M2.82](text-analysis/L-M2.82-what-one-fact-a-sentence-leaves-to-the-theory.md) | What one fact a sentence leaves to the theory: a clause's missing place, a description's `the`, the parse's words for a pronoun and a brand | `text-analysis` | open | [S2.2f.2c](../s2.2f.2c_the_rules_step_1_to_the_answer.md); Q-M2.55, Q-M2.56, Q-M2.57 |

@@ -25,6 +25,14 @@ modified noun one thing named by its words, a colour the theory's
 shape and **runs**, on that word; **[S2.2f.2c](s2.2f.2c_the_rules_step_1_to_the_answer.md)** completes the rules'
 step 1 to the answer with `zebra4.ein`'s theory, and runs only on the user's word. They take ids from the phase's
 second block, L-M2.80 to L-M2.84 and what is left of Q-M2.50 to Q-M2.59 and E-140 to E-149.
+**S2.2f.2b is done (2026-11-29)**: both rule sets write one fact a sentence, a thing a name, a head with its modifiers,
+or a description the parse makes of it, nested as the parse nests it (`(live_in (the man (smoke Chesterfields)) (the
+house (next_to (the man (with (the fox))))))`), the default of `einaf rules run`, the first rules kept beside
+(`--rules v1`); all 24 programs load with no finding of the contract's check, and read sentence by sentence they
+carry 34 of the six texts' 34 sentences over spaCy and 30 over SPRING (the first rules 32 and 27), the rest SPRING's
+misreadings; S2.2f.1's 68 cells read as before ([the stage's record](s2.2f.2b_one_fact_a_sentence.md#record), [the
+page](../../../docs/einaf/10-rules.md)). It found a wrong answer of Ein, a rule whose activator binds a fact finding
+no fact of two places by it (E-146). The phase stops there for the user; S2.2f.2c runs on the user's word.
 **Depends on:** [P2.2](../p2.2_formalizer/README.md), closed: the steps by hand of six texts
 ([`docs/einaf/04-contract.md` § 7](../../../docs/einaf/04-contract.md#7-the-steps-by-hand), `einaf/contract/`), which
 are the reference a reading is checked against, and step 1 with the model, whose failures are what this phase asks

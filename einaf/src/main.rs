@@ -64,7 +64,7 @@ usage: einaf outcome FILE [QUESTION] [BOUNDS]
                 [--entities] [--block]
        einaf analysis show FILE --dependencies
        einaf analysis counts FILE...
-       einaf rules run FILE [--parse spring|xfm|ibm|spacy] [--out DIR]
+       einaf rules run FILE [--parse spring|xfm|ibm|spacy] [--rules v1|v2] [--out DIR]
        einaf rules check
        einaf register PLAN.json [--experiments DIR]
        einaf run ID [--experiments DIR] [RUNTIME] [--allow-dirty] [--calls whole|slim]

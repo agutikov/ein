@@ -12,9 +12,11 @@ phase's folder.
 
 S2.2f.1 (2026-11-27) wrote and ran no Ein program: what it found is of the tools and the host, in [the phase's
 findings](../findings/README.md). Filed by S2.2f.2, 2026-11-27, from the phase's reserved block (E-140 to E-149; the
-next free is **E-146**): what the kernel showed of itself loading the analysis as facts (S2.2f.2), and running rules
+next free was E-146): what the kernel showed of itself loading the analysis as facts (S2.2f.2), and running rules
 over it (S2.2f.2a, E-144 and E-145). **The user ruled the same day** that E-140, E-141 and
 E-143 are expected behaviour, and proposed, *maybe*, a warning, a limit and a flag for `ein render kb` (E-141).
+Filed by S2.2f.2b, 2026-11-29: E-146 (a wrong answer: a rule whose activator binds a fact finds no fact of two places
+by it) and E-147 (a description, a fact inside a fact); the next free is **E-148**.
 
 | id | title | kind | topic | status | owner |
 |---|---|---|---|---|---|
@@ -24,3 +26,5 @@ E-143 are expected behaviour, and proposed, *maybe*, a warning, a limit and a fl
 | [E-143](language/E-143-amrs-and-and-or-are-words-ein-never-takes-as-a-name.md) | AMR's `and` and `or` are words Ein never takes as a name | weakness as filed; expected, the user's ruling | `language` | closed by the user's ruling | none |
 | [E-144](language/E-144-rules-over-a-parse-meet-the-fifo-gap-and-the-read-out-says-stratified.md) | Rules over a parse meet the FIFO gap: a guard over a relation a guarded rule's conclusion leads to is judged before its producer, and the read-out says stratified and monotone | weakness as the application met it; documented, and the register's `W8/fifo-gap-root` | `language` | open | the register's `W8/fifo-gap-root` (S1n.2.1) |
 | [E-145](language/E-145-a-relation-made-of-a-parses-words-reaches-ein-through-an-activator-an-outside-pass-writes.md) | A relation made of a parse's words reaches Ein through an activator an outside pass writes, and the program again derives exactly what the pass states | strength | `language` | standing (a strength) | — |
+| [E-146](language/E-146-a-rule-whose-activator-binds-a-fact-finds-no-fact-of-two-places-by-it.md) | A rule whose activator binds a parameter to a fact finds no fact of two places or more by it: a firing is lost, and every command agrees on the wrong answer | weakness: a wrong answer of a monotone program | `language` | open; not yet in the register | the register of wrong answers, once filed |
+| [E-147](language/E-147-a-description-is-a-fact-inside-a-fact-ein-loads-builds-and-checks.md) | A description is a fact inside a fact, which Ein loads, builds at root through an activator and holds to its declaration, at no cost the step-1 program feels | strength | `language` | standing (a strength) | — |

@@ -1,4 +1,4 @@
-# AMR's closed vocabulary: every name a rule over an AMR graph may write (einaf/rules/amr.v1.ein), each as AMR
+# AMR's closed vocabulary: every name a rule over an AMR graph may write (einaf/rules/amr.v*.ein), each as AMR
 # writes it; EinAf's check spells each by EinAf's spelling of AMR in Ein names (a role without its colon, `and`
 # as `and_`) and holds the rules to the list.
 #

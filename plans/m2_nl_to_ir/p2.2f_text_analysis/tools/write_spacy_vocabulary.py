@@ -35,7 +35,7 @@ def written(labels):
         "morph": "each Feature=Value of the MORPH the attribute ruler's patterns assign",
         "ent": "the entity recognizer's labels, nlp.get_pipe('ner').labels",
     }
-    head = f"""# spaCy's closed vocabulary: every name a rule over a dependency parse may write (einaf/rules/spacy.v1.ein), each
+    head = f"""# spaCy's closed vocabulary: every name a rule over a dependency parse may write (einaf/rules/spacy.v*.ein), each
 # as spaCy writes it; EinAf's check spells each by EinAf's spelling of a parse in Ein names (a character a name
 # does not take is `_`; `Feature=Value` is two names) and holds the rules to the list. Generated, not edited by
 # hand, from the label sets the model declares, each read off its components: the model {labels["model"]} under
