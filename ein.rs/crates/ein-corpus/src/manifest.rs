@@ -419,7 +419,7 @@ mod tests {
                 "examples/saturation/square-unique/terminus.ein",
             ],
             "the `heavy_dump` set moved. An entry that gained the flag has left \
-             the per-commit round trip: check its dump writes at least \
+             the default depth's round trip: check its dump writes at least \
              HEAVY_DUMP_FILES state files (`EIN_ROUND_TRIP_LIST=1 \
              EIN_CORPUS_SLOW=1 cargo test -p ein-cli --release --test \
              answer_round_trip -- --nocapture`) before banking it here"

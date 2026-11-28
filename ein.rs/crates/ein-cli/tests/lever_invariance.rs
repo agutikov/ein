@@ -285,6 +285,10 @@ fn solve(file: &str, flags: &[String]) -> Got {
 /// default prints.**
 #[test]
 fn every_declared_lever_cell_moves_no_line_of_any_mode() {
+    // One computation, whole in one shard (`EIN_TEST_SHARD`).
+    if !ein_corpus::shard::whole_in(DECLARED_SHARD) {
+        return;
+    }
     let slow_too = std::env::var("EIN_CORPUS_SLOW").as_deref() == Ok("1");
     let cells = declared(slow_too);
     // Each file's describe at the default, for its k_s and whether R is known.
@@ -415,7 +419,8 @@ fn every_declared_lever_cell_moves_no_line_of_any_mode() {
 
 /// Every corpus program and regression witness, less the slow tier (whose R a
 /// bare describe does not reach), the `binding-key-*` and `activator-text-*`
-/// witnesses among them, in a debug build too.
+/// witnesses among them, in a debug build too: the programs of this run's
+/// shard (`EIN_TEST_SHARD`), every one with none.
 fn programs() -> Vec<PathBuf> {
     let slow: BTreeSet<PathBuf> = corpus()
         .entry
@@ -430,8 +435,15 @@ fn programs() -> Vec<PathBuf> {
     files.sort();
     files.dedup();
     files.retain(|f| !slow.contains(f));
-    files
+    ein_corpus::shard::keep(files, |f| rel(f))
 }
+
+/// Shard `k` of a sharded run, each test of this file that is one
+/// computation rather than a sweep of [`programs`] runs whole in one
+/// (`EIN_TEST_SHARD`).
+const DECLARED_SHARD: usize = 1;
+const LIBRARY_SHARD: usize = 2;
+const EXEMPTION_SHARD: usize = 3;
 
 /// The program's config as a `(config …)` block, every settable flag spelled
 /// out, so that appended it replaces the program's own block whole.
@@ -902,11 +914,17 @@ fn no_config_flag_moves_a_line_of_any_mode() {
         bad.join("\n\n")
     );
     // A floor, so that a sweep that compared few programs cannot pass.
-    assert!(known.len() >= 180, "{} programs compared", known.len());
-    // `--in-flight` reached the runs: it found what the default does not on
-    // at least one program.
     assert!(
-        !found.is_empty(),
+        known.len() >= ein_corpus::shard::share(180),
+        "{} programs compared",
+        known.len()
+    );
+    // `--in-flight` reached the runs: it found what the default does not on
+    // at least one program. Those are a few, and a shard's quarter of the
+    // programs need not hold one, so the whole run holds it (unsharded, as the
+    // gate and the dev host run this target).
+    assert!(
+        !found.is_empty() || ein_corpus::shard::current().is_some(),
         "--in-flight found nothing in flight the default does not, on any program"
     );
     eprintln!("--in-flight found what the default does not on {found:?}");
@@ -947,6 +965,10 @@ fn the_librarys_question_answers_within_a_minute() {
 }
 
 fn the_librarys_question(clock: std::time::Duration) {
+    // One computation, whole in one shard (`EIN_TEST_SHARD`).
+    if !ein_corpus::shard::whole_in(LIBRARY_SHARD) {
+        return;
+    }
     let path = repo_root().join("examples/zebra.ein");
     let Reach::Known(k) = reach(&path) else {
         panic!("zebra.ein: R is not known");
@@ -1041,6 +1063,10 @@ fn the_librarys_question(clock: std::time::Duration) {
 /// rather than let it outlive its reason.
 #[test]
 fn the_core_exemption_is_one_flag_and_the_core_rows() {
+    // One computation, whole in one shard (`EIN_TEST_SHARD`).
+    if !ein_corpus::shard::whole_in(EXEMPTION_SHARD) {
+        return;
+    }
     assert!(
         FLAGS.iter().any(|(f, _)| *f == CORE_FLAG),
         ":{CORE_FLAG} is not a (config …) flag"
@@ -1239,7 +1265,10 @@ fn no_search_reports_root_as_the_full_run_reaches_it_and_states_no_r() {
     assert!(bad.is_empty(), "{}", bad.join("\n"));
     // A floor, so that a sweep that compared nothing cannot pass: most
     // tracked programs write a summary, the slow tier among them.
-    assert!(compared >= 400, "only {compared} programs compared");
+    assert!(
+        compared >= ein_corpus::shard::share(400),
+        "only {compared} programs compared"
+    );
 }
 
 /// What [`no_search_reports_root_as_the_full_run_reaches_it_and_states_no_r`]
@@ -1444,5 +1473,8 @@ fn the_describe_route_moves_no_part_of_r() {
         }
     }
     assert!(bad.is_empty(), "{}", bad.join("\n"));
-    assert!(compared >= 800, "only {compared} runs compared");
+    assert!(
+        compared >= ein_corpus::shard::share(800),
+        "only {compared} runs compared"
+    );
 }

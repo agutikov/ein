@@ -61,10 +61,14 @@ jobs:
       # fixtures are `ein-infer/tests/acceptance.rs` (16) and
       # `ein-cli/tests/acceptance_cli.rs` (5), 0.26 s.
       - run: cargo test --workspace
-      # The two `slow = true` entries the per-commit sweep skips. `cost_ms`
-      # in corpus/corpus.toml is what says they are slow, measured, and both
-      # directions of that claim are checked here
-      # (utils/censuses/corpus-cost.md).
+      # The corpus sweeps, which `cargo test --workspace` leaves out (`test =
+      # false` in their crates' manifests), by name; and clippy on them,
+      # which `--all-targets` leaves out too.
+      - run: cargo clippy --workspace --test agenda --test alive_invariant --test answer_dump --test answer_round_trip --test arith_search_free --test arith_theory --test claim_round_trip --test claim_routes --test corpus_cli --test corpus_cores --test coupling --test cover --test dot_wellformed --test every_object_once --test exactly_one --test explore --test first_contradiction --test h_space_view --test id_order_invariance --test import_invariance --test int_theory --test jobs_invariance --test known_dead --test lever_invariance --test line_modes_past_the_limit --test node_coupling --test order --test pair_layer --test read_out --test region --test region_modes --test renaming_invariance --test route_invariance --test structure_invariance --test summary_properties --test test_cli --test theory_share --test tree_classes --test unheld -- -D warnings
+      - run: cargo test --profile gate --workspace --test agenda --test alive_invariant --test answer_dump --test answer_round_trip --test arith_search_free --test arith_theory --test claim_round_trip --test claim_routes --test corpus_cli --test corpus_cores --test coupling --test cover --test dot_wellformed --test every_object_once --test exactly_one --test explore --test first_contradiction --test h_space_view --test id_order_invariance --test import_invariance --test int_theory --test jobs_invariance --test known_dead --test lever_invariance --test line_modes_past_the_limit --test node_coupling --test order --test pair_layer --test read_out --test region --test region_modes --test renaming_invariance --test route_invariance --test structure_invariance --test summary_properties --test test_cli --test theory_share --test tree_classes --test unheld
+      # The `slow = true` entries the per-commit sweep skips. `cost_ms` in
+      # corpus/corpus.toml is what says they are slow, measured, and the
+      # dev host's timing check holds it (utils/censuses/corpus-cost.md).
       - run: cargo test -p ein-cli --release --test corpus_cli
         env: { EIN_CORPUS_SLOW: "1" }
       # The determinism sweep at nightly's depth, not the per-commit one.

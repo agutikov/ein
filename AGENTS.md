@@ -68,7 +68,8 @@ says Ein; `c/`, `nl2smt/` and `docs/lib/` are outside both projects.
   the stage records under `plans/` and in `git log`, not here.
   **This tree is the only statement of intent that is
   not also the implementation**, so it is load-bearing: a claim here is
-  checked by `cargo test --workspace` and by nothing else — though **not every
+  checked by the gate's tests (`cargo test --workspace` and the corpus sweeps
+  it runs by name) and by nothing else — though **not every
   sentence on a page is such a claim**, and a reader can tell which are: an
   exact number carries the **command** that re-takes it or the **test** that
   pins it, and a number that can carry neither is not written down
@@ -310,7 +311,8 @@ says Ein; `c/`, `nl2smt/` and `docs/lib/` are outside both projects.
   readers; the `--events` protocol is
   [`docs/ein/ein.rs/05-events.md`](docs/ein/ein.rs/05-events.md).
   **`slow = true` is a measured claim** — an entry whose declared runs cost
-  1 s or more together, recorded in `cost_ms` and checked in both directions
+  1 s or more together, recorded in `cost_ms` and checked in both directions,
+  against the clock by a timing check the dev host runs
   (`utils/bench_env.sh --cores PT python3 utils/corpus_cost.py` re-takes it;
   `ein-corpus`'s `the_slow_set_is_exactly_these_sixteen` names the set). The
   default `--region-budget` is 2²⁰ facts, which the user ruled after 2²⁴ ran
@@ -951,14 +953,16 @@ or in the grammar's table (`ein-ir/tests/grammar_pages.rs`).
 `./build.sh` builds everything first (see above); this runs it.
 
 ```sh
-./run_tests.sh                                               # the whole per-commit tier
+./run_tests.sh                                               # the gate: the whole per-commit tier, and the nightly's sweeps at the default depth
 ./run_tests.sh --tests-only                                  # skip the static checks
 ./run_tests.sh --nightly                                     # instead of the gate, every step of nightly.yml, its jobs in order
 ./run_tests.sh --dev-host                                    # instead of the gate, the nightly at full budget and the steps that left it
 EIN_FUZZ_ITERS=20000 EIN_FUZZ_SEED=1 cargo test … -p ein-ir --profile gate --test fuzz_properties     # the nightly's fuzz job, once per seed (1, 987654321); the dev host runs 1000000
 cargo bench … --bench engine -- --test                       # the nightly's bench job, and the gate's last step
 cargo test … -p ein-infer --features counters --test arith_batch   # the calculator's batch, by the matcher's count; by hand, in no tier
-cargo test --manifest-path ein.rs/Cargo.toml --profile gate --workspace   # the tests alone, as the gate builds them
+cargo test --manifest-path ein.rs/Cargo.toml --profile gate --workspace   # the tests that sweep no corpus, as the gate builds them
+cargo test --manifest-path ein.rs/Cargo.toml --profile gate -p ein-infer --test explore   # a corpus sweep, which runs only by name (`test = false`)
+cargo test … --profile gate --workspace -- --ignored       # the timing checks, the dev host's
 cargo test --manifest-path einaf/Cargo.toml --profile gate   # EinAf's tests, the gate's step after Ein's (--nocapture: the corpus's count of each outcome)
 einaf/target/release/einaf outcome FILE [--single|--maximal|--minimal|--count|--no-search]   # a program's outcome under one question, per reading; ./build.sh --einaf builds it
 einaf/target/release/einaf feedback FILE [QUESTION] [--region-budget N] [--region-limit N] [--max-steps N] [-T S]   # the same call's feedback object, einaf-feedback/1, as JSON
@@ -1050,30 +1054,52 @@ The walk, the search R replaced, is gone with its flags and words (`-e`,
 `-m`, `EIN_TRAVERSAL`, `EIN_OBLIGATION_CHOICE`, the lattice's verdict wording);
 only a plan or a commit still names them.
 
-**`./run_tests.sh` runs every step of the per-commit CI tier**, in its order:
-ten static checks (`--tests-only` skips them and the bench smoke), then
+**CI checks correctness, and no verdict of it reads a clock**
+([Q-M2.46](plans/m2_nl_to_ir/open_questions/process/Q-M2.46-what-does-ci-check-and-how-long-may-a-run-take.md)):
+a red run is a wrong answer or a broken contract. An assertion on how long
+something took is a **timing check**, an `#[ignore]`d test that only
+`./run_tests.sh --dev-host` runs (`-- --ignored`); a clock a run must finish
+within is a day (`ein_corpus::FAR`) where the clock is not the test's
+subject; and a corpus cell is killed only where `EIN_CORPUS_TIMEOUT` is set,
+which the dev host sets. **The per-commit tier runs in ten minutes, twenty at
+the most**, its jobs side by side: the static checks, the workspace's tests
+(`ein-cli`'s and the other crates' in two jobs), EinAf's, and **the corpus
+sweeps whose failure is a wrong answer, by name**, `explore` and
+`lever_invariance` in four shards each. **A corpus sweep is a test target its
+crate's manifest marks `test = false`**: `cargo test --workspace` neither
+builds nor runs it, and it runs only by name (`cargo test --test NAME`), so
+adding one is a `[[test]]` entry and a step that names it, which
+`check_gate_steps.py` holds; the sweeps that guard a rendering, an
+explanation or a contract run in the nightly.
+
+**`./run_tests.sh` runs every step of the per-commit CI tier and more**:
+eleven static checks (`--tests-only` skips them and the bench smoke), then
 `cargo test --profile gate --workspace`, then EinAf's tests (`cargo test
 --manifest-path einaf/Cargo.toml --profile gate`, its own build of the
 engine's crates), then the process's checks that need
-the binary it built, then the bench smoke test. The tests run with
+the binary it built, then every corpus sweep by name (the answer's, whole,
+and the nightly's at the default depth) and the wrong answers, then the
+bench smoke test. The tests run with
 `TMPDIR` set to a fresh directory under `build/`, and
 `utils/check_test_scratch.py` fails the gate on anything they leave there,
 naming the file that writes it. **`cargo test --profile gate --workspace`
-alone is not the gate**: it checks none of the ten, and none of what the
-process holds itself to. **The tests read only the project**: what ties a
+alone is not the gate**: it runs no corpus sweep, checks none of the eleven,
+and none of what the process holds itself to. **The tests read only the project**: what ties a
 process file to the project is a `utils/` check and a gate step, never a crate
 test — `check_gate_steps.py` (the step lists), `check_tool_mirrors.py` (the
 editor grammar and the review driver against the engine's lists),
 `check_generated.py` (every generator's `--check`) and
 `check_region_routes.py` (the oracle against `region.py` and
 `region_synth.py`). A local gate that is a subset of the remote one is a local
-gate that lies — keep the two lists the same; `utils/check_gate_steps.py`
-diffs them.
+gate that lies — `utils/check_gate_steps.py` holds every per-commit step to a
+step of the gate, a sweep's shards to its one run, and every other step of
+the gate to one its `GATE_ONLY` names, which the nightly runs.
 
 **`./run_tests.sh --nightly` runs the nightly** instead of the gate: every
 step of `.github/workflows/nightly.yml`, its jobs one after another
 (`deep-corpus`, `deep-corpus-shards` and `mutants` once per shard, the fuzzer
-once per seed, the bench smoke), so the nightly can be run before a push;
+once per seed, the sweeps that guard no answer at the default depth with the
+wrong answers, the bench smoke), so the nightly can be run before a push;
 `utils/check_gate_steps.py` diffs its list against the workflow's.
 **A nightly step over 5 min on the runner runs in shards**
 ([Q-M1f.293](plans/open_questions.md#q-m1f293--the-nightlys-steps-against-five-minutes)):
@@ -1083,12 +1109,16 @@ program to exactly one shard and `utils/stdlib_mutants.py --shard` every
 `EIN_TEST_JOBS=4`, the runner's count, on AC, and `check_gate_steps.py` holds a
 sharded step to every one of its shards. **The nightly holds only what guards an answer or a
 contract no per-commit step guards**, each step within 5 min on the runner
-([Q-M1f.102](plans/open_questions.md#q-m1f102--what-the-ci-nightly-keeps-and-what-the-dev-host-runs)).
+([Q-M1f.102](plans/open_questions.md#q-m1f102--what-the-ci-nightly-keeps-and-what-the-dev-host-runs)):
+the slow halves, and the corpus sweeps the per-commit tier leaves for its
+budget (Q-M2.46).
 **`./run_tests.sh --dev-host` is the tier nothing schedules**, which the user
 runs here or in the runner's image (`utils/ci_container.sh --dev-host`):
-every nightly step at full budget and the steps that left or never ran in
-CI. A step that leaves the nightly is named in `check_gate_steps.py`'s
-`DEV_HOST_ONLY` with why, or the gate fails.
+every nightly step at full budget, the steps that left or never ran in
+CI, and **the timing checks**, every `#[ignore]`d test, with
+`EIN_CORPUS_TIMEOUT=300`: the one tier that reads a clock. A step that leaves
+the nightly is named in `check_gate_steps.py`'s `DEV_HOST_ONLY` with why, or
+the gate fails.
 
 A reference that cannot be a link is still fine as `` `code` ``, and that is
 the fix for most of the rustdoc ones: `ein-ir` cannot link into `ein-infer`
@@ -1096,8 +1126,10 @@ the fix for most of the rustdoc ones: `ein-ir` cannot link into `ein-infer`
 documented crate, and a private item is a real name that public docs may cite
 but not hyperlink.
 
-**What a commit reads and what the nightly does** (the user's rulings on
-Q-M1f.287 to .294). Per commit:
+**What the default depth reads and what the nightly does** (the user's
+rulings on Q-M1f.287 to .294; the gate runs these sweeps at the default
+depth, the per-commit tier the ones of them whose failure is a wrong answer,
+and the nightly the others, Q-M2.46). At the default depth:
 `id_order_invariance` digests every rendering of every corpus program outside
 `tests/` against `ein-render/tests/golden/corpus_shapes.md5` and permutes the
 id space of those of them that **search**, whose describe saturates more than
@@ -1105,9 +1137,10 @@ root (`corpus_ops::searches`, computed, never listed); `jobs_invariance` reads
 the same programs that search, `dot_wellformed` every program outside
 `tests/`, `route_invariance` every program but the `slow` entries, and
 `answer_dump` every run but the `heavy_dump` entries'. `EIN_CORPUS_SLOW=1`
-reads every corpus program in each, which the nightly does; a per-commit
-`EIN_BLESS=1` re-banks the golden's lines of the programs it reads and keeps
-the others, and a corpus program with no line fails per commit. Each corpus
+reads every corpus program in each, which the nightly does; an
+`EIN_BLESS=1` at the default depth re-banks the golden's lines of the
+programs it reads and keeps the others, and a corpus program with no line
+fails at the default depth. Each corpus
 sweep over (program, op) pairs loads a program once and runs every op on a
 copy (`corpus_ops::Loads`; `Ast`, `Terms` and `Kb` are `Clone`).
 
@@ -1127,9 +1160,10 @@ so a failure reads the same at 1 and at 16 (`pool.rs`' tests). A new corpus
 sweep uses the pool. `utils/stdlib_mutants.py --jobs` is the same count for
 the mutation census.
 
-Everything runs one engine. `cargo test --profile gate --workspace` is the gate — the corpus
-sweep through the CLI, the shape digests, the goldens, the manifest's own
-invariants, and the **stdlib conformance** pair — and it needs **Graphviz** on
+Everything runs one engine. The gate's tests are `cargo test --profile gate
+--workspace` — the goldens, the manifest's own invariants, and the **stdlib
+conformance** pair — and the corpus sweeps by name: the corpus through the
+CLI, the shape digests, every mode against the oracle; and they need **Graphviz** on
 `PATH`, because `dot_wellformed.rs` is the only authority the DOT views have
 on being well-formed and it fails rather than skips without it.
 

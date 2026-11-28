@@ -512,7 +512,7 @@ fn every_rendering_reproduces_its_digest_and_none_depends_on_the_id_order() {
             assert!(
                 permuted_programs.len() >= floor(100) && permuted_programs.len() < files.len(),
                 "{} of the {} programs read search, as `corpus_ops::searches` reads them — \
-                 the set the permutation runs over per commit has lost its meaning",
+                 the set the permutation runs over at the default depth has lost its meaning",
                 permuted_programs.len(),
                 files.len()
             );
@@ -711,7 +711,7 @@ fn the_per_commit_sets_keep_their_meaning() {
     let inside = rels.iter().filter(|r| under_tests(r)).count();
     assert!(
         inside >= 100 && rels.len() - inside >= 400,
-        "{inside} of the {} corpus programs are under tests/: the per-commit sweeps leave \
+        "{inside} of the {} corpus programs are under tests/: the default depth's sweeps leave \
          those out, so the split has stopped meaning what it was made for",
         rels.len()
     );

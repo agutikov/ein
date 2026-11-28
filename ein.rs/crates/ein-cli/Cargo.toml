@@ -58,3 +58,52 @@ ein-corpus = { path = "../ein-corpus" }
 serde_json.workspace = true
 # `tests/regressions.rs` holds its bless to a file that still parses.
 toml.workspace = true
+
+# The corpus sweeps: `cargo test` builds and runs none of them, and each
+# runs by name, `cargo test --test NAME`, a long one a shard at a time
+# (`EIN_TEST_SHARD=k/n`). Every other test target of the crate is
+# `cargo test`'s.
+
+[[test]]
+name = "answer_dump"
+test = false
+
+[[test]]
+name = "answer_round_trip"
+test = false
+
+[[test]]
+name = "arith_search_free"
+test = false
+
+[[test]]
+name = "corpus_cli"
+test = false
+
+[[test]]
+name = "h_space_view"
+test = false
+
+[[test]]
+name = "import_invariance"
+test = false
+
+[[test]]
+name = "lever_invariance"
+test = false
+
+[[test]]
+name = "region_modes"
+test = false
+
+[[test]]
+name = "route_invariance"
+test = false
+
+[[test]]
+name = "summary_properties"
+test = false
+
+[[test]]
+name = "test_cli"
+test = false

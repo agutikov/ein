@@ -2,12 +2,12 @@
 #
 # run_tests.sh — the gate.
 #
-#     ./run_tests.sh                 # ten static checks, the tests, EinAf's tests, their scratch check, the generated files' and the region routes' checks, the review-bundle smoke, the bench smoke
+#     ./run_tests.sh                 # eleven static checks, the tests, EinAf's tests, their scratch check, the generated files' and the region routes' checks, the review-bundle smoke, the corpus sweeps by name, the wrong answers, the bench smoke
 #     ./run_tests.sh --slow          # the same, every test at its slow depth (EIN_CORPUS_SLOW=1: every corpus program) and 8 id seeds
 #     ./run_tests.sh --nightly       # instead of the gate: every step of .github/workflows/nightly.yml, in order
 #     ./run_tests.sh --dev-host      # instead of the gate: the nightly's steps at full budget, and the steps CI no longer runs
-#     ./run_tests.sh --tests-only    # cargo test, EinAf's tests, their scratch check, the generated files', the region routes' and the review-bundle smoke — no static checks, no bench smoke
-#     ./run_tests.sh -p ein-ir       # anything else is forwarded to cargo test
+#     ./run_tests.sh --tests-only    # every step but the eleven static checks and the bench smoke
+#     ./run_tests.sh -p ein-ir       # anything else is forwarded to the workspace's cargo test, and the sweeps by name are not run
 #
 # **The gate needs Graphviz on `PATH`**: `ein-render/tests/dot_wellformed.rs`
 # is the only authority the DOT views have on being well-formed, and since
@@ -45,9 +45,12 @@
 # threads), each sweep reading the results back in its units' order, so no
 # verdict and no failure's text depends on the count.
 #
-# **This runs what CI runs** — every step of the per-commit tier
-# (`.github/workflows/per-commit.yml`), in its order, so that a green
-# `./run_tests.sh` means a green CI. That was **not** true until M1c S1c.1.5,
+# **This runs what CI runs, and more** — every step of the per-commit tier
+# (`.github/workflows/per-commit.yml`), whose jobs run side by side, so that
+# a green `./run_tests.sh` means a green CI; and the corpus sweeps the nightly
+# runs in that tier's place, at the default depth (Q-M2.46: the per-commit
+# tier runs in ten minutes and checks answers, the gate before a close checks
+# everything but the slow halves and the clock). That was **not** true until M1c S1c.1.5,
 # and it cost three red commits: CI ran `cargo clippy -D warnings` and two
 # Python greps that nothing local ran, so this script reported a pass over two
 # findings it could not see. A local gate that is a subset of the remote one
@@ -58,9 +61,12 @@
 # the project stopped reading the process). What it takes to be a step here is
 # a `step "…"` banner: the command it announces is the next statement, so
 # adding a step to this script is adding it to the list. On the workflow side
-# it is a `# gate-step` marker, and an unmarked `run:` the check does not
-# recognise fails it — the drift that matters is CI gaining a step this script
-# does not have.
+# every `run:` is a step but the provisioning the check names, so a `run:` CI
+# gains and this script does not have fails it — the drift that matters. A
+# sweep CI runs in shards is one unsharded step here, and CI's two test jobs
+# of the workspace this script's one `cargo test --profile gate --workspace`;
+# a step here that CI does not run is one the check's `GATE_ONLY` names, and
+# the nightly runs.
 #
 #   stdlib_manifest.py            the embedded stdlib against its digest
 #   check_hashmap_iteration.py    no hash-map iteration at an observable site
@@ -92,13 +98,16 @@
 #                                 `&file` where `file` was already a `&str` —
 #                                 latent, because clippy stopped at the first
 #                                 crate that failed and never reached `ein-cli`
+#   cargo clippy, the sweeps      the corpus sweeps, which their manifests mark
+#                                 `test = false`, and which `--all-targets`
+#                                 then leaves out
 #   cargo doc -D warnings         twelve **unresolved** intra-doc links and
 #                                 seven public items whose docs linked to a
 #                                 private one. Local-only until S1c.1.5 put it
 #                                 in the workflow too
 #
 # They cost about a second each warm, they run before the tests because their
-# failures are the cheapest ones to read, and `--tests-only` turns all ten off
+# failures are the cheapest ones to read, and `--tests-only` turns all eleven off
 # — and the bench smoke below with them, which is what
 # `utils/check_gate_steps.py` reads out of this script rather than out of this
 # sentence. Nothing turns them off
@@ -401,6 +410,16 @@ if [[ "${NIGHTLY}" == 1 ]]; then
     nightly_step "deep-corpus-shards 4/4: utils/check_test_scratch.py"
     python3 "${SCRIPT_DIR}/utils/check_test_scratch.py" "${GATE_TMP}"
 
+    # ── sweeps: the sweeps that guard no answer, at the default depth, and the wrong answers ──
+    nightly_step "sweeps: the sweeps no other nightly step runs whole, at the default depth"
+    TMPDIR="${GATE_TMP}" cargo test --manifest-path "${MANIFEST}" --profile gate -p ein-infer -p ein-render -p ein-cli --test theory_share --test pair_layer --test coupling --test node_coupling --test cover --test every_object_once --test h_space_view --test summary_properties
+
+    nightly_step "sweeps: utils/check_test_scratch.py"
+    python3 "${SCRIPT_DIR}/utils/check_test_scratch.py" "${GATE_TMP}"
+
+    nightly_step "sweeps: utils/wrong_answers.py"
+    python3 "${SCRIPT_DIR}/utils/wrong_answers.py"
+
     # ── mutants, once per shard of its matrix ──
     nightly_step "mutants 1/12: cargo build -p ein-cli --profile gate --bin ein"
     cargo build --manifest-path "${MANIFEST}" -p ein-cli --profile gate --bin ein
@@ -524,6 +543,9 @@ if [[ "${DEV_HOST}" == 1 ]]; then
 
     dev_host_step "dev host: the timing checks, every ignored test of the workspace"
     EIN_CORPUS_SLOW="1" TMPDIR="${GATE_TMP}" cargo test --manifest-path "${MANIFEST}" --profile gate --workspace -- --ignored
+
+    dev_host_step "dev host: the timing checks of the corpus sweeps, which cargo test runs only by name"
+    EIN_CORPUS_SLOW="1" TMPDIR="${GATE_TMP}" cargo test --manifest-path "${MANIFEST}" --profile gate --workspace --test corpus_cli --test explore --test lever_invariance --test test_cli -- --ignored
 
     dev_host_step "dev host: EinAf's timing checks, every ignored test"
     TMPDIR="${GATE_TMP}" cargo test --manifest-path "${SCRIPT_DIR}/einaf/Cargo.toml" --profile gate -- --ignored
@@ -682,6 +704,16 @@ if [[ "${DEV_HOST}" == 1 ]]; then
     dev_host_step "deep-corpus-shards 4/4: utils/check_test_scratch.py"
     python3 "${SCRIPT_DIR}/utils/check_test_scratch.py" "${GATE_TMP}"
 
+    # ── sweeps: the sweeps that guard no answer, at the default depth, and the wrong answers ──
+    dev_host_step "sweeps: the sweeps no other nightly step runs whole, at the default depth"
+    TMPDIR="${GATE_TMP}" cargo test --manifest-path "${MANIFEST}" --profile gate -p ein-infer -p ein-render -p ein-cli --test theory_share --test pair_layer --test coupling --test node_coupling --test cover --test every_object_once --test h_space_view --test summary_properties
+
+    dev_host_step "sweeps: utils/check_test_scratch.py"
+    python3 "${SCRIPT_DIR}/utils/check_test_scratch.py" "${GATE_TMP}"
+
+    dev_host_step "sweeps: utils/wrong_answers.py"
+    python3 "${SCRIPT_DIR}/utils/wrong_answers.py"
+
     # ── mutants, once per shard of its matrix ──
     dev_host_step "mutants 1/12: cargo build -p ein-cli --profile gate --bin ein"
     cargo build --manifest-path "${MANIFEST}" -p ein-cli --profile gate --bin ein
@@ -839,6 +871,26 @@ if [[ "${CHECKS}" == 1 ]]; then
     step "cargo clippy --workspace --all-targets -D warnings"
     cargo clippy --manifest-path "${MANIFEST}" --workspace --all-targets -- -D warnings
 
+    # The corpus sweeps, by name: their manifests mark them `test = false`, so
+    # that `cargo test --workspace` neither builds nor runs them, and
+    # `--all-targets` leaves them out with it.
+    step "cargo clippy, the corpus sweeps by name, -D warnings"
+    cargo clippy --manifest-path "${MANIFEST}" --workspace \
+        --test agenda --test alive_invariant --test answer_dump \
+        --test answer_round_trip --test arith_search_free --test arith_theory \
+        --test claim_round_trip --test claim_routes --test corpus_cli \
+        --test corpus_cores --test coupling --test cover \
+        --test dot_wellformed --test every_object_once --test exactly_one \
+        --test explore --test first_contradiction --test h_space_view \
+        --test id_order_invariance --test import_invariance --test int_theory \
+        --test jobs_invariance --test known_dead --test lever_invariance \
+        --test line_modes_past_the_limit --test node_coupling --test order \
+        --test pair_layer --test read_out --test region --test region_modes \
+        --test renaming_invariance --test route_invariance \
+        --test structure_invariance --test summary_properties --test test_cli \
+        --test theory_share --test tree_classes --test unheld \
+        -- -D warnings
+
     # `--no-deps` on purpose: what is being checked is *this* workspace's docs,
     # and a dependency's rustdoc warnings are not ours to fix. `-D warnings`
     # rather than `-D rustdoc::broken_intra_doc_links` alone, because the other
@@ -896,14 +948,6 @@ python3 "${SCRIPT_DIR}/utils/check_generated.py" --bin "${SCRIPT_DIR}/ein.rs/tar
 step "utils/check_region_routes.py"
 python3 "${SCRIPT_DIR}/utils/check_region_routes.py" --bin "${SCRIPT_DIR}/ein.rs/target/gate/ein"
 
-# The open wrong answers, `plans/wrong_answers/register.toml`: the register's
-# own keys, then the project's runner on the file (`ein-cli`'s example
-# `held_answers --open`), each row's run through the binary and its region
-# through the library, so a row whose answer changes fails here. Not behind
-# the `--tests-only` guard: it runs the engine.
-step "utils/wrong_answers.py"
-python3 "${SCRIPT_DIR}/utils/wrong_answers.py"
-
 # M1e2 S1e2.1.6 — the review bundle for one small register case, built into a
 # temporary directory with the gate profile's `ein` the step above just tested
 # (`target/gate/ein`, M1f S1f.6.39), every
@@ -913,6 +957,65 @@ python3 "${SCRIPT_DIR}/utils/wrong_answers.py"
 # what the engine writes, not a static check. The whole bundle is nightly's.
 step "utils/review_bundle.py --smoke"
 python3 "${SCRIPT_DIR}/utils/review_bundle.py" --smoke
+
+# **The corpus sweeps, by name** (Q-M2.46). Their crates' manifests mark them
+# `test = false`, so `cargo test --workspace` above built and ran none of
+# them. First the ones whose failure is a wrong answer, as the per-commit
+# tier runs them, there in jobs side by side and the two longest in shards,
+# here one after another and whole; then the ones that guard a rendering, an
+# explanation or a contract, which the per-commit tier leaves to the nightly
+# and the gate runs at the default depth. A run narrowed by arguments is the
+# workspace's tests narrowed, as it was, and runs none of them.
+if [[ ${#ARGS[@]} -eq 0 ]]; then
+    step "the answer's sweeps: explore, every mode against the oracle"
+    TMPDIR="${GATE_TMP}" cargo test --manifest-path "${MANIFEST}" --profile gate -p ein-infer \
+        --test explore
+
+    step "the answer's sweeps: lever_invariance, no lever moves an answer"
+    TMPDIR="${GATE_TMP}" cargo test --manifest-path "${MANIFEST}" --profile gate -p ein-cli \
+        --test lever_invariance
+
+    step "the answer's sweeps: the region, import forms, the calculator"
+    TMPDIR="${GATE_TMP}" cargo test --manifest-path "${MANIFEST}" --profile gate -p ein-infer -p ein-cli \
+        --test region --test import_invariance --test arith_theory \
+        --test alive_invariant
+
+    step "the answer's sweeps: the agenda, a claim's routes, what a route knows dead"
+    TMPDIR="${GATE_TMP}" cargo test --manifest-path "${MANIFEST}" --profile gate -p ein-infer -p ein-render \
+        --test agenda --test claim_routes --test known_dead \
+        --test line_modes_past_the_limit --test claim_round_trip
+
+    step "the answer's sweeps: describe's routes, the tree's order, the first contradiction, renaming"
+    TMPDIR="${GATE_TMP}" cargo test --manifest-path "${MANIFEST}" --profile gate -p ein-infer -p ein-render \
+        --test tree_classes --test order --test first_contradiction \
+        --test read_out --test renaming_invariance --test exactly_one
+
+    step "the answer's sweeps: the corpus through the binary, the routes, the modes, --jobs"
+    TMPDIR="${GATE_TMP}" cargo test --manifest-path "${MANIFEST}" --profile gate -p ein-render -p ein-infer -p ein-cli \
+        --test jobs_invariance --test int_theory --test unheld \
+        --test corpus_cli --test route_invariance --test region_modes \
+        --test test_cli --test arith_search_free
+
+    step "the sweeps that guard no answer, at the default depth"
+    TMPDIR="${GATE_TMP}" cargo test --manifest-path "${MANIFEST}" --profile gate -p ein-render -p ein-infer -p ein-cli \
+        --test dot_wellformed --test every_object_once \
+        --test id_order_invariance --test corpus_cores \
+        --test structure_invariance --test theory_share --test pair_layer \
+        --test coupling --test node_coupling --test cover \
+        --test answer_round_trip --test answer_dump --test summary_properties \
+        --test h_space_view
+
+    step "utils/check_test_scratch.py, after the sweeps"
+    python3 "${SCRIPT_DIR}/utils/check_test_scratch.py" "${GATE_TMP}"
+
+    # The open wrong answers, `plans/wrong_answers/register.toml`: the register's
+    # own keys, then the project's runner on the file (`ein-cli`'s example
+    # `held_answers --open`), each row's run through the binary and its region
+    # through the library, so a row whose answer changes fails here. Not behind
+    # the `--tests-only` guard: it runs the engine. The nightly's, on CI.
+    step "utils/wrong_answers.py"
+    python3 "${SCRIPT_DIR}/utils/wrong_answers.py"
+fi
 
 # CI's last step, and it is not a measurement: `--test` runs each bench once
 # to see that it runs. A bench that stopped compiling is invisible to

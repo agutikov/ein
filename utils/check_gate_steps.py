@@ -4,40 +4,51 @@
     python3 utils/check_gate_steps.py
 
 `run_tests.sh` holds three step lists, and two workflows hold the remote
-copies of two of them: the gate against `.github/workflows/per-commit.yml`,
+copies of them: the gate against `.github/workflows/per-commit.yml`,
 `--nightly` against `.github/workflows/nightly.yml`, and `--dev-host` against
 the nightly plus the steps that left it. Hand-written copies drift, and a
 local gate that is a subset of the remote one is a local gate that lies: this
 script reads each list out of the file that runs it and fails on any
 difference. Nothing here is a third copy of a list. It is a static step of
 the gate, in both copies of the gate's list, and reads only files: the
-script, the two workflows, the crates' test sources (for what reads
-`EIN_CORPUS_SLOW`) and one documentation page.
+script, the two workflows, the crates' manifests and test sources (for the
+sweeps they leave out of `cargo test`, what reads `EIN_CORPUS_SLOW` and what
+is `#[ignore]`d) and one documentation page.
 
-What is compared is the **commands**, in order, after one normalisation:
+What is compared is the **commands**, after one normalisation:
 
 | side | what a step is | normalisation |
 |---|---|---|
 | `run_tests.sh` | the statement after a `step "…"` (gate), `nightly_step "…"` or `dev_host_step "…"` banner | strip `if ! ` … `; then`, join `\\` continuations, drop `"${SCRIPT_DIR}/"`, `--manifest-path "${MANIFEST}"`, `-q`, `${ARGS[@]…}` |
-| `per-commit.yml` | a `- run:` marked `# gate-step` | fold a following `env: { K: "V" }` into a `K="V" ` prefix |
-| `nightly.yml` | every `- run:` but the named exceptions, job by job, a matrix job once per value with `${{ matrix.KEY }}` replaced | the same fold, of the step's own `env:` |
+| a workflow | every `- run:` but the provisioning named with why, job by job, a matrix job once per value with `${{ matrix.KEY }}` replaced | fold the step's `env: { K: "V" }` into a `K="V" ` prefix |
 
 The checks, each a function below:
 
-- the gate's list is per-commit.yml's, and every unmarked `run:` there is a
-  provisioning step named in `NOT_GATE_STEPS` with why;
+- **the gate runs every step of the per-commit tier**, whose jobs run side by
+  side, so the two are compared as sets: a sweep run in shards there is its
+  one unsharded run here, and the tier's two test jobs of the workspace
+  (`ein-cli`'s and the rest's) are the gate's one `cargo test --profile gate
+  --workspace`; every other step of the gate is one `GATE_ONLY` names with
+  why, which the nightly runs (Q-M2.46: the gate is the per-commit tier and
+  the nightly's sweeps at the default depth); every job that runs a test
+  checks its `TMPDIR` after it, and the gate after its last;
+- **the corpus sweeps**: every test target a crate's manifest marks `test =
+  false`, which `cargo test --workspace` neither builds nor runs, is run by
+  name on the per-commit tier or by a `GATE_ONLY` step, and linted by name by
+  the tier's second clippy step;
 - what `--tests-only` skips is read out of the script's `CHECKS` guard and is
   the static checks and the bench smoke, and the script's header states that
   count in words;
-- `--nightly`'s list is nightly.yml's; every exception names a step the
-  workflow has; the slow cells and the round trip's slow half run under the
-  gate profile with `EIN_CORPUS_SLOW`; every job's tests run under the checked
-  `TMPDIR` and are followed by the scratch check; every sharded step runs every
-  one of its shards;
+- `--nightly`'s list is nightly.yml's, in order; every exception names a step
+  the workflow has; the slow cells and the round trip's slow half run under
+  the gate profile with `EIN_CORPUS_SLOW`; every job's tests run under the
+  checked `TMPDIR` and are followed by the scratch check; every sharded step
+  runs every one of its shards;
 - `--dev-host` runs every nightly step, in order, at the dev host's fuzz
   budget, and exactly the steps `DEV_HOST_ONLY` names with why besides; the
   fuzzer runs at each tier's budget; the dev host's tests run under the
-  checked `TMPDIR`;
+  checked `TMPDIR`; and every `#[ignore]`d test, a timing check, is reached
+  by one of its `-- --ignored` steps;
 - a nightly step that names one test runs that test, and either it is the one
   place its target reads `EIN_CORPUS_SLOW` or the dev host runs the whole
   target with the flag; every test target that reads `EIN_CORPUS_SLOW` runs
@@ -129,13 +140,47 @@ def env_prefix(line: str) -> str | None:
 
 # ── the gate and per-commit.yml ───────────────────────────────────────
 
-# The workflow's `- run:` lines that are not gate steps, with why.
-NOT_GATE_STEPS = [
+# The workflows' `- run:` lines that are provisioning, not checks, with why.
+PROVISIONING = [
     ("sudo apt-get update && sudo apt-get install -y graphviz libgvplugin-neato-layout8",
      "provisioning: the gate checks that `dot` and `fdp` lay a graph out, and exits 127 "
      "instead (Ubuntu 26.04's `graphviz` installs no `fdp` layout)"),
     ('mkdir -p "${GATE_TMP}"',
      "provisioning: the tests' TMPDIR, which the gate makes itself just before its test step"),
+]
+
+# The per-commit tier's `run:` lines that are not gate steps: the
+# provisioning, and the binary EinAf's job builds for its tests to compare
+# with, which the gate's workspace tests build before EinAf's run.
+NOT_GATE_STEPS = PROVISIONING + [
+    ("cargo build --manifest-path ein.rs/Cargo.toml -p ein-cli --profile gate --bin ein",
+     "provisioning: EinAf's tests hold its answers to `ein.rs/target/gate/ein`, which the "
+     "gate's `cargo test --profile gate --workspace` builds before EinAf's step"),
+]
+
+# The gate's one test step of the workspace, and the per-commit tier's two
+# jobs that run it side by side.
+WORKSPACE = 'TMPDIR="${GATE_TMP}" cargo test --profile gate --workspace'
+WORKSPACE_SPLIT = [
+    'TMPDIR="${GATE_TMP}" cargo test -p ein-cli --profile gate',
+    'TMPDIR="${GATE_TMP}" cargo test --profile gate --workspace --exclude ein-cli',
+]
+
+# The gate's steps that the per-commit tier does not run, with why: each is a
+# step of the nightly, which the check below holds (a sweep there is run
+# whole, by name, with or without its slow half).
+GATE_ONLY = [
+    ('TMPDIR="${GATE_TMP}" cargo test --profile gate -p ein-render -p ein-infer -p ein-cli '
+     '--test dot_wellformed --test every_object_once --test id_order_invariance '
+     '--test corpus_cores --test structure_invariance --test theory_share --test pair_layer '
+     '--test coupling --test node_coupling --test cover --test answer_round_trip '
+     '--test answer_dump --test summary_properties --test h_space_view',
+     "the corpus sweeps that guard a rendering, an explanation or a contract and no answer: "
+     "the nightly's, which per commit would pass the tier's budget (Q-M2.46)"),
+    ("python3 utils/wrong_answers.py",
+     "the open wrong answers held to the binary: the nightly's, a process check of the register"),
+    ("cargo bench --bench engine -- --test",
+     "the bench smoke: each bench run once, no measurement; the nightly's `benches` job"),
 ]
 
 # What `--tests-only` skips: the static checks, then the bench smoke, in the
@@ -151,6 +196,7 @@ TESTS_ONLY_SKIPS = [
     "utils/check_doc_blocks.py",
     "cargo fmt --all --check",
     "cargo clippy --workspace --all-targets -D warnings",
+    "cargo clippy, the corpus sweeps by name, -D warnings",
     "cargo doc --no-deps, -D warnings",
     "cargo bench --bench engine -- --test",
 ]
@@ -159,49 +205,195 @@ WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight",
          "ten", "eleven", "twelve"]
 
 
-def per_commit_steps(text: str) -> tuple[list[str], list[str]]:
-    """The gate steps of per-commit.yml, in order, and every `run:` it has."""
-    lines = text.split("\n")
-    steps, every = [], []
-    for i, line in enumerate(lines):
-        t = line.strip()
-        if not t.startswith("- run: "):
+def expanded(all_jobs: list["Job"], excused: list[str]) -> list[str]:
+    """Every `run:` of the jobs but the excused, in order, a matrix job once
+    per value of its matrix."""
+    steps = []
+    for job in all_jobs:
+        runs = [r for r in job.runs if r not in excused]
+        if job.matrix is None:
+            steps.extend(runs)
+        else:
+            key, values = job.matrix
+            for v in values:
+                steps.extend(r.replace("${{ matrix." + key + " }}", v) for r in runs)
+    return steps
+
+
+def sharded(steps: list[str], where: str) -> tuple[list[str], list[str]]:
+    """`steps` with a sweep's shards read as its one unsharded run, and the
+    complaints: every sharded step runs every one of its shards, once."""
+    bad, out, shards = [], [], {}
+    for s in steps:
+        cmd, shard = unsharded(s)
+        if shard is None:
+            out.append(s)
             continue
-        cmd = t[len("- run: "):].strip()
-        every.append(cmd)
-        before = next((l.strip() for l in reversed(lines[:i]) if l.strip()), None)
-        if before != "# gate-step":
+        if cmd not in shards:
+            out.append(cmd)
+        shards.setdefault(cmd, []).append(shard)
+    for cmd, got in shards.items():
+        got.sort()
+        n = got[0][1]
+        if got != [(k, n) for k in range(1, n + 1)]:
+            bad.append(f"{where} runs `{cmd}` on the shards {got}, where a sharding into {n} runs "
+                       f"each of 1/{n} to {n}/{n} once")
+    return out, bad
+
+
+def scratch_checked(all_jobs: list["Job"], where: str) -> tuple[int, list[str]]:
+    """Every job of a workflow that runs a test runs it under the tests'
+    TMPDIR and checks that directory after its last test. How many jobs
+    check one, and the complaints."""
+    bad, checked = [], 0
+    for job in all_jobs:
+        tests = [i for i, r in enumerate(job.runs) if "cargo test" in r]
+        if SCRATCH_CHECK not in job.runs:
+            if any('TMPDIR="${GATE_TMP}"' in job.runs[i] for i in tests):
+                bad.append(f"{where}'s `{job.name}` runs a cargo test under the tests' TMPDIR and "
+                           "never checks it")
             continue
-        env = env_prefix(lines[i + 1]) if i + 1 < len(lines) else None
-        steps.append(normalise((env or "") + cmd))
-    return steps, every
+        at = job.runs.index(SCRATCH_CHECK)
+        checked += 1
+        if not tests:
+            bad.append(f"{where}'s `{job.name}` runs no cargo test")
+        for i in tests:
+            if 'TMPDIR="${GATE_TMP}" cargo test' not in job.runs[i]:
+                bad.append(f"{where}'s `{job.name}` runs `{job.runs[i]}` outside the checked "
+                           "TMPDIR")
+        if not all(i < at for i in tests):
+            bad.append(f"{where}'s `{job.name}` checks its TMPDIR before its last cargo test")
+    return checked, bad
+
+
+def named_tests(cmd: str) -> list[str]:
+    """The test targets a `cargo` command names with `--test`."""
+    return re.findall(r"--test (\S+)", cmd)
 
 
 def check_gate() -> list[str]:
     bad = []
-    shell = read(SCRIPT)
-    gate = shell_steps(shell, "step")
-    ci, every = per_commit_steps(read(PER_COMMIT))
-    if gate != ci:
-        bad.append("run_tests.sh and per-commit.yml no longer run the same steps in the same "
-                   "order:\n  gate: " + "\n        ".join(gate) + "\n  ci:   " + "\n        ".join(ci))
+    gate = shell_steps(read(SCRIPT), "step")
+    all_jobs, parse = jobs(read(PER_COMMIT))
+    bad.extend(parse)
+    excused = [normalise(c) for c, _ in NOT_GATE_STEPS]
+    every = [r for job in all_jobs for r in job.runs]
+    for cmd, why in NOT_GATE_STEPS:
+        if normalise(cmd) not in every:
+            bad.append(f"NOT_GATE_STEPS excuses `{cmd}` ({why}), and per-commit.yml runs no such "
+                       "step")
+    ci, shard_bad = sharded(expanded(all_jobs, excused), "per-commit.yml")
+    bad.extend(shard_bad)
+    # The tier's two test jobs of the workspace are the gate's one step.
+    if all(s in ci for s in WORKSPACE_SPLIT):
+        ci = [WORKSPACE if s == WORKSPACE_SPLIT[0] else s for s in ci if s != WORKSPACE_SPLIT[1]]
+    else:
+        bad.append("per-commit.yml no longer runs the workspace's tests as the two jobs "
+                   f"WORKSPACE_SPLIT names: {WORKSPACE_SPLIT}")
+    only = [normalise(c) for c, _ in GATE_ONLY]
+    for s in ci:
+        if s not in gate:
+            bad.append(f"per-commit.yml runs `{s}`, and ./run_tests.sh does not: a local gate "
+                       "that is a subset of the remote one is a local gate that lies")
+    for s in gate:
+        if s not in ci and s not in only:
+            bad.append(f"./run_tests.sh runs `{s}`, which is neither a per-commit step nor one "
+                       "GATE_ONLY names with why")
+    for s in only:
+        if s not in gate:
+            bad.append(f"GATE_ONLY names `{s}`, and ./run_tests.sh runs no such step")
+        if s in ci:
+            bad.append(f"GATE_ONLY names `{s}`, which per-commit.yml runs too")
     # Not vacuous: a parse that matched nothing against nothing would pass.
-    if len(gate) < 7:
+    if len(gate) < 15:
         bad.append(f"only {len(gate)} steps parsed out of run_tests.sh: the parse, not the gate, "
                    f"is what changed: {gate}")
-    # Every `run:` is a gate step or a named exception.
-    excused = [normalise(c) for c, _ in NOT_GATE_STEPS]
-    for cmd in every:
-        n = normalise(cmd)
-        if any(s == n or s.endswith(n) for s in ci):
+    checked, scratch_bad = scratch_checked(all_jobs, "per-commit.yml")
+    bad.extend(scratch_bad)
+    if checked < 4:
+        bad.append(f"only {checked} per-commit jobs check their TMPDIR")
+    tests = [i for i, s in enumerate(gate) if 'TMPDIR="${GATE_TMP}" cargo test' in s]
+    checks = [i for i, s in enumerate(gate) if s == SCRATCH_CHECK]
+    if not checks or (tests and max(tests) > max(checks)):
+        bad.append("./run_tests.sh runs a test after its last check of the tests' TMPDIR")
+    return bad
+
+
+def sweep_targets() -> dict[str, list[str]]:
+    """Every test target a crate's manifest marks `test = false`, which
+    `cargo test` neither builds nor runs: name → its crates."""
+    out: dict[str, list[str]] = {}
+    for c in sorted((ROOT / "ein.rs/crates").iterdir()):
+        manifest = c / "Cargo.toml"
+        if not manifest.is_file():
             continue
-        if n not in excused:
-            bad.append(f"per-commit.yml runs `{cmd}`, which is neither marked `# gate-step` nor "
-                       "listed in NOT_GATE_STEPS with a reason: either ./run_tests.sh does not "
-                       "run it, or nothing says why it should not")
-    if len(every) != len(ci) + len(NOT_GATE_STEPS):
-        bad.append(f"the workflow's `run:` lines are {len(every)} and the two lists account "
-                   f"for {len(ci) + len(NOT_GATE_STEPS)}")
+        for name in re.findall(r'\[\[test\]\]\nname = "([^"]+)"\ntest = false\n',
+                               manifest.read_text(encoding="utf-8")):
+            out.setdefault(name, []).append(c.name)
+    return out
+
+
+def check_sweeps(nightly: list[str]) -> list[str]:
+    """Every corpus sweep is run by name on the per-commit tier or by a step of
+    `GATE_ONLY`, which the nightly runs whole; and linted by name."""
+    bad = []
+    sweeps = sweep_targets()
+    if len(sweeps) < 20:
+        bad.append(f"only {len(sweeps)} test targets are `test = false`: {sorted(sweeps)}")
+    for name, crates in sweeps.items():
+        for c in crates:
+            if not (ROOT / f"ein.rs/crates/{c}/tests/{name}.rs").is_file():
+                bad.append(f"{c}'s manifest names a test target `{name}` with no tests/{name}.rs")
+    all_jobs, _ = jobs(read(PER_COMMIT))
+    ci = [r for job in all_jobs for r in job.runs]
+    per_commit = {t for s in ci if "cargo test" in s for t in named_tests(s)}
+    gate_only = {t for c, _ in GATE_ONLY if "cargo test" in c for t in named_tests(c)}
+    for t in sorted(set(sweeps) - per_commit - gate_only):
+        bad.append(f"the sweep `{t}` is `test = false`, and neither a per-commit step nor a "
+                   "GATE_ONLY one runs it by name: no tier runs it")
+    for t in sorted((per_commit | gate_only) - set(sweeps)):
+        bad.append(f"`{t}` is run by name, and its manifest does not mark it `test = false`: "
+                   "`cargo test` runs it a second time")
+    for t in sorted(per_commit & gate_only):
+        bad.append(f"the sweep `{t}` is run per commit and by a GATE_ONLY step both")
+    clippy = [s for s in ci if s.startswith("cargo clippy") and "--test " in s]
+    if len(clippy) != 1 or set(named_tests(clippy[0])) != set(sweeps):
+        bad.append("per-commit.yml has no one clippy step that names every sweep with `--test`, "
+                   "which `--all-targets` leaves out: "
+                   f"{[sorted(set(sweeps) ^ set(named_tests(c))) for c in clippy]}")
+    # A GATE_ONLY sweep runs whole in the nightly, at either depth.
+    for t in sorted(gate_only):
+        if not any("cargo test" in s and " -- " not in s and t in named_tests(s) for s in nightly):
+            bad.append(f"the sweep `{t}` is GATE_ONLY, and no nightly step runs it whole")
+    for c, _ in GATE_ONLY:
+        if "cargo test" not in c and normalise(c) not in nightly:
+            bad.append(f"GATE_ONLY's `{c}` is no step of the nightly")
+    return bad
+
+
+def check_ignored(dev: list[str]) -> list[str]:
+    """Every `#[ignore]`d test, a timing check, is reached by one of the dev
+    host's `-- --ignored` steps."""
+    bad = []
+    sweeps = sweep_targets()
+    ignored = [s for s in dev if s.endswith("-- --ignored")]
+    workspace = any("cargo test --profile gate --workspace -- --ignored" in s for s in ignored)
+    einaf = any("einaf/Cargo.toml" in s for s in ignored)
+    by_name = {t for s in ignored for t in named_tests(s)}
+    for f in sorted((ROOT / "ein.rs/crates").glob("*/tests/*.rs")):
+        if "#[ignore" not in f.read_text(encoding="utf-8", errors="replace"):
+            continue
+        if f.stem in sweeps:
+            if f.stem not in by_name:
+                bad.append(f"{f.relative_to(ROOT)} has an #[ignore]d test, and no dev host step "
+                           f"runs `--test {f.stem} -- --ignored`")
+        elif not workspace:
+            bad.append(f"{f.relative_to(ROOT)} has an #[ignore]d test, and the dev host runs no "
+                       "`cargo test --profile gate --workspace -- --ignored`")
+    if any("#[ignore" in f.read_text(encoding="utf-8", errors="replace")
+           for f in (ROOT / "einaf/tests").glob("*.rs")) and not einaf:
+        bad.append("EinAf has an #[ignore]d test, and the dev host does not run its tests "
+                   "`-- --ignored`")
     return bad
 
 
@@ -252,7 +444,7 @@ def check_tests_only() -> list[str]:
 
 # ── --nightly, --dev-host and nightly.yml ─────────────────────────────
 
-NOT_NIGHTLY_STEPS = NOT_GATE_STEPS
+NOT_NIGHTLY_STEPS = PROVISIONING
 
 # The dev host's steps that the nightly does not run, with why: each is over
 # 5 min on the runner, measures rather than checks, or needs a tool the
@@ -266,6 +458,9 @@ DEV_HOST_ONLY = [
      "the timing checks, every `#[ignore]`d test: a verdict that reads the clock is the dev "
      "host's alone, so that no CI tier fails for a slow runner (the slow flag's wall-clock "
      "band, a clock run's patience, a cold open's milliseconds)"),
+    ('EIN_CORPUS_SLOW="1" TMPDIR="${GATE_TMP}" cargo test --profile gate --workspace '
+     '--test corpus_cli --test explore --test lever_invariance --test test_cli -- --ignored',
+     "the timing checks of the corpus sweeps, which `cargo test --workspace` runs only by name"),
     ('TMPDIR="${GATE_TMP}" cargo test --manifest-path einaf/Cargo.toml --profile gate -- --ignored',
      "EinAf's timing checks, every `#[ignore]`d test, for the same reason"),
     ("python3 utils/stdlib_census.py --check",
@@ -355,18 +550,8 @@ def nightly_steps(text: str) -> tuple[list[str], list[str], list[Job], list[str]
     per value; every `run:` as written; the jobs; the parse's complaints."""
     all_jobs, bad = jobs(text)
     excused = [normalise(c) for c, _ in NOT_NIGHTLY_STEPS]
-    steps, every = [], []
-    for job in all_jobs:
-        every.extend(job.runs)
-        runs = [r for r in job.runs if r not in excused]
-        if job.matrix is None:
-            steps.extend(runs)
-        else:
-            key, values = job.matrix
-            for v in values:
-                for r in runs:
-                    steps.append(r.replace("${{ matrix." + key + " }}", v))
-    return steps, every, all_jobs, bad
+    every = [r for job in all_jobs for r in job.runs]
+    return expanded(all_jobs, excused), every, all_jobs, bad
 
 
 def at_budget(step: str, iters: int) -> str:
@@ -421,42 +606,17 @@ def check_nightly() -> list[str]:
                        f'EIN_CORPUS_SLOW="1": {why} would run on no CI tier')
 
     # Every job's tests run under the checked TMPDIR, the check after them.
-    checked = 0
-    for job in all_jobs:
-        tests = [i for i, r in enumerate(job.runs) if "cargo test" in r]
-        if SCRATCH_CHECK not in job.runs:
-            if any('TMPDIR="${GATE_TMP}"' in job.runs[i] for i in tests):
-                bad.append(f"`{job.name}` runs a cargo test under the tests' TMPDIR and never "
-                           "checks it")
-            continue
-        at = job.runs.index(SCRATCH_CHECK)
-        checked += 1
-        if not tests:
-            bad.append(f"`{job.name}` runs no cargo test")
-        for i in tests:
-            if 'TMPDIR="${GATE_TMP}" cargo test' not in job.runs[i]:
-                bad.append(f"`{job.name}` runs `{job.runs[i]}` outside the checked TMPDIR")
-        if not all(i < at for i in tests):
-            bad.append(f"`{job.name}` checks its TMPDIR before its last cargo test")
+    checked, scratch_bad = scratch_checked(all_jobs, "nightly.yml")
+    bad.extend(scratch_bad)
     if checked == 0:
         bad.append("no nightly job runs utils/check_test_scratch.py")
 
     # Every sharded step runs every one of its shards, once each.
-    shards: dict[str, list[tuple[int, int]]] = {}
-    for s in nightly:
-        cmd, shard = unsharded(s)
-        if shard:
-            shards.setdefault(cmd, []).append(shard)
-    if not shards:
+    _, shard_bad = sharded(nightly, "nightly.yml")
+    bad.extend(shard_bad)
+    if not any(unsharded(s)[1] for s in nightly):
         bad.append("no nightly step is sharded: the steps split into shards are back in one "
                    "job each")
-    for cmd, got in shards.items():
-        got.sort()
-        n = got[0][1]
-        want = [(k, n) for k in range(1, n + 1)]
-        if got != want:
-            bad.append(f"`{cmd}` is run on the shards {got}, where a sharding into {n} runs each "
-                       f"of 1/{n} to {n}/{n} once")
 
     # The dev host runs the nightly, at its budget, and what left it.
     want = [at_budget(s, DEV_HOST_FUZZ_ITERS) for s in nightly]
@@ -513,6 +673,8 @@ def check_nightly() -> list[str]:
                 bad.append(f"`{cmd}` runs on the dev host after its last scratch check, or not at all")
 
     bad.extend(check_slow_tiers(nightly, dev))
+    bad.extend(check_sweeps(nightly))
+    bad.extend(check_ignored(dev))
     return bad
 
 
@@ -609,7 +771,8 @@ def main() -> int:
         return 1
     shell = read(SCRIPT)
     print(f"check_gate_steps: the gate's {len(shell_steps(shell, 'step'))} steps are "
-          f"per-commit.yml's, --nightly's {len(shell_steps(shell, 'nightly_step'))} are "
+          f"per-commit.yml's and GATE_ONLY's, the {len(sweep_targets())} sweeps run by name, "
+          f"--nightly's {len(shell_steps(shell, 'nightly_step'))} are "
           f"nightly.yml's, and --dev-host's {len(shell_steps(shell, 'dev_host_step'))} are the "
           "nightly's and what left it")
     return 0

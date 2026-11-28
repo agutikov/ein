@@ -31,7 +31,8 @@ fn loaded(path: &Path) -> Option<(Kb, Terms, Ast)> {
     Some((kb, terms, ast))
 }
 
-/// Every corpus file and every regression witness, once, in either build.
+/// Every corpus file and every regression witness, once, in either build:
+/// the programs of this run's shard (`EIN_TEST_SHARD`), every one with none.
 fn corpus_and_regressions() -> Vec<PathBuf> {
     let mut files = ein_corpus::corpus_files();
     for row in ein_corpus::regressions().case {
@@ -39,8 +40,15 @@ fn corpus_and_regressions() -> Vec<PathBuf> {
     }
     files.sort();
     files.dedup();
-    files
+    ein_corpus::shard::keep(files, |f| rel_of(f))
 }
+
+/// Shard `k` of a sharded run, each test of this file that is one
+/// computation rather than a sweep runs whole in one (`EIN_TEST_SHARD`).
+const FIXTURES_SHARD: usize = 1;
+const FOUR_JOBS_SHARD: usize = 2;
+const SQUARE_SHARD: usize = 3;
+const WILDCARD_SHARD: usize = 4;
 
 /// A program's path from the repo root, as the failures name it.
 fn rel_of(path: &Path) -> String {
@@ -529,22 +537,23 @@ fn every_mode_is_the_oracle() {
     // C3 binds only where the budget stopped a run; a budget nothing reached
     // would pass the loop above without testing it. Each floor is under the
     // count the sweep finds.
-    assert!(stopped >= 200, "the budget stopped {stopped} runs");
+    let share = ein_corpus::shard::share;
+    assert!(stopped >= share(200), "the budget stopped {stopped} runs");
     assert!(
-        counted.get("monotone").copied().unwrap_or(0) >= 140
-            && counted.get("flagged").copied().unwrap_or(0) >= 8,
+        counted.get("monotone").copied().unwrap_or(0) >= share(140)
+            && counted.get("flagged").copied().unwrap_or(0) >= share(8),
         "{counted:?}"
     );
     // The ∅ rule held on both routes, the five minimal cells of each flagged
     // program where ∅ is in `R` among them.
     assert!(
-        counted.get("∅ rule, monotone").copied().unwrap_or(0) >= 800
-            && counted.get("∅ rule, flagged").copied().unwrap_or(0) >= 70,
+        counted.get("∅ rule, monotone").copied().unwrap_or(0) >= share(800)
+            && counted.get("∅ rule, flagged").copied().unwrap_or(0) >= share(70),
         "{counted:?}"
     );
     // L5 is used, not only licensed: the obligation tree answered real cells.
     assert!(
-        counted.get("tree").copied().unwrap_or(0) >= 100,
+        counted.get("tree").copied().unwrap_or(0) >= share(100),
         "{counted:?}"
     );
     eprintln!("{counted:?}");
@@ -592,7 +601,7 @@ fn every_mode_is_the_oracle_above_a_saved_node() {
         ..region::Options::default()
     };
     let scratch = ein_corpus::Scratch::new("ein-explore-saved-nodes");
-    let paths = ein_corpus::corpus_files();
+    let paths = ein_corpus::shard::keep(ein_corpus::corpus_files(), |p| rel_of(p));
     let found = ein_corpus::pool::map(
         "explore::every_mode_is_the_oracle_above_a_saved_node",
         &paths.iter().enumerate().collect::<Vec<_>>(),
@@ -720,11 +729,12 @@ fn every_mode_is_the_oracle_above_a_saved_node() {
             && stopped > 0,
         "{counted:?}"
     );
+    let share = ein_corpus::shard::share;
     assert!(
-        kinds.get("in R").copied().unwrap_or(0) >= 100
-            && kinds.get("dead").copied().unwrap_or(0) >= 50
-            && kinds.get("owing").copied().unwrap_or(0) >= 5
-            && kinds.get("flagged").copied().unwrap_or(0) >= 5,
+        kinds.get("in R").copied().unwrap_or(0) >= share(100)
+            && kinds.get("dead").copied().unwrap_or(0) >= share(50)
+            && kinds.get("owing").copied().unwrap_or(0) >= share(5)
+            && kinds.get("flagged").copied().unwrap_or(0) >= share(5),
         "{kinds:?}"
     );
 }
@@ -1063,7 +1073,8 @@ fn every_order_of_the_tree_is_the_oracle() {
     // Not vacuous: trees are asked under every order, and the budget stops
     // some.
     assert!(
-        trees >= 100 * orders.len() && stopped >= 10 * orders.len(),
+        trees >= ein_corpus::shard::share(100 * orders.len())
+            && stopped >= ein_corpus::shard::share(10 * orders.len()),
         "{trees} trees, {stopped} stopped, {} orders",
         orders.len()
     );
@@ -1111,6 +1122,10 @@ fn empty_rule(rel: &str, r: &Region, mode: Mode, a: &Answer) -> Vec<String> {
 /// order, on programs where each mode does real work.
 #[test]
 fn every_mode_at_four_jobs_is_every_mode_at_one() {
+    // One computation, whole in one shard (`EIN_TEST_SHARD`).
+    if !ein_corpus::shard::whole_in(FOUR_JOBS_SHARD) {
+        return;
+    }
     for rel in [
         "examples/lattice/02_genuine_3set_death.ein",
         "examples/lattice/06_friends_tables_everyone_sits.ein",
@@ -1161,6 +1176,10 @@ fn every_mode_at_four_jobs_is_every_mode_at_one() {
 /// on the `square-*` cube, where every commitment is alive and in `R`.
 #[test]
 fn a_square_cube_answers_its_first_questions_in_a_handful_of_saturations() {
+    // One computation, whole in one shard (`EIN_TEST_SHARD`).
+    if !ein_corpus::shard::whole_in(SQUARE_SHARD) {
+        return;
+    }
     let path = repo_root().join("examples/saturation/square-bwd/floors.ein");
     let run = |which, ask| {
         let opts = explore::Options::new(Mode { which, ask });
@@ -1199,6 +1218,10 @@ fn a_square_cube_answers_its_first_questions_in_a_handful_of_saturations() {
 /// nowhere else, is what to write: each program so written loads and answers.
 #[test]
 fn a_wildcard_answers_what_a_fresh_variable_does() {
+    // One computation, whole in one shard (`EIN_TEST_SHARD`).
+    if !ein_corpus::shard::whole_in(WILDCARD_SHARD) {
+        return;
+    }
     fn loaded_text(text: &str) -> (Kb, Terms, Ast) {
         let mut ast = Ast::new();
         let mut terms = Terms::new();
@@ -1638,21 +1661,25 @@ fn a_run_that_prints_no_core_takes_none_and_answers_alike() {
         dead_roots += z;
         whole_nodes += t;
     }
-    failures.extend(a_line_mode_takes_no_holes_core(ein_corpus::FAR));
-    let (f, t) = a_watch_takes_no_whole_nodes_core();
-    failures.extend(f);
-    whole_nodes += t;
+    // The two fixtures' checks are one computation, whole in one shard.
+    let fixtures = ein_corpus::shard::whole_in(FIXTURES_SHARD);
+    if fixtures {
+        failures.extend(a_line_mode_takes_no_holes_core(ein_corpus::FAR));
+        let (f, t) = a_watch_takes_no_whole_nodes_core();
+        failures.extend(f);
+        whole_nodes += t;
+    }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
     // Not vacuous: the cube's dead holes are read, the ones whose core the
     // lazy run takes after the cube, dead roots under every question, and
     // dead whole nodes a watch reads.
     assert!(
-        runs >= 1000
-            && dead_holes > 0
-            && after_walk >= 100
-            && walk_dead >= 1000
-            && dead_roots >= 6 * 20
-            && whole_nodes > 0,
+        runs >= ein_corpus::shard::share(1000)
+            && dead_holes >= ein_corpus::shard::share(1)
+            && after_walk >= ein_corpus::shard::share(100)
+            && walk_dead >= ein_corpus::shard::share(1000)
+            && dead_roots >= ein_corpus::shard::share(6 * 20)
+            && (whole_nodes > 0 || !fixtures),
         "{runs} runs, {holes} holes, {dead_holes} dead, {after_walk} members of N, {walk_dead} \
          dead nodes walked, {dead_roots} questions of a dead root, {whole_nodes} dead whole \
          nodes watched"
@@ -1904,7 +1931,9 @@ fn a_description_asked_without_n_is_the_description_less_n() {
     assert!(failures.is_empty(), "{}", failures.join("\n"));
     // Not vacuous: N is skipped on programs that have one.
     assert!(
-        runs >= 600 && skipped >= 100 && sets >= 1000,
+        runs >= ein_corpus::shard::share(600)
+            && skipped >= ein_corpus::shard::share(100)
+            && sets >= ein_corpus::shard::share(1000) as u64,
         "{runs} runs, {skipped} skipped N, which held {sets} sets"
     );
     eprintln!("{runs} runs, {skipped} skipped N, which held {sets} sets where it was taken");

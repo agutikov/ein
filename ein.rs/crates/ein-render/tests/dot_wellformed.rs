@@ -11,7 +11,7 @@
 //! rule's claim, drawn by the writers every other program is drawn by.
 //! **A trace's drawings**, its slices, for the two programs
 //! [`TRACE_WITNESSES`] names, at every tier: no view is a trace, and the
-//! corpus's traces are too many slices to lay out per commit.
+//! corpus's traces are too many slices to lay out at any depth.
 //!
 //! **No layout is a claim here**: where Graphviz puts a node is a reader's
 //! preference, and only its refusal is the DOT's fault (Q21).
@@ -539,12 +539,12 @@ fn graphviz_accepts_every_view_of_every_corpus_file() {
 /// it: the op the shape golden digests.
 mod corpus_ops;
 
-/// The programs whose traces' slices are put to Graphviz per commit: the two
+/// The programs whose traces' slices are put to Graphviz at every depth: the two
 /// smallest of the calculator's programs a slice of which Graphviz refused
 /// while slices were laid out left to right (*triangulation failed*, *lost
 /// edge*), one in each form. A trace is not a view: [`all_views`] has none,
 /// and the corpus's traces hold some hundred and sixty thousand slices, past
-/// any per-commit budget, so these two stand for them. A slice under `--fold`
+/// any sweep's budget, so these two stand for them. A slice under `--fold`
 /// is the canonical one, every fact of it the step's premise or conclusion,
 /// which is never folded (Q-M1f.429).
 const TRACE_WITNESSES: [&str; 2] = [

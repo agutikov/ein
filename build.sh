@@ -81,6 +81,19 @@ if [ "$DO_ENGINE" = 1 ]; then
     fi
 
     cargo "${CARGO_ARGS[@]}"
+
+    # The corpus sweeps, which `--all-targets` leaves out: a test target whose
+    # crate's manifest marks it `test = false` builds only by name.
+    if [ "$ALL_TARGETS" = 1 ]; then
+        SWEEP_ARGS=()
+        for a in "${CARGO_ARGS[@]}"; do
+            [ "$a" = --all-targets ] || SWEEP_ARGS+=("$a")
+        done
+        for t in $(sed -n '/^\[\[test\]\]/{n;s/^name = "\(.*\)"$/\1/p}' ein.rs/crates/*/Cargo.toml); do
+            SWEEP_ARGS+=(--test "$t")
+        done
+        cargo "${SWEEP_ARGS[@]}"
+    fi
 fi
 
 # ── EinAf ──────────────────────────────────────────────────────────

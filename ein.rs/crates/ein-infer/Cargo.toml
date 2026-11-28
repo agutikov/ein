@@ -37,3 +37,96 @@ ein-render = { path = "../ein-render" }
 # stopping point — shared by every test that has to know.
 ein-narration = { path = "../ein-narration" }
 serde_json.workspace = true
+
+# The corpus sweeps: `cargo test` builds and runs none of them, and each
+# runs by name, `cargo test --test NAME`, a long one a shard at a time
+# (`EIN_TEST_SHARD=k/n`). Every other test target of the crate is
+# `cargo test`'s.
+
+[[test]]
+name = "agenda"
+test = false
+
+[[test]]
+name = "alive_invariant"
+test = false
+
+[[test]]
+name = "arith_theory"
+test = false
+
+[[test]]
+name = "claim_round_trip"
+test = false
+
+[[test]]
+name = "claim_routes"
+test = false
+
+[[test]]
+name = "corpus_cores"
+test = false
+
+[[test]]
+name = "coupling"
+test = false
+
+[[test]]
+name = "cover"
+test = false
+
+[[test]]
+name = "exactly_one"
+test = false
+
+[[test]]
+name = "explore"
+test = false
+
+[[test]]
+name = "first_contradiction"
+test = false
+
+[[test]]
+name = "int_theory"
+test = false
+
+[[test]]
+name = "known_dead"
+test = false
+
+[[test]]
+name = "node_coupling"
+test = false
+
+[[test]]
+name = "order"
+test = false
+
+[[test]]
+name = "pair_layer"
+test = false
+
+[[test]]
+name = "read_out"
+test = false
+
+[[test]]
+name = "region"
+test = false
+
+[[test]]
+name = "structure_invariance"
+test = false
+
+[[test]]
+name = "theory_share"
+test = false
+
+[[test]]
+name = "tree_classes"
+test = false
+
+[[test]]
+name = "unheld"
+test = false

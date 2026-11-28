@@ -190,7 +190,7 @@ fn check_states(dir: &Path, label: &str, bad: &mut Vec<String>) -> usize {
 /// it.
 const DO_NOT_LOAD: [(&str, usize); 0] = [];
 
-/// The programs the per-commit checks run on, with a question each: all of R
+/// The programs the default depth's checks run on, with a question each: all of R
 /// on a program with a dead set and on an owing root, a line, a part, the
 /// word, an empty R, and the puzzle's model.
 const CASES: [(&str, &[&str]); 7] = [

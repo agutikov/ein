@@ -46,3 +46,32 @@ ein-corpus = { path = "../ein-corpus" }
 # that has to know.
 ein-narration = { path = "../ein-narration" }
 serde_json.workspace = true
+
+# The corpus sweeps: `cargo test` builds and runs none of them, and each
+# runs by name, `cargo test --test NAME`, a long one a shard at a time
+# (`EIN_TEST_SHARD=k/n`). Every other test target of the crate is
+# `cargo test`'s.
+
+[[test]]
+name = "dot_wellformed"
+test = false
+
+[[test]]
+name = "every_object_once"
+test = false
+
+[[test]]
+name = "id_order_invariance"
+test = false
+
+[[test]]
+name = "jobs_invariance"
+test = false
+
+[[test]]
+name = "line_modes_past_the_limit"
+test = false
+
+[[test]]
+name = "renaming_invariance"
+test = false

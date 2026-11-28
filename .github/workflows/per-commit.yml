@@ -1,20 +1,27 @@
 # Tier 1 of three: per-commit, nightly, release.
 #
-# Budget: five minutes.
+# **A red run here is a wrong answer.** Every step checks correctness and
+# none reads a clock: a timing check is an `#[ignore]`d test, which only
+# `run_tests.sh --dev-host` runs, and no corpus cell is killed for its time,
+# so a slow runner makes this tier slower and never red.
 #
-# **`./run_tests.sh` runs every step of this tier**, in this order, since M1c
-# S1c.1.5 — so a green local gate means a green CI. It had not, and that cost
-# three red commits: clippy and the two Python greps ran only here, and the
-# local script reported a pass over findings it could not see.
+# **Budget: ten minutes of wall clock, twenty at the most** (the user's
+# ruling, Q-M2.46), held by running the jobs side by side: each builds only
+# the test targets it runs. What runs here is every test target `cargo test
+# --workspace` builds, which is every one but the corpus sweeps (`test =
+# false` in their crate's manifest); EinAf's tests; and, by name, the sweeps
+# whose failure is a wrong answer (R, a claim's verdict, a mode against the
+# oracle), the two longest in shards. The sweeps that guard a rendering, an
+# explanation or a contract and not an answer run in the nightly, and
+# `./run_tests.sh` runs everything this file and those sweeps run.
 #
-# **A check diffs the two lists** rather than a convention asking for them
-# to be kept the same — `utils/check_gate_steps.py`, a step of both, which
-# reads this file and `run_tests.sh` and compares the commands after
-# normalising away the path spellings. A `# gate-step` marker is what makes a
-# `run:` here part of that list: the provisioning steps (checkout, toolchain,
-# cache, Python, Graphviz, the tests' `TMPDIR`) are not gate steps and are
-# excluded by name in the check, so an *unmarked* new step fails it rather
-# than being ignored.
+# **A check holds the two files together**, `utils/check_gate_steps.py`, a
+# step of both: every `run:` here but the provisioning it names is a step of
+# `./run_tests.sh`, a sweep's shards there one unsharded run, and this
+# file's two test jobs of the workspace there its one `cargo test --profile
+# gate --workspace`; every sweep a manifest leaves out of `cargo test
+# --workspace` is run by name here or in the nightly, and linted by name; and
+# every job that runs a test checks its `TMPDIR` after it.
 
 name: per-commit
 
@@ -28,128 +35,261 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  shared-assets:
-    name: stdlib + corpus — no drift, no gaps
+  checks:
+    name: static checks — stdlib, corpus, pages, the gate's lists, format
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with: { python-version: "3.14" }
+      - uses: dtolnay/rust-toolchain@stable
+        with: { components: rustfmt }
+      # `check_doc_blocks.py` lays every `.dot` out with Graphviz; `fdp`'s
+      # layout is `libgvplugin-neato-layout8`, which Ubuntu 26.04's
+      # `graphviz` does not install (Q-M1f.78).
+      - run: sudo apt-get update && sudo apt-get install -y graphviz libgvplugin-neato-layout8
       # The stdlib is the one input whose divergence no test inside the
       # workspace can diagnose, because the engine would be *correct* about a
       # different program.
-      # gate-step
       - run: python3 utils/stdlib_manifest.py
       # No iteration over a hash map at an observable site (`docs/ein/ein.rs/03-design/01-determinism-and-order.md` § 2.3).
-      # gate-step
       - run: python3 utils/check_hashmap_iteration.py
       # Every reference in a tracked file resolves, file and anchor: each
       # `.md`'s links, the links in a Rust comment, and the bare paths in a
       # `.ein` comment and in `corpus/corpus.toml`.
-      # gate-step
       - run: python3 utils/doc_audit.py --links --check --tracked
       # The release voice, with no baseline: no milestone, phase, stage or
       # task id, no plan's finding, followup or review id, no case of the
       # wrong-answer register, no path into the process and no date where
       # the project keeps its prose.
-      # gate-step
       - run: python3 utils/check_release_voice.py
       # The gate's, the nightly's and the dev host's step lists against the
-      # two workflows: this file is one side of the first diff.
-      # gate-step
+      # two workflows, and the sweeps against the manifests that leave them
+      # out of `cargo test --workspace`.
       - run: python3 utils/check_gate_steps.py
       # The process tools that copy a list of the engine's — the editor
       # grammar, the review driver — against it.
-      # gate-step
       - run: python3 utils/check_tool_mirrors.py
-
-  rust:
-    name: ein.rs — build, lint, test
-    runs-on: ubuntu-latest
-    defaults: { run: { working-directory: ein.rs } }
-    # M1e2 S1e2.3.5 — the tests' `TMPDIR`, a fresh directory under `build/`,
-    # which the step after the tests holds empty. `run_tests.sh` names its own
-    # `build/gate-tmp-<pid>`; the two steps that read it are spelt the same.
-    env: { GATE_TMP: "${{ github.workspace }}/build/gate-tmp" }
-    steps:
-      - uses: actions/checkout@v5
-      - uses: dtolnay/rust-toolchain@stable
-        with: { components: "rustfmt, clippy" }
-      # Two workspaces: the engine's, and EinAf's, which builds the engine's
-      # crates again into its own `einaf/target/`.
-      - uses: Swatinem/rust-cache@v2
-        with: { workspaces: "ein.rs\neinaf" }
-      # `python3` is for the scripts this job runs after the tests: the
-      # scratch check, the generators' checks, the region routes and the
-      # review bundle's smoke, all stdlib-only.
-      - uses: actions/setup-python@v6
-        with: { python-version: "3.14" }
-      # `ein-render/tests/dot_wellformed.rs` runs every DOT view of every
-      # corpus file through `dot -Tsvg`, which is the only authority they have
-      # on being well-formed. It used to skip when Graphviz was absent — on a
-      # stderr line `cargo test` captures for a passing test, so this job had
-      # been reporting a pass for 5 209 renderings nothing checked. S1a.10.3
-      # made it fail instead, and this line is the other half of that.
-      # `libgvplugin-neato-layout8` is `fdp`'s layout: every KB view suggests `fdp`,
-      # and Ubuntu 26.04's `graphviz` links `fdp` to `dot` without it, so the review
-      # bundle's drawings of them were refused (M1f S1f.5.29, Q-M1f.78).
-      - run: sudo apt-get update && sudo apt-get install -y graphviz libgvplugin-neato-layout8
-      # The tests' `TMPDIR` has to exist before rustc and the tests write to
-      # it; `run_tests.sh` makes its own just before its test step.
-      - run: mkdir -p "${GATE_TMP}"
       # The pages' own rules: every diagram is a file with the picture drawn
       # from it, each `.dot` one Graphviz lays out, and the pages and folders
       # of `docs/ein/` are numbered in reading order, with the languages of
-      # each part. In this job because it needs Graphviz.
-      # gate-step
+      # each part.
       - run: python3 utils/check_doc_blocks.py
-        working-directory: ${{ github.workspace }}
-      # gate-step
       - run: cargo fmt --all --check
-      # gate-step
+        working-directory: ein.rs
+
+  lint:
+    name: ein.rs — clippy, the sweeps by name, rustdoc
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: ein.rs } }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+        with: { components: clippy }
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: ein.rs, shared-key: lint }
       - run: cargo clippy --workspace --all-targets -- -D warnings
+      # `--all-targets` leaves out a target its manifest marks `test = false`,
+      # which every corpus sweep is; named, clippy reads them.
+      - run: cargo clippy --workspace --test agenda --test alive_invariant --test answer_dump --test answer_round_trip --test arith_search_free --test arith_theory --test claim_round_trip --test claim_routes --test corpus_cli --test corpus_cores --test coupling --test cover --test dot_wellformed --test every_object_once --test exactly_one --test explore --test first_contradiction --test h_space_view --test id_order_invariance --test import_invariance --test int_theory --test jobs_invariance --test known_dead --test lever_invariance --test line_modes_past_the_limit --test node_coupling --test order --test pair_layer --test read_out --test region --test region_modes --test renaming_invariance --test route_invariance --test structure_invariance --test summary_properties --test test_cli --test theory_share --test tree_classes --test unheld -- -D warnings
       # M1c S1c.1.5. Nothing had ever run rustdoc here, and its default for
       # every lint in the family is a *warning*, so twelve unresolved
       # intra-doc links and seven public-docs-to-private-item references had
       # accumulated invisibly. `--no-deps`: this workspace's docs are the
       # subject, a dependency's warnings are not ours.
-      # gate-step
       - run: cargo doc --workspace --no-deps
         env: { RUSTDOCFLAGS: "-D warnings" }
-      # The whole gate. Covers the corpus-completeness check, the corpus sweep
-      # through the CLI and the embedded-stdlib digest.
-      # gate-step
-      - run: TMPDIR="${GATE_TMP}" cargo test --profile gate --workspace
-      # EinAf's tests, after the engine's: a package outside the engine's
-      # workspace that links its crates by path, under the same `TMPDIR`.
-      # gate-step
-      - run: TMPDIR="${GATE_TMP}" cargo test --manifest-path einaf/Cargo.toml --profile gate
-        working-directory: ${{ github.workspace }}
-      # M1e2 S1e2.3.5 — the tests left nothing in their `TMPDIR`: every entry
-      # named with the file that writes it, and a failure if there is one.
-      # gate-step
+
+  # The workspace's tests that sweep no corpus, in two jobs side by side:
+  # `ein-cli`'s, whose binary the checks after them run, and the other
+  # crates'. `./run_tests.sh` runs the two as its one `cargo test --profile gate
+  # --workspace`. Every test job installs Graphviz: a test that draws holds its
+  # DOT to `dot` and fails rather than skips without it (S1a.10.3).
+  tests-cli:
+    name: ein.rs — ein-cli's tests, and the checks that run its binary
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: ein.rs } }
+    env: { GATE_TMP: "${{ github.workspace }}/build/gate-tmp" }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: ein.rs, shared-key: gate }
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.14" }
+      - run: sudo apt-get update && sudo apt-get install -y graphviz libgvplugin-neato-layout8
+      - run: mkdir -p "${GATE_TMP}"
+      - run: TMPDIR="${GATE_TMP}" cargo test -p ein-cli --profile gate
       - run: python3 utils/check_test_scratch.py "${GATE_TMP}"
         working-directory: ${{ github.workspace }}
       # Every generated project file is what its generator writes, the
       # read-out examples page written from the binary the tests built.
-      # gate-step
       - run: python3 utils/check_generated.py --bin ein.rs/target/gate/ein
         working-directory: ${{ github.workspace }}
       # The oracle's region against the per-subset route, and random regions
       # written as programs and read back.
-      # gate-step
       - run: python3 utils/check_region_routes.py --bin ein.rs/target/gate/ein
         working-directory: ${{ github.workspace }}
-      # The open wrong answers, each row held to what the binary answers today
-      # by the project's runner, and the register's own keys.
-      # gate-step
-      - run: python3 utils/wrong_answers.py
-        working-directory: ${{ github.workspace }}
       # M1e2 S1e2.1.6 — the review bundle for one small case, with the gate
-      # profile's `ein` the step above built (`target/gate/ein`), link-checked
-      # in a temporary directory.
-      # gate-step
+      # profile's `ein` the tests built, link-checked in a temporary directory.
       - run: python3 utils/review_bundle.py --smoke
         working-directory: ${{ github.workspace }}
-      # gate-step
-      - run: cargo bench --bench engine -- --test
+
+  tests-engine:
+    name: ein.rs — the other crates' tests
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: ein.rs } }
+    env: { GATE_TMP: "${{ github.workspace }}/build/gate-tmp" }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: ein.rs, shared-key: gate }
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.14" }
+      - run: sudo apt-get update && sudo apt-get install -y graphviz libgvplugin-neato-layout8
+      - run: mkdir -p "${GATE_TMP}"
+      - run: TMPDIR="${GATE_TMP}" cargo test --profile gate --workspace --exclude ein-cli
+      - run: python3 utils/check_test_scratch.py "${GATE_TMP}"
+        working-directory: ${{ github.workspace }}
+
+  # EinAf's tests: a package outside the engine's workspace that links its
+  # crates by path, and holds its answers to the `ein` binary of the gate
+  # profile, which this job builds first.
+  einaf:
+    name: EinAf — its tests, against the engine's crates and binary
+    runs-on: ubuntu-latest
+    env: { GATE_TMP: "${{ github.workspace }}/build/gate-tmp" }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: "ein.rs\neinaf", shared-key: einaf }
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.14" }
+      - run: sudo apt-get update && sudo apt-get install -y graphviz libgvplugin-neato-layout8
+      - run: mkdir -p "${GATE_TMP}"
+      - run: cargo build --manifest-path ein.rs/Cargo.toml -p ein-cli --profile gate --bin ein
+      - run: TMPDIR="${GATE_TMP}" cargo test --manifest-path einaf/Cargo.toml --profile gate
+      - run: python3 utils/check_test_scratch.py "${GATE_TMP}"
+
+  # The sweeps whose failure is a wrong answer: R, a claim's verdict, a mode
+  # against the oracle, an answer that moved under a lever, an order, a
+  # renaming or an import form. By name, since `cargo test` builds none of
+  # them; the two longest in shards, the others packed into four jobs of about
+  # six minutes each on the runner.
+  explore:
+    name: ein.rs — every mode of `ein solve` against the oracle, in shards
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: ein.rs } }
+    env: { GATE_TMP: "${{ github.workspace }}/build/gate-tmp" }
+    strategy:
+      fail-fast: false
+      matrix: { shard: ["1/4", "2/4", "3/4", "4/4"] }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: ein.rs, shared-key: gate }
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.14" }
+      - run: sudo apt-get update && sudo apt-get install -y graphviz libgvplugin-neato-layout8
+      - run: mkdir -p "${GATE_TMP}"
+      - run: TMPDIR="${GATE_TMP}" cargo test --profile gate -p ein-infer --test explore
+        env: { EIN_TEST_SHARD: "${{ matrix.shard }}" }
+      - run: python3 utils/check_test_scratch.py "${GATE_TMP}"
+        working-directory: ${{ github.workspace }}
+
+  lever-invariance:
+    name: ein.rs — no lever moves the answer of any mode, in shards
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: ein.rs } }
+    env: { GATE_TMP: "${{ github.workspace }}/build/gate-tmp" }
+    strategy:
+      fail-fast: false
+      matrix: { shard: ["1/4", "2/4", "3/4", "4/4"] }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: ein.rs, shared-key: gate }
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.14" }
+      - run: sudo apt-get update && sudo apt-get install -y graphviz libgvplugin-neato-layout8
+      - run: mkdir -p "${GATE_TMP}"
+      - run: TMPDIR="${GATE_TMP}" cargo test --profile gate -p ein-cli --test lever_invariance
+        env: { EIN_TEST_SHARD: "${{ matrix.shard }}" }
+      - run: python3 utils/check_test_scratch.py "${GATE_TMP}"
+        working-directory: ${{ github.workspace }}
+
+  answers-1:
+    name: ein.rs — the oracle's region and the static check, import forms, the calculator
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: ein.rs } }
+    env: { GATE_TMP: "${{ github.workspace }}/build/gate-tmp" }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: ein.rs, shared-key: gate }
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.14" }
+      - run: sudo apt-get update && sudo apt-get install -y graphviz libgvplugin-neato-layout8
+      - run: mkdir -p "${GATE_TMP}"
+      - run: TMPDIR="${GATE_TMP}" cargo test --profile gate -p ein-infer -p ein-cli --test region --test import_invariance --test arith_theory --test alive_invariant
+      - run: python3 utils/check_test_scratch.py "${GATE_TMP}"
+        working-directory: ${{ github.workspace }}
+
+  answers-2:
+    name: ein.rs — the agenda, a claim's routes, what a route knows dead
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: ein.rs } }
+    env: { GATE_TMP: "${{ github.workspace }}/build/gate-tmp" }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: ein.rs, shared-key: gate }
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.14" }
+      - run: sudo apt-get update && sudo apt-get install -y graphviz libgvplugin-neato-layout8
+      - run: mkdir -p "${GATE_TMP}"
+      - run: TMPDIR="${GATE_TMP}" cargo test --profile gate -p ein-infer -p ein-render --test agenda --test claim_routes --test known_dead --test line_modes_past_the_limit --test claim_round_trip
+      - run: python3 utils/check_test_scratch.py "${GATE_TMP}"
+        working-directory: ${{ github.workspace }}
+
+  answers-3:
+    name: ein.rs — describe's routes, the tree's order, the first contradiction, renaming
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: ein.rs } }
+    env: { GATE_TMP: "${{ github.workspace }}/build/gate-tmp" }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: ein.rs, shared-key: gate }
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.14" }
+      - run: sudo apt-get update && sudo apt-get install -y graphviz libgvplugin-neato-layout8
+      - run: mkdir -p "${GATE_TMP}"
+      - run: TMPDIR="${GATE_TMP}" cargo test --profile gate -p ein-infer -p ein-render --test tree_classes --test order --test first_contradiction --test read_out --test renaming_invariance --test exactly_one
+      - run: python3 utils/check_test_scratch.py "${GATE_TMP}"
+        working-directory: ${{ github.workspace }}
+
+  answers-4:
+    name: ein.rs — the corpus through the binary, the routes, the modes, `--jobs`
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: ein.rs } }
+    env: { GATE_TMP: "${{ github.workspace }}/build/gate-tmp" }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: ein.rs, shared-key: gate }
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.14" }
+      - run: sudo apt-get update && sudo apt-get install -y graphviz libgvplugin-neato-layout8
+      - run: mkdir -p "${GATE_TMP}"
+      - run: TMPDIR="${GATE_TMP}" cargo test --profile gate -p ein-render -p ein-infer -p ein-cli --test jobs_invariance --test int_theory --test unheld --test corpus_cli --test route_invariance --test region_modes --test test_cli --test arith_search_free
+      - run: python3 utils/check_test_scratch.py "${GATE_TMP}"
+        working-directory: ${{ github.workspace }}

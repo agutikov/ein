@@ -38,7 +38,7 @@
 //! beside it (`within-budget`, `cut-…`) and its rules, past `--region-limit`
 //! too, never an empty list, which would read as *refuted by nothing*, nor
 //! `core_status: "not-kept"` (`lattice/06_friends_tables` and every program
-//! past the limit the per-commit tier dumps).
+//! past the limit the default depth dumps).
 //!
 //! **And each is the core the walk takes eagerly**:
 //! `--dump-answer` asks for N's cores, so the run takes none during its walk
@@ -68,8 +68,8 @@
 //! are flagged, `square-unique`'s three, `features/04_open` and
 //! `features/01_not_and_absent` (`ein_corpus`'s
 //! `the_heavy_dump_set_is_exactly_these_five`).
-//! `past-limit-lines` keeps a run past `--region-limit` in the per-commit
-//! tier, three state files and 15 members of N.
+//! `past-limit-lines` keeps a run past `--region-limit` at the default
+//! depth, three state files and 15 members of N.
 //!
 //! ```text
 //! cargo test -p ein-cli --test answer_round_trip
@@ -802,7 +802,7 @@ fn heavy_dump_flag(e: &ein_corpus::Entry, wrote: Option<usize>) -> Option<String
 /// members met and not listed, and an empty R's owing frontier), each against
 /// the run's own state, by value: the entries whose index in the selection is
 /// `k` modulo [`SHARDS`]. The selection is every entry under
-/// `EIN_CORPUS_SLOW=1`, and per commit every entry that is neither `slow` nor
+/// `EIN_CORPUS_SLOW=1`, and at the default depth every entry that is neither `slow` nor
 /// `heavy_dump`; each entry it dumps is held to its `heavy_dump` flag
 /// ([`heavy_dump_flag`]).
 fn shard(k: usize) {
@@ -865,7 +865,7 @@ fn shard(k: usize) {
     }
     // A shard of the nightly's holds its share of the programs and some
     // state; more states than programs, and the kinds of state, are each held
-    // by the whole run, per commit. A nightly shard's eighth is a dozen or two
+    // by the whole run, at the default depth. A nightly shard's eighth is a dozen or two
     // programs as the corpus deals them, and a dealing of many whose R is
     // empty or one state holds fewer states than programs with nothing wrong.
     let whole = ein_corpus::shard::current().is_none();

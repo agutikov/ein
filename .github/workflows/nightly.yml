@@ -257,6 +257,31 @@ jobs:
       - run: python3 utils/check_test_scratch.py "${GATE_TMP}"
         working-directory: ${{ github.workspace }}
 
+  # The corpus sweeps that guard a rendering, an explanation or a contract and
+  # no answer, at the default depth, which no other nightly step runs whole:
+  # the per-commit tier left them for its budget (Q-M2.46), and
+  # `./run_tests.sh` runs them with the others of their kind. And the open
+  # wrong answers, each row held to what the binary answers today.
+  sweeps:
+    name: ein.rs — the sweeps that guard no answer, at the default depth, and the wrong answers
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: ein.rs } }
+    env: { GATE_TMP: "${{ github.workspace }}/build/gate-tmp" }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: ein.rs }
+      - run: sudo apt-get update && sudo apt-get install -y graphviz libgvplugin-neato-layout8
+      - run: mkdir -p "${GATE_TMP}"
+      - run: TMPDIR="${GATE_TMP}" cargo test --profile gate -p ein-infer -p ein-render -p ein-cli --test theory_share --test pair_layer --test coupling --test node_coupling --test cover --test every_object_once --test h_space_view --test summary_properties
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.14" }
+      - run: python3 utils/check_test_scratch.py "${GATE_TMP}"
+        working-directory: ${{ github.workspace }}
+      - run: python3 utils/wrong_answers.py
+        working-directory: ${{ github.workspace }}
+
   # ── The sensitivity census — M1e S1e.4.5, `TE-L4` ──
   #
   # It reads the gate profile's `ein`, built by the step before it (M1f
@@ -330,6 +355,7 @@ jobs:
           name: fuzz-findings-${{ matrix.seed }}
           path: corpus/fuzz_findings
           retention-days: 30
+
 
   benches:
     name: benchmarks — the M1a measurement set
