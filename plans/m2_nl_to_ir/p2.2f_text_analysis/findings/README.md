@@ -11,7 +11,8 @@ topic; what is closed goes with the phase's folder.
 ## Index
 
 Filed by S2.2f.1, S2.2f.2 and S2.2f.2a, 2026-11-27, from the phase's reserved block (L-M2.40 to L-M2.49, all
-taken; a later stage of the phase takes **L-M2.80** to L-M2.84, as the coordinator set aside).
+taken; a later stage of the phase takes **L-M2.80** to L-M2.84, as the coordinator set aside). L-M2.80 filed 2026-11-29
+from the user's review of S2.2f.2a; the next free is **L-M2.81**.
 
 | id | finding | topic | status | owner |
 |---|---|---|---|---|
@@ -25,3 +26,4 @@ taken; a later stage of the phase takes **L-M2.80** to L-M2.84, as the coordinat
 | [L-M2.47](text-analysis/L-M2.47-rules-over-a-parses-closed-vocabulary-reach-step-1-on-as-many-cells-as-the-parse.md) | Rules over a parse's closed vocabulary reach step 1 on as many of the check's cells as the parse itself, with no model | `text-analysis` | open | [S2.2f.3](../s2.2f.3_step1_with_the_analysis.md), [S2.2f.4](../s2.2f.4_verdict.md) |
 | [L-M2.48](text-analysis/L-M2.48-what-a-parse-alone-does-not-reach-is-what-needs-a-word-or-a-context.md) | What a parse alone does not reach by rules is what needs a word or a context, and naming by words joins two things a noun names | `text-analysis` | open | [S2.2f.3](../s2.2f.3_step1_with_the_analysis.md), [S2.2f.4](../s2.2f.4_verdict.md) |
 | [L-M2.49](text-analysis/L-M2.49-the-two-parses-reach-complementary-cells-and-name-a-voice-two-ways.md) | The two parses reach complementary cells, 61 of 68 between them, and name an active and a passive two ways | `text-analysis` | open | [S2.2f.4](../s2.2f.4_verdict.md) |
+| [L-M2.80](text-analysis/L-M2.80-the-rules-split-a-sentence-into-facts-that-do-not-carry-it.md) | The rules' step 1 splits a sentence into facts that do not carry it (the user's review, 2026-11-29) | `text-analysis` | open | [S2.2f.2b](../s2.2f.2b_one_fact_a_sentence.md) |

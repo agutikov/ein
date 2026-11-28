@@ -14,6 +14,17 @@ right on 50 to 56 of the check's 68 cells, where the model's step 1 was right on
 the phase, to S2.2f.2 ([the check's report](check/README.md), [the stage's record](s2.2f.1_the_check.md#record)).
 **S2.2f.2 is done (2026-11-27)**: the parsers that passed, recorded for the six texts under `einaf/tests/fixtures/analysis/`, are written for step 1 as text (PENMAN, the default, or a node a line) and as Ein facts the kernel loads and draws, and EinAf gives one to step 1 (`--analysis`), its tests replaying them with no parser and no model ([the stage's record](s2.2f.2_the_analysis_written.md#record), [the page](../../../docs/einaf/09-analysis.md)); the phase stops for the user at S2.2f.3, which waits for S2.2c.1. The environment is `build/nlp/` of the main checkout, made by [`tools/setup.sh`](tools/setup.sh).
 **S2.2f.2a is done (2026-11-27)**: with no model, Ein rules naming only each parse's closed vocabulary (AMR's roles and special concepts; the label sets spaCy's model declares), held to it by a check among EinAf's tests, read the six texts' parses into step-1 programs, EinAf's pass making the relations and names the rules ask for (`einaf rules run`); every program loads with no finding of the contract's check, and the rules are right on 56 of the check's 68 cells over SPRING's graphs and 56 (58 on the reading) over spaCy's dependency parse, as many as the parsers themselves, 61 between them, where the model's step 1 was right on 43 at best ([the stage's record](s2.2f.2a_parses_to_step1_by_rules.md#record), [the page](../../../docs/einaf/10-rules.md)). The phase stops there for the user.
+**Two stages added 2026-11-29** on the user's review of S2.2f.2a's step 1 (*"1 - yes, write points into p2.2f next
+stage, plan one or more several stages for improvement of einaf/rules. 2 - yes"*): the rules split a sentence into
+facts that do not carry it ([L-M2.80](findings/text-analysis/L-M2.80-the-rules-split-a-sentence-into-facts-that-do-not-carry-it.md)),
+and the user ruled one fact a sentence, a described noun phrase a nested term
+([Q-M2.53](open_questions/formalizer/Q-M2.53-is-a-sentence-one-fact-its-noun-phrases-descriptions.md)), and a
+modified noun one thing named by its words, a colour the theory's
+([Q-M2.54](open_questions/formalizer/Q-M2.54-is-a-modified-noun-one-thing-or-a-property-of-its-head.md), with
+`examples/zebra4.ein`, *"3 - yes"*). **[S2.2f.2b](s2.2f.2b_one_fact_a_sentence.md)** rewrites both rule sets to that
+shape and **runs**, on that word; **[S2.2f.2c](s2.2f.2c_the_rules_step_1_to_the_answer.md)** completes the rules'
+step 1 to the answer with `zebra4.ein`'s theory, and runs only on the user's word. They take ids from the phase's
+second block, L-M2.80 to L-M2.84 and what is left of Q-M2.50 to Q-M2.59 and E-140 to E-149.
 **Depends on:** [P2.2](../p2.2_formalizer/README.md), closed: the steps by hand of six texts
 ([`docs/einaf/04-contract.md` § 7](../../../docs/einaf/04-contract.md#7-the-steps-by-hand), `einaf/contract/`), which
 are the reference a reading is checked against, and step 1 with the model, whose failures are what this phase asks
@@ -94,6 +105,8 @@ Q11's ruling: link grammar, NLTK's grammars, and any hand-written grammar of Eng
 | [S2.2f.1](s2.2f.1_the_check.md) | **The check**: what trained parsers read right where step 1 went wrong | an environment on this host and each tool's peak GPU memory; AMR from at least two parsers and the analyses beside it on the six texts; a table, failure class by sentence, of what each reads right against the hand's step 1 and the model's; a verdict per tool. No model of the formalizer runs |
 | [S2.2f.2](s2.2f.2_the_analysis_written.md) | The analysis written for the formalizer | what passed the check, written two ways, as text for a prompt and as Ein facts the kernel loads, each node with the sentence it came from; recorded analyses EinAf's tests replay with no parser |
 | [S2.2f.2a](s2.2f.2a_parses_to_step1_by_rules.md) | Step 1's facts read from the parses by Ein rules, with no model: AMR and spaCy | added 2026-11-27 on the user's word (*"make a separate stage for it, before S2.2f.3"*), S2.2f.3's arm 5 taken out, and widened to spaCy's dependency parse (*"not only AMR, also try to convert SpaCy output into S-forms and do the same"*): spaCy's parse written as S-forms; for each parse, rules over EinAf's facts naming only that parse's closed vocabulary, held to it by a check; a concept as an argument and as a relation, the second through `defrel` requests EinAf turns into declarations; the six texts' programs against the hand's step 1 on the failure classes |
+| [S2.2f.2b](s2.2f.2b_one_fact_a_sentence.md) | One fact a sentence: the rules write a noun phrase as the text names it | added 2026-11-29 on the user's word, after [L-M2.80](findings/text-analysis/L-M2.80-the-rules-split-a-sentence-into-facts-that-do-not-carry-it.md) (Q-M2.53, Q-M2.54): both rule sets rewritten so a sentence states one fact, a name or a modified noun one thing, a described noun phrase a nested term the pass writes, a bare noun no shared atom; each sentence's fact judged against the sentence, and S2.2f.1's cells again |
+| [S2.2f.2c](s2.2f.2c_the_rules_step_1_to_the_answer.md) | The rules' step 1 completed to the answer by a theory written once | added 2026-11-29 on the user's word: the rules' step 1 as written, with `zebra4.ein`'s ontology and theory and rules reading a description to its thing, solved by Ein to the published answer or to the facts that keep it from it; the other texts where a theory over the rules' names is short; what a step 2 must bring |
 | [S2.2f.3](s2.2f.3_step1_with_the_analysis.md) | Step 1 given the analysis | step 1 on the six texts under each arm (none, AMR as text, AMR as facts, the best analysis beside it, the model's own analysis first; the rules' arm is S2.2f.2a's), held to the hand's step 1 on the failure classes; the Zebra puzzle one shot under the best arm |
 | [S2.2f.4](s2.2f.4_verdict.md) | The verdict, and what goes on | feasible or not, arm by arm, with its evidence; what S2.6.4 measures as its input-side arm, and what P2.2d and P2.2b take; the phase report |
 
@@ -101,8 +114,9 @@ Q11's ruling: link grammar, NLTK's grammars, and any hand-written grammar of Eng
 
 **S2.2f.1 runs at any time**: it needs no model of the formalizer and no stage of another phase. **If it finds no
 tool that runs here and reads the texts better than the model did, the phase stops there and reports**, and the
-user decides whether it goes on. S2.2f.2 follows S2.2f.1's verdict; S2.2f.2a follows S2.2f.2 and needs no model; S2.2f.3 follows S2.2f.2 and S2.2c.1,
-and reads S2.2f.2a's table beside its arms; S2.2f.4
+user decides whether it goes on. S2.2f.2 follows S2.2f.1's verdict; S2.2f.2a follows S2.2f.2 and needs no model; S2.2f.2b follows S2.2f.2a, and
+S2.2f.2c follows S2.2f.2b and `examples/zebra4.ein`, neither needing a model; S2.2f.3 follows S2.2f.2 and S2.2c.1,
+and reads the rules' table (S2.2f.2b's, or S2.2f.2a's before it) beside its arms; S2.2f.4
 closes the phase.
 
 **Where it stands in the milestone's order.** It is not a prerequisite of [P2.3](../p2.3_benchmark/README.md):

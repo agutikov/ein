@@ -2,6 +2,11 @@
 
 **Status:** open
 
+**2026-11-29**: [Q-M2.54](../../p2.2f_text_analysis/open_questions/formalizer/Q-M2.54-is-a-modified-noun-one-thing-or-a-property-of-its-head.md),
+ruled by the user, bears on this question: a modified noun is one thing named by its words (`green_house`), a
+third form beside the abbreviation (`Green`) and the term (`(the Green House)`), which `examples/zebra4.ein`
+writes; this question stays open for the hand's encodings and the contract.
+
 **Raised 2026-11-26 by S2.2.0a**, which left *which axis of its table weighs most* to the user
 ([the phase's default 1](../../p2.2_formalizer/README.md#defaults-taken-at-the-re-plan)); given its evidence by
 [the analysis of P2.2, proposal 10](../../p2.2_formalizer/report/ANALYSIS.md#94-what-the-library-and-the-kernel-owe),
