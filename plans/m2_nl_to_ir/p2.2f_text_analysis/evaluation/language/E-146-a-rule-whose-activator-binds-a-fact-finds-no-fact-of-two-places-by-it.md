@@ -1,11 +1,11 @@
 # E-146 — A rule whose activator binds a parameter to a fact finds no fact of two places or more by it: a firing is lost, and every command agrees on the wrong answer
 
 **Kind:** weakness: a wrong answer of a monotone program, with no diagnostic
-**Status:** open; not in the register (the stage changes nothing outside EinAf and its phase's folder)
+**Status:** open; in the register as `W98/activator-fact` (2026-11-29), owned by S2.2e.8
 **Filed:** by [S2.2f.2b](../../s2.2f.2b_one_fact_a_sentence.md), 2026-11-29, on `99ad8114`'s engine (the gate
 profile's `ein 0.1.0`)
-**Owner:** the register of wrong answers, once filed by its rules
-([`plans/wrong_answers/README.md`](../../../../wrong_answers/README.md)), the user's to order
+**Owner:** [S2.2e.8](../../../p2.2e_kernel_fixes/s2.2e.8_an_activator_bound_to_a_fact.md), P2.2e reopened for it on the user's
+word of 2026-11-29 (*"E-146 - can it be new stage in plans/m2_nl_to_ir/p2.2e_kernel_fixes ?"*)
 
 ## What
 
