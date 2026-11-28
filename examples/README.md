@@ -10,7 +10,7 @@ with its rule firing, is [`06-zebra-walkthrough.md`](../docs/ein/user/02-guide/0
 > nobody would learn ein-lang from them. What *is* here is `features/10` to `13`, which show the form they are
 > written in.
 
-## Zebra puzzle — one puzzle, six encodings
+## Zebra puzzle — one puzzle, seven encodings
 
 `zebra.ein` and `zebra2.ein` encode the *same* Zebra puzzle over deliberately different vocabularies, both solve to
 the same model, and the pair is kept because the comparison is the only way to see which of the engine's reasoning
