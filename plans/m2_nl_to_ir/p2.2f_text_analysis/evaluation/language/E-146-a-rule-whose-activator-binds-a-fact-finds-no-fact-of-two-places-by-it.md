@@ -1,0 +1,79 @@
+# E-146 — A rule whose activator binds a parameter to a fact finds no fact of two places or more by it: a firing is lost, and every command agrees on the wrong answer
+
+**Kind:** weakness: a wrong answer of a monotone program, with no diagnostic
+**Status:** open; not in the register (the stage changes nothing outside EinAf and its phase's folder)
+**Filed:** by [S2.2f.2b](../../s2.2f.2b_one_fact_a_sentence.md), 2026-11-29, on `99ad8114`'s engine (the gate
+profile's `ein 0.1.0`)
+**Owner:** the register of wrong answers, once filed by its rules
+([`plans/wrong_answers/README.md`](../../../../wrong_answers/README.md)), the user's to order
+
+## What
+
+**A rule's parameter bound by its activator to a fact** (`(first (g on))` for `(rule first (?k) …)`) matches a premise
+of one place, `(p ?k)`, but **finds no fact of a premise of two places or more** in which it stands beside a place
+still free, `(two ?k ?a)`: a written fact never, and a derived one only where that fact is itself the one that
+arrives last and is matched as it comes (it is not looked up by the bound place). The firing is lost, the fact it
+would derive is missing from root's fixpoint, and the program is monotone and loads with no diagnostic. Fifteen
+lines:
+
+```ein
+(relation p2 Thing Thing :why "{?3} {?4}")
+(relation done Thing :why "{?3} done")
+(rule first-place (?x)
+  :match (p2 ?x ?y)
+  :assert (done ?y)
+  :why "{?y} done")
+(rule second-place (?x)
+  :match (p2 ?y ?x)
+  :assert (done ?y)
+  :why "{?y} done")
+(p2 (f a) one)
+(p2 two (f b))
+(first-place (f a))
+(second-place (f b))
+(solve :no-search
+       :expect (region (model (done one) (done two))))
+```
+
+`ein test` fails the claim, *a state of R no model lists: (model)*: neither rule fires. With the one-place `(p (f a))`
+and `(act (f a))` over `(rule act (?x) :match (p ?x) …)` (the example `ein-infer/src/compile.rs`' `bind_activator`
+documents) it fires, in a join too. Bound to a name, `(first-place a)` over `(p2 a one)`, it fires. Whether the
+relation of the fact is declared (`phrase`) or not (`f`, `g`) does not matter. **A derived fact is found only as it
+arrives**: in
+
+```ein
+(rule keyed (?k)
+  :match (and (said ?s ?k ?a) (ready ?a))
+  :assert (got ?a ?k)
+  :why "{?a} got {?k}")
+```
+
+with `(said S2 (phrase in) b)` derived first and `(ready b)` two firings later, `(got b (phrase in))` is never
+derived; derived last, it is. `ein oracle` agrees with the wrong answer (one saturator), so does every mode: no
+command disagrees, and none is right.
+
+## How the application met it
+
+EinAf's pass writes an activator a relation, `(make-statement-2 be_smoked_in (phrase be smoked in))`, whose second
+parameter is the key, a fact of the reading's `phrase`; the rule `make-statement-2` joins `(statement ?s ?k ?a ?b)`
+with `(named ?a ?x)` and `(named ?b ?y)`. S2.2f.2a's program again worked because its `named` facts were written and
+its `statement` facts, derived, arrived last. Here a described thing's `named` fact is built at root by the
+activated rules `make-description-n`, after its sentence's `statement`: on the Zebra puzzle under spaCy the program
+again derived 14 of the 15 facts, sentence 12's missing, `(statement S12 (phrase be smoked in) s12-t1 s12-t6)` and
+both its `named` facts held. **EinAf's way round**: an activator a sentence's fact, `(make-statement-2 S12
+be_smoked_in (phrase be smoked in))`, its first parameter a name in the premise's first place
+(`einaf/rules/reading.v2.ein`); then all 24 programs again agree. It rests on the matcher's choosing the name's place
+to look the fact up by, which nothing states; S2.2f.2a's activators (`*.v1.ein`) keep the key alone and work by
+arrival order.
+
+## Evidence
+
+The two programs above (the stage's scratch probes, kept in this entry); `ein saturate --events FILE.jsonl` of the
+second: `make-statement-2`'s plan compiled, never enqueued. `einaf rules run einaf/tests/fixtures/analysis/zebra.json
+--parse spacy` before the way round: *again derives the 15 facts the step-1 program states: NO*.
+
+## What it costs the application
+
+A rule written as Ein reads, an activator holding the key a fact, silently derives less; the program again of
+S2.2f.2a, which compares a derivation with the pass's own facts, is what showed it. A program that takes a fact as a
+rule's parameter (a relation's key, a tagged call, a description) cannot know which of its firings are lost.

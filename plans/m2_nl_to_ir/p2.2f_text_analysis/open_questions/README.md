@@ -12,8 +12,8 @@ under the same topic; what is ruled stays in the phase's folder.
 
 ## Index
 
-Filed by S2.2f.1, S2.2f.2 and S2.2f.2a, 2026-11-27, and from the user's review of S2.2f.2a, 2026-11-29, from the
-phase's reserved block (Q-M2.50 to Q-M2.59; the next free is **Q-M2.55**).
+Filed by S2.2f.1, S2.2f.2 and S2.2f.2a, 2026-11-27, from the user's review of S2.2f.2a, 2026-11-29, and by S2.2f.2b
+the same day, from the phase's reserved block (Q-M2.50 to Q-M2.59; the next free is **Q-M2.58**).
 
 | id | question | topic | status | default that stands |
 |---|---|---|---|---|
@@ -22,3 +22,6 @@ phase's reserved block (Q-M2.50 to Q-M2.59; the next free is **Q-M2.55**).
 | [Q-M2.52](formalizer/Q-M2.52-are-rules-over-a-parses-labels-in-an-order-of-english-constructions-within-q11.md) | Are rules over a parse's labels, written in an order of English constructions, within the condition and Q11? | `formalizer` | open | within: they name only the parse's closed vocabulary, held by the check |
 | [Q-M2.53](formalizer/Q-M2.53-is-a-sentence-one-fact-its-noun-phrases-descriptions.md) | Is a sentence one fact, its noun phrases descriptions? | `formalizer` | **ruled 2026-11-29**: yes, *"should have one fact per sentence"* | [S2.2f.2b](../s2.2f.2b_one_fact_a_sentence.md) writes it |
 | [Q-M2.54](formalizer/Q-M2.54-is-a-modified-noun-one-thing-or-a-property-of-its-head.md) | Is a modified noun one thing, or a property of its head? | `formalizer` | **ruled 2026-11-29**: one thing, `red_house` as `orange_juice`; a colour the theory's (`examples/zebra4.ein`, *"3 - yes"*) | the rules already write it; S2.2f.2b keeps it, S2.2f.2c completes it with zebra4's theory |
+| [Q-M2.55](formalizer/Q-M2.55-where-does-the-described-thing-stand-in-its-clause.md) | Where does the described thing stand in its clause? | `formalizer` | open | left out, as the plan wrote it; the theory knows each clause relation's place |
+| [Q-M2.56](formalizer/Q-M2.56-is-a-noun-with-no-determiner-a-description-or-its-kind.md) | Is a noun with no determiner a description, or its kind? | `formalizer` | open | a description, `(the coffee)` as `(the dog)`; a noun a number counts its kind, `(be five house)` |
+| [Q-M2.57](formalizer/Q-M2.57-is-a-nouns-own-preposition-a-description-or-part-of-the-key.md) | Is a noun's own preposition under the verb's a description of it, or part of the key? | `formalizer` | open | a description, `(the right (of ivory_house))`, `(the row (of three chair))`; AMR's `:source` a clause |

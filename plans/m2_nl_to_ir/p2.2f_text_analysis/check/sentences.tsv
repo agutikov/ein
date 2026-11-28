@@ -1,0 +1,51 @@
+# S2.2f.2b's table: each sentence of the six texts read against the facts the rules write of it, a sentence a line.
+# The question each cell asks (the user's, L-M2.80): do the sentence's facts carry every thing the sentence names and
+# every relation it states between them, each thing as the text names it and in its place?
+#   C carried: they do; a parser's sense number, a lemma for a plural or a case (red-02, kool) is no fault;
+#   L lost: a thing, a relation, a clause, a negation or an unknown the sentence states is in no fact;
+#   W wrong: a fact states what the sentence does not: a thing in another's place (the brand for its smoker), a
+#     parser's misreading of a thing or a relation (a road, a legislature), things the text tells apart joined.
+# v1-amr, v1-spacy: S2.2f.2a's rules (einaf/rules/*.v1.ein, `einaf rules run … --rules v1`), the sentence's facts
+#   together; v2-amr, v2-spacy: the rules of one fact a sentence (*.v2.ein, the default). amr is SPRING's graph, the
+#   phase's default parser; spacy is en_core_web_trf's dependency parse. XFM's and IBM's programs are run and pinned by
+#   EinAf's tests, not judged here.
+# On the Zebra puzzle the plan asks the facts against examples/zebra4.ein's statements: it had not landed on master
+#   when the stage ran (git log master -- examples/zebra4.ein empty), so the sentences are judged against the text and
+#   the published answer (the Norwegian drinks water, the Japanese owns the zebra), and the comparison with zebra4.ein
+#   is S2.2f.2c's.
+# Judged 2026-11-29 by the stage's agent, after the programs were written.
+id	text	s	v1-amr	v1-spacy	v2-amr	v2-spacy	note
+apples.1	apples	1	C	C	C	C	both versions: (have-03_ARG0_ARG1 Bob (n z 5) apple); (have Bob (n z 5) apple).
+apples.2	apples	2	C	C	C	C	amr: (give-01_ARG0_ARG1_ARG2 he (n z 2) thing Alice), v2 (the he): AMR's pronoun is a concept, described as a bare noun; thing is AMR's elided noun. spacy: (give_to He (n z 2) Alice).
+apples.3	apples	3	C	C	C	C	(have-03_ARG0_ARG1 Bob ?x3 apple); (have Bob ?x3 apple).
+more.1	more	1	C	C	C	C	as apples.1.
+more.2	more	2	C	C	C	C	(… Alice (n (n z 1) 2) apple).
+more.3	more	3	L	C	L	C	amr: the question (have-03_ARG0_ARG1 ?x3 more apple) and SPRING's have-quant-91 as a statement, (have-quant-91_ARG1_ARG2_apple_ARG3_more more apple): by how many is asked by no unknown. spacy: (have_by ?x3 more_apple ?x3_2), who and by how many.
+seating.1	seating	1	C	C	C	C	a fact a conjunct, Ann, Bob, Cy. amr v1: (sit-01_ARG1_ARG2 Ann row) and (consist-of row (n z 3) chair), the row one name and the text's only row; v2: (sit-01_ARG1_ARG2 Ann (the row (consist-of (n z 3) chair))). spacy v1: (sit_in_row_of Ann three chair), the row a word of the key; v2: (sit_in Ann (the row (of three chair))).
+seating.2	seating	2	L	C	L	C	amr: (sit-01_ARG2_next-to Bob): SPRING drops Ann. spacy: (sit_next_to Ann Bob).
+seating.3	seating	3	C	C	C	C	(not (sit-01_ARG1_ARG2 Cy 1_chair)); (not (sit_in Cy first_chair)).
+seating.4	seating	4	C	C	C	C	(not (sit-01_ARG1_ARG2 Bob middle_chair)); (not (sit_in Bob middle_chair)).
+seating.5	seating	5	C	C	C	C	(sit-01_ARG1_ARG2 ?x5 1_chair); (sit_in ?x5 first_chair).
+together.1	together	1	C	C	C	C	as apples.1.
+together.2	together	2	C	C	C	C	as apples.2.
+together.3	together	3	C	C	C	C	amr: (have-03_ARG0_ARG1_mod_together they ?x3 apple), v2 (the they). spacy: (have_together they ?x3 apple). Who they are is the coreference cells'.
+youngest.1	youngest	1	C	C	C	C	(have-degree-91_ARG1_ARG2_old_ARG3_more_ARG4 Ann Bob); (be_older_than Ann Bob).
+youngest.2	youngest	2	C	C	C	C	… Bob Cy.
+youngest.3	youngest	3	C	C	C	C	(have-degree-91_ARG1_ARG2_young_ARG3_most ?x3); (be_youngest ?x3).
+zebra.1	zebra	1	C	C	C	C	(quant (n z 5) house); (be five house): house the kind five counts.
+zebra.2	zebra	2	C	C	C	C	(live-01_ARG0_location England_man red-02_house); (live_in Englishman red_house).
+zebra.3	zebra	3	C	C	C	C	v1 (… Spain_person dog), (own Spaniard dog); v2 (the dog).
+zebra.4	zebra	4	C	C	C	C	v1 (drink-01_ARG1_location coffee green_house), (be_drunk_in coffee green_house); v2 (the coffee).
+zebra.5	zebra	5	C	C	C	C	v1 tea, v2 (the tea).
+zebra.6	zebra	6	C	C	C	C	amr: (right-04_ARG1_ARG2_time_immediate green-03_house ivory_house), the green house by SPRING's sense green-03, which parts it from sentence 4's green_house (cell z9). spacy v1: (be_immediately_to_right_of green_house ivory_house); v2: (be_immediately_to green_house (the right (of ivory_house))).
+zebra.7	zebra	7	W	C	C	C	amr v1: (own-01_ARG0_ARG1 old_gold snail), the smoker called by his clause's object: the brand owns snails; v2: (own-01_ARG0_ARG1 (the person (smoke-02_ARG1 old_gold)) (the snail)). spacy: (own Old_Gold_smoker snail), v2 (the snail).
+zebra.8	zebra	8	C	C	C	C	amr: (smoke-02_ARG1_location Kools yellow_house). spacy: Kools a common noun in the parse, v1 kool, v2 (the kool).
+zebra.9	zebra	9	C	C	C	C	milk, v2 (the milk); middle_house.
+zebra.10	zebra	10	C	C	C	C	(live-01_ARG0_location Norway_person 1_house); (live_in Norwegian first_house).
+zebra.11	zebra	11	W	W	W	C	amr v1: (live-01_ARG0_location Chesterfields house), (location_next-to house fox): the brand lives in a house next to the fox; v2: (live-01_ARG0_location (the man (smoke-02_location Chesterfields)) (the house (location_next-to (the man (have-03_ARG1 (the fox)))))): the sentence's whole shape, but SPRING's road, Chesterfields the place of the smoking, not what is smoked. spacy v1: (live_in Chesterfields house), (next_to house man), (with man fox), the user's own example (L-M2.80); v2: (live_in (the man (smoke Chesterfields)) (the house (next_to (the man (with (the fox)))))).
+zebra.12	zebra	12	W	W	C	C	amr v1: (smoke-02_ARG1_location Kools house), (location_next-to house horse): the house next to the horse, house one name with sentence 11's; v2: (smoke-02_ARG1_location Kools (the house (location_next-to (the house (keep-01_ARG1 (the horse)))))). spacy v1: (be_smoked_in kool house), (next_to house horse); v2: (be_smoked_in (the kool) (the house (next_to (the house (be_kept (the horse)))))).
+zebra.13	zebra	13	W	C	C	C	amr v1: (drink-01_ARG0_ARG1 Lucky_Strike juice): the brand drinks, and orange is lost; v2: (drink-01_ARG0_ARG1 (the person (smoke-02_ARG1 Lucky_Strike)) (the juice (source (the orange)))). spacy: (drink Lucky_Strike_smoker orange_juice).
+zebra.14	zebra	14	W	C	W	C	amr: (smoke-02_ARG0_ARG1 Japan_person parliament), v2 (the parliament): SPRING's legislature, a concept, where the text names a brand (cell z28). spacy: (smoke Japanese Parliaments) (its kind ORG is cell z28's).
+zebra.15	zebra	15	C	C	C	C	(live-01_ARG0_location_next-to Norway_person blue_house); (live_next_to Norwegian blue_house).
+zebra.16	zebra	16	C	C	C	C	v1 (drink-01_ARG0_ARG1 ?x16 water), (drink ?x16 water); v2 (the water).
+zebra.17	zebra	17	C	C	C	C	v1 zebra, v2 (the zebra).
