@@ -1801,6 +1801,9 @@
 0    examples/zebra3.4.ein :: saturate
 0    examples/zebra3.4.ein :: solve
 0    examples/zebra3.4.ein :: solve --single
+0    examples/zebra4.ein :: saturate
+0    examples/zebra4.ein :: solve
+0    examples/zebra4.ein :: solve --single
 0    stdlib/algebra.ein :: render constraints
 0    stdlib/algebra.ein :: render rules
 0    stdlib/algebra.ein :: saturate

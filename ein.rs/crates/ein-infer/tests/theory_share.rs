@@ -323,10 +323,11 @@ const INSTANCES: [&str; 3] = [
 /// The programs whose root pair layer is past the default budget where a
 /// describe of them is not, which no sweep of the structure reads:
 /// `pair_layer.rs`' `PAST_THE_BUDGET`, which holds the list exact.
-const PAST_THE_BUDGET: [&str; 3] = [
+const PAST_THE_BUDGET: [&str; 4] = [
     "examples/zebra3.1.ein",
     "examples/zebra3.2.ein",
     "examples/zebra3.3.ein",
+    "examples/zebra4.ein",
 ];
 
 /// Every corpus file and regression witness but the `slow` entries that are

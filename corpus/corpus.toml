@@ -1035,6 +1035,13 @@ group  = "positive"
 runs   = ["solve", "solve --single", "saturate"]
 note   = "the puzzle's statements in the text's own words with the verb as an argument: `(same-house Englishman lives-in Red color-of)`, a value named with the verb that puts it in its house, and `(is-drunk-in Milk Middle)` where a sentence names its house. The five verbs are std.bijection's projections, whose obligations write the hypotheses, and the file's own rules carry a sentence of one house or of two neighbouring houses onto them, the rules of `zebra2.ein` written over the verbs. Its runs are the other literal encodings'."
 
+[[entry]]
+path   = "examples/zebra4.ein"
+group  = "positive"
+runs   = ["solve", "solve --single", "saturate"]
+cost_ms = 520
+note   = "the puzzle with its things named as the text names them, a noun and its modifiers one thing: `red_house` as `orange_juice`, `first_house`, `middle_house`, `Old_Gold_smoker`, each of its head's kind, and each sentence one fact of its verb (`(is-drunk-in coffee green_house)`, `(is-drunk-in milk middle_house)`). The five coloured houses are the five houses, and which of five places each stands at, the order of the coloured houses, is searched with the rest; a house named by its place is the coloured house that stands there, `(is first_house yellow_house)`, and a man named by his brand the man who smokes it. The theory is the library's alone: each verb `includes` into one `same-house` that std.slots partitions over the places, whose obligations write the hypotheses, and the order, the equality and each thing in its coloured house by its kind's verb are read off it by `top`, `meet`, `converse` and `compose`. Its runs are the other literal encodings'."
+
 
 # ── regression: examples/ein-bugs/ ──────────────────────────
 #

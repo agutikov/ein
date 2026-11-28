@@ -163,14 +163,19 @@ const COMMITS_AN_IMPLIED_CANDIDATE: [&str; 1] =
 /// **The programs on which route 1 stops before it has spent what the state
 /// route spends to finish.** Route 1 declines a layer where what it has spent
 /// and its projection of the layer pass the budget, so its counts at the cut
-/// are what it spent, not what it would have: on these two it stops after 114
-/// saturations and 44 977 and 53 143 facts, projecting its next layer past
-/// 2^20, and the state route describes R in 659 saturations and 116 630 and
-/// 135 026 facts, within the budget. The
+/// are what it spent, not what it would have: on these three it stops after
+/// 114 saturations and 50 543, 59 783 and 75 572 facts, projecting its next
+/// layer past 2^20, and the state route describes R in 541 saturations and
+/// 100 804, 116 900 and 136 248 facts, within the budget (`-- --nocapture`
+/// prints each program's counts). The
 /// premise holds, the state route finishing where route 1 cannot; what it
 /// spends is more than route 1 had spent at the cut and less than route 1
 /// projected for itself.
-const SPENDS_PAST_ROUTE_1S_CUT: [&str; 2] = ["examples/zebra3.1.ein", "examples/zebra3.3.ein"];
+const SPENDS_PAST_ROUTE_1S_CUT: [&str; 3] = [
+    "examples/zebra3.1.ein",
+    "examples/zebra3.3.ein",
+    "examples/zebra4.ein",
+];
 
 /// The first line on which two texts differ.
 fn first_difference(a: &str, b: &str) -> String {

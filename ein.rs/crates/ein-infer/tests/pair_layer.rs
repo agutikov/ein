@@ -64,19 +64,22 @@ const INSTANCES: [&str; 3] = [
 ];
 
 /// **The programs whose root pair layer is past the default budget where a
-/// describe of them is not**: the three literal encodings of the Zebra puzzle
-/// over `std.slots`, whose states carry the text's verbs, descriptions or
-/// adjectives beside the link. Whole, root's layer takes 1 733 960, 1 380 168
-/// and 2 052 718 facts against `zebra.ein`'s 705 808 (`ein render h-space FILE
-/// --region-budget 8388608`). A check past the default budget is dropped for
-/// the program, not run past it: no sweep of the structure reads these three
-/// (`coupling.rs`, `cover.rs`, `theory_share.rs` and `ein-render`'s
-/// `dot_wellformed.rs` leave them out), and this one holds the list exact, each
-/// named layer stopped at the default budget where its describe is not.
-const PAST_THE_BUDGET: [&str; 3] = [
+/// describe of them is not**: the four encodings of the Zebra puzzle over
+/// `std.slots` whose states carry the text's verbs, descriptions or adjectives
+/// beside the link, the three literal ones and `zebra4.ein`, whose things are
+/// named as the text names them. Whole, root's layer takes 1 733 960,
+/// 1 380 168, 2 052 718 and 2 119 424 facts against `zebra.ein`'s 705 808
+/// (`ein render h-space FILE --region-budget 8388608`). A check past the
+/// default budget is dropped for the program, not run past it: no sweep of the
+/// structure reads these four (`coupling.rs`, `cover.rs`, `theory_share.rs` and
+/// `ein-render`'s `dot_wellformed.rs` leave them out), and this one holds the
+/// list exact, each named layer stopped at the default budget where its
+/// describe is not.
+const PAST_THE_BUDGET: [&str; 4] = [
     "examples/zebra3.1.ein",
     "examples/zebra3.2.ein",
     "examples/zebra3.3.ein",
+    "examples/zebra4.ein",
 ];
 
 /// Every corpus file and regression witness, once; the `slow` entries that are

@@ -16,8 +16,12 @@ with its rule firing, is [`06-zebra-walkthrough.md`](../docs/ein/user/02-guide/0
 the same model, and the pair is kept because the comparison is the only way to see which of the engine's reasoning
 power is general and which is an artefact of one encoding. The four `zebra3.n.ein` write the puzzle's statements in
 the text's own words, each sentence a fact with the sentence as its `:source` and the two questions one query, and
-differ in how a sentence's words become a fact; the theory around the facts is what varies. Each of the four is
-written in the order a formalization makes it: the statements, then the ontology, then the theory.
+differ in how a sentence's words become a fact; the theory around the facts is what varies. `zebra4.ein` names the
+puzzle's things as the text names them, a noun and the words that modify it one thing (`red_house` as `orange_juice`,
+`first_house`, `Old_Gold_smoker`), and leaves to the theory what the other six bring to the text: that the five
+coloured houses are the five houses, ordered over five places, and that a house named by its place is one of them.
+Each of the five is written in the order a formalization makes it: the statements, then the ontology, then the
+theory.
 
 **What pins that they agree cell by cell**
 ([Q-M1e.25](../docs/decisions/corpus/Q-M1e.25-every-zebra-encoding-is-held-to-the-published.md)):
@@ -30,6 +34,8 @@ written in the order a formalization makes it: the statements, then the ontology
 | `…::descriptions_and_what_is_the_same_are_the_unique_solution` | `zebra3.2.ein`'s one state places the 25 cells through `same-house` |
 | `…::an_adjective_a_relation_of_one_argument_is_the_unique_solution` | `zebra3.3.ein`'s one state holds a house's colour as a fact of the colour, `(red House-3)`, the other cells through `same-house`, and the answer in the questions' verbs |
 | `…::the_verb_as_an_argument_is_the_unique_solution` | `zebra3.4.ein`'s one state places the 25 cells, each through the verb of its kind |
+| `…::things_named_as_the_text_names_them_are_the_unique_solution` | `zebra4.ein`'s one state places each coloured house at its place, `(stands-at yellow_house first)`, and every other value in its coloured house by the verb of its kind; it holds `first_house` and `middle_house` each to the one coloured house it is, `(is first_house yellow_house)`, the two smokers each to the one man, and the answer in the questions' verbs |
+| `…::without_sentence_15_every_encoding_answers_the_same_states` | with sentence (15) dropped, the puzzle is under-determined, and the seven answer the same states on the maximal line and the same answers to the two questions |
 
 `GRID` is the *published* answer, vocabulary-independent, and every encoding is compared against **it** rather
 than against another, which is the stronger claim, because two encodings can agree on a wrong model.
@@ -44,20 +50,20 @@ than against another, which is the stronger claim, because two encodings can agr
 | what writes the hypotheses | the rule `guess`, five activators | the rule `guess`, five activators |
 | rules of the file's own, `grep -c '^(rule ' FILE` | 1, `guess` | 15 |
 
-The four in the text's own words, sentence (2), *The Englishman lives in the red house*, and sentence (6), *The
-green house is immediately to the right of the ivory house*:
+The four in the text's own words and `zebra4.ein`, sentence (2), *The Englishman lives in the red house*, and
+sentence (6), *The green house is immediately to the right of the ivory house*:
 
-| | [`zebra3.1.ein`](zebra3.1.ein) | [`zebra3.2.ein`](zebra3.2.ein) | [`zebra3.3.ein`](zebra3.3.ein) | [`zebra3.4.ein`](zebra3.4.ein) |
-|---|---|---|---|---|
-| the vocabulary | one relation a verb | descriptions, facts of `the`, and what is `same` | one relation a verb, an adjective of a house a relation of one argument | the verb as an argument |
-| sentence (2) | `(lives-in Englishman Red)` | `(same (the Englishman (lives in) House) (the Red House))` | `(lives-in Englishman (red House))` | `(same-house Englishman lives-in Red color-of)` |
-| sentence (6) | `(is-immediately-to-the-right-of Green Ivory)` | `(immediately-to-the-right-of (the Green House) (the Ivory House))` | `(is-immediately-to-the-right-of (green House) (ivory House))` | `(house-immediately-right-of Green color-of Ivory color-of)` |
-| *Who drinks water?* | `(drinks ?who Water)` | `(same ?who (the Water (is drunk by) Man))` | `(drinks ?who Water)` | `(is-drunk-in Water ?h)`, `(lives-in ?who ?h)` |
-| the houses | `First`, `Second`, `Middle`, `Fourth`, `Fifth` | as `zebra3.1` | `House-1` … `House-5`, with `(first House-1)` and `(middle House-3)` | as `zebra3.1` |
-| what the theory reads the facts into | one `same-house`, each verb a part of it by `includes`; an active and its passive one `converse`, a passive of place a `compose` through the man who lives there | one `same-house`, a description read as the name it is built on | as `zebra3.1`, a colour's house read as the colour | five projections, the verbs that put a value in a house |
-| the property that drives it | `std.slots` | `std.slots` | `std.slots` | `std.bijection` |
-| what writes the hypotheses | `std.slots`' obligations | `std.slots`' obligations | `std.slots`' obligations | `std.bijection`'s obligations |
-| rules of the file's own, `grep -c '^(rule ' FILE` | 0 | 6 | 5 | 14 |
+| | [`zebra3.1.ein`](zebra3.1.ein) | [`zebra3.2.ein`](zebra3.2.ein) | [`zebra3.3.ein`](zebra3.3.ein) | [`zebra3.4.ein`](zebra3.4.ein) | [`zebra4.ein`](zebra4.ein) |
+|---|---|---|---|---|---|
+| the vocabulary | one relation a verb | descriptions, facts of `the`, and what is `same` | one relation a verb, an adjective of a house a relation of one argument | the verb as an argument | one relation a verb, a noun and its modifiers one thing |
+| sentence (2) | `(lives-in Englishman Red)` | `(same (the Englishman (lives in) House) (the Red House))` | `(lives-in Englishman (red House))` | `(same-house Englishman lives-in Red color-of)` | `(lives-in Englishman red_house)` |
+| sentence (6) | `(is-immediately-to-the-right-of Green Ivory)` | `(immediately-to-the-right-of (the Green House) (the Ivory House))` | `(is-immediately-to-the-right-of (green House) (ivory House))` | `(house-immediately-right-of Green color-of Ivory color-of)` | `(is-immediately-to-the-right-of green_house ivory_house)` |
+| *Who drinks water?* | `(drinks ?who Water)` | `(same ?who (the Water (is drunk by) Man))` | `(drinks ?who Water)` | `(is-drunk-in Water ?h)`, `(lives-in ?who ?h)` | `(drinks ?who water)` |
+| the houses | `First`, `Second`, `Middle`, `Fourth`, `Fifth` | as `zebra3.1` | `House-1` … `House-5`, with `(first House-1)` and `(middle House-3)` | as `zebra3.1` | `red_house` … `blue_house`, each standing at one of the places `first` … `fifth`; `first_house` and `middle_house`, each the coloured house at its place |
+| what the theory reads the facts into | one `same-house`, each verb a part of it by `includes`; an active and its passive one `converse`, a passive of place a `compose` through the man who lives there | one `same-house`, a description read as the name it is built on | as `zebra3.1`, a colour's house read as the colour | five projections, the verbs that put a value in a house | one `same-house` over the places, each verb a part of it; the order `stands-at`, the equality `is` and each value in its coloured house read off it by `top`, `meet`, `converse` and `compose` |
+| the property that drives it | `std.slots` | `std.slots` | `std.slots` | `std.bijection` | `std.slots` |
+| what writes the hypotheses | `std.slots`' obligations | `std.slots`' obligations | `std.slots`' obligations | `std.bijection`'s obligations | `std.slots`' obligations |
+| rules of the file's own, `grep -c '^(rule ' FILE` | 0 | 6 | 5 | 14 | 0 |
 
 `zebra2.ein` is the reference encoding, and the one its variants are generated from; `zebra.ein` is the independent
 second reading.
@@ -72,6 +78,7 @@ second reading.
 | [`zebra3.2.ein`](zebra3.2.ein) | the statements as descriptions that are the same, `(same (the Coffee (is drunk in) House) (the Green House))`, a verb phrase a fact inside its description; `the` written at two counts and declared at each |
 | [`zebra3.3.ein`](zebra3.3.ein) | one relation a verb, and an adjective of a house a relation of one argument, `(is-drunk-in Coffee (green House))`; the answer holds `(green House-5)` |
 | [`zebra3.4.ein`](zebra3.4.ein) | the verb as an argument, `(same-house Englishman lives-in Red color-of)`, over five projections named by the verbs that put a value in a house |
+| [`zebra4.ein`](zebra4.ein) | the things named as the text names them, a noun and its modifiers one thing: `red_house` as `orange_juice`, `first_house`, `Old_Gold_smoker`; the order of the five coloured houses over five places searched, `(stands-at red_house third)`, and a house named by its place the coloured house that stands there, `(is first_house yellow_house)`; the theory the library's alone |
 
 ### What an edit to these two files fans out into
 

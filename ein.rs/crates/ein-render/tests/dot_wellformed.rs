@@ -752,10 +752,11 @@ fn sweep_structure(path: &std::path::Path) -> StructureSweep {
 /// The programs whose root pair layer is past the default budget where a
 /// describe of them is not, which no sweep of the structure reads:
 /// `ein-infer`'s `pair_layer.rs`, `PAST_THE_BUDGET`, which holds the list exact.
-const PAST_THE_BUDGET: [&str; 3] = [
+const PAST_THE_BUDGET: [&str; 4] = [
     "examples/zebra3.1.ein",
     "examples/zebra3.2.ein",
     "examples/zebra3.3.ein",
+    "examples/zebra4.ein",
 ];
 
 /// **Graphviz accepts every graph `ein render h-space` writes**, of every

@@ -1,0 +1,244 @@
+;;; Ein — the Zebra puzzle with its things named as the text names them.
+;;;
+;;; The text names a thing by a noun and the words that modify it, and the
+;;; other encodings read two such nouns two ways: *orange juice* is a thing, a
+;;; drink, while *the red house* is a house that has a colour, the colour a
+;;; value beside the drink (`Red`, `color-loc`). Nothing in the text makes that
+;;; difference: it is what a reader who knows the puzzle, five houses and a
+;;; colour each, brings to it, and another text could as well mix five juices
+;;; into five cocktails. Here every such noun is one thing, named by its words
+;;; and of its head's kind: `red_house` as `orange_juice`, `first_house`,
+;;; `middle_house`, `Old_Gold_smoker`. What the puzzle knows of them is the
+;;; theory's.
+;;;
+;;; Seven houses are named, five by their colours and two by their places, and
+;;; there are five houses. The five coloured houses are the five; the row is
+;;; five places, `first` to `fifth`, in an order given as facts; each coloured
+;;; house stands at one place, `(stands-at red_house third)`, and which place
+;;; each stands at, the order of the coloured houses, is what the program
+;;; searches, with where each man, drink, brand and pet is. A house named by
+;;; its place stands at that place, so it is the coloured house that stands
+;;; there, and `is` is that equality: `(is first_house yellow_house)`. A man
+;;; named by the brand he smokes is, the same way, the man who smokes it:
+;;; `(is Old_Gold_smoker Englishman)`.
+;;;
+;;; A description with a clause or a preposition, *the man who smokes
+;;; Chesterfields*, *the man with the fox*, *the house where the horse is
+;;; kept*, is written as the word it is built on, as `zebra3.1.ein` writes it;
+;;; `zebra3.2.ein` writes such a description as a term.
+;;;
+;;; The statements are the sentences of the puzzle, each one fact whose
+;;; relation is the sentence's verb, in its voice, and whose arguments are the
+;;; things it names: *Coffee is drunk in the green house* is `(is-drunk-in
+;;; coffee green_house)`, *Milk is drunk in the middle house* `(is-drunk-in milk
+;;; middle_house)`. The two questions are one query in the statements' own
+;;; relations. The file is written in the order a formalization makes it: the
+;;; statements in the text's order, each with its sentence as `:source`, and
+;;; the questions; then the ontology, the relations, what kind of thing each
+;;; name is and what a name built of other words says of its thing; then the
+;;; theory, what the library brings and the facts that select it.
+;;;
+;;; The theory is the library's, and the file writes no rule. Every verb of a
+;;; shared house is a part of one relation, `same-house`, which std.slots makes
+;;; an equivalence whose classes are the five houses of the row, each named by
+;;; its place and holding one coloured house, one man, one drink, one brand and
+;;; one pet; a house or a man named by another thing is in the class of what
+;;; names it. The hypotheses are std.slots' obligations. The order of the
+;;; coloured houses, the equality, and each thing in its coloured house by the
+;;; verb of its kind are read off the classes by `top`, `meet`, `converse` and
+;;; `compose`, which is how the questions, asked in `drinks` and `owns`, are
+;;; answered.
+;;;
+;;; Answer: the Norwegian drinks water; the Japanese owns the zebra. The first
+;;; house is the yellow house and the middle house the red one.
+;;; examples/README.md § Zebra puzzle compares it with the other encodings.
+
+
+;; ──── The statements ───────────────────────────────────────────
+
+;; *There are five houses*: a row of five places, a house at each, and no
+;; more.
+(instance first  place :source "There are five houses.")
+(instance second place :source "There are five houses.")
+(instance third  place :source "There are five houses.")
+(instance fourth place :source "There are five houses.")
+(instance fifth  place :source "There are five houses.")
+
+(lives-in    Englishman red_house    :source "The Englishman lives in the red house.")
+(owns        Spaniard   dog          :source "The Spaniard owns the dog.")
+(is-drunk-in coffee     green_house  :source "Coffee is drunk in the green house.")
+(drinks      Ukrainian  tea          :source "The Ukrainian drinks tea.")
+(is-immediately-to-the-right-of green_house ivory_house
+  :source "The green house is immediately to the right of the ivory house.")
+(owns        Old_Gold_smoker snail   :source "The Old Gold smoker owns snails.")
+(are-smoked-in Kools    yellow_house :source "Kools are smoked in the yellow house.")
+(is-drunk-in milk       middle_house :source "Milk is drunk in the middle house.")
+(lives-in    Norwegian  first_house  :source "The Norwegian lives in the first house.")
+(lives-next-to Chesterfields fox
+  :source "The man who smokes Chesterfields lives in the house next to the man with the fox.")
+(are-smoked-next-to Kools horse
+  :source "Kools are smoked in the house next to the house where the horse is kept.")
+(drinks      Lucky_Strike_smoker orange_juice
+  :source "The Lucky Strike smoker drinks orange juice.")
+(smokes      Japanese   Parliaments  :source "The Japanese smokes Parliaments.")
+(lives-next-to Norwegian blue_house  :source "The Norwegian lives next to the blue house.")
+
+;; *Who drinks water? Who owns the zebra?*
+(query
+  :goal (and (drinks ?who_water water) (owns ?who_zebra zebra))
+  :goal-text "The {?who_water} drinks water. The {?who_zebra} owns the zebra.")
+
+
+;; ──── The ontology ─────────────────────────────────────────────
+
+;; The verbs, each with the kinds of the things its sentences put in its
+;; places.
+(relation lives-in       man house       :why "a {?3} lives in a {?4}")
+(relation owns           man pet         :why "a {?3} owns a {?4}")
+(relation is-drunk-in    drink house     :why "a {?3} is drunk in a {?4}")
+(relation drinks         man drink       :why "a {?3} drinks a {?4}")
+(relation are-smoked-in  cigarette house :why "{?3}s are smoked in a {?4}")
+(relation smokes         man cigarette   :why "a {?3} smokes {?4}s")
+(relation is-immediately-to-the-right-of thing thing
+  :why "a {?3} is immediately to the right of a {?4}")
+(relation lives-next-to  thing thing     :why "a {?3} lives next to a {?4}")
+(relation are-smoked-next-to cigarette pet
+  :why "{?3}s are smoked in the house next to the house where a {?4} is kept")
+
+;; Their passives, and the verb a pet's place is said in, which the text uses
+;; only inside a description (*the house where the horse is kept*).
+(relation is-drunk-by    drink man       :why "a {?3} is drunk by a {?4}")
+(relation are-smoked-by  cigarette man   :why "{?3}s are smoked by a {?4}")
+(relation is-owned-by    pet man         :why "a {?3} is owned by a {?4}")
+(relation is-lived-in-by house man       :why "a {?3} is lived in by a {?4}")
+(relation is-kept-in     pet house       :why "a {?3} is kept in a {?4}")
+
+;; Where a house stands, the place that holds it, and two names of one thing.
+(relation stands-at      house place     :why "a {?3} stands at a {?4}")
+(relation holds          place house     :why "a {?3} holds a {?4}")
+(relation is             thing thing     :why "the {?3} is the {?4}")
+
+;; What the theory reads the verbs into, and the kinds.
+(relation same-house     thing thing     :why "a {?3} and a {?4} are in the same house")
+(relation next-to        thing thing     :why "a {?3}'s house is next to a {?4}'s")
+(relation in             thing house     :why "a {?3} is in a {?4}")
+(relation house-and-place     house place     :why "a {?3} and a {?4}")
+(relation man-and-house       man house       :why "a {?3} and a {?4}")
+(relation drink-and-house     drink house     :why "a {?3} and a {?4}")
+(relation cigarette-and-house cigarette house :why "a {?3} and a {?4}")
+(relation pet-and-house       pet house       :why "a {?3} and a {?4}")
+(relation instance       T T             :why "{?3} is a {?4}")
+(relation type           T T             :why "{?3} is a kind of {?4}")
+
+;; The kinds of the five things of a house, the place one of them; a house
+;; named by its place is a house, and a smoker a man, but neither is a sixth
+;; of the five.
+(type place     thing)
+(type house     thing)
+(type man       thing)
+(type drink     thing)
+(type cigarette thing)
+(type pet       thing)
+(type house-by-place house)
+(type smoker         man)
+(instance red_house    house) (instance green_house house) (instance ivory_house house)
+(instance yellow_house house) (instance blue_house  house)
+(instance first_house  house-by-place) (instance middle_house house-by-place)
+(instance Englishman man) (instance Spaniard  man)
+(instance Ukrainian  man) (instance Norwegian man)
+(instance Japanese   man)
+(instance Old_Gold_smoker smoker) (instance Lucky_Strike_smoker smoker)
+(instance coffee drink) (instance tea   drink) (instance milk drink)
+(instance orange_juice drink) (instance water drink)
+(instance Old_Gold      cigarette) (instance Kools        cigarette)
+(instance Chesterfields cigarette) (instance Lucky_Strike cigarette)
+(instance Parliaments   cigarette)
+(instance dog   pet) (instance snail pet) (instance fox pet)
+(instance horse pet) (instance zebra pet)
+
+;; What a name built of other words says of its thing: *the first house*
+;; stands at the first place, *the middle house* at the middle of the five,
+;; the third; *the Old Gold smoker* smokes Old Gold.
+(stands-at first_house  first)
+(stands-at middle_house third)
+(smokes Old_Gold_smoker     Old_Gold)
+(smokes Lucky_Strike_smoker Lucky_Strike)
+
+;; The row the text speaks of, *the first*, *the middle*, *to the right of*,
+;; *next to*, and never states.
+(is-immediately-to-the-right-of second first)
+(is-immediately-to-the-right-of third  second)
+(is-immediately-to-the-right-of fourth third)
+(is-immediately-to-the-right-of fifth  fourth)
+
+
+;; ──── The theory ───────────────────────────────────────────────
+
+(import std.algebra :symbols (symmetric includes converse compose top meet))
+(import std.slots)
+
+;; Whether an explanation searches every derivation of a fact for the smallest
+;; core. One link re-derived many ways (each verb, the symmetry, std.slots'
+;; placements all reach one pair) makes that search cost minutes for a state
+;; the run decides in milliseconds, wherever a dead state's core is printed
+;; (`--events`, `--dump-lattice`); off, a core is taken from the derivation
+;; recorded first. It changes which core is named, and no state.
+(config :record-alternative-justifications false)
+
+;; A verb of a shared house is a part of `same-house`, a verb of a neighbour
+;; a part of `next-to`: `(includes drinks same-house)` copies every `drinks`
+;; fact into `same-house`. A house stands at a place in the house the place
+;; names.
+(includes lives-in      same-house)
+(includes owns          same-house)
+(includes is-drunk-in   same-house)
+(includes drinks        same-house)
+(includes are-smoked-in same-house)
+(includes smokes        same-house)
+(includes stands-at     same-house)
+(includes is-immediately-to-the-right-of next-to)
+(includes lives-next-to      next-to)
+(includes are-smoked-next-to next-to)
+(symmetric same-house)
+(symmetric next-to)
+
+;; `same-house`'s classes are the houses of the row, each holding one thing
+;; of every kind, and a place names its class; the two relations of a row
+;; hold between things exactly where they hold between their places.
+(slot-partition same-house instance type thing place)
+(slot-spatial   same-house is-immediately-to-the-right-of instance place)
+(slot-spatial   same-house next-to instance place)
+
+;; The order of the coloured houses: a coloured house stands at the place of
+;; its class. Two houses that stand at one place are one house.
+(top      house-and-place instance house place)
+(meet     same-house house-and-place stands-at)
+(converse stands-at holds)
+(compose  stands-at holds is)
+
+;; Where a thing is, in each name of the house at its place, and in the verb
+;; of its kind: a man lives in the house, a drink is drunk in it, cigarettes
+;; are smoked in it, a pet is kept in it.
+(compose  same-house holds in)
+(top  man-and-house       instance man house)
+(meet in man-and-house       lives-in)
+(top  drink-and-house     instance drink house)
+(meet in drink-and-house     is-drunk-in)
+(top  cigarette-and-house instance cigarette house)
+(meet in cigarette-and-house are-smoked-in)
+(top  pet-and-house       instance pet house)
+(meet in pet-and-house       is-kept-in)
+
+;; A verb's active and passive are converses, and a passive of place goes
+;; through the man who lives there: a drink is drunk by the man who lives in
+;; the house it is drunk in, and he drinks it; the same for cigarettes, and
+;; for a pet, owned by the man who lives where it is kept. Two men who smoke
+;; one brand are one man.
+(converse lives-in is-lived-in-by)
+(compose  is-drunk-in   is-lived-in-by is-drunk-by)
+(converse drinks        is-drunk-by)
+(compose  are-smoked-in is-lived-in-by are-smoked-by)
+(converse smokes        are-smoked-by)
+(compose  is-kept-in    is-lived-in-by is-owned-by)
+(converse owns          is-owned-by)
+(compose  smokes        are-smoked-by is)

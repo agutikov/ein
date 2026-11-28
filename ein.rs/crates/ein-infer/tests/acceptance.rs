@@ -7,10 +7,10 @@
 //! read through each encoding's own vocabulary.
 //!
 //! Each is a few dozen saturations on the routes, so they run with the
-//! ordinary suite; the six encodings with a clue dropped, a hundred or so
+//! ordinary suite; the seven encodings with a clue dropped, a hundred or so
 //! each.
 //!
-//! **This is the whole acceptance gate.** It covers six
+//! **This is the whole acceptance gate.** It covers seven
 //! questions:
 //!
 //! | what it asserts | here |
@@ -19,7 +19,8 @@
 //! | the listing and the contradictions view are *readings of one result*, not second opinions | `the_listing_is_the_verdict_counted` / `the_contradictions_view_is_the_verdict_explained` |
 //! | two encodings, one model | `the_generic_link_encoding_is_the_unique_solution`, `both_ontologies_reach_the_same_model` |
 //! | the text's own words, four ways, one model | `one_relation_a_verb_is_the_unique_solution`, `descriptions_and_what_is_the_same_are_the_unique_solution`, `an_adjective_a_relation_of_one_argument_is_the_unique_solution`, `the_verb_as_an_argument_is_the_unique_solution` |
-//! | the puzzle with sentence (15) dropped, six encodings over two libraries, one answer | `without_sentence_15_every_encoding_answers_the_same_states` |
+//! | the things named as the text names them, the order of the coloured houses searched, one model | `things_named_as_the_text_names_them_are_the_unique_solution` |
+//! | the puzzle with sentence (15) dropped, seven encodings over two libraries, one answer | `without_sentence_15_every_encoding_answers_the_same_states` |
 //! | the CLI prints the answer, `k`, `exhausted` | the CLI's surface, not the engine's — `ein-cli/tests/` |
 //!
 //! The second row is the guard against a verdict that tracks **the function
@@ -607,13 +608,110 @@ fn the_verb_as_an_argument_is_the_unique_solution() {
     );
 }
 
+// ── The things named as the text names them ───────────────────────
+
+/// A grid's value as `zebra4.ein` names it, by the words of the text's noun
+/// phrase: a colour's house `red_house`, *orange juice* `orange_juice`, a
+/// common noun in lower case, a nationality and a brand as written.
+fn as_the_text_names(kind: usize, value: &str) -> String {
+    match (kind, value) {
+        (0, colour) => format!("{}_house", colour.to_lowercase()),
+        (2, "Parliament") => "Parliaments".into(),
+        (3, "Juice") => "orange_juice".into(),
+        (1 | 2, name) => name.into(),
+        (_, noun) => noun.to_lowercase(),
+    }
+}
+
+/// The places of `zebra4.ein`'s row, by which the coloured houses are
+/// ordered.
+fn place(house: &str) -> &'static str {
+    match house {
+        "House-1" => "first",
+        "House-2" => "second",
+        "House-3" => "third",
+        "House-4" => "fourth",
+        "House-5" => "fifth",
+        other => panic!("the grid has no house {other}"),
+    }
+}
+
+/// `zebra4.ein` — a noun and its modifiers one thing, the five coloured houses
+/// ordered over five places — places all 25 cells, each coloured house at its
+/// place and every other value in its coloured house by the verb of its kind,
+/// as the one state of R. It holds each house named by its place to the one
+/// coloured house it is, each man named by his brand to the one man he is, and
+/// the answer in the questions' verbs.
+#[test]
+fn things_named_as_the_text_names_them_are_the_unique_solution() {
+    let rel = "examples/zebra4.ein";
+    const VERBS: [&str; 5] = [
+        "stands-at",
+        "lives-in",
+        "are-smoked-in",
+        "is-drunk-in",
+        "is-kept-in",
+    ];
+    let coloured = |house: &str| {
+        let (_, values) = GRID
+            .iter()
+            .find(|(h, _)| *h == house)
+            .expect("a house of the grid");
+        as_the_text_names(0, values[0])
+    };
+    let missing = unplaced(rel, |kb, terms, kind, value, house| {
+        let thing = as_the_text_names(kind, value);
+        match kind {
+            0 => holds(kb, terms, VERBS[0], &thing, place(house)),
+            _ => holds(kb, terms, VERBS[kind], &thing, &coloured(house)),
+        }
+    });
+    assert!(
+        missing.is_empty(),
+        "{rel}: grid cells unplaced: {missing:?}"
+    );
+    // Each name of one of the five, and the one it is: `is` relates it to
+    // that one of its kind and to no other.
+    const NAMED: [(&str, usize, &str); 4] = [
+        ("first_house", 0, "yellow_house"),
+        ("middle_house", 0, "red_house"),
+        ("Old_Gold_smoker", 1, "Englishman"),
+        ("Lucky_Strike_smoker", 1, "Spaniard"),
+    ];
+    let wrong = ask(rel, Which::All, Ask::Single, |_, state| {
+        let (kb, terms) = state.expect("the one state");
+        let mut wrong = Vec::new();
+        for (named, kind, one) in NAMED {
+            for (_, values) in &GRID {
+                let candidate = as_the_text_names(kind, values[kind]);
+                if holds(kb, terms, "is", named, &candidate) != (candidate == one) {
+                    wrong.push(format!("(is {named} {candidate})"));
+                }
+            }
+        }
+        for (r, a, b) in [
+            ("drinks", "Norwegian", "water"),
+            ("owns", "Japanese", "zebra"),
+        ] {
+            if !holds(kb, terms, r, a, b) {
+                wrong.push(format!("({r} {a} {b}) not held"));
+            }
+        }
+        wrong
+    });
+    assert!(
+        wrong.is_empty(),
+        "{rel}: the names of one thing and the answer: {wrong:?}"
+    );
+}
+
 // ── Sentence (15) dropped ─────────────────────────────────────────
 
 /// Each encoding, and its sentence (15), *the Norwegian lives next to the
-/// blue house*, as the file writes it: four over `std.slots`
+/// blue house*, as the file writes it: five over `std.slots`
 /// (`slot-spatial` reads `next-to`), `zebra2.ein` over `std.bijection`, and
 /// `zebra3.4.ein` over `std.bijection` and rules of its own.
-const SENTENCE_15: [(&str, &str); 6] = [
+const SENTENCE_15: [(&str, &str); 7] = [
     (
         "examples/zebra2.ein",
         "(adjacent-via next-to  nation-loc Norwegian   color-loc Blue    :source \"condition (15)\")",
@@ -637,6 +735,10 @@ const SENTENCE_15: [(&str, &str); 6] = [
     (
         "examples/zebra3.3.ein",
         "(lives-next-to Norwegian (blue House)  :source \"The Norwegian lives next to the blue house.\")",
+    ),
+    (
+        "examples/zebra4.ein",
+        "(lives-next-to Norwegian blue_house  :source \"The Norwegian lives next to the blue house.\")",
     ),
 ];
 
