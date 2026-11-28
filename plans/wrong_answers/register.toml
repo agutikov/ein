@@ -709,3 +709,66 @@ empty     = "dead"
 relations = []
 models    = []
 core      = []
+
+[[case]]
+id       = "W98/activator-fact"
+case     = "W98"
+title    = "a rule's parameter bound by its activator to a fact finds no fact of two places or more by it, and the firing is lost"
+class    = "model set"
+settings = "default"
+owner    = "S2.2e.8"
+question = ["E-146", "Q-M2.16"]
+witness  = "plans/wrong_answers/witnesses/activator-fact.ein"
+status   = "open"
+open_because = "not fixed: S2.2e.8 (P2.2e, reopened on the user's word of 2026-11-29) is planned to fix it and waits on the user's word. The matcher finds a premise's facts through a parameter its activator binds to a name, and through one bound to a fact only in a premise of one place, or where the fact is the last premise to arrive and is matched as it comes; a written fact of two places is never found that way"
+look_at  = ["root", "events fire"]
+note     = "Found by S2.2f.2b (P2.2f, 2026-11-29) as E-146, in EinAf's pass, whose activator `(make-statement-2 be_smoked_in (phrase be smoked in))` binds a relation's key, a fact, and whose program written again lost the Zebra puzzle's sentence 12; EinAf works round it by binding a sentence's name first. Reproduced on 5b0d4878's gate binary (2026-11-29): `ein test` FAILS the witness's claim with the state `(model)`, root holding neither `(done one)` nor `(done two)`; the control, the same program with names, holds it. Whether the inner relation is declared does not matter; a one-place premise, `(p ?x)` over `(act (f a))`, fires. `ein oracle` and every mode agree on the wrong answer: one saturator. The second form of E-146, a key bound to a fact joined with a premise that arrives later, derives only where the fact arrives last"
+
+[case.wrong]
+run       = "solve"
+by        = "region"
+why       = "`ein solve` on the witness, the gate profile's binary built at 5b0d4878 (2026-11-29): R {∅}, root in R, `lattice monotone (the static check)`, and the query `(done ?x)` has no row, `as :expect (model)`; `ein saturate --events` shows both rules' plans compiled and never enqueued"
+verdict   = "Solution"
+k         = 1
+exhausted = true
+closes    = ["done"]
+models    = [[]]
+
+[case.control]
+run       = "solve"
+by        = "region"
+witness   = "plans/wrong_answers/witnesses/activator-fact-control.ein"
+why       = "the names `a` and `b` in place of the facts `(f a)` and `(f b)`, nothing else, at 5b0d4878: both rules fire, root holds (done one) and (done two), and the query answers ?x = one and ?x = two, `as :expect (model (done one) (done two))`"
+verdict   = "Solution"
+k         = 1
+exhausted = true
+closes    = ["done"]
+models    = [["(done one)", "(done two)"]]
+
+[case.region]
+route    = "state route"
+monotone = true
+k_s      = 1
+k_c      = 1
+minimal  = [[]]
+maximal  = [[]]
+
+[case.right]
+verdict   = "Solution"
+k         = 1
+exhausted = true
+closes    = ["done"]
+models    = [["(done one)", "(done two)"]]
+printed   = [{ file = "stdout", label = "as :expect", line = "  as :expect        (model (done one) (done two))" }]
+derived   = "an activator binds its rule's parameter to what it is given, a name or a fact, and the premise matches the facts in which that value stands: `(first-place (f a))` with `(p2 (f a) one)` derives `(done one)`, `(second-place (f b))` with `(p2 two (f b))` derives `(done two)`; root holds both, the one state of R is root's, and the query has both rows, as on the control, where nothing differs but the values' shape"
+
+[case.now]
+run       = "solve"
+line      = "all"
+exhausted = true
+k         = 1
+relations = []
+models    = [
+  [],
+]
+printed   = [{ file = "stdout", label = "as :expect", line = "  as :expect        (model)" }]

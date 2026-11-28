@@ -47,7 +47,7 @@ ANSWERED_BY = {"walk", "region", "command"}
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 COMMIT = re.compile(r"^[0-9a-f]{7,}$")
 CASE = re.compile(r"^[WC]\d+$")
-STAGE = re.compile(r"^S\d+[a-z0-9]*\.\d+\.\d+$")
+STAGE = re.compile(r"^S\d+[a-z0-9]*\.\d+[a-z0-9]*\.\d+$")
 
 
 def followup(owner: str) -> Path | None:

@@ -1,0 +1,21 @@
+;; A rule's parameter bound by its activator to a fact, in a premise of two
+;; places beside a place still free: `first-place` bound to `(f a)` matches
+;; `(p2 (f a) one)`, and `second-place` bound to `(f b)` matches `(p2 two (f b))`,
+;; so root holds `(done one)` and `(done two)`, and the query has both rows. The same program with the names
+;; `a` and `b` in place of the two facts is its control.
+(relation p2 Thing Thing :why "{?3} {?4}")
+(relation done Thing :why "{?3} done")
+(rule first-place (?x)
+  :match (p2 ?x ?y)
+  :assert (done ?y)
+  :why "{?y} done")
+(rule second-place (?x)
+  :match (p2 ?y ?x)
+  :assert (done ?y)
+  :why "{?y} done")
+(p2 (f a) one)
+(p2 two (f b))
+(first-place (f a))
+(second-place (f b))
+(solve :no-search)
+(query :goal (done ?x))

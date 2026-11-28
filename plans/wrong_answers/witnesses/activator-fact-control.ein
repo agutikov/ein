@@ -1,0 +1,19 @@
+;; The control of `activator-fact.ein`: the same rules and claim with the
+;; names `a` and `b` in place of the facts `(f a)` and `(f b)`; both rules
+;; fire, root holds `(done one)` and `(done two)`, and the query has both rows.
+(relation p2 Thing Thing :why "{?3} {?4}")
+(relation done Thing :why "{?3} done")
+(rule first-place (?x)
+  :match (p2 ?x ?y)
+  :assert (done ?y)
+  :why "{?y} done")
+(rule second-place (?x)
+  :match (p2 ?y ?x)
+  :assert (done ?y)
+  :why "{?y} done")
+(p2 a one)
+(p2 two b)
+(first-place a)
+(second-place b)
+(solve :no-search)
+(query :goal (done ?x))
