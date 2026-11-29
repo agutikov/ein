@@ -220,6 +220,10 @@ pub struct Options {
     /// itself ([`model::Request::think_budget`]); absent, none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub think_budget: Option<u32>,
+    /// **The guide's version** a guided request shows
+    /// ([`thinking::guide_of`]): absent, the first.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub guide: Option<u8>,
 }
 
 impl Default for Options {
@@ -237,6 +241,7 @@ impl Default for Options {
             comment_lines: None,
             through: None,
             think_budget: None,
+            guide: None,
         }
     }
 }
@@ -973,7 +978,11 @@ fn call(
     let mode = shared.options.request;
     let of = thinking::Of::of_step(step).filter(|_| mode.guided());
     let user = match of {
-        Some(of) => format!("{}\n{}", user.trim_end(), thinking::guide(of)),
+        Some(of) => format!(
+            "{}\n{}",
+            user.trim_end(),
+            thinking::guide_of(of, shared.options.guide.unwrap_or(1))
+        ),
         None => user,
     };
     let prefill = of.filter(|_| mode.scaffolded()).map(thinking::scaffold);
@@ -1030,7 +1039,8 @@ fn call(
                 out.thinking = Some(Thought {
                     mode,
                     of,
-                    guide_sha256: of.map(thinking::digest),
+                    guide_sha256: of
+                        .map(|of| thinking::digest_of(of, shared.options.guide.unwrap_or(1))),
                     scaffold: prefill.clone(),
                     budget: request.think_budget,
                     closed_at: generation.closed_at,

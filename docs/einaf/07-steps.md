@@ -109,7 +109,7 @@ begun at the model's `</think>`; and the three guided modes, `thinking-instructe
 `thinking-held`, whose user message ends with the guide of the step's questions, whose assistant's turn the second and
 third begin with the scaffold, and whose thinking the third holds to a grammar of the questions' sections
 ([guided thinking § 2](14-thinking.md#2-the-four-ways)); with thinking on, `--think-budget N` has the runtime close a
-thinking still open at `N` generated tokens. **What the step wrote**
+thinking still open at `N` generated tokens, and `--guide 2` shows the guide's second version. **What the step wrote**
 is its answer's first fenced block, or the whole answer where it wrote none, parsed alone through `einaf::kernel::parse`.
 
 **An output the budget cut** is read as it stands (`--cut end`, this command's reading by default): cut inside a
@@ -200,7 +200,7 @@ replay naming the library it was replayed against.
 
 ```sh
 einaf steps run TEXT --out DIR --model PATH [--id ID] [--answer-line zebra|word|generic]
-     [--mode steps|whole] [--no-grammar] [--request-mode MODE] [--think-budget N]
+     [--mode steps|whole] [--no-grammar] [--request-mode MODE] [--think-budget N] [--guide 1|2]
      [--catalogue whole|minimal] [--max-tokens N] [-T SECONDS]   # with --replay FILE in place of --model
      [--cut end|keep-forms] [--loop-stop] [--comment-lines N] [--through 1|2|3]
      [--analysis FILE [--analysis-parser P] [--analysis-form F] [--analysis-entities]

@@ -129,3 +129,47 @@ budget-alone	kinds_full	word	--request-mode thinking-alone --think-budget 2048 -
 budget-alone	boxes12	word	--request-mode thinking-alone --think-budget 2048 --max-tokens 16384
 budget-alone	boxes13	word	--request-mode thinking-alone --think-budget 2048 --max-tokens 16384
 budget-alone	pencils	word	--request-mode thinking-alone --think-budget 2048 --max-tokens 16384
+#
+# Amendment 1, committed after the first six conditions had run and before any line below, by the plan's own rule
+# and one condition the runs called for:
+#   budget-scaffolded  the rule's budget-X: of the three guided ways, instructed and scaffolded each ended on 0 of 16
+#                      items (every thinking looped, none closed), held on 16; the tie goes to the stronger way,
+#                      scaffolded; its budget is budget-alone's, 2 048 thinking tokens.
+#   held-guide2        held, its guide the second version (einaf/prompts/thinking/guide.v2.md, `--guide 2`): the
+#                      questions written as a numbered list, each by its name, never as a line `## Name` followed by
+#                      its question. Under the first, every held thinking copied the guide's question under each
+#                      heading and wrote no answer (569 tokens, the same text on all 16 items); this asks whether the
+#                      grammar holds an analysis once the prompt shows no text to copy under a heading.
+# Both on EinAf at this amendment's commit, which adds `--guide` and nothing else to how a request is made.
+budget-scaffolded	zebra	zebra	--request-mode thinking-scaffolded --think-budget 2048 --max-tokens 16384
+budget-scaffolded	youngest	generic	--request-mode thinking-scaffolded --think-budget 2048 --max-tokens 16384
+budget-scaffolded	seating	generic	--request-mode thinking-scaffolded --think-budget 2048 --max-tokens 16384
+budget-scaffolded	apples	word	--request-mode thinking-scaffolded --think-budget 2048 --max-tokens 16384
+budget-scaffolded	together	word	--request-mode thinking-scaffolded --think-budget 2048 --max-tokens 16384
+budget-scaffolded	more	word	--request-mode thinking-scaffolded --think-budget 2048 --max-tokens 16384
+budget-scaffolded	gap_fact	word	--request-mode thinking-scaffolded --think-budget 2048 --max-tokens 16384
+budget-scaffolded	contra	word	--request-mode thinking-scaffolded --think-budget 2048 --max-tokens 16384
+budget-scaffolded	unused	word	--request-mode thinking-scaffolded --think-budget 2048 --max-tokens 16384
+budget-scaffolded	bystander	word	--request-mode thinking-scaffolded --think-budget 2048 --max-tokens 16384
+budget-scaffolded	before	word	--request-mode thinking-scaffolded --think-budget 2048 --max-tokens 16384
+budget-scaffolded	kinds	word	--request-mode thinking-scaffolded --think-budget 2048 --max-tokens 16384
+budget-scaffolded	kinds_full	word	--request-mode thinking-scaffolded --think-budget 2048 --max-tokens 16384
+budget-scaffolded	boxes12	word	--request-mode thinking-scaffolded --think-budget 2048 --max-tokens 16384
+budget-scaffolded	boxes13	word	--request-mode thinking-scaffolded --think-budget 2048 --max-tokens 16384
+budget-scaffolded	pencils	word	--request-mode thinking-scaffolded --think-budget 2048 --max-tokens 16384
+held-guide2	zebra	zebra	--request-mode thinking-held --guide 2 --max-tokens 16384
+held-guide2	youngest	generic	--request-mode thinking-held --guide 2 --max-tokens 16384
+held-guide2	seating	generic	--request-mode thinking-held --guide 2 --max-tokens 16384
+held-guide2	apples	word	--request-mode thinking-held --guide 2 --max-tokens 16384
+held-guide2	together	word	--request-mode thinking-held --guide 2 --max-tokens 16384
+held-guide2	more	word	--request-mode thinking-held --guide 2 --max-tokens 16384
+held-guide2	gap_fact	word	--request-mode thinking-held --guide 2 --max-tokens 16384
+held-guide2	contra	word	--request-mode thinking-held --guide 2 --max-tokens 16384
+held-guide2	unused	word	--request-mode thinking-held --guide 2 --max-tokens 16384
+held-guide2	bystander	word	--request-mode thinking-held --guide 2 --max-tokens 16384
+held-guide2	before	word	--request-mode thinking-held --guide 2 --max-tokens 16384
+held-guide2	kinds	word	--request-mode thinking-held --guide 2 --max-tokens 16384
+held-guide2	kinds_full	word	--request-mode thinking-held --guide 2 --max-tokens 16384
+held-guide2	boxes12	word	--request-mode thinking-held --guide 2 --max-tokens 16384
+held-guide2	boxes13	word	--request-mode thinking-held --guide 2 --max-tokens 16384
+held-guide2	pencils	word	--request-mode thinking-held --guide 2 --max-tokens 16384

@@ -56,6 +56,12 @@ assistant's turn is begun with after the template's `<think>`: one sentence, *I 
 question by question, and do not solve it*, and the first heading of the step's questions; the model continues it
 ([the runtime's prefill](05-model.md#3-a-request-and-a-generation)).
 
+**The guide's second version** ([`guide.v2.md`](../../einaf/prompts/thinking/guide.v2.md), `--guide 2`,
+`einaf::thinking::guide_of`) writes the questions as a numbered list, each by its name alone
+(`einaf::thinking::questions_list`), and says to write under each heading the answers and never the question: under
+the first version a thinking held to the grammar copied, under each heading the scaffold began, the question the guide
+wrote under that heading.
+
 **The budget** (`--think-budget N`), beside any mode with thinking on: where the thinking has not closed by `N`
 generated tokens, the runtime writes `</think>` itself, and the step's grammar begins there
 ([the runtime](05-model.md#3-a-request-and-a-generation)).
@@ -129,9 +135,9 @@ thinking files its guide showed. A step with thinking off carries none, and its 
 ## 7. The commands
 
 ```sh
-einaf steps run TEXT … --request-mode thinking-off|thinking-alone|thinking-instructed|thinking-scaffolded|thinking-held [--think-budget N]
-einaf from-text TEXT … --request-mode MODE [--think-budget N]
-einaf thinking questions 1|2|3|whole [--guide | --scaffold | --headings]   # the questions as a prompt shows them, the guide, the scaffold
+einaf steps run TEXT … --request-mode thinking-off|thinking-alone|thinking-instructed|thinking-scaffolded|thinking-held [--think-budget N] [--guide 1|2]
+einaf from-text TEXT … --request-mode MODE [--think-budget N] [--guide 1|2]
+einaf thinking questions 1|2|3|whole [--guide | --guide2 | --scaffold | --headings]   # the questions as a prompt shows them, a guide, the scaffold
 einaf thinking read RUN [--hand DIR]          # each thinking step of a recorded run: its shape, held to its own output; and to the hand's analysis and step 1
 einaf thinking check ANALYSIS PART --step 1|2|3 [--writer WRITER]   # an analysis held to a step's part, a line a part
 einaf grammar render 1|2|2b|3 --text T [--program P] --thinking|--thinking-begun   # the joined grammar a held request carries
@@ -143,7 +149,7 @@ einaf grammar render 1|2|2b|3 --text T [--program P] --thinking|--thinking-begun
 
 | test | what it holds |
 |---|---|
-| `the_question_files_the_guide_and_the_scaffold_are_held_by_their_digests` | each file's digest pinned; the headings of each step's questions; the scaffold ending with the first heading |
+| `the_question_files_the_guide_and_the_scaffold_are_held_by_their_digests` | each file's digest pinned, both guides'; the headings of each step's questions; the scaffold ending with the first heading; the second guide holding no heading line |
 | `each_analysis_by_hand_determines_its_step_1_in_both_directions` | § 5's step 1, on the six texts and the three examples: the shape, every line read, the sentences that ask the text's questions, and `compare1` agreeing on every part |
 | `each_analysis_by_hand_names_what_its_steps_2_and_3_select` | § 5's steps 2 and 3: `compare_selected` agreeing on every part, the mechanism against the writer of H the kernel reports |
 | `each_analysis_by_hand_joined_to_its_step_is_accepted_by_the_joined_grammar` | each analysis by hand, `</think>`, and its step's part in its fence, accepted by the joined grammar rendered as a run renders it, from the first heading and after the scaffold; a heading out of order refused |

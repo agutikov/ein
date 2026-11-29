@@ -37,7 +37,7 @@ const TEXTS: [&str; 6] = ["youngest", "zebra", "seating", "apples", "together", 
 
 /// **The digests of the files a guided thinking is given**: a changed file is
 /// a new experiment, made on purpose.
-const DIGESTS: [(&str, &str); 5] = [
+const DIGESTS: [(&str, &str); 6] = [
     (
         "thinking/step1.v1.md",
         "sha256:2175a8a671e8724ce4962b31cfa0f59913bdce2992374615c9f9a9784241ecf0",
@@ -53,6 +53,10 @@ const DIGESTS: [(&str, &str); 5] = [
     (
         "thinking/guide.v1.md",
         "sha256:38bae4995fb534f73a336338d51b416180e7457ffaad16eb326d02e34bc90412",
+    ),
+    (
+        "thinking/guide.v2.md",
+        "sha256:eda6ddbdb2e6936b3cbb578e97e149933146293792aff4d48658d26e6ca6647a",
     ),
     (
         "thinking/scaffold.v1.md",
@@ -105,6 +109,17 @@ fn the_question_files_the_guide_and_the_scaffold_are_held_by_their_digests() {
     );
     assert_eq!(thinking::headings(Of::Whole).len(), 18);
     assert!(thinking::scaffold(Of::Step1).ends_with("\n\n## Sentences\n"));
+    // The second guide writes its questions with no heading line, each by its
+    // name in a numbered list, so a thinking begun at a heading finds no
+    // question under it to copy: its only headings are the examples' thinking,
+    // each followed by an answer.
+    let list = thinking::questions_list(Of::Step1);
+    assert!(!list.lines().any(|l| l.starts_with("## ")), "{list}");
+    let second = thinking::guide_of(Of::Step1, 2);
+    assert!(second.contains(&list));
+    assert!(second.contains("1. **Sentences.** Which sentences state"));
+    assert!(second.contains("9. **Question.**"));
+    assert_eq!(thinking::guide_of(Of::Step1, 1), thinking::guide(Of::Step1));
     assert!(thinking::scaffold(Of::Step2).ends_with("\n\n## Groups\n"));
 }
 

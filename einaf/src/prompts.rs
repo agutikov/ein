@@ -120,12 +120,16 @@ pub const QUESTIONS3: Template = template!("thinking/step3.v1.md");
 /// **The guide** a step's user message ends with where its thinking is
 /// guided: what the thinking is for, the questions, the examples' thinking.
 pub const GUIDE: Template = template!("thinking/guide.v1.md");
+/// **The guide's second version**: the questions as a numbered list, each by
+/// its name alone, never a heading line followed by its question.
+pub const GUIDE2: Template = template!("thinking/guide.v2.md");
 /// **The scaffold**: the text the assistant's turn is begun with, after
 /// the template's own `<think>`.
 pub const SCAFFOLD: Template = template!("thinking/scaffold.v1.md");
 
 /// The templates of guided thinking.
-pub const THINKING_TEMPLATES: [Template; 5] = [QUESTIONS1, QUESTIONS2, QUESTIONS3, GUIDE, SCAFFOLD];
+pub const THINKING_TEMPLATES: [Template; 6] =
+    [QUESTIONS1, QUESTIONS2, QUESTIONS3, GUIDE, GUIDE2, SCAFFOLD];
 
 /// Every template of the steps, the excerpt among them.
 pub const TEMPLATES: [Template; 9] = [

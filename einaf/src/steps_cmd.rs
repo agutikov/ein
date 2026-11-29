@@ -83,6 +83,15 @@ fn steps_run(args: &[String]) -> ExitCode {
                     options.clock_s = v.parse().map_err(|_| format!("-T {v}"))?;
                 }
                 "--loop-stop" => options.loop_stop = Some(einaf::model::LoopStop::STAGE),
+                "--guide" => {
+                    let v = value("--guide")?;
+                    options.guide = Some(
+                        v.parse()
+                            .ok()
+                            .filter(|n| (1..=2).contains(n))
+                            .ok_or(format!("--guide {v}: 1 or 2"))?,
+                    );
+                }
                 "--think-budget" => {
                     let v = value("--think-budget")?;
                     options.think_budget =

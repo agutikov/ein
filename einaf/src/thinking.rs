@@ -123,6 +123,48 @@ pub fn questions_text(of: Of) -> String {
         .join("\n")
 }
 
+/// **The questions as a numbered list**, the guide's second version's: each
+/// question's name, then its lines joined, never a heading line followed by
+/// its question.
+pub fn questions_list(of: Of) -> String {
+    let mut s = String::new();
+    let mut n = 0;
+    for t in of.files() {
+        let body = t
+            .render(&BTreeMap::new())
+            .expect("a question file has no slot");
+        let mut current: Option<(String, Vec<String>)> = None;
+        let flush = |c: Option<(String, Vec<String>)>, s: &mut String, n: &mut usize| {
+            if let Some((name, lines)) = c {
+                *n += 1;
+                s.push_str(&format!("{n}. **{name}.** {}\n", lines.join(" ")));
+            }
+        };
+        for line in body.lines() {
+            if let Some(h) = line.strip_prefix(HEADING) {
+                flush(current.take(), &mut s, &mut n);
+                current = Some((h.trim().to_string(), Vec::new()));
+            } else if !line.trim().is_empty()
+                && let Some((_, lines)) = current.as_mut()
+            {
+                lines.push(line.trim().to_string());
+            }
+        }
+        flush(current.take(), &mut s, &mut n);
+    }
+    s
+}
+
+/// **Which guide a request shows**: the first version, the questions under
+/// their headings, or the second, the questions as a numbered list.
+pub fn guide_template(version: u8) -> Template {
+    if version >= 2 {
+        prompts::GUIDE2
+    } else {
+        prompts::GUIDE
+    }
+}
+
 /// **The examples' thinking**, by hand, as the guide shows it: each example's
 /// thinking before the part asked, in a block of its own.
 pub fn examples_text(of: Of) -> String {
@@ -158,14 +200,27 @@ pub fn quoted(of: Of) -> Vec<String> {
 /// **The guide**: what a step's user message ends with where its thinking is
 /// guided.
 pub fn guide(of: Of) -> String {
+    guide_of(of, 1)
+}
+
+/// **The guide of a version** ([`guide_template`]): the first's questions
+/// under their headings, the second's as a numbered list.
+pub fn guide_of(of: Of, version: u8) -> String {
+    let questions = if version >= 2 {
+        questions_list(of)
+    } else {
+        questions_text(of)
+    };
     let slots: BTreeMap<&str, String> = [
         ("part", of.part().to_string()),
-        ("questions", questions_text(of)),
+        ("questions", questions),
         ("examples", examples_text(of)),
     ]
     .into_iter()
     .collect();
-    prompts::GUIDE.render(&slots).expect("the guide renders")
+    guide_template(version)
+        .render(&slots)
+        .expect("the guide renders")
 }
 
 /// **The scaffold**: the text the assistant's turn is begun with, ending
@@ -214,11 +269,17 @@ pub fn joined_text(analysis: &str, part: &str) -> String {
 /// The digest of what a guided request's thinking was given: the questions,
 /// the guide and the scaffold templates, a line each.
 pub fn digest(of: Of) -> String {
+    digest_of(of, 1)
+}
+
+/// The digest of what a guided request's thinking was given, its guide of
+/// `version` among it.
+pub fn digest_of(of: Of, version: u8) -> String {
     let mut s = String::new();
     for t in of.files() {
         s.push_str(&format!("{} {}\n", t.file, t.sha256()));
     }
-    for t in [prompts::GUIDE, prompts::SCAFFOLD] {
+    for t in [guide_template(version), prompts::SCAFFOLD] {
         s.push_str(&format!("{} {}\n", t.file, t.sha256()));
     }
     crate::model::sha256_hex(s.as_bytes())

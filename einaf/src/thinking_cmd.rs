@@ -21,7 +21,8 @@ pub fn thinking(args: &[String]) -> ExitCode {
         Some("read") => read(&args[1..]),
         Some("check") => check(&args[1..]),
         Some("joined") => joined(&args[1..]),
-        _ => usage_error("thinking takes `questions`, `read`, `check` or `joined`"),
+        Some("programs") => programs(&args[1..]),
+        _ => usage_error("thinking takes `questions`, `read`, `check`, `joined` or `programs`"),
     }
 }
 
@@ -41,6 +42,7 @@ fn questions(args: &[String]) -> ExitCode {
     for a in args {
         match a.as_str() {
             "--guide" => what = "guide",
+            "--guide2" => what = "guide2",
             "--scaffold" => what = "scaffold",
             "--headings" => what = "headings",
             s => match of(s) {
@@ -54,6 +56,7 @@ fn questions(args: &[String]) -> ExitCode {
     };
     match what {
         "guide" => print!("{}", thinking::guide(o)),
+        "guide2" => print!("{}", thinking::guide_of(o, 2)),
         "scaffold" => print!("{}", thinking::scaffold(o)),
         "headings" => println!("{}", thinking::headings(o).join("\n")),
         _ => print!("{}", thinking::questions_text(o)),
@@ -311,4 +314,28 @@ fn joined(args: &[String]) -> ExitCode {
     }
     print!("{text}");
     ExitCode::SUCCESS
+}
+
+/// `einaf thinking programs A B`: two step-1 programs held to each other,
+/// names folded, a part each as a JSON array: what their statements quote,
+/// their names, memberships, declarations, numerals, goals and facts.
+fn programs(args: &[String]) -> ExitCode {
+    let [a, b] = args else {
+        return usage_error("programs takes two step-1 programs");
+    };
+    let read = |p: &str| {
+        std::fs::read_to_string(p)
+            .ok()
+            .and_then(|t| thinking::program1(&t))
+    };
+    match (read(a), read(b)) {
+        (Some(x), Some(y)) => {
+            println!("{}", parts_json(&thinking::compare1_programs(&x, &y)));
+            ExitCode::SUCCESS
+        }
+        _ => {
+            eprintln!("error: a program does not read or does not parse");
+            ExitCode::from(1)
+        }
+    }
 }
