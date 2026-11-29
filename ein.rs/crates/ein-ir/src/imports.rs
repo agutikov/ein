@@ -22,9 +22,17 @@
 //!   declarations, the names an import's `:symbols` lists, and the alias
 //!   prefix `:as a` gives (`a.add`). A bare `(import M)` binds none: the file
 //!   writes full names. Nothing is re-exported. One short name bound to two
-//!   full names in one file is refused; a short name a file writes that it
-//!   neither declares nor imports is its own, whatever a module declares under
-//!   it (shadowing, Q-M1f.236).
+//!   full names in one file is refused (Q-M1f.234); a short name that a
+//!   module the file imports declares, which the file neither lists nor
+//!   declares, is refused, and one the file declares is its own (shadowing,
+//!   Q-M2.81). A file's declaration of a relation it binds to a module's,
+//!   listed, under an alias or in full, is one more declaration of the
+//!   module's relation (Q-M2.43).
+//! - **Below every module** are the kernel's words and the library's `false`
+//!   and `not` (`ein_core::RESERVED`): one atom in every file, which no import
+//!   lists and no prefix qualifies, and a declaration of `false` or `not`
+//!   takes no full name, so two files' rules of one such name are refused
+//!   (Q-M2.80).
 //! - **What prints** is the main file's spelling where it has one, a listed
 //!   short name before an alias's, and the full name otherwise
 //!   (Q-M1f.237, Q-M1f.253): the resolved list is renamed once, full name to
@@ -36,8 +44,12 @@
 //! name bound to two full names in one file (Q-M1f.234); a prefixed or full
 //! name that names nothing its module declares (Q-M1f.251); a full name of a
 //! module no import brings (Q-M1f.238); a declaration of the main file under
-//! an imported module's full name (Q-M1f.239); a module's declared name with a
-//! dot (Q-M1f.241). A cycle is refused.
+//! an imported module's full name, or an import's alias, of anything but the
+//! module's relation (Q-M1f.239, Q-M2.43); a rule or a macro declared under a
+//! module's relation (Q-M2.43); a module's declared name with a dot
+//! (Q-M1f.241); a short name a module the file imports declares, unlisted and
+//! undeclared (Q-M2.81); a word below every module listed or prefixed, and a
+//! rule of `false` or `not` in two files (Q-M2.80). A cycle is refused.
 //!
 //! This module is the engine's **only** filesystem access, which is what keeps
 //! any policy on what the engine may read a single seam rather than an audit:
@@ -207,6 +219,12 @@ struct File {
     imports: Vec<(NodeId, ImportSpec, usize)>,
     /// The names the file declares, each with its first declaring form.
     declared: BTreeMap<String, NodeId>,
+    /// The names the file declares by `relation`: what another file may
+    /// declare again under one of the module's names (Q-M2.43).
+    relations: BTreeSet<String>,
+    /// The names the file declares by `rule` or `macro`, each with its first
+    /// such form.
+    bodies: BTreeMap<String, NodeId>,
     /// The relations of the file's top-level facts, as written.
     stated: BTreeSet<String>,
     /// Whether the file is a `std.*` module.
@@ -216,9 +234,16 @@ struct File {
 impl File {
     fn new(name: Option<String>, key: String, forms: Vec<NodeId>, ast: &Ast, is_std: bool) -> File {
         let mut declared = BTreeMap::new();
+        let mut relations = BTreeSet::new();
+        let mut bodies = BTreeMap::new();
         let mut stated = BTreeSet::new();
         for &f in &forms {
             if let Some(n) = decl_name(ast, f) {
+                if ast.head_name(f) == Some("relation") {
+                    relations.insert(n.clone());
+                } else {
+                    bodies.entry(n.clone()).or_insert(f);
+                }
                 declared.entry(n).or_insert(f);
             } else if let Some(r) = fact_relation(ast, f) {
                 stated.insert(r);
@@ -230,9 +255,16 @@ impl File {
             forms,
             imports: Vec::new(),
             declared,
+            relations,
+            bodies,
             stated,
             is_std,
         }
+    }
+
+    /// The file as a line names it: its module's name, or `the program`.
+    fn label(&self) -> &str {
+        self.name.as_deref().unwrap_or("the program")
     }
 
     /// The full name of a name this file declares: the module's name and the
@@ -582,10 +614,12 @@ impl Resolver {
         let mut by_name: BTreeMap<String, usize> = BTreeMap::new();
         self.walk(ast, &mut files, &mut by_name, 0, &mut Vec::new(), base_dir)?;
         let tables = self.tables(ast, &files, &by_name)?;
+        // A listed name the file declares again is the module's (Q-M2.43);
+        // a name of the file's own is not among them.
         Ok(tables[0]
             .names
             .iter()
-            .filter(|(s, _)| !files[0].declared.contains_key(*s))
+            .filter(|(s, f)| !s.contains(MODULE_SEP) && s != f)
             .map(|(s, f)| (s.clone(), f.clone()))
             .collect())
     }
@@ -635,7 +669,7 @@ impl Resolver {
                         let from = keys.iter().position(|k| *k == files[j].key).unwrap_or(0);
                         return Err(LoadError::new(
                             Kind::Import,
-                            format!("import cycle: {} (at {loc})", keys[from..].join(" -> ")),
+                            format!("import cycle: {}", keys[from..].join(" -> ")),
                             crate::ast::place(ast, ast.loc(form)),
                         ));
                     }
@@ -792,12 +826,44 @@ impl Resolver {
     /// Every file's short names. A module's are read before the files that
     /// import it, since a listed name a module states facts of is bound as
     /// that module's own text reads it (Q-M1f.250).
+    ///
+    /// **A file's declaration of a name it binds to a module's relation is
+    /// one more declaration of that relation** (Q-M2.43), in the three
+    /// spellings: listed, under the import's alias, in full. The name keeps
+    /// the module's full name, and the declaration is a fact of it beside the
+    /// module's own. A rule or a macro declared under a module's relation is
+    /// refused.
     fn tables(
         &self,
         ast: &Ast,
         files: &[File],
         by_name: &BTreeMap<String, usize>,
     ) -> Result<Vec<Table>, LoadError> {
+        // `false` and `not` are below every module, and a declaration of
+        // either takes no full name (Q-M2.80): a rule of one such name in two
+        // files is one rule declared twice.
+        for word in ein_core::LIBRARY_NAMES {
+            let mut by: Vec<(&File, NodeId)> = files
+                .iter()
+                .filter_map(|f| f.bodies.get(word).map(|&b| (f, b)))
+                .collect();
+            if by.len() > 1 {
+                let (second, body) = by.swap_remove(1);
+                let kind = ast.head_name(body).unwrap_or("rule");
+                return Err(LoadError::new(
+                    Kind::Declaration,
+                    format!(
+                        "{}: '{word}' is declared as a {kind} by {} and by {} — false and not \
+                         take no full name, so two modules' {kind}s of one such name are one \
+                         {kind} declared twice",
+                        place(ast, body),
+                        by[0].0.label(),
+                        second.label()
+                    ),
+                    at(ast, body),
+                ));
+            }
+        }
         let mut tables: Vec<Option<Table>> = (0..files.len()).map(|_| None).collect();
         // Imports before importers: the program has no cycle (the walk
         // refused one), so a file's modules can each be read first.
@@ -818,29 +884,26 @@ impl Resolver {
             let mut t = Table::default();
             for short in file.declared.keys() {
                 t.names.insert(short.clone(), file.full(short));
-                if file.name.is_none()
-                    && let Some((prefix, _)) = short.rsplit_once(MODULE_SEP)
-                    && by_name.contains_key(prefix)
-                {
-                    let decl = file.declared[short];
-                    return Err(LoadError::new(
-                        Kind::FullName,
-                        format!(
-                            "{}: the program declares '{short}', a full name of {prefix}, \
-                             which the program imports — a declaration's full name is its own \
-                             file's, and a full name of {prefix} is one {prefix} declares \
-                             (Q-M1f.239)",
-                            place(ast, decl)
-                        ),
-                        at(ast, decl),
-                    ));
-                }
             }
             for (form, spec, j) in &file.imports {
                 let m = &files[*j];
                 let m_name = m.name.clone().expect("an imported file is a module");
                 match &spec.symbols {
                     Some(symbols) => {
+                        // A word below every module is no module's to list
+                        // (Q-M2.80).
+                        if let Some(word) = symbols.iter().find(|s| ein_core::is_reserved(s)) {
+                            return Err(LoadError::new(
+                                Kind::ImportList,
+                                format!(
+                                    "(import {} :symbols …) — {} at {}",
+                                    spec.module,
+                                    below_every_module(word, &m_name, "lists"),
+                                    loc_repr(ast, ast.loc(*form))
+                                ),
+                                crate::ast::place(ast, ast.loc(*form)),
+                            ));
+                        }
                         let missing: BTreeSet<&str> = symbols
                             .iter()
                             .filter(|s| !m.declared.contains_key(*s) && !m.stated.contains(*s))
@@ -870,6 +933,24 @@ impl Resolver {
                                     .and_then(|mt| mt.names.get(s).cloned())
                                     .unwrap_or_else(|| s.clone())
                             };
+                            // The file's own declaration of a relation it lists
+                            // is one more declaration of the module's (Q-M2.43).
+                            if m.relations.contains(s)
+                                && file.declared.contains_key(s)
+                                && t.names.get(s) == Some(&file.full(s))
+                            {
+                                if let Some(&body) = file.bodies.get(s) {
+                                    return Err(under_a_relation(
+                                        ast,
+                                        body,
+                                        s,
+                                        &m_name,
+                                        ", which this file lists",
+                                    ));
+                                }
+                                t.names.insert(s.clone(), full);
+                                continue;
+                            }
                             bind(ast, &mut t, s, full, file, *form)?;
                         }
                     }
@@ -895,14 +976,28 @@ impl Resolver {
                     }
                 }
             }
+            // The main file's declarations under a module's name: in full, or
+            // under the alias of an import. A module declares no dotted name
+            // (Q-M1f.241).
+            if file.name.is_none() {
+                for (short, &decl) in &file.declared {
+                    if let Some(full) = declared_under(ast, files, by_name, &t, short, decl)? {
+                        t.names.insert(short.clone(), full);
+                    }
+                }
+            }
             tables[i] = Some(t);
         }
         Ok(tables.into_iter().map(|t| t.unwrap_or_default()).collect())
     }
 
     /// The renaming of file `i`'s names to their full names, refusing a
-    /// prefixed or full name that names nothing (Q-M1f.251) and a full name
-    /// of a module no import brings (Q-M1f.238).
+    /// prefixed or full name that names nothing (Q-M1f.251), a word below
+    /// every module under a module's prefix (Q-M2.80), a full name of a
+    /// module no import brings (Q-M1f.238), and a short name that a module
+    /// the file imports declares, which the file neither lists nor declares
+    /// (Q-M2.81). The module every program gets is imported by no line of a
+    /// file, and its names are not read so.
     fn name_map(
         &self,
         ast: &Ast,
@@ -937,6 +1032,15 @@ impl Resolver {
                 });
                 if let Some((rest, j)) = aliased {
                     let m = &files[j];
+                    if ein_core::is_reserved(rest) {
+                        return Err(below_a_prefix(
+                            ast,
+                            node,
+                            &n,
+                            rest,
+                            m.name.as_deref().unwrap_or(""),
+                        ));
+                    }
                     if !m.declared.contains_key(rest) {
                         return Err(names_nothing(
                             ast,
@@ -949,6 +1053,9 @@ impl Resolver {
                     m.full(rest)
                 } else if let Some((prefix, short)) = n.rsplit_once(MODULE_SEP) {
                     if let Some(&j) = by_name.get(prefix) {
+                        if ein_core::is_reserved(short) {
+                            return Err(below_a_prefix(ast, node, &n, short, prefix));
+                        }
                         if !files[j].declared.contains_key(short) {
                             return Err(names_nothing(ast, node, &n, prefix, short));
                         }
@@ -971,6 +1078,26 @@ impl Resolver {
                     n.clone()
                 }
             } else {
+                // A short name the file neither lists nor declares: refused
+                // where a module the file imports declares it (Q-M2.81).
+                let unbound = files[i].imports.iter().find(|(form, _, j)| {
+                    let given =
+                        i == 0 && ast.loc(*form).is_none() && first_loc(ast, *form).is_none();
+                    !given && files[*j].declared.contains_key(&n)
+                });
+                if let Some(&(_, _, j)) = unbound {
+                    let m = files[j].name.as_deref().unwrap_or("");
+                    return Err(LoadError::new(
+                        Kind::FullName,
+                        format!(
+                            "{}: '{n}' is a name {m} declares, which this file neither lists nor \
+                             declares — list it, write {m}.{n}, or declare it to make it the \
+                             file's own",
+                            place(ast, node)
+                        ),
+                        at(ast, node),
+                    ));
+                }
                 n.clone()
             };
             if full != n {
@@ -1075,6 +1202,143 @@ fn bind(
             Ok(())
         }
     }
+}
+
+/// A dotted name the main file declares, read against the program's modules
+/// and the file's table `t`: `Some` the full name of the module's relation it
+/// declares again (Q-M2.43), `None` a name of the file's own, whose prefix is
+/// no module of the program and no alias of the file (Q-M1f.239). Under a
+/// module's full name or an import's alias, a declaration of anything but a
+/// relation the module declares is refused.
+fn declared_under(
+    ast: &Ast,
+    files: &[File],
+    by_name: &BTreeMap<String, usize>,
+    t: &Table,
+    short: &str,
+    decl: NodeId,
+) -> Result<Option<String>, LoadError> {
+    let main = &files[0];
+    // In full: a module's name, then the name.
+    if let Some((prefix, rest)) = short.rsplit_once(MODULE_SEP)
+        && let Some(&j) = by_name.get(prefix)
+    {
+        let m = &files[j];
+        if !m.relations.contains(rest) {
+            return Err(LoadError::new(
+                Kind::FullName,
+                format!(
+                    "{}: the program declares '{short}', a full name of {prefix}, which the \
+                     program imports — a declaration's full name is its own file's, and a full \
+                     name of {prefix} is one {prefix} declares (Q-M1f.239)",
+                    place(ast, decl)
+                ),
+                at(ast, decl),
+            ));
+        }
+        if let Some(&body) = main.bodies.get(short) {
+            return Err(under_a_relation(ast, body, short, prefix, ""));
+        }
+        return Ok(Some(m.full(rest)));
+    }
+    // Under an alias, the longest first.
+    let aliased = t
+        .aliases
+        .iter()
+        .filter_map(|(a, &j)| {
+            let rest = short.strip_prefix(a.as_str())?.strip_prefix(MODULE_SEP)?;
+            Some((a, j, rest))
+        })
+        .max_by_key(|(a, _, _)| a.len());
+    let Some((alias, j, rest)) = aliased else {
+        return Ok(None);
+    };
+    let m = &files[j];
+    let m_name = m.name.as_deref().unwrap_or("");
+    if !m.relations.contains(rest) {
+        return Err(LoadError::new(
+            Kind::FullName,
+            format!(
+                "{}: the program declares '{short}' under {alias}, the alias of {m_name}, which \
+                 declares no relation '{rest}' — a declaration under a module's name is one more \
+                 declaration of a relation the module declares (Q-M2.43)",
+                place(ast, decl)
+            ),
+            at(ast, decl),
+        ));
+    }
+    if let Some(&body) = main.bodies.get(short) {
+        return Err(under_a_relation(
+            ast,
+            body,
+            short,
+            m_name,
+            &format!(", which this file writes under the alias {alias}"),
+        ));
+    }
+    Ok(Some(m.full(rest)))
+}
+
+/// A rule or a macro declared under a name a file binds to a module's
+/// relation: refused, since a file declares a module's relation again and
+/// nothing else under its name (Q-M2.43). `how` says how the file binds it.
+fn under_a_relation(ast: &Ast, body: NodeId, written: &str, module: &str, how: &str) -> LoadError {
+    let kind = ast.head_name(body).unwrap_or("rule");
+    LoadError::new(
+        Kind::FullName,
+        format!(
+            "{}: '{written}' is {} relation{how} — a file may declare a module's relation \
+             again, and never a rule or a macro under its name: give the {kind} a name of its own",
+            place(ast, body),
+            possessive(module)
+        ),
+        at(ast, body),
+    )
+}
+
+/// What a line says of a word below every module, `relation`, the kernel's
+/// other words and the library's `false` and `not` (Q-M2.80): one word in
+/// every file, which no file owns, and which no import `does`, lists or
+/// qualifies.
+fn below_every_module(word: &str, module: &str, does: &str) -> String {
+    match (word, does) {
+        ("relation", "qualifies") => format!(
+            "relation is below every module, the word every file declares with; {} \
+             declarations are facts of it",
+            possessive(module)
+        ),
+        ("relation", _) => format!(
+            "relation is below every module, the word every file declares with, which no \
+             import {does}; {} declarations are facts of it",
+            possessive(module)
+        ),
+        _ => {
+            format!("{word} is below every module, one word in every file, which no import {does}")
+        }
+    }
+}
+
+/// `m's`, or `m'` for a name that ends in `s`: `drinks' relation`.
+fn possessive(name: &str) -> String {
+    if name.ends_with('s') {
+        format!("{name}'")
+    } else {
+        format!("{name}'s")
+    }
+}
+
+/// A word below every module written under a module's prefix, `m.relation`
+/// (Q-M2.80): it names nothing.
+fn below_a_prefix(ast: &Ast, node: NodeId, n: &str, word: &str, module: &str) -> LoadError {
+    LoadError::new(
+        Kind::FullName,
+        format!(
+            "{}: '{n}' names nothing: {}",
+            place(ast, node),
+            below_every_module(word, module, "qualifies")
+        ),
+        at(ast, node),
+    )
 }
 
 fn names_nothing(ast: &Ast, node: NodeId, n: &str, module: &str, short: &str) -> LoadError {

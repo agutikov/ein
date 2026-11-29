@@ -1,0 +1,21 @@
+;;; std.algebra · symmetric
+;;;
+;;; For:     R is symmetric: R a b gives R b a, and a stored negation is mirrored too.
+;;; Write:   `(symmetric R)`; R a relation of two places the program declares, `symmetric` listed
+;;;          from std.algebra.
+;;; Gives:   for every held (R a b), the fact (R b a); a stored negation (not (R a b)) is mirrored
+;;;          where `symmetric-negative-setup` is listed too.
+;;; Gives H: nothing.
+;;; Needs:   nothing else; with no held fact of R the rule fires on none.
+
+(import std.algebra :symbols (symmetric))
+
+(relation is-married-to Person Person :why "a {?3} is married to a {?4}")
+(is-married-to Ann Bob)
+
+;; R a b gives R b a.
+(symmetric is-married-to)
+
+(query :goal (is-married-to Bob ?w) :goal-text "Bob is married to {?w}."
+       :expect (model (is-married-to Bob Ann)))
+(solve :no-search)

@@ -29,7 +29,7 @@
 ;;; it. The query over `seats` closes each state's seating.
 
 (import std.algebra :symbols (total-owed surjective-owed functional injective))
-(import std.debts)
+(import std.debts :symbols (debts-discharged debts-of-owed))
 
 (relation is-a   T T         :why "{?3} is a {?4}")
 (relation seats  Guest Chair :why "{?3} is seated at {?4}")

@@ -10,13 +10,14 @@ are [the next page](06-slots-rules.md).
 
 ```lisp
 (import std.algebra :symbols (symmetric))
-(import std.slots)
+(import std.slots :symbols (slot-partition slot-spatial))
 (symmetric co-located)
 (slot-partition co-located instance type Attribute House)
 (slot-spatial   co-located next-to instance House)
 ```
 
-`slot-partition` and `slot-spatial` are no module's names, so `std.slots` needs no list. The import brings
+`slot-partition` and `slot-spatial` are `std.slots`' names, which a program lists ([Q-M2.82](../../../../decisions/stdlib/Q-M2.82-a-theory-of-the-library-is-selected-by-the-names.md)): the module
+declares each, the roles of its places as labels, and closes it, so no search guesses one. The import brings
 `std.macro`; R's symmetry is `std.algebra`'s, which the program imports and declares, and its negative mirror
 comes with it.
 
@@ -49,7 +50,7 @@ class. A puzzle whose clues never name an index would need `(transitive R)` and 
 
 ```lisp
 (import std.algebra :symbols (symmetric))
-(import std.slots)
+(import std.slots :symbols (slot-partition))
 
 (relation type     T T                 :why "{?3} is a kind of {?4}")
 (relation instance T T                 :why "{?3} is a {?4}")
@@ -104,7 +105,7 @@ What the partition produces, rule by rule:
 
 ```lisp
 (import std.algebra :symbols (symmetric))
-(import std.slots)
+(import std.slots :symbols (slot-partition slot-spatial))
 
 (relation type     T T                 :why "{?3} is a kind of {?4}")
 (relation instance T T                 :why "{?3} is a {?4}")
@@ -169,7 +170,7 @@ obligations, activated at root, write the placements that would pay as hypothese
 
 ```lisp
 (import std.algebra :symbols (symmetric))
-(import std.slots)
+(import std.slots :symbols (slot-partition slot-spatial))
 
 (relation type     T T                 :why "{?3} is a kind of {?4}")
 (relation instance T T                 :why "{?3} is a {?4}")
@@ -224,7 +225,7 @@ A value excluded from every slot is a contradiction:
 
 ```lisp
 (import std.algebra :symbols (symmetric))
-(import std.slots)
+(import std.slots :symbols (slot-partition))
 
 (relation type     T T                 :why "{?3} is a kind of {?4}")
 (relation instance T T                 :why "{?3} is a {?4}")

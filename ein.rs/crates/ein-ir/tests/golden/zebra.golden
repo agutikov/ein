@@ -2,7 +2,9 @@
 
 (import std.algebra :symbols (symmetric symmetric-negative-setup includes))
 
-(import std.slots :symbols (slot-partition-setup slot-spatial-setup))
+(import
+  std.slots
+  :symbols (slot-partition-setup slot-spatial-setup slot-partition slot-spatial))
 
 (rule
   guess

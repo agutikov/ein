@@ -181,15 +181,20 @@ fn the_grammars_catalogue_is_the_entries_and_narrower_than_the_library() {
         assert!(algebra.activators.contains_key(a), "{a}");
     }
     assert_eq!(algebra.activators.len(), 10);
+    // std.slots' two selecting words are its own relations, which the
+    // entries list, and closes (Ein's Q-M2.82).
     let slots = narrow.module("std.slots").expect("std.slots");
-    assert_eq!(
-        slots
-            .unlisted
-            .keys()
-            .map(String::as_str)
-            .collect::<Vec<_>>(),
-        ["slot-partition", "slot-spatial"]
-    );
+    assert!(slots.unlisted.is_empty(), "{:?}", slots.unlisted);
+    for w in ["slot-partition", "slot-spatial"] {
+        assert!(slots.symbols.contains(w), "{w}");
+        assert!(slots.relations.contains_key(w), "{w}");
+        assert!(
+            library
+                .module("std.slots")
+                .is_some_and(|m| m.selecting.contains_key(w)),
+            "{w}"
+        );
+    }
     let calc = narrow
         .module("std.math.decimal-arith")
         .expect("the calculator");

@@ -1,7 +1,17 @@
-;;; Catalogue entry: (slot-spatial R S isa Index), std.slots.
+;;; std.slots · slot-spatial
+;;;
+;;; For:     S holds between two values exactly where it holds between their places, the places
+;;;          being the members of Index.
+;;; Write:   `(slot-spatial R S isa Index)`; R the relation a `slot-partition` names, S a relation
+;;;          of two places the program declares, isa its membership relation, Index the kind whose
+;;;          members name the places, `slot-spatial` listed from std.slots.
+;;; Gives:   S between two values wherever it holds between their places, and their places wherever
+;;;          it holds between the values.
+;;; Gives H: nothing beside slot-partition's obligations.
+;;; Needs:   a `slot-partition` of R, and S stated between the members of Index.
 
 (import std.algebra :symbols (symmetric includes top meet))
-(import std.slots)
+(import std.slots :symbols (slot-partition slot-spatial))
 
 (relation lives-in       Person House    :why "a {?3} lives in a {?4}")
 (relation is-left-of     Attribute Attribute :why "a {?3} is left of a {?4}")
@@ -30,4 +40,5 @@
 (top  person-and-house instance Person House)
 (meet same-house person-and-house lives-in)
 
-(query :goal (lives-in Ann ?h) :goal-text "Ann lives in the {?h} house.")
+(query :goal (lives-in Ann ?h) :goal-text "Ann lives in the {?h} house."
+       :expect (model (lives-in Ann Right)))

@@ -28,12 +28,12 @@
 ;;; program lists the tables it writes, and the others print by their full
 ;;; names, `std.math.digits.fs`:
 ;;;
-;;;     (import std.math.digits :symbols (fa nz __closed__))
+;;;     (import std.math.digits :symbols (fa nz))
 ;;;
 ;;; **Closed.** Each table is closed by a written `(__closed__ R)` fact below:
 ;;; a table is complete, and a row is never a hypothesis. Those facts come
-;;; with every import of the module, as its rows do, whether or not the
-;;; import lists `__closed__` (Q-M1f.146). A theory that
+;;; with every import of the module, as its rows do (Q-M1f.146); `__closed__`
+;;; is below every module, and no import lists it (Q-M2.80). A theory that
 ;;; reads the tables closes the ones it reads in its own closing rule too, as
 ;;; `std.math.decimal-arith` does.
 

@@ -37,9 +37,10 @@
 ;;; layout, so it has one full name, `std.bool.gates.Xor`, in both of its
 ;;; places: the relation, and the value in the table. A program that writes a
 ;;; function's name, as a value too, `(gate g1 Xor a b o)`, lists it, or
-;;; writes it in full or by an alias. A name it writes and does not list is its
-;;; own, as every short name is (Q-M1f.236): a name no row of the table has, so
-;;; a gate of that function computes nothing, and nothing says so (Q-M1f.264).
+;;; writes it in full or by an alias. A name it writes short and does not list
+;;; is refused at load where the program imports this module (Q-M2.81); one it
+;;; declares is its own, a name no row of the table has, so a gate of that
+;;; function computes nothing.
 ;;;
 ;;; ── The sixteen ────────────────────────────────────────────────────────────
 ;;;

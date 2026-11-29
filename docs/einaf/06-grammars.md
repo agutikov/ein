@@ -108,11 +108,12 @@ writes, in the order it writes them ([the contract § 3.1](04-contract.md#31-eac
 
 **The catalogue** a grammar is rendered on, `einaf::grammar::steps::Catalogue`, is either of two. **A run of the
 steps renders its grammars on the catalogue's entries** ([the steps § 1](07-steps.md#1-the-catalogue)): the modules
-the entries import, the names they list, the facts they select with at their counts, the relations a module reads
-that no module declares (`slot-partition`), and the names a program writes as values (the calculator's orders, the
-digits); `einaf catalogue --grammar` lists it. **The library's**, `Catalogue::library`, read off its texts, is every
-module of `std` but `std.core`, the names it declares (which `:symbols` may list), its rules of one parameter or more
-with their counts (a fact of whose name activates them), and the relations its rules read that no module declares;
+the entries import, the names they list, among them the relations a module declares and closes to be selected by
+(`slot-partition`), the facts they select with at their counts, and the names a program writes as values (the
+calculator's orders, the digits); `einaf catalogue --grammar` lists it. **The library's**, `Catalogue::library`, read
+off its texts, is every module of `std` but `std.core`, the names it declares (which `:symbols` may list), the
+relations among them it closes, its selecting words, its rules of one parameter or more with their counts (a fact of
+whose name activates them), and the relations its rules read that no module declares;
 `einaf grammar catalogue` lists it, and the grammars' own tests render on it.
 
 **What a step's vocabulary closes.** Step 1 writes its facts before their declarations, so it closes none of them. Step

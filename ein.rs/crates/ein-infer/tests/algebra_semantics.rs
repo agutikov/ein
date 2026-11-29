@@ -161,7 +161,7 @@ fn converse_mirrors_each_edge_into_the_paired_relation() {
 /// reads, so this is userspace reaching a kernel switch.
 #[test]
 fn imply1_lifts_a_property_marker_onto_a_kernel_trigger() {
-    let r = run(&(algebra("imply1")
+    let r = run(&(algebra("imply1 functional")
         + "(relation foo T T :why \"foo holds of {?3} and {?4}\")
                (imply1 functional __closed__)
                (functional foo)"));
@@ -380,7 +380,7 @@ fn the_hierarchy_relation_is_genuinely_consulted() {
 #[test]
 fn the_type_hierarchy_knob_derives_the_per_pair_activators() {
     let bad = run(&(algebra(TYPECHECK)
-        + &typing("type-hierarchy-converse")
+        + &typing("type-hierarchy-converse type-hierarchy")
         + "(relation house-color House Color :why \"{?3} is coloured {?4}\")
                (relation pet-dog Person Pet :why \"{?3} keeps the pet {?4}\")
                (type-hierarchy is-a*)
@@ -396,7 +396,7 @@ fn the_type_hierarchy_knob_derives_the_per_pair_activators() {
     );
 
     let good = run(&(algebra(TYPECHECK)
-        + &typing("type-hierarchy-converse")
+        + &typing("type-hierarchy-converse type-hierarchy")
         + "(relation right-of House House :why \"{?3} is right of {?4}\")
                (relation left-of House House :why \"{?3} is left of {?4}\")
                (type-hierarchy is-a*)
@@ -415,10 +415,12 @@ fn the_type_hierarchy_knob_derives_the_per_pair_activators() {
 /// the domain side entirely.
 #[test]
 fn reflexive_closes_both_argument_positions() {
-    let r = run(&(typing("derive-reflexive reflexive-dom reflexive-cod")
-        + "(relation is-a* T T :why \"{?3} is a {?4} in the type hierarchy\")
+    let r = run(
+        &(typing("derive-reflexive reflexive-dom reflexive-cod reflexive")
+            + "(relation is-a* T T :why \"{?3} is a {?4} in the type hierarchy\")
                (reflexive is-a*)
-               (is-a* House-1 House :source \"(e)\")"));
+               (is-a* House-1 House :source \"(e)\")"),
+    );
     assert_eq!(
         r.extent("is-a*"),
         extent(&[
@@ -550,7 +552,7 @@ fn difference_is_set_minus() {
 /// mechanism and the union is only its consequence.
 #[test]
 fn join_fans_out_into_copiers_that_then_union() {
-    let r = run(&(algebra("derive-join join-l join-r")
+    let r = run(&(algebra("derive-join join-l join-r join")
         + "(join owns rents has)
                (owns A B :source \"(1)\")
                (rents C D :source \"(2)\")"));
@@ -810,7 +812,7 @@ fn contravariance_derives_the_converse_composite_as_a_new_activator() {
 #[test]
 fn join_converse_derives_the_converse_union() {
     let r = run(
-        &(algebra("derive-join join-l join-r converse join-converse")
+        &(algebra("derive-join join-l join-r converse join-converse join")
             + "(join r s u)
                (converse r rc) (converse s sc) (converse u uc)"),
     );

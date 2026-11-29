@@ -616,7 +616,7 @@ How a *no* reads depends on how the question is asked.
 ```lisp
 ;; Which x makes x times 7 = 862? None: the digit multiplier's table read
 ;; backwards leaves one digit a column, and a carry is left over the top.
-(import std.math.digits :symbols (md nz __closed__))
+(import std.math.digits :symbols (md nz))
 
 (relation unmul Digit Number :why "asked: which x makes x times {?3} = {?4}?")
 (relation one-answer Digit :why "by {?3}, a column has exactly one answer")

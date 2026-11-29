@@ -37,7 +37,7 @@
 ;;; `slot-elimination` that fired one negative early would put a third in it.
 
 (import std.algebra :symbols (symmetric symmetric-negative-setup))
-(import std.slots   :symbols (slot-partition-setup))
+(import std.slots   :symbols (slot-partition-setup slot-partition))
 (import std.macro   :symbols (unknown))
 
 (relation type      T T :why "{?3} is a subtype of {?4}")

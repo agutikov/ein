@@ -41,13 +41,14 @@
 (relation smokes Person Smoke :why "a {?3} smokes a {?4}")
 (relation lives-in-next-to Person Person :why "a {?3} lives next to a {?4}")
 (relation smokes-next-to Smoke Smoke :why "a {?3} is smoked next to a {?4}")
+(relation same-house Attribute Attribute :why "a {?3} and a {?4} are in the same house")
+(relation next-to Attribute Attribute :why "a {?3} is at the house next to a {?4}")
 (relation house-and-color House Color :why "a {?3} and a {?4}")
-(relation house-and-thing House Thing :why "a {?3} and a {?4}")
-(relation house-and-smoke House Smoke :why "a {?3} and a {?4}")
-(relation house-and-drink House Drink :why "a {?3} and a {?4}")
-(relation house-and-person House Person :why "a {?3} and a {?4}")
-(relation house-and-zebra House Zebra :why "a {?3} and a {?4}")
-(relation house-and-water House Water :why "a {?3} and a {?4}")
+(relation person-and-house Person House :why "a {?3} and a {?4}")
+(relation person-and-smoke Person Smoke :why "a {?3} and a {?4}")
+(relation person-and-thing Person Thing :why "a {?3} and a {?4}")
+(relation drink-and-color Drink Color :why "a {?3} and a {?4}")
+(relation drink-and-thing Drink Thing :why "a {?3} and a {?4}")
 
 ;; The kinds, and their place.
 (type Attribute T)
@@ -57,8 +58,6 @@
 (type Drink Attribute)
 (type Smoke Attribute)
 (type Thing Attribute)
-(type Zebra Thing)
-(type Water Drink)
 
 ;; What kind of thing each name is: step 1's memberships.
 (instance House1 House :source "There are five houses.")
@@ -102,62 +101,52 @@
 
 ;; The theory: things in places, from the library.
 (import std.algebra :symbols (symmetric includes converse top meet))
-(import std.slots)
+(import std.slots :symbols (slot-partition slot-spatial))
 
-;; A verb of one house is a part of house-and-color, etc.
-(includes lives-in house-and-person)
-(includes owns house-and-thing)
-(includes drinks house-and-drink)
-(includes smokes house-and-smoke)
-(includes is-immediately-to-the-right-of house-and-color)
-(includes smokes-next-to smokes-next-to)
-(includes lives-in-next-to house-and-person)
+;; Relations of one house are parts of same-house; relations of neighbours are parts of next-to.
+(includes lives-in same-house)
+(includes owns same-house)
+(includes drinks same-house)
+(includes is-immediately-to-the-right-of next-to)
+(includes smokes same-house)
+(includes smokes-next-to next-to)
+(symmetric same-house)
+(symmetric next-to)
 
-(symmetric house-and-color)
-(symmetric house-and-thing)
-(symmetric house-and-smoke)
-(symmetric house-and-drink)
-(symmetric house-and-person)
-(symmetric house-and-zebra)
-(symmetric house-and-water)
+;; The classes of same-house are the houses, each holding one value of every kind.
+(slot-partition same-house instance type Attribute House)
 
-(symmetric smokes-next-to)
+;; Spatial relations: a person lives in the house it shares a place with.
+(slot-spatial same-house is-immediately-to-the-right-of instance House)
+(slot-spatial same-house next-to instance House)
 
-;; The classes of house-and-person are the houses, each holding one value of every kind,
-;; and a house names its class; its obligations write the hypotheses.
-(slot-partition house-and-person instance type Attribute House)
-(slot-spatial house-and-person is-immediately-to-the-right-of instance House)
-(slot-spatial house-and-person smokes-next-to instance House)
-(slot-spatial house-and-person lives-in-next-to instance House)
+;; Read back: a person lives in the house it shares a place with.
+(top person-and-house instance Person House)
+(top drink-and-color instance Drink Color)
+(top drink-and-thing instance Drink Thing)
+(top smokes-next-to next-to instance Smoke)
+(top smokes Person Smoke person-and-smoke)
+(top owns Person Thing person-and-thing)
+(top lives-in Person House person-and-house)
 
 ;; ---- step 3: the rest of the theory and the hypothesis mechanism
 
 ;; The read-back that makes the answer query answerable. Where a value is,
-;; in the verb of its kind: a person drinks the drink they share, owns the
-;; thing they share, smokes the smoke they share, lives in the house they
-;; share, and lives next to the person they share.
-(top  house-and-drink instance Drink Person)
-(meet house-and-drink instance Drink)
-(top  house-and-thing instance Thing Person)
-(meet house-and-thing instance Thing)
-(top  house-and-smoke instance Smoke Person)
-(meet house-and-smoke instance Smoke)
-(top  house-and-person instance Person House)
-(meet house-and-person instance Person)
-(top  house-and-color instance Color House)
-(meet house-and-color instance Color)
-(top  house-and-zebra instance Zebra House)
-(meet house-and-zebra instance Zebra)
-(top  house-and-water instance Water House)
-(meet house-and-water instance Water)
+;; in the verb of its kind: a drinker drinks the drink it shares, a person
+;; owns the thing they share, a smoker smokes the smoke they share.
+(top drink-and-color instance Drink Color)
+(top drink-and-thing instance Drink Thing)
+(top person-and-house instance Person House)
+(top person-and-smoke instance Person Smoke)
+(top person-and-thing instance Person Thing)
 
-;; A verb and its passive are converses, and a verb of a person goes through
-;; the house the person lives in: a person smokes what is smoked in their
-;; house, drinks what is drunk in their house, owns what they own in their
-;; house, lives in the house they share, and lives next to the person they
-;; share.
-(converse smokes-next-to smokes-next-to)
-(converse lives-in-next-to lives-in-next-to)
-(converse is-immediately-to-the-right-of is-immediately-to-the-right-of)
+;; A drinker drinks the drink it shares, a person owns the thing they share,
+;; a smoker smokes the smoke they share.
+(meet drink-and-color drink-and-thing drink-and-color)
+(meet drink-and-thing drink-and-color drink-and-thing)
+(meet person-and-house person-and-smoke person-and-house)
+(meet person-and-smoke person-and-thing person-and-smoke)
+(meet person-and-house person-and-thing person-and-house)
 
 ;; The hypothesis mechanism: the obligations of the theory step 2 selected.
+(solve :no-search)

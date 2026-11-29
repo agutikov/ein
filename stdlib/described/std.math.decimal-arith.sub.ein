@@ -1,4 +1,14 @@
-;;; Catalogue entry: the calculator's sub, std.math.decimal-arith.
+;;; std.math.decimal-arith · sub
+;;;
+;;; For:     D is X less Y where X is not the smaller, else z; R is Y less X where X is the
+;;;          smaller, else z.
+;;; Write:   `(sub X Y)`, answered by `(diff-of X Y D R)`; X and Y numerals, `sub` and `diff-of`
+;;;          listed from std.math.decimal-arith, `n` from std.math.decimal and `z` from
+;;;          std.math.arith.
+;;; Gives:   the fact (diff-of X Y D R), D X less Y and R z where X is not the smaller, D z and R Y
+;;;          less X where it is.
+;;; Gives H: nothing; this program states (solve :no-search).
+;;; Needs:   X and Y written as numerals; a malformed one is flagged and its state is dead.
 
 (import std.math.decimal-arith :symbols (sub diff-of))
 (import std.math.decimal :symbols (n))
@@ -20,5 +30,6 @@
   :assert (has-more Ann ?d)
   :why    "{?a} less {?b} is {?d}")
 
-(query :goal (has-more Ann ?d) :goal-text "Ann has {?d} more apples.")
+(query :goal (has-more Ann ?d) :goal-text "Ann has {?d} more apples."
+       :expect (model (has-more Ann (n z 7))))
 (solve :no-search)

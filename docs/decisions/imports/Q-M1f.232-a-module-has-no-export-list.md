@@ -2,7 +2,9 @@
 
 A module says nothing of what it exports: there is no `(export …)` form and no entry list. Every name it declares
 has a full name any importer may write, and an importer lists from it the short names it writes. A module does not
-hide a name: what a theory promises to a program, and what is its own circuit, is its documentation's to say.
+hide a name: what a theory promises to a program, and what is its own circuit, is its documentation's to say, in the
+programs that describe its public face in the library's tree
+([Q-M2.37](../stdlib/Q-M2.37-a-modules-public-face-is-described-by-programs.md)).
 
 **Why.** A full name per declaration already keeps two modules' names apart
 ([Q-M1f.231](Q-M1f.231-every-name-a-module-declares-has-a-full-name.md)), so an export list would add a second list

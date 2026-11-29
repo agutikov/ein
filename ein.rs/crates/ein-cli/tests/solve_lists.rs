@@ -258,7 +258,7 @@ fn a_list_naming_what_the_program_has_loads() {
     // program writes and does not list is its own.
     programs.push((
         "an-imported-rules-conclusion".to_string(),
-        "(import std.algebra :symbols (bijective-properties functional))\n\
+        "(import std.algebra :symbols (bijective-properties functional bijective))\n\
          (relation r A B :why \"{?3} r {?4}\")\n(is-a a A) (is-a b B)\n(bijective r)\n\
          (solve :no-hypothesis (functional is-a))\n"
             .to_string(),

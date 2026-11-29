@@ -20,14 +20,20 @@
 ;;;
 ;;;     (import std.macro     :symbols (forall))
 ;;;     (import std.algebra   :symbols (functional injective bijective-properties
-;;;                                     total surjective))
+;;;                                     total surjective bijective))
 ;;;     (import std.bijection :symbols (bijective-setup typecheck-setup
 ;;;                                     functional-negative injective-negative
 ;;;                                     domain-elimination range-elimination
-;;;                                     typecheck-arg-0 typecheck-arg-1))
+;;;                                     typecheck-arg-0 typecheck-arg-1
+;;;                                     bijection-hierarchy typecheck-hierarchy))
 ;;;     (bijection-hierarchy is-a)        ; direct membership: elim / totality / negatives
 ;;;     (typecheck-hierarchy is-a*)       ; transitive closure: arg typecheck
 ;;;     (bijective color-loc) …           ; per relation
+;;;
+;;; The words a program selects the module by are its names (Q-M2.82):
+;;; `bijection-hierarchy` and `typecheck-hierarchy` are this module's, which it
+;;; declares and closes, and `bijective` is std.algebra's, which this module
+;;; lists from it as a program does.
 ;;;
 ;;; The two `*-setup` glue rules fan each `(bijective R)` out into the operational
 ;;; activators — `(total R is-a)`, `(domain-elimination R is-a)`,
@@ -53,7 +59,17 @@
 (import std.macro   :symbols (forall))
 (import std.contradiction)
 (import std.algebra :symbols (functional injective total surjective bijective-properties
-                              total-owed surjective-owed))
+                              total-owed surjective-owed bijective))
+
+;; ── the selecting words (Q-M2.82) ─────────────────────────────────────────────
+;; The two hierarchies a program names once, declared so that each is the
+;; module's name and closed so that no search guesses one: a program states them.
+(relation bijection-hierarchy Isa
+  :why "{?3} is the direct membership the eliminations, the totality checks and the negatives read")
+(relation typecheck-hierarchy Isa
+  :why "{?3} is the membership an argument's typecheck reads, the transitive one")
+(__closed__ bijection-hierarchy)
+(__closed__ typecheck-hierarchy)
 
 ;; ── glue: fan a (bijective R) out into the operational activators ─────────────
 ;; None-activator (generic-by-premise, the `bijective-properties` idiom). ?isa is

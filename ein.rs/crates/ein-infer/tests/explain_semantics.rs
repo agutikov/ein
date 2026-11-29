@@ -1071,7 +1071,9 @@ fn a_files_own_declaration_is_its_own() {
     }
     f.saturate();
     let closed = f.sym(CLOSED);
-    assert_eq!(f.kb.n_facts_of(closed), 1);
+    // The one closure the two rules derive, `r`'s, beside the two std.algebra
+    // writes of its selecting words, `bijective` and `join` (Q-M2.82).
+    assert_eq!(f.kb.n_facts_of(closed), 3);
 }
 
 // ── The fixpoint contract ──────────────────────────────────────────

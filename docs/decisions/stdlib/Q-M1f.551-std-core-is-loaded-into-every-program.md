@@ -19,6 +19,11 @@ that rule's firing. The rule is a rule of the program as any other is, listed by
 so a dead state's `refuted by` names the rule that concluded the `(false)` and reads through this module's rule to
 what its firing matched.
 
+It is the bottom of the order imports make, below every module
+([Q-M2.45](../imports/Q-M2.45-a-module-owns-what-it-declares-and-imports-order.md)), and its names are no file's
+short names but where a file imports it by a line
+([Q-M2.81](../imports/Q-M2.81-a-short-name-an-imported-module-declares.md)).
+
 **A file may import it, as any module.** `(import std.core)`, in a program or in a module, in any of an import's
 three shapes, binds the module's names as an import does, so that `:symbols (inconsistent)` writes and prints the
 rule `inconsistent` and `:as c` prints it `c.inconsistent`, and brings no second copy. The module stays where every

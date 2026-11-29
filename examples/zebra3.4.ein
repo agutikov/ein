@@ -125,8 +125,8 @@
 
 ;; ──── The theory ───────────────────────────────────────────────
 
-(import std.algebra :symbols (symmetric transitive includes))
-(import std.bijection :symbols (bijective-setup typecheck-setup))
+(import std.algebra :symbols (symmetric transitive includes bijective))
+(import std.bijection :symbols (bijective-setup typecheck-setup bijection-hierarchy typecheck-hierarchy))
 
 ;; Each verb a bijection between its kind and the houses: a value in one
 ;; house, a house with one value of each kind, and the eliminations; and two

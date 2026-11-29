@@ -30,6 +30,14 @@ use std::path::{Path, PathBuf};
 /// test can do (a test that rewrote the file it checks would check nothing).
 pub const MARKER: &str = "MANIFEST.sha256";
 
+/// **The folder of the library's described programs** (Q-M2.37): a program
+/// a selecting word, a request or a result of a module, its description in
+/// its header and a claim it runs with. It ships with the library, and the
+/// manifest lists its files, but none is a module: each is named by the full
+/// name it describes, `std.algebra.symmetric.ein`, a dot in its name, and a
+/// module's name `std.x.y` is the file `x/y.ein`, so no import reaches one.
+pub const DESCRIBED: &str = "described";
+
 /// The compiled-in tree. Path is relative to this crate's manifest, so it is
 /// resolved at build time and the bytes land in the binary.
 static EMBEDDED: Dir<'_> = include_dir!("$CARGO_MANIFEST_DIR/../../../stdlib");
@@ -117,13 +125,32 @@ impl Source {
     }
 
     /// Every module in this source, at any depth, as its path from the root
-    /// (`algebra.ein`, `math/decimal-arith.ein`), sorted. Sorted because the
-    /// caller may report them and iteration order must not reach an observable
+    /// (`algebra.ein`, `math/decimal-arith.ein`), sorted, and none of the
+    /// described programs under [`DESCRIBED`]. Sorted because the caller may
+    /// report them and iteration order must not reach an observable
     /// ([03-design/01-determinism-and-order.md](../../../../docs/ein/ein.rs/03-design/01-determinism-and-order.md)).
     /// At any depth because `std.math.x` is `math/x.ein`: a
     /// list of one directory would leave such a module out of the check that
     /// reads this, in silence. Read by tests; no command lists the stdlib.
     pub fn modules(&self) -> Vec<String> {
+        self.files()
+            .into_iter()
+            .filter(|f| !is_described(f))
+            .collect()
+    }
+
+    /// The library's described programs (Q-M2.37), as their paths from the
+    /// root (`described/std.algebra.symmetric.ein`), sorted.
+    pub fn described(&self) -> Vec<String> {
+        self.files()
+            .into_iter()
+            .filter(|f| is_described(f))
+            .collect()
+    }
+
+    /// Every `.ein` of this source, modules and described programs alike, at
+    /// any depth, as its path from the root, sorted: what the manifest lists.
+    pub fn files(&self) -> Vec<String> {
         let mut out: Vec<String> = match self {
             Source::Override(root) | Source::Checkout(root) => {
                 let mut found = Vec::new();
@@ -163,6 +190,12 @@ impl Source {
         out.sort();
         out
     }
+}
+
+/// Whether a path from the library's root is a described program's, under
+/// [`DESCRIBED`].
+pub fn is_described(rel: &str) -> bool {
+    rel.split('/').next() == Some(DESCRIBED)
 }
 
 /// [`resolve`] starting from the running executable — what a caller with no
@@ -252,7 +285,7 @@ mod tests {
             .filter(|l| !l.trim().is_empty())
             .map(|l| l.split_once("  ").expect("<sha256>  <name>").1)
             .collect();
-        assert_eq!(Source::Embedded.modules(), listed);
+        assert_eq!(Source::Embedded.files(), listed);
     }
 
     /// The checkout's modules, at any depth, are the manifest's, and some are
@@ -268,8 +301,14 @@ mod tests {
             .filter(|l| !l.trim().is_empty())
             .map(|l| l.split_once("  ").expect("<sha256>  <name>").1)
             .collect();
-        let found = Source::Checkout(root).modules();
+        let found = Source::Checkout(root.clone()).files();
         assert_eq!(found, listed);
+        // The described programs are the manifest's too, and no module.
+        let described = Source::Checkout(root.clone()).described();
+        assert!(!described.is_empty(), "no described program");
+        for d in &described {
+            assert!(!Source::Checkout(root.clone()).modules().contains(d), "{d}");
+        }
         assert!(
             found.iter().any(|m| m.contains('/')),
             "no module under a subdirectory: {found:?}"

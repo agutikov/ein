@@ -54,11 +54,11 @@
 ;;; differ.
 
 (import std.macro     :symbols (forall))
-(import std.algebra   :symbols (bijective-properties functional injective total surjective))
+(import std.algebra   :symbols (bijective-properties functional injective total surjective bijective))
 (import std.bijection :symbols (bijective-setup typecheck-setup
                                 functional-negative injective-negative
                                 domain-elimination range-elimination
-                                typecheck-arg-0 typecheck-arg-1))
+                                typecheck-arg-0 typecheck-arg-1 bijection-hierarchy typecheck-hierarchy))
 
 (relation is-a  T T           :why "{?3} is a {?4}")
 (relation wears Agent Colour  :why "{?3} wears {?4}")

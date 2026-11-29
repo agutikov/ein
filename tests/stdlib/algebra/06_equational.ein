@@ -44,7 +44,7 @@
 
 (import std.algebra
   :symbols (compose derive-join join-l join-r
- compose-contravariant join-converse converse))
+ compose-contravariant join-converse converse join))
 
 (relation r   Node Node :why "{?3} r-reaches {?4}")   ; declared and empty — every route runs backwards
 (relation s   Node Node :why "{?3} s-reaches {?4}")

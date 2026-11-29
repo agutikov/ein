@@ -22,7 +22,7 @@
 ;;;
 ;;; `docs/ein/user/02-guide/08-word-problems.md` § Beyond word problems reads
 ;;; this program, and what it shows.
-(import std.math.digits :symbols (fa __closed__))
+(import std.math.digits :symbols (fa))
 
 (relation digit Digit :why "{?3} is a digit")
 (relation next Digit Digit :why "after {?3} comes {?4}")

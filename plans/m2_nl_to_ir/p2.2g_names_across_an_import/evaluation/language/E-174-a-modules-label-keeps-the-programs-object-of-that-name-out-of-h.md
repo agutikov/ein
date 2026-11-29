@@ -1,7 +1,7 @@
 # E-174 — A module's label keeps the program's object of that name out of H
 
 **Kind:** weakness
-**Status:** open
+**Status:** closed 2026-11-29: the design, as the user ruled it (J1, [Q-M2.83](../../../../../docs/decisions/hypotheses/Q-M2.83-a-modules-label-is-a-shared-name.md)), now held by `declared_counts.rs`' `a_modules_label_is_no_candidate_of_the_program` ([S2.2g.3](../../s2.2g.3_the_ruling_made_true.md), `f4d74f79`)
 **Filed:** by [S2.2g.1](../../s2.2g.1_every_name_a_module_writes.md), 2026-11-27, on `a2a25fb5` (the binary of
 `87d5db47`)
 **Owner:** the user's ruling of [Q-M2.83](../../open_questions/kernel/Q-M2.83-is-a-modules-label-the-programs-name-in-h.md), which [S2.2g.2's proposal](../../proposal/README.md) asks with its options (§ 3.4)

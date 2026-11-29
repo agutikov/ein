@@ -257,8 +257,9 @@ says Ein; `c/`, `nl2smt/` and `docs/lib/` are outside both projects.
   `-surjective`, `-room` and `-fill`, which activate a pair from the
   obligation's activator, and `discharged-from-nothing-unpaid`, which
   concludes `(debts-discharged)` where no requirement lacks its payment. It
-  imports `std.algebra` and `std.slots`, declares no relation and writes no
-  fact, and the eight words it writes or reads are no module's. Its programs
+  imports `std.algebra` and `std.slots`, and declares and closes the eight
+  words it writes or reads, which a program lists as it lists any module's
+  name ([Q-M2.82](docs/decisions/stdlib/Q-M2.82-a-theory-of-the-library-is-selected-by-the-names.md)). Its programs
   are under `tests/stdlib/debts/`, and `ein-infer/tests/debts_rules.rs` holds
   the requirements with no payment to what the kernel owes, node by node,
   which no claim can say. **`std.core` is the module every program gets**, with no import
@@ -394,9 +395,11 @@ says Ein; `c/`, `nl2smt/` and `docs/lib/` are outside both projects.
   a string or a comment, so that no chat-template marker and no fence can be
   written; every step grammar holds the same. **The steps**
   ([`07-steps.md`](docs/einaf/07-steps.md)): `einaf::catalogue`, the
-  catalogue of the library the steps select from, its entry programs under
-  `einaf/catalogue/`, each held to its effect through the bounded call by
-  `einaf/tests/catalogue.rs`; `einaf::prompts`, the templates under
+  catalogue of the library the steps select from, its entry programs the
+  library's described programs under `stdlib/described/`, read at build
+  time, their descriptions read off their headers, each held to its effect
+  through the bounded call by `einaf/tests/catalogue.rs`; `einaf::prompts`,
+  the templates under
   `einaf/prompts/`, filled by named slots; `einaf::check`, the contract's
   check on each step's program; and `einaf::formalize`, the three steps or
   the whole program in one call, each step's program judged at root with the
@@ -745,8 +748,30 @@ or in the grammar's table (`ein-ir/tests/grammar_pages.rs`).
   `std.math.decimal-arith.add`; the three shapes differ only in names: `:symbols (…)` lets the file write
   the listed names short, `:as a` writes `a.add`, a bare import writes full
   names. **A file lists every short name it writes** from the module that
-  declares it (no re-export); one it writes and does not list is its own. One
-  short name bound to two full names in one file is refused. A module's name
+  declares it (no re-export); one that a module the file imports declares,
+  written unlisted and undeclared, is refused, and one the file declares is
+  its own
+  ([Q-M2.81](docs/decisions/imports/Q-M2.81-a-short-name-an-imported-module-declares.md)).
+  A file's declaration of a relation it binds to a module's, listed, aliased
+  or in full, is one more declaration of the module's relation, and a rule or
+  a macro so declared is refused
+  ([Q-M2.43](docs/decisions/imports/Q-M2.43-a-files-declaration-of-a-modules-relation-is-one.md)).
+  The declarator, the kernel's other words and `false` and `not` are **below
+  every module**: one atom in every file, no `m.relation`, no import lists or
+  prefixes one, and a rule named `false` or `not` in two files is refused
+  ([Q-M2.80](docs/decisions/imports/Q-M2.80-the-declarator-the-kernels-words-and-false-and.md)).
+  **A theory is selected by its module's names**: each library module that a
+  program selects by a relation declares and closes it (`std.slots`'
+  `slot-partition`, `std.algebra`'s `bijective`, …), and a program lists it
+  ([Q-M2.82](docs/decisions/stdlib/Q-M2.82-a-theory-of-the-library-is-selected-by-the-names.md));
+  **each such word, request or result is described by a program under
+  `stdlib/described/`**, named by its full name, a dot in it so no import
+  reaches it, its header `For:`/`Write:`/`Gives:`/`Gives H:`/`Needs:` and a
+  claim the gate holds; `ein_ir::stdlib::Source::modules` lists none of them
+  ([Q-M2.37](docs/decisions/stdlib/Q-M2.37-a-modules-public-face-is-described-by-programs.md)).
+  Imports form a partial order with `std.core` at the bottom; a cycle is
+  refused ([Q-M2.45](docs/decisions/imports/Q-M2.45-a-module-owns-what-it-declares-and-imports-order.md)).
+  One short name bound to two full names in one file is refused. A module's name
   is a path **from the program file's directory**, for a module's own imports
   too; `..` is refused. A state prints the main file's spelling, else the full
   name. **The answer does not depend on the import form**

@@ -24,10 +24,14 @@ is its canonical program's, and offering one is the widest condition of the libr
 shown it; step 1 is not.
 
 **Its written part** is a table of entries, [`einaf::catalogue::ENTRIES`](../../einaf/src/catalogue.rs), each an
-**entry program** under [`einaf/catalogue/`](../../einaf/catalogue/): the import line with the names it lists, the
-facts that select the theory with their arguments, a fact or two and the answer query. Beside it the entry says what
-the selection means, what it gives the hypothesis mechanism, the library's rules root fires or owes once it is
-selected, the writer of H the kernel reports, the outcome under `--single` and the answer.
+**entry program** that is one of the standard library's **described programs**, under
+[`stdlib/described/`](../../stdlib/described/), which Ein's gate runs with the claim each states
+([Q-M2.37](../decisions/stdlib/Q-M2.37-a-modules-public-face-is-described-by-programs.md)): the import line with the
+names it lists, the facts that select the theory with their arguments, a fact or two and the answer query. Its
+header says what the selection is for (`For:`), how a program writes it (`Write:`) and what it gives the hypothesis
+mechanism (`Gives H:`), which the catalogue reads off it; the program is read at build time, so a catalogue and the
+library it was built with describe one library. Beside each, the entry says the library's rules root fires or owes
+once it is selected, the writer of H the kernel reports, the outcome under `--single` and the answer.
 
 | group | entries |
 |---|---|
@@ -39,7 +43,7 @@ selected, the writer of H the kernel reports, the outcome under `--single` and t
 
 **The text a prompt shows** (`Catalogue::text`) is how a theory is selected, and each entry: its selection, its
 meaning, its rule's own `:why` where a rule says it, what it gives the hypothesis mechanism, the kernel's answer, and
-the entry program less its header, so that the model is shown text the kernel ran. **It shows no digest of the
+the entry program less its header and its claim, so that the model is shown text the kernel ran. **It shows no digest of the
 library**: a digest is no help to a model, and the library a run was made against is the record's (§ 5). So of a
 change to the library, a prompt sees only what moves this text, the own words of a rule an entry quotes, and a
 recorded run replays under any library that leaves the text as it was. **The minimal catalogue** is the closure of
@@ -157,7 +161,7 @@ finding applies to a step's program from the step that could have avoided it.
 | | finding | its kinds | from step |
 |---|---|---|---|
 | 1 | a `:source` that is no sentence of the input | `source-not-a-sentence` | 1 |
-| 2 | a selection that is not active: an activating fact under a name the file does not list from the module that declares its rule, or of a module no import brings, read off the program's text; a relation the program writes under the short name of one an imported module declares and its import does not list, which reads the program's own relation where the module's answer is under its full name (a rule that reads `(sum-of …)` beside `(import std.math.decimal-arith :symbols (add))`); a selected rule root names no firing of with the fact's arguments and a selected obligation no `owe` of, read off root's narration, a check of the library's aside, which fires only where a state breaks it; an import or a selecting fact the catalogue has no entry for | `selection-not-listed`, `name-not-listed`, `selection-inactive`, `selection-not-in-catalogue` | 2 |
+| 2 | a selection that is not active: an activating fact of a module no import brings, read off the program's text; a relation the program declares under the short name of one an imported module declares and its import does not list, which is the program's own relation where the module's answer is under its full name (a `(relation sum-of …)` beside `(import std.math.decimal-arith :symbols (add))`); a short name of an imported module written unlisted and undeclared is no finding of the check's, since the kernel refuses it ([Q-M2.81](../decisions/imports/Q-M2.81-a-short-name-an-imported-module-declares.md)) and the check reads nothing of a program that does not load; a selected rule root names no firing of with the fact's arguments and a selected obligation no `owe` of, read off root's narration, a check of the library's aside, which fires only where a state breaks it; an import or a selecting fact the catalogue has no entry for | `selection-not-listed`, `name-not-listed`, `selection-inactive`, `selection-not-in-catalogue` | 2 |
 | 3 | the mechanism: the writer of H is `blind` and the program states none, or the writer does not agree with every mechanism the program states (`(solve :no-search)`, a `(solve :hypothesis-relations …)` list, a written `(open F)` or a rule that concludes one, a selected obligation): `(solve :no-search)` beside a selected obligation is the writer `no-search`, and takes the obligations' candidates away | `mechanism-not-stated`, `mechanism-not-the-one-stated` | 3 alone |
 | 4 | a fact or a pattern of a relation the program does not declare and no imported module has, or at a count it is not declared at | `undeclared`, `wrong-count` | 1 for a top-level fact and a goal, 2 for a fact inside a fact, 3 for a rule's |
 | 5 | a number written as a name, outside a numeral's digit | `number-as-name` | 1 |

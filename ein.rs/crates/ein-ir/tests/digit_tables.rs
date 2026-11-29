@@ -327,7 +327,7 @@ fn a_flat_import_brings_a_table_from_the_embedded_copy() {
     let mut ast = Ast::new();
     let forms = parse(
         &mut ast,
-        "(import std.math.digits :symbols (fa nz __closed__))\n",
+        "(import std.math.digits :symbols (fa nz))\n",
         Some("<probe>"),
     )
     .expect("parses");

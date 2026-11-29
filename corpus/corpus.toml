@@ -3663,6 +3663,109 @@ group  = "stdlib"
 runs   = ["solve", "saturate", "render rules", "render constraints"]
 
 
+# ── stdlib, described ───────────────────────────────────────
+#
+# A program a selecting word, a request or a result of a module: its
+# description in its header, then a program that runs with a claim (Q-M2.37).
+# Named by the full name it describes, a dot in its name, so no import
+# reaches one as a module.
+
+[[entry]]
+path   = "stdlib/described/std.algebra.compose.ein"
+group  = "stdlib"
+runs   = ["test", "solve"]
+
+[[entry]]
+path   = "stdlib/described/std.algebra.converse.ein"
+group  = "stdlib"
+runs   = ["test", "solve"]
+
+[[entry]]
+path   = "stdlib/described/std.algebra.functional.ein"
+group  = "stdlib"
+runs   = ["test", "solve"]
+
+[[entry]]
+path   = "stdlib/described/std.algebra.includes.ein"
+group  = "stdlib"
+runs   = ["test", "solve"]
+
+[[entry]]
+path   = "stdlib/described/std.algebra.injective.ein"
+group  = "stdlib"
+runs   = ["test", "solve"]
+
+[[entry]]
+path   = "stdlib/described/std.algebra.meet.ein"
+group  = "stdlib"
+runs   = ["test", "solve"]
+
+[[entry]]
+path   = "stdlib/described/std.algebra.symmetric.ein"
+group  = "stdlib"
+runs   = ["test", "solve"]
+
+[[entry]]
+path   = "stdlib/described/std.algebra.top.ein"
+group  = "stdlib"
+runs   = ["test", "solve"]
+
+[[entry]]
+path   = "stdlib/described/std.algebra.total-owed.ein"
+group  = "stdlib"
+runs   = ["test", "solve"]
+
+[[entry]]
+path   = "stdlib/described/std.algebra.transitive.ein"
+group  = "stdlib"
+runs   = ["test", "solve"]
+
+[[entry]]
+path   = "stdlib/described/std.bijection.bijective.ein"
+group  = "stdlib"
+runs   = ["test", "solve"]
+
+[[entry]]
+path   = "stdlib/described/std.contradiction.ein"
+group  = "stdlib"
+runs   = ["test", "solve"]
+
+[[entry]]
+path   = "stdlib/described/std.math.decimal-arith.add.ein"
+group  = "stdlib"
+runs   = ["test", "solve"]
+
+[[entry]]
+path   = "stdlib/described/std.math.decimal-arith.cmp.ein"
+group  = "stdlib"
+runs   = ["test", "solve"]
+
+[[entry]]
+path   = "stdlib/described/std.math.decimal-arith.div.ein"
+group  = "stdlib"
+runs   = ["test", "solve"]
+
+[[entry]]
+path   = "stdlib/described/std.math.decimal-arith.mul.ein"
+group  = "stdlib"
+runs   = ["test", "solve"]
+
+[[entry]]
+path   = "stdlib/described/std.math.decimal-arith.sub.ein"
+group  = "stdlib"
+runs   = ["test", "solve"]
+
+[[entry]]
+path   = "stdlib/described/std.slots.slot-partition.ein"
+group  = "stdlib"
+runs   = ["test", "solve"]
+
+[[entry]]
+path   = "stdlib/described/std.slots.slot-spatial.ein"
+group  = "stdlib"
+runs   = ["test", "solve"]
+
+
 # ── stdlib conformance ──────────────────────────────────────
 #
 # `tests/stdlib/` — one program per stdlib rule or tight family, each stating

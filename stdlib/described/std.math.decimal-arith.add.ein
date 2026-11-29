@@ -1,4 +1,11 @@
-;;; Catalogue entry: the calculator's add, std.math.decimal-arith.
+;;; std.math.decimal-arith · add
+;;;
+;;; For:     S is X plus Y.
+;;; Write:   `(add X Y)`, answered by `(sum-of X Y S)`; X and Y numerals, `add` and `sum-of` listed
+;;;          from std.math.decimal-arith, `n` from std.math.decimal and `z` from std.math.arith.
+;;; Gives:   the fact (sum-of X Y S), S the numeral of X plus Y.
+;;; Gives H: nothing; this program states (solve :no-search).
+;;; Needs:   X and Y written as numerals; a malformed one is flagged and its state is dead.
 
 (import std.math.decimal-arith :symbols (add sum-of))
 (import std.math.decimal :symbols (n))
@@ -20,5 +27,6 @@
   :assert (have-together ?s)
   :why    "{?a} and {?b} make {?s}")
 
-(query :goal (have-together ?s) :goal-text "They have {?s} apples together.")
+(query :goal (have-together ?s) :goal-text "They have {?s} apples together."
+       :expect (model (have-together (n (n z 1) 2))))
 (solve :no-search)

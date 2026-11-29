@@ -32,6 +32,10 @@ pub struct Vocabulary {
     /// Every name the text writes where a value goes, a declaration's labels
     /// and a fact's relation among them.
     pub names: BTreeSet<String>,
+    /// The relations a top-level `(__closed__ R)` fact closes: a library
+    /// module closes so the words a program selects it by (Ein's decision
+    /// Q-M2.82).
+    pub closed: BTreeSet<String>,
 }
 
 /// An `(import MODULE …)` form.
@@ -140,6 +144,12 @@ fn top(ast: &Ast, f: NodeId, v: &mut Vocabulary) {
             }
         }
         Some("solve" | "config" | "trace" | "program" | "module" | "commit") => {}
+        Some("__closed__") => {
+            if let Some(r) = args.first().and_then(|&a| ast.atom_name(a)) {
+                v.closed.insert(r.to_string());
+            }
+            pattern(ast, f, v, false);
+        }
         _ => pattern(ast, f, v, false),
     }
 }

@@ -16,7 +16,7 @@
 ;;; The claims close the two relations' held extents, as `01`'s do, and
 ;;; nothing concludes `(debts-discharged)`.
 
-(import std.debts :symbols (surjective-due surjective-paid))
+(import std.debts :symbols (surjective-due surjective-paid debt-due debt-paid debts-discharged surjective-owed-of))
 
 (relation is-a  T T         :why "{?3} is a {?4}")
 (relation likes Person Food :why "{?3} likes {?4}")

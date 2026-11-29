@@ -47,7 +47,7 @@
 ;; ──── The theory ───────────────────────────────────────────────
 
 (import std.algebra :symbols (symmetric includes top meet))
-(import std.slots)
+(import std.slots :symbols (slot-partition slot-spatial))
 
 ;; A verb of a shared chair is a part of `same-chair`, a verb of a neighbour
 ;; a part of `next-to`.

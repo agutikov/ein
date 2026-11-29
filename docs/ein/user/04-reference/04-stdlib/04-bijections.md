@@ -10,13 +10,15 @@ and $B_S$ are the members the program's membership relation gives the two labels
 ## Using `std.bijection`
 
 ```lisp
-(import std.bijection)
+(import std.algebra :symbols (bijective))
+(import std.bijection :symbols (bijection-hierarchy typecheck-hierarchy))
 (bijective wears)             ; per relation
 (bijection-hierarchy is-a)    ; direct membership: elimination, totality, negatives
 (typecheck-hierarchy is-a*)   ; the transitive closure: the argument check
 ```
 
-`bijective`, `bijection-hierarchy` and `typecheck-hierarchy` are no module's names, so this needs no list. The
+`bijection-hierarchy` and `typecheck-hierarchy` are `std.bijection`'s names and `bijective` is `std.algebra`'s, so
+a program lists each from its module ([Q-M2.82](../../../../decisions/stdlib/Q-M2.82-a-theory-of-the-library-is-selected-by-the-names.md)). The
 import brings `std.algebra` and `std.macro`. The labels are read from `(relation R A B)`, and the membership
 relation is a parameter, so a program names it once.
 
@@ -41,7 +43,8 @@ with the dual of each on the other side. Totality and its obligations are `std.a
 ### Root decides: negatives and elimination
 
 ```lisp
-(import std.bijection)
+(import std.algebra :symbols (bijective))
+(import std.bijection :symbols (bijection-hierarchy))
 
 (relation is-a  T T          :why "{?3} is a {?4}")
 (relation wears Agent Colour :why "{?3} wears {?4}")
@@ -90,7 +93,8 @@ What the two declarations put into a state is plain where the state is small. Tw
 and `ein solve -p`, which prints what a state holds beyond the program:
 
 ```lisp
-(import std.bijection)
+(import std.algebra :symbols (bijective))
+(import std.bijection :symbols (bijection-hierarchy))
 
 (relation is-a  T T          :why "{?3} is a {?4}")
 (relation wears Agent Colour :why "{?3} wears {?4}")
@@ -142,7 +146,8 @@ facts that would pay it as hypotheses, and the search tries them
 ([Hypotheses](../../03-syntax-and-semantics/09-hypotheses.md)).
 
 ```lisp
-(import std.bijection)
+(import std.algebra :symbols (bijective))
+(import std.bijection :symbols (bijection-hierarchy))
 
 (relation is-a  T T          :why "{?3} is a {?4}")
 (relation wears Agent Colour :why "{?3} wears {?4}")
@@ -239,7 +244,8 @@ derived: no rule here is an obligation, so root owes nothing.
 ### The argument check
 
 ```lisp
-(import std.bijection)
+(import std.algebra :symbols (bijective))
+(import std.bijection :symbols (bijection-hierarchy typecheck-hierarchy))
 
 (relation is-a  T T          :why "{?3} is a {?4}")
 (relation wears Agent Colour :why "{?3} wears {?4}")
@@ -276,11 +282,11 @@ holds that no candidate is ever a fact of an activator.
 
 `std.bijection`'s elimination and argument check, with the labels named in each activator and the properties
 written as positional markers, `(functional R 0 1)` and `(total R 0)`. The import brings `std.macro`. The markers
-are no module's names: a file that also lists `functional` or `total` from `std.algebra` makes them
-`std.algebra`'s, and this module no longer reads them.
+are the module's names, `std.elim.functional` and `std.elim.total`, which a program lists; `std.algebra`'s rules of
+those names are others, so a file that imports both modules lists one of each pair and writes the other in full.
 
 ```lisp
-(import std.elim :symbols (domain-elimination no-room-left typecheck-arg-0 typecheck-arg-1))
+(import std.elim :symbols (domain-elimination no-room-left typecheck-arg-0 typecheck-arg-1 functional total))
 (functional holds 0 1)
 (total      holds 0)
 (domain-elimination holds is-a Slot Value)

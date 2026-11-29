@@ -802,13 +802,32 @@ are mutually exclusive. **The answer does not depend on the import form**
 ([Q-M1f.249](../../../decisions/imports/Q-M1f.249-the-answer-does-not-depend-on-the-import-form.md)). What a module
 is, and how a library is built of them, is [`../03-syntax-and-semantics/11-macros.md`](../03-syntax-and-semantics/11-macros.md).
 
+**A name is of one of three kinds** ([Q-M2.45](../../../decisions/imports/Q-M2.45-a-module-owns-what-it-declares-and-imports-order.md)):
+
+| kind | the names | the atom it denotes |
+|---|---|---|
+| below every module | `relation` `absent` `open` `eq` `neq` `and` `or` `__closed__`, and the library's `false` `not` | one atom in every file, which no file owns and no import lists or prefixes |
+| declared | a relation, a rule or a macro a file declares | the declaring file's: a module's has a full name |
+| shared | every other name: an object, a label, a relation no file declares | one atom a spelling, in every file |
+
 **A full name is the name.** Every name a module declares, a relation, a rule, a macro, has one **full
 name**, the module's name and the name, `std.math.decimal-arith.add`, `onto.is-a`
 ([Q-M1f.231](../../../decisions/imports/Q-M1f.231-every-name-a-module-declares-has-a-full-name.md)): the same through
 every import path, so a module read by two imports, under two aliases, is one copy. A full name is global: any file
 may write one of a module the program brings. The main file has no module name, so what it declares keeps its name. A
 name no file declares, a slot's label, a digit, a relation a module states facts of and never declares, has no full name and
-is one atom in every file.
+is one atom in every file. **The declarator and the kernel's other words, with `false` and `not`, are below every
+module**: there is no `m.relation`, a module's declaration is a fact of the one `relation` every file declares with,
+so a library rule that reads `(relation ?R …)` reads every file's declarations; `m.relation`, `a.relation` and
+`:symbols (relation)` are refused, and so is the same of every other such word, and a rule named `false` or `not` in
+two files is one rule declared twice, refused
+([Q-M2.80](../../../decisions/imports/Q-M2.80-the-declarator-the-kernels-words-and-false-and.md)).
+
+**A theory is selected by its module's names**: a rule's name written as its activator, `(symmetric next-to)`, or a
+relation the module declares for it, `(slot-partition …)`, each listed as any declared name is,
+`(import std.slots :symbols (slot-partition slot-spatial))`
+([Q-M2.82](../../../decisions/stdlib/Q-M2.82-a-theory-of-the-library-is-selected-by-the-names.md)); the library's
+selecting words are tabled in the [library's reference](04-stdlib/README.md#importing-a-module).
 
 **A module's name is its path.** `std.x.y` is `x/y.ein` under the [standard library](04-stdlib/README.md#importing-a-module); any other name is a
 path **from the program file's directory**, a dot per directory, for the imports a module writes too
@@ -826,8 +845,9 @@ own, and a name a module only imports is listed from the module that declares it
 declares nor states a fact of is refused, *not provided by the module*; one it states facts of and does not declare
 names the relation those facts are of
 ([Q-M1f.250](../../../decisions/imports/Q-M1f.250-a-listed-name-a-module-states-facts-of-names.md)). **A short name a
-file writes that it neither declares nor imports is its own**, whatever a module of the program declares under it
-([Q-M1f.236](../../../decisions/imports/Q-M1f.236-a-short-name-a-file-writes-and-lists-from-no.md)).
+module the file imports declares, which the file neither lists nor declares, is refused**; a file that declares it
+owns it, and one no module the file imports declares is the file's own
+([Q-M2.81](../../../decisions/imports/Q-M2.81-a-short-name-an-imported-module-declares.md)).
 
 **One short name, one full name, in a file.** One short name bound to two full names in one file, by two imports or by
 an import and the file's own declaration, is refused
@@ -837,11 +857,30 @@ its module declares is refused
 ([Q-M1f.251](../../../decisions/imports/Q-M1f.251-a-prefixed-name-that-names-nothing-its-module.md)), and so is a
 full name of a module no import of the program brings
 ([Q-M1f.238](../../../decisions/imports/Q-M1f.238-a-full-name-of-a-module-no-import-brings-is.md)): a module enters a
-program by an import of it. The main file may not declare a name under the full name of a module it imports
-([Q-M1f.239](../../../decisions/imports/Q-M1f.239-a-program-declares-no-name-under-the-full-name.md)); a dotted
-name whose prefix is no module of the program is the main file's own. A module's declared name holds no dot
+program by an import of it. A dotted name whose prefix is no module of the program and no alias of the file is the
+main file's own. A module's declared name holds no dot
 ([Q-M1f.241](../../../decisions/imports/Q-M1f.241-a-modules-declared-name-holds-no-dot.md)), so a full name reads
 one way.
+
+**A file's declaration of a module's relation is one more declaration of it**
+([Q-M2.43](../../../decisions/imports/Q-M2.43-a-files-declaration-of-a-modules-relation-is-one.md)), in the three
+spellings a file binds the name in, which answer alike:
+
+```lisp
+(import drinks :symbols (likes))   (relation likes Person Drink :why "{?3} is fond of {?4}")
+(import drinks :as d)              (relation d.likes Person Drink :why "{?3} is fond of {?4}")
+(import drinks)                    (relation drinks.likes Person Drink :why "{?3} is fond of {?4}")
+```
+
+The relation stays the module's, its facts are one relation the module's rules read, and the declaration is one
+more fact of `relation`, one fact where its labels are the module's. A rule or a macro is never declared under a
+module's relation, and a declaration under a module's name of anything but a relation the module declares is
+refused ([Q-M1f.239](../../../decisions/imports/Q-M1f.239-a-program-declares-no-name-under-the-full-name.md)).
+
+**The order imports make** is a partial order with `std.core` at the bottom: a cycle is refused, and so is a module or
+a program that imports itself. A program's load is the set of modules below its imports, closed downward, each read
+once, `std.core` last; these loads form a lattice under union and intersection, and the modules themselves need not
+([Q-M2.45](../../../decisions/imports/Q-M2.45-a-module-owns-what-it-declares-and-imports-order.md)).
 
 **What prints** is the main file's spelling: the short name it lists, else its first alias's, `o.is-a`, else the full
 name, `std.math.decimal-arith.strip`

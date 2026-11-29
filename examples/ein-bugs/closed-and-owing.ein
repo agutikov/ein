@@ -134,7 +134,9 @@
   ;; `r` is closed by derivation; the other two are scoped out by hand so the
   ;; blind generator is quiet and the verdict is about the requirement alone.
   :no-hypothesis (is-a closed-here)
-  :expect (region (owing (model (closed-here r)))))
+  :expect (region (owing (model (closed-here r)
+                                (closed-here std.algebra.bijective)
+                                (closed-here std.algebra.join)))))
 
 (query
   :goal (closed-here ?R))

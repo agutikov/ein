@@ -89,6 +89,9 @@ def modules() -> dict[str, Path]:
         if not line.strip():
             continue
         rel = line.split()[-1]
+        # A described program under `described/` is no module (Q-M2.37).
+        if rel.split("/")[0] == "described":
+            continue
         out["std." + rel[: -len(".ein")].replace("/", ".")] = STDLIB / rel
     return out
 

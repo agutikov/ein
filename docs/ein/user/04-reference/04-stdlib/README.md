@@ -136,10 +136,26 @@ step of a module's own, `std.math.decimal-arith.strip`.
   `std.math.decimal-arith` imports both.
 - **A generic rule is activated by a fact headed by the rule's name**, `(symmetric next-to)`, and the rule's name is
   the module's: list it.
-- **A relation a module reads or writes and does not declare is no module's**, and a program writes it as it is:
-  `bijective`, `join`, `bijection-hierarchy`, `typecheck-hierarchy`, `slot-partition`, `slot-spatial`,
-  `type-hierarchy`, `reflexive`, `std.elim`'s positional markers, and
-  `std.debts`' `debts-of-owed`, `debt-due`, `debt-paid`, `debts-discharged` and its four instance relations.
+- **A theory is selected by its module's names**, a rule's name or a relation the module declares for the purpose,
+  and a program lists them as it lists any declared name
+  ([Q-M2.82](../../../../decisions/stdlib/Q-M2.82-a-theory-of-the-library-is-selected-by-the-names.md)). Each such
+  relation is closed, so no search guesses it:
+
+  | module | its selecting words |
+  |---|---|
+  | `std.algebra` | its rules' names (`symmetric`, `includes`, `converse`, `compose`, `top`, `meet`, …), and the relations `bijective` and `join` |
+  | `std.slots` | `slot-partition`, `slot-spatial` |
+  | `std.bijection` | `bijection-hierarchy`, `typecheck-hierarchy`, and `std.algebra`'s `bijective`, which it lists |
+  | `std.elim` | `functional`, `total` (positional; `std.algebra`'s rules of those names are others) |
+  | `std.typing` | `type-hierarchy`, `reflexive` |
+  | `std.debts` | `debts-of-owed`, `debt-due`, `debt-paid`, `debts-discharged`, and the four instances `total-owed-of`, `surjective-owed-of`, `slot-owed-room-of`, `slot-owed-fill-of` |
+
+- **Each word is described by a program in the library's tree**, `stdlib/described/`, its header saying what the
+  word is for, how a program writes it, what it gives in facts and in H, and what it needs, then a program the gate
+  runs with a claim
+  ([Q-M2.37](../../../../decisions/stdlib/Q-M2.37-a-modules-public-face-is-described-by-programs.md)). What a module
+  offers is its selecting words, its requests and its results; the rest is its circuit, which a program may write
+  by its full name and which no description offers.
 - **A module's entry rule may be listed** and brings nothing a whole import does not
   ([Q-M1f.240](../../../../decisions/imports/Q-M1f.240-a-module-keeps-its-entry-rule-which-a-program.md)).
 - **No module reserves its names**
@@ -148,10 +164,10 @@ step of a module's own, `std.math.decimal-arith.strip`.
   computes with it.
 - **No import brings a module's `(query …)`, `(solve …)` or `(config …)`**: those are a program's.
 
-**A short name the file writes and lists from no import is its own**, whatever a module calls the same
-([Q-M1f.236](../../../../decisions/imports/Q-M1f.236-a-short-name-a-file-writes-and-lists-from-no.md)). This
-program imports `std.algebra` and lists nothing, so its `symmetric` is a relation of its own that no rule reads, and
-nothing is mirrored:
+**A short name a module the file imports declares is written listed, or declared, or refused**
+([Q-M2.81](../../../../decisions/imports/Q-M2.81-a-short-name-an-imported-module-declares.md)). This program,
+`unlisted-symmetric.ein`, imports `std.algebra` and lists nothing, so the file cannot say whether its `symmetric` is
+the module's rule or a relation of its own:
 
 ```lisp
 (import std.algebra)
@@ -167,14 +183,11 @@ nothing is mirrored:
 
 <!-- output -->
 ```text
-  query             (next-to ?x ?y)
-  over              all of R — 1 state → 1 projection class
-    class 1 of 1    1 state (1)
-                      ?x = a · ?y = b
-  as :expect        (model (next-to a b))
+kb load error: unlisted-symmetric.ein:5:2: 'symmetric' is a name std.algebra declares, which this file neither lists nor declares — list it, write std.algebra.symmetric, or declare it to make it the file's own
 ```
 
-With `(import std.algebra :symbols (symmetric))` in its place, the same fact activates the module's rule:
+A file that declares `(relation symmetric T :why …)` makes the name its own, which no rule of the module reads. With
+`(import std.algebra :symbols (symmetric))` in its place, the same fact activates the module's rule:
 
 <!-- output -->
 ```text

@@ -407,7 +407,7 @@ E-173's four ways to write a module's name and get one of the program's own, wit
 
 | way | today | options | **R** |
 |---|---|---|---|
-| 1. a short name not listed (c6), E-11's case | the file's own, silent ([Q-M1f.236](../../../../docs/decisions/imports/Q-M1f.236-a-short-name-a-file-writes-and-lists-from-no.md), [Q-M1f.264](../../../../docs/decisions/imports/Q-M1f.264-a-gate-functions-name-a-program-writes-and-does.md)) | **E1a** keep; **E1b** refuse a short name that a module *the file itself imports* declares, unless the file lists or declares it (*to shadow, declare*); std.core, which no file imports by a line, is not counted | **E1b** |
+| 1. a short name not listed (c6), E-11's case | the file's own, silent (Q-M1f.236, Q-M1f.264) | **E1a** keep; **E1b** refuse a short name that a module *the file itself imports* declares, unless the file lists or declares it (*to shadow, declare*); std.core, which no file imports by a line, is not counted | **E1b** |
 | 2. a macro's call not listed | the same | covered by E1b, a macro being declared | E1b |
 | 3. a declaration under an alias (c4) | the file's own relation; no decision says it | **E3a** keep; **E3b** refuse it, as Q-M1f.239 refuses one under a full name; **E3c** Q-M2.43's yes, a second declaration of m's relation, in all three spellings | **E3c** |
 | 4. another file's alias, `inner.likes` | the file's own: a dotted name of no module's prefix is the main file's, which a saved state's full names need | keep, and pin by a test (E-175) | keep |

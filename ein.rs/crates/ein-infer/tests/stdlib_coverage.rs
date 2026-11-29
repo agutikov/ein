@@ -143,7 +143,18 @@ fn inventory() -> (Vec<Decl>, BTreeMap<String, Vec<String>>) {
 /// [`the_inventory_reads_every_module_the_manifest_lists`] holds the two to
 /// the manifest.
 fn module_files() -> Vec<PathBuf> {
-    let mut paths = ein_files_under(&repo_root().join(STDLIB));
+    let root = repo_root().join(STDLIB);
+    let mut paths: Vec<PathBuf> = ein_files_under(&root)
+        .into_iter()
+        .filter(|p| {
+            // A described program is the library's and no module (Q-M2.37):
+            // its rules, where it writes any, are a program's.
+            p.strip_prefix(&root)
+                .ok()
+                .and_then(|r| r.components().next())
+                .is_none_or(|c| c.as_os_str() != ein_ir::stdlib::DESCRIBED)
+        })
+        .collect();
     paths.sort();
     paths
 }
@@ -526,8 +537,10 @@ fn the_inventory_reads_every_module_the_manifest_lists() {
         .filter(|l| !l.trim().is_empty())
         .map(|l| l.split_once("  ").expect("<sha256>  <path>").1.to_string())
         .collect();
+    let described = ein_files_under(&dir.join(ein_ir::stdlib::DESCRIBED));
     let read: BTreeSet<String> = module_files()
         .iter()
+        .chain(described.iter())
         .map(|p| {
             let rel = p.strip_prefix(&dir).expect("under stdlib/");
             let parts: Vec<String> = rel

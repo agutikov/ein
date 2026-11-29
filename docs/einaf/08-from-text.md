@@ -171,11 +171,14 @@ error exits 2, a model that does not load or a record not written 1.
 ```text
 $ einaf from-text einaf/tests/fixtures/steps/bob1/text.txt --answer-line word \
     --replay einaf/tests/fixtures/steps/bob1/calls.jsonl
+Bob has 1 apples.
+Bob has 3 apples.
 Bob has 5 apples.
 ```
 
 The record replayed is a run of `einaf steps run` on the same text, whose requests are the one shot's request for
-request; its program has no rule that asks the difference, so the stated *5* is the one row.
+request; its program asks the difference and reads it back into `has`, the relation it was read from, so each answer
+is asked again of the calculator, 5 less 2 and then 3 less 2, and the stated *5* is one row of three.
 
 ## 6. Held by
 

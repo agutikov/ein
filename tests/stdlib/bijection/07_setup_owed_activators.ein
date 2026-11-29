@@ -34,8 +34,8 @@
 ;;; two labels have different counts the elimination rules of the same setup
 ;;; end root before any state is asked. The activators are where the
 ;;; difference is, so that is what the claim reads.
-(import std.algebra   :symbols (total-owed surjective-owed))
-(import std.bijection)
+(import std.algebra   :symbols (total-owed surjective-owed bijective))
+(import std.bijection :symbols (bijection-hierarchy))
 
 (relation is-a  T T          :why "{?3} is a {?4}")
 (relation wears Agent Colour :why "{?3} wears {?4}")

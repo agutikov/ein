@@ -74,7 +74,7 @@
 ;;; which is `std.algebra`'s job.
 
 (import std.algebra :symbols (symmetric symmetric-negative-setup))
-(import std.slots   :symbols (slot-partition-setup))
+(import std.slots   :symbols (slot-partition-setup slot-partition))
 
 (relation type     T T :why "{?3} is a subtype of {?4}")
 (relation instance T T :why "{?3} is an instance of {?4}")

@@ -5,7 +5,7 @@
 //! The record is made once, by `einaf run` on [`PLAN`] with its clock a day
 //! (no verdict depends on how fast the machine is), two one shots
 //! recorded before (`zebra-contradiction`, whose program is dead at root, and
-//! `bob1`, whose program prints *Bob has 5 apples.*), each answered from its
+//! `bob1`, whose program prints *Bob has 1, 3 and 5 apples*), each answered from its
 //! calls; every check that needs a record reads that one or a copy of it.
 
 use std::ffi::OsStr;
@@ -286,10 +286,11 @@ fn a_record_is_written_once_evaluated_to_one_text_and_tabled_from_records_alone(
     assert_eq!(code, 0, "{err}");
     assert_eq!(read(&out_dir.join(record::METRICS)), m.to_json());
     // The values, worked from the two recordings: zebra-contradiction's three
-    // calls (4 793 + 12 601 + 13 929 prompt tokens, 1 065 + 1 278 + 352
-    // generated) and bob1's three (28 446 and 408); both programs complete,
+    // calls (4 793 + 12 652 + 14 006 prompt tokens, 1 065 + 1 304 + 233
+    // generated) and bob1's three (28 548 and 493); both programs complete,
     // one dead at root and one with a state; the answers the contradiction's
-    // text, which the stand-in reads right, and *Bob has 5 apples.*, wrong.
+    // text, which the stand-in reads right, and *Bob has 1, 3 and 5 apples*,
+    // three rows, wrong.
     let value = |name: &str| {
         let x = m.get(name).unwrap_or_else(|| panic!("{name}"));
         (x.numerator, x.denominator, x.na.is_some())
@@ -298,8 +299,8 @@ fn a_record_is_written_once_evaluated_to_one_text_and_tabled_from_records_alone(
         ("episodes", (Some(2), None, false)),
         ("calls", (Some(6), None, false)),
         ("calls.failed", (Some(0), Some(6), false)),
-        ("tokens.prompt", (Some(59_769), None, false)),
-        ("tokens.generated", (Some(3_103), None, false)),
+        ("tokens.prompt", (Some(59_999), None, false)),
+        ("tokens.generated", (Some(3_095), None, false)),
         ("tokens.thinking", (Some(0), None, false)),
         ("stop.end-of-turn", (Some(6), Some(6), false)),
         ("wall.model", (None, None, true)),

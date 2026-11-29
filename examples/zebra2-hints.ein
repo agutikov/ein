@@ -120,7 +120,7 @@
 ;;
 
 ;; ──── General property rules — from std.algebra ─────────────
-(import std.algebra :symbols (symmetric transitive includes))
+(import std.algebra :symbols (symmetric transitive includes bijective))
 
 ;; ──── Binary-relation property contradiction rules ─────────
 ;; Four mathematical properties of a binary relation R ⊆ A × B:

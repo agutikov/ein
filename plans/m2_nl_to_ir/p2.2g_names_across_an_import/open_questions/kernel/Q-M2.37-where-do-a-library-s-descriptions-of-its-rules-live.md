@@ -1,6 +1,6 @@
 # Q-M2.37 — Where do a library's descriptions of its rules live?
 
-**Status:** open; **P2.2g's since 2026-11-27**, on the user's word, *"maybe worth move it into plans/m2_nl_to_ir/p2.2g_names_across_an_import ?"*, and *"Ok"* to the split the coordinator proposed: the question moves to [P2.2g](../../README.md), beside
+**Status:** ruled by the user, 2026-11-29 ([below](#the-ruling-2026-11-29)); S2.2g.3 makes it true. Before the ruling it was open; **P2.2g's since 2026-11-27**, on the user's word, *"maybe worth move it into plans/m2_nl_to_ir/p2.2g_names_across_an_import ?"*, and *"Ok"* to the split the coordinator proposed: the question moves to [P2.2g](../../README.md), beside
 [Q-M2.45](Q-M2.45-what-is-a-module-its-names-the-order-imports-make-and-what-is-public.md) (what of a module is
 public), since a module's descriptions are part of its public face; the work stays in
 [S2.2d.3](../../../p2.2d_formalizer_corrected/s2.2d.3_entries_described.md), which writes the descriptions under
@@ -55,3 +55,7 @@ is for, and each label it writes leaves H
 **It recommends the third**, a described program a selecting word or idiom in the library's tree, run by the gate
 and read by EinAf's catalogue, with the declaration naming the word, and the fourth to the evaluation. The layout
 is S2.2g.3's to choose with S2.2d.3. The default above stands until the user rules.
+
+## The ruling (2026-11-29)
+
+**Ruled by the user, 2026-11-29**: *"I accept plans/m2_nl_to_ir/p2.2g_names_across_an_import/proposal/DESIGN.md"*, the design the proposal recommended written as its final state ([`DESIGN.md`](../../proposal/DESIGN.md)), after *"Ok, let's go ahead with p2.2c, p2.2g, p2.2f"*. The options taken: I3: described programs in the library's tree, `stdlib/described/`, run by the gate and read by EinAf's catalogue; I4 to the evaluation. The answer about Ein is the decision [Q-M2.37](../../../../../docs/decisions/stdlib/Q-M2.37-a-modules-public-face-is-described-by-programs.md), written by [S2.2g.3](../../s2.2g.3_the_ruling_made_true.md).

@@ -1,6 +1,6 @@
 # Q-M2.80 — Is the declarator, with the kernel's other words and `false` and `not`, below every module?
 
-**Status:** open; P2.2g's
+**Status:** ruled by the user, 2026-11-29 ([below](#the-ruling-2026-11-29)); S2.2g.3 makes it true. Before the ruling it was open; P2.2g's
 **Raised 2026-11-27 by [S2.2g.2](../../s2.2g.2_the_users_reading_worked_out.md)**, its proposal's
 [§ 3.2, 3.3 and 3.5](../../proposal/README.md#32-the-declarator-how-to-import-mrelation), from the user's
 *"I don't yet wknow how to import `m.relation`"* (kept in
@@ -41,3 +41,7 @@ no word the kernel reads
 ([Q-M1f.557](../../../../../docs/decisions/stdlib/Q-M1f.557-the-contradiction-is-a-theory-a-program-imports.md))
 in the 174 corpus programs whose library rules read their declarations
 ([E-171](../../evaluation/language/E-171-the-library-reads-a-programs-declarations-through-the-one-declarator.md)).
+
+## The ruling (2026-11-29)
+
+**Ruled by the user, 2026-11-29**: *"I accept plans/m2_nl_to_ir/p2.2g_names_across_an_import/proposal/DESIGN.md"*, the design the proposal recommended written as its final state ([`DESIGN.md`](../../proposal/DESIGN.md)), after *"Ok, let's go ahead with p2.2c, p2.2g, p2.2f"*. The options taken: B2 and D2: the declarator, the kernel's other words and `false` and `not` are below every module; E-172 written as a rule. The answer about Ein is the decision [Q-M2.80](../../../../../docs/decisions/imports/Q-M2.80-the-declarator-the-kernels-words-and-false-and.md), written by [S2.2g.3](../../s2.2g.3_the_ruling_made_true.md).

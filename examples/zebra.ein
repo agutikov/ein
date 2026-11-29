@@ -142,7 +142,7 @@
 ;; supplies the propagation zebra2 gets from `adjacent-via-*`: positive
 ;; propagation across a unique neighbour, its contrapositive, the
 ;; disjunctive domain pruning, and the endpoint exclusions.
-(import std.slots :symbols (slot-partition-setup slot-spatial-setup))
+(import std.slots :symbols (slot-partition-setup slot-spatial-setup slot-partition slot-spatial))
 
 
 ;; ──── On the "square rule" ─────────────────────────────────────────

@@ -5,7 +5,11 @@ and the name, `std.math.decimal-arith.add`. A full name is the same whoever impo
 path, so a module is one copy per program. A short name is an alias local to the file that binds it: a module's own
 file writes its declarations short, and an importer writes short only the names it lists, `(import M :symbols (add
 sum-of))`, or prefixes with its alias, `(import M :as a)` and `a.add`. A file lists every short name it writes from
-the module that declares it; nothing is re-exported, so a module's own imports give its importer no short name.
+the module that declares it, and one it writes unlisted and undeclared is refused
+([Q-M2.81](Q-M2.81-a-short-name-an-imported-module-declares.md)); nothing is re-exported, so a module's own imports
+give its importer no short name. The words below every module, `relation`, the kernel's others and the library's
+`false` and `not`, take no full name, in a module's declaration too
+([Q-M2.80](Q-M2.80-the-declarator-the-kernels-words-and-false-and.md)).
 
 **Why.** Theories that share a name are imported together without one reading the other's facts, since the two
 names are two full names; and a program still writes the theory it uses in its own short words. One spelling per

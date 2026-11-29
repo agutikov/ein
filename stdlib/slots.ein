@@ -29,7 +29,11 @@
 ;;; puzzle, with membership `instance`, subtyping `type`, and houses naming the
 ;;; slots:
 ;;;
+;;;     (import std.slots :symbols (slot-partition slot-spatial))
 ;;;     (slot-partition co-located instance type Attribute House)
+;;;
+;;; `slot-partition` and `slot-spatial` are the module's names, which a program
+;;; lists (Q-M2.82).
 ;;;
 ;;; ── why Index, and not just the equivalence ─────────────────────────────────
 ;;; An equivalence relation closed under transitivity materialises every pair
@@ -135,6 +139,20 @@
 ;; declares.
 (import std.macro :symbols (forall))
 (import std.contradiction)
+
+
+;; ══ the words a program selects the module by ═══════════════════════════════
+;; The two facts a program writes are the module's names (Q-M2.82):
+;; `std.slots.slot-partition` and `std.slots.slot-spatial`, which a program
+;; lists, `(import std.slots :symbols (slot-partition slot-spatial))`; one
+;; written unlisted is refused at load (Q-M2.81). The roles of their places are
+;; the labels. Each is closed: a program states it, and no search guesses it.
+(relation slot-partition R Isa Sub Super Index
+  :why "{?3} is an equivalence whose classes are slots, each holding one {?4}-member of every {?5}-child of {?6}, named by its {?7} member")
+(relation slot-spatial R S Isa Index
+  :why "{?4} holds between two members of {?3}'s slots where it holds between their {?6} members")
+(__closed__ slot-partition)
+(__closed__ slot-spatial)
 
 
 ;; ══ glue ════════════════════════════════════════════════════════════════════

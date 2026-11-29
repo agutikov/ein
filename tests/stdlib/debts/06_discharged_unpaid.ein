@@ -23,7 +23,7 @@
 ;;; the four requirements, and the two payments.
 
 (import std.debts
-  :symbols (total-due total-paid surjective-due surjective-paid))
+  :symbols (total-due total-paid surjective-due surjective-paid debt-due debt-paid debts-discharged debts-of-owed surjective-owed-of total-owed-of))
 
 (relation is-a  T T         :why "{?3} is a {?4}")
 (relation likes Person Food :why "{?3} likes {?4}")

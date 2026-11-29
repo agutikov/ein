@@ -24,7 +24,7 @@
 ;;; which is the claim and the row it was checked against, and not the
 ;;; agreeing column or any other of the table's 200 rows.
 
-(import std.math.digits :symbols (fa __closed__))
+(import std.math.digits :symbols (fa))
 
 (relation column Digit Digit Digit :why "a column claims that {?3} + {?4} is the digit {?5}")
 

@@ -48,7 +48,7 @@ of 12 288 generated tokens a call, on `7aaefe6f`'s binary; the plan was committe
 
 | what | where |
 |---|---|
-| **the catalogue**: nineteen entry programs, each with its meaning, what it gives H, the rules root fires or owes, the writer of H and the answer; the generated part; the minimal catalogue; the catalogue the steps' grammars are rendered on | [`einaf::catalogue`](../../../../einaf/src/catalogue.rs), [`einaf/catalogue/`](../../../../einaf/catalogue/), held by [`einaf/tests/catalogue.rs`](../../../../einaf/tests/catalogue.rs) |
+| **the catalogue**: nineteen entry programs, each with its meaning, what it gives H, the rules root fires or owes, the writer of H and the answer; the generated part; the minimal catalogue; the catalogue the steps' grammars are rendered on | [`einaf::catalogue`](../../../../einaf/src/catalogue.rs), `einaf/catalogue/`, held by [`einaf/tests/catalogue.rs`](../../../../einaf/tests/catalogue.rs) |
 | **root and H, read by the kernel module**: the writer of H the kernel reports and root's firings and owes as values | `einaf::kernel::root` ([`root.rs`](../../../../einaf/src/kernel/root.rs)), held to `ein show hyps` on every program of `einaf/contract/` |
 | **the prompts**: the excerpt v2, a template a step and one for the whole program, rendered by named slots; three answer lines; three examples in three steps | [`einaf::prompts`](../../../../einaf/src/prompts.rs), [`einaf/prompts/`](../../../../einaf/prompts/) |
 | **the contract's check**: the seven findings, each from the step that could have avoided it | [`einaf::check`](../../../../einaf/src/check.rs) |
@@ -58,7 +58,7 @@ of 12 288 generated tokens a call, on `7aaefe6f`'s binary; the plan was committe
 | **the tests**, EinAf's gate step | [`catalogue.rs`](../../../../einaf/tests/catalogue.rs) (4), [`steps.rs`](../../../../einaf/tests/steps.rs) (5), and one each in `contract.rs` and `prompts.rs` (2) |
 ## 2. The catalogue
 
-**Nineteen entries, each a program the kernel runs** ([`einaf/catalogue/`](../../../../einaf/catalogue/)), in five
+**Nineteen entries, each a program the kernel runs** (`einaf/catalogue/`), in five
 groups; what each selection gives the hypothesis mechanism is the entry's own line, and the writer of H the kernel
 reports on its program:
 

@@ -203,7 +203,7 @@ another:
 | `(complement R1 R2 isa Dom Ran)` | `(R2 a b)` for each such pair with no `(R1 a b)`: $R_2 \supseteq (\mathit{Dom}_S \times \mathit{Ran}_S) \setminus R_1$ | extensive, closed-world |
 
 ```lisp
-(import std.algebra :symbols (symmetric transitive meet difference))
+(import std.algebra :symbols (symmetric transitive meet difference join))
 
 (relation linked T T :why "{?3} is linked to {?4}")
 (relation owns   T T :why "{?3} owns {?4}")
@@ -536,7 +536,7 @@ markers `(functional R)`, `(injective R)`, `(total R)` and `(surjective R)`, whi
 nothing until they are given a membership relation, `(total R isa)`.
 
 ```lisp
-(import std.algebra :symbols (functional injective total surjective))
+(import std.algebra :symbols (functional injective total surjective bijective))
 
 (relation wears Agent Colour :why "{?3} wears {?4}")
 
@@ -858,7 +858,7 @@ name, so a program writes both unlisted.
 
 ```lisp
 (import std.algebra :symbols (converse))
-(import std.typing)
+(import std.typing :symbols (type-hierarchy))
 
 (relation is-a*    T T           :why "{?3} is a kind of {?4}")
 (relation owns     Person Pet    :why "{?3} owns {?4}")
@@ -900,7 +900,7 @@ Declared from `Place`, which nothing relates to `Pet`, it does not:
 The reflexive closure:
 
 ```lisp
-(import std.typing)
+(import std.typing :symbols (reflexive))
 
 (relation is-a* T T :why "{?3} is a kind of {?4}")
 

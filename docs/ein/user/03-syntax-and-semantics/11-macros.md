@@ -364,8 +364,9 @@ depend on which is used**
   imports list in `:symbols`, and, under `:as a`, `a.` before a name the module declares. A bare `(import M)` binds no
   short name. Nothing is re-exported: a module's short names are its own, and a name a module only imports is listed
   from the module that declares it ([Q-M1f.232](../../../decisions/imports/Q-M1f.232-a-module-has-no-export-list.md)).
-- **A short name a file writes and binds nowhere is its own**, whatever a module of the program declares under it
-  ([Q-M1f.236](../../../decisions/imports/Q-M1f.236-a-short-name-a-file-writes-and-lists-from-no.md)).
+- **A short name a module the file imports declares is written listed, or declared, or refused**, a macro's call
+  among them: a file that declares the name owns it
+  ([Q-M2.81](../../../decisions/imports/Q-M2.81-a-short-name-an-imported-module-declares.md)).
 - **One short name, one full name, in a file.** Binding one short name to two full names, by two imports or by an
   import and the file's own declaration, is refused; so is one alias prefixing two modules
   ([Q-M1f.234](../../../decisions/imports/Q-M1f.234-one-short-name-bound-to-two-full-names-in-one.md)). Declaring a

@@ -10,8 +10,8 @@ Open [`examples/zebra2.ein`](../../../../examples/zebra2.ein) — it's just the
 pieces from this guide, in layers:
 
 ```lisp
-(import std.algebra   :symbols (symmetric transitive includes))   ; the library logic
-(import std.bijection :symbols (bijective-setup typecheck-setup))
+(import std.algebra   :symbols (symmetric transitive includes bijective))   ; the library logic
+(import std.bijection :symbols (bijective-setup typecheck-setup bijection-hierarchy typecheck-hierarchy))
 
 (relation nation-loc Nationality House :why "the {?3} lives in {?4}")   ; the relations, their slots labelled
 (relation color-loc  Color       House :why "{?4} is painted {?3}")

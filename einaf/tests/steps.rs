@@ -300,10 +300,12 @@ fn the_check_finds_what_the_kernel_loads_in_silence() {
 (query :goal (older ?x Cy) :goal-text "Cy is the youngest")
 (relation older Person Person :why "a {?3} is older than a {?4}")
 (import std.algebra :symbols (symmetric))
-(transitive older)
 (symmetric older)
-(compose older older older)
+(type-hierarchy older)
 "#;
+    // A selecting word of a module no import brings, `std.typing`'s, which the
+    // kernel loads as the program's own; one of a module the file imports,
+    // written unlisted, the kernel refuses (Ein's Q-M2.81).
     let catalogue = Catalogue::new(Size::Whole);
     let generated = catalogue::generated();
     let root = kernel::root(
@@ -463,15 +465,47 @@ fn the_check_finds_what_the_kernel_loads_in_silence() {
         checked.findings
     );
 
-    // A name of the calculator's the import does not list, written as the
-    // program's own: the answer is under the full name.
+    // A name of the calculator's the import does not list, declared as the
+    // program's own: the answer is under the full name. Written and not
+    // declared, the kernel refuses it (Ein's Q-M2.81), and the check reads
+    // nothing of a program that does not load.
     let entry = catalogue::ENTRIES
         .iter()
         .find(|e| e.id == "calc.add")
         .expect("the entry");
-    let program = entry.program.replace(
+    let unlisted = entry.program.replace(
         "(import std.math.decimal-arith :symbols (add sum-of))",
         "(import std.math.decimal-arith :symbols (add))",
+    );
+    let refused = check::check(&check::Input {
+        program: &unlisted,
+        name: "silent4",
+        step: 2,
+        text: "",
+        catalogue: &catalogue,
+        generated: &generated,
+        step1: None,
+        root: &kernel::root(
+            Source::Text {
+                text: &unlisted,
+                name: "silent4",
+                base_dir: None,
+            },
+            bounds(),
+        ),
+    });
+    assert!(
+        refused
+            .not_loaded
+            .as_deref()
+            .is_some_and(|l| l.contains("'sum-of' is a name std.math.decimal-arith declares")),
+        "{:?}",
+        refused.not_loaded
+    );
+    let program = unlisted.replace(
+        "(import std.math.decimal-arith :symbols (add))",
+        "(import std.math.decimal-arith :symbols (add))\n\
+         (relation sum-of Number Number Number :why \"{?3} and {?4} make {?5}\")",
     );
     let root = kernel::root(
         Source::Text {

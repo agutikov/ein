@@ -20,6 +20,9 @@ program that wants another logic, three- or four-valued or paraconsistent, write
 
 A module of the standard library that concludes a stored negation and means a death by it imports the module:
 `std.algebra`, `std.bijection` and `std.slots`, so a program that imports one of them has the contradiction.
+`false` and `not` are below every module, as `relation` is: a module's `(false)` and its `(not X)` are the facts these
+rules read, a declaration of either takes no full name in any file, and a rule of one such name in two files is
+refused as one rule declared twice ([Q-M2.80](../imports/Q-M2.80-the-declarator-the-kernels-words-and-false-and.md)).
 
 What reads a pair for an economy reads the rules, with no name
 ([`ein_infer::contradiction::Pairs`](../../ein/ein.rs/03-design/06-saturation.md#61-contradiction)): a rule whose

@@ -1,7 +1,7 @@
 # E-170 — Every name a module does not declare is one atom in every file, and the library rests on it
 
 **Kind:** strength
-**Status:** open; a strength stands, and [P2.2g](../../README.md) weighs it against the user's reading
+**Status:** closed 2026-11-29: the strength stands, as the user ruled it (A1 and F2, [Q-M2.45](../../../../../docs/decisions/imports/Q-M2.45-a-module-owns-what-it-declares-and-imports-order.md), [Q-M2.82](../../../../../docs/decisions/stdlib/Q-M2.82-a-theory-of-the-library-is-selected-by-the-names.md)): every name a module does not declare stays one atom in every file, and the words a theory is selected by are now its module's, made so by [S2.2g.3](../../s2.2g.3_the_ruling_made_true.md) (`f4d74f79`)
 ([Q-M2.45](../../open_questions/kernel/Q-M2.45-what-is-a-module-its-names-the-order-imports-make-and-what-is-public.md))
 **Filed:** by [S2.2g.1](../../s2.2g.1_every_name_a_module_writes.md), 2026-11-27, on `a2a25fb5` (the binary of
 `87d5db47`)

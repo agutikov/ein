@@ -14,7 +14,7 @@
 ;;;
 ;;; `docs/ein/user/02-guide/08-word-problems.md` § Beyond word problems reads
 ;;; this program, and what it shows.
-(import std.math.digits :symbols (fa nz __closed__))
+(import std.math.digits :symbols (fa nz))
 
 (relation unadd Number Number :why "asked: which x makes x + {?3} = {?4}?")
 (relation un-walk Tag Number Number Digit Digits :why "for {?3}: {?4} and {?5} still to read, carry {?6}, x's digits so far {?7}")

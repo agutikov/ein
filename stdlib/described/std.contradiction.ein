@@ -1,0 +1,24 @@
+;;; std.contradiction · import
+;;;
+;;; For:     a fact beside its stored negation is a contradiction, for every relation the program
+;;;          declares.
+;;; Write:   `(import std.contradiction)`; nothing to list, the import is the switch.
+;;; Gives:   no fact: (false) where a state holds a fact of a relation the program declares beside
+;;;          its stored negation, so that state is dead.
+;;; Gives H: nothing.
+;;; Needs:   the relation declared; a relation no declaration names takes its activator written,
+;;;          `(clash-2 R)`.
+
+(import std.contradiction)
+
+(relation sits-in Person Seat :why "a {?3} sits in a {?4}")
+(sits-in Ann Back)
+
+;; With the module imported, a fact beside its stored negation is a
+;; contradiction, for every relation the program declares: here root holds
+;; both, and root is dead.
+(not (sits-in Ann Back))
+
+(query :goal (sits-in Ann ?s) :goal-text "Ann sits in the {?s} seat.")
+(solve :no-search
+       :expect (false))

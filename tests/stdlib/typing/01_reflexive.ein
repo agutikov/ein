@@ -35,7 +35,7 @@
 ;;; and derive what is already there, which is the convergence the module
 ;;; claims and the finite extent below records.
 
-(import std.typing :symbols (derive-reflexive reflexive-dom reflexive-cod))
+(import std.typing :symbols (derive-reflexive reflexive-dom reflexive-cod reflexive))
 
 (relation r Node Node :why "{?3} relates to {?4}")
 

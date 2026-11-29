@@ -1,6 +1,8 @@
-(import std.algebra :symbols (symmetric transitive includes))
+(import std.algebra :symbols (symmetric transitive includes bijective))
 
-(import std.bijection :symbols (bijective-setup typecheck-setup))
+(import
+  std.bijection
+  :symbols (bijective-setup typecheck-setup bijection-hierarchy typecheck-hierarchy))
 
 (bijection-hierarchy is-a)
 

@@ -231,6 +231,8 @@ class Program:
         modules: dict[str, dict[str, list]] = {}
         stdlib = REPO / "stdlib"
         for lib in sorted(stdlib.rglob("*.ein")):  # every depth: `std.math.x` since M1f S1f.6.31
+            if lib.relative_to(stdlib).parts[0] == "described":  # no module (Q-M2.37)
+                continue
             modules["std." + ".".join(lib.relative_to(stdlib).with_suffix("").parts)] = {
                 f[1]: f for f in parse(lib.read_text(encoding="utf-8"))
                                          if isinstance(f, list) and f and f[0] == "rule"}

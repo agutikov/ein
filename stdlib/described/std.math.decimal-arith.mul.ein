@@ -1,4 +1,12 @@
-;;; Catalogue entry: the calculator's mul, std.math.decimal-arith.
+;;; std.math.decimal-arith · mul
+;;;
+;;; For:     P is X times Y.
+;;; Write:   `(mul X Y)`, answered by `(product-of X Y P)`; X and Y numerals, `mul` and `product-
+;;;          of` listed from std.math.decimal-arith, `n` from std.math.decimal and `z` from
+;;;          std.math.arith.
+;;; Gives:   the fact (product-of X Y P), P the numeral of X times Y.
+;;; Gives H: nothing; this program states (solve :no-search).
+;;; Needs:   X and Y written as numerals; a malformed one is flagged and its state is dead.
 
 (import std.math.decimal-arith :symbols (mul product-of))
 (import std.math.decimal :symbols (n))
@@ -20,5 +28,6 @@
   :assert (seats ?r ?p)
   :why    "{?k} rows of {?m} are {?p} seats")
 
-(query :goal (seats Hall ?p) :goal-text "The hall has {?p} seats.")
+(query :goal (seats Hall ?p) :goal-text "The hall has {?p} seats."
+       :expect (model (seats Hall (n (n z 2) 4))))
 (solve :no-search)

@@ -1,0 +1,21 @@
+;;; std.algebra · transitive
+;;;
+;;; For:     R is transitive: R a b and R b c give R a c.
+;;; Write:   `(transitive R)`; R a relation of two places the program declares, `transitive` listed
+;;;          from std.algebra.
+;;; Gives:   for every held (R a b) and (R b c), a and c two things, the fact (R a c).
+;;; Gives H: nothing.
+;;; Needs:   nothing else; with no chain of two facts of R the rule fires on none.
+
+(import std.algebra :symbols (transitive))
+
+(relation ancestor-of Person Person :why "a {?3} is an ancestor of a {?4}")
+(ancestor-of Ann Bob)
+(ancestor-of Bob Cy)
+
+;; R a b and R b c give R a c.
+(transitive ancestor-of)
+
+(query :goal (ancestor-of Ann ?d) :goal-text "Ann is an ancestor of {?d}."
+       :expect (model (ancestor-of Ann Bob) (ancestor-of Ann Cy)))
+(solve :no-search)

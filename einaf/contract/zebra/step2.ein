@@ -119,7 +119,7 @@
 ;; ──── The theory ───────────────────────────────────────────────
 
 (import std.algebra :symbols (symmetric includes converse compose top meet))
-(import std.slots)
+(import std.slots :symbols (slot-partition slot-spatial))
 
 ;; A verb of a shared house is a part of `same-house`, a verb of a neighbour
 ;; a part of `next-to`: `(includes drinks same-house)` copies every `drinks`
