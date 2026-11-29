@@ -1,0 +1,26 @@
+# S2.2f.2c's table: each sentence of the Zebra puzzle, the fact the rules of one fact a sentence write of it over spaCy
+# and over SPRING (`einaf rules run einaf/tests/fixtures/analysis/zebra.json --parse spacy|spring`, unedited), against
+# examples/zebra4.ein's statement of it, a sentence a line (q is the two questions, the answer query's goal).
+#   E equal: the same fact, word for word;
+#   R equal under a renaming: a relation of the rules for zebra4's (`live_in` for `lives-in`) and a name for a name
+#     (`(the dog)` for `dog`), the renaming one to one over the whole program but where the note says it joins two;
+#   D different: another shape, with the reason.
+# The renamings are the theory's `Verbs` section (einaf/tests/fixtures/theories/zebra.spacy.ein, zebra.spring.ein);
+# a D sentence is read by its `Descriptions`, `Count` or `Names` section.
+id	zebra4	spacy	spacy-verdict	spacy-note	spring	spring-verdict	spring-note
+z1	(instance first place) … (instance fifth place)	(be five house)	D	one fact of a count written as a word; zebra4 writes the five places it stands for, the theory's Count	(quant (n z 5) house)	D	the count a numeral, AMR's quant; the places are the theory's Count
+z2	(lives-in Englishman red_house)	(live_in Englishman red_house)	R		(live-01_ARG0_location England_man red-02_house)	R	the frame and its roles for the verb; a name and its concept; SPRING's sense number on red
+z3	(owns Spaniard dog)	(own Spaniard (the dog))	R	a bare noun a description	(own-01_ARG0_ARG1 Spain_person (the dog))	R
+z4	(is-drunk-in coffee green_house)	(be_drunk_in (the coffee) green_house)	R	the passive's words in the sentence's voice, as zebra4's	(drink-01_ARG1_location (the coffee) green_house)	R	the passive one frame with its roles, as the active is
+z5	(drinks Ukrainian tea)	(drink Ukrainian (the tea))	R		(drink-01_ARG0_ARG1 Ukraine_person (the tea))	R
+z6	(is-immediately-to-the-right-of green_house ivory_house)	(be_immediately_to green_house (the right (of ivory_house)))	D	*the right of the ivory house* a description (Q-M2.57), where zebra4's relation holds the words *to the right of*; the theory reads it as the house immediately to its right	(right-04_ARG1_ARG2_time_immediate green-03_house ivory_house)	R	joins two names: SPRING's sense green-03 parts this green house from z4's green_house, a coreference the theory states
+z7	(owns Old_Gold_smoker snail)	(own Old_Gold_smoker (the snail))	R	*snails* a bare plural, `(the snail)`	(own-01_ARG0_ARG1 (the person (smoke-02_ARG1 old_gold)) (the snail))	D	the smoker a description, the person who smokes old gold, where zebra4 names him by the words and states in its ontology that he smokes Old_Gold
+z8	(are-smoked-in Kools yellow_house)	(be_smoked_in (the kool) yellow_house)	R	spaCy reads *Kools* a common noun, `(the kool)`, as in z12: one term	(smoke-02_ARG1_location Kools yellow_house)	R
+z9	(is-drunk-in milk middle_house)	(be_drunk_in (the milk) middle_house)	R		(drink-01_ARG1_location (the milk) middle_house)	R
+z10	(lives-in Norwegian first_house)	(live_in Norwegian first_house)	R		(live-01_ARG0_location Norway_person 1_house)	R	*first* AMR's ordinal, 1
+z11	(lives-next-to Chesterfields fox)	(live_in (the man (smoke Chesterfields)) (the house (next_to (the man (with (the fox))))))	D	the sentence's own verb, *live in*, of two descriptions; zebra4 abbreviates each to the word it is built on and states *lives next to*	(live-01_ARG0_location (the man (smoke-02_location Chesterfields)) (the house (location_next-to (the man (have-03_ARG1 (the fox))))))	D	as over spaCy; SPRING's man smokes at a place named Chesterfields, a road
+z12	(are-smoked-next-to Kools horse)	(be_smoked_in (the kool) (the house (next_to (the house (be_kept (the horse))))))	D	the sentence's own verb, *are smoked in*, of a description nested two deep; zebra4 abbreviates it to *are smoked next to* the horse	(smoke-02_ARG1_location Kools (the house (location_next-to (the house (keep-01_ARG1 (the horse))))))	D	as over spaCy
+z13	(drinks Lucky_Strike_smoker orange_juice)	(drink Lucky_Strike_smoker orange_juice)	R		(drink-01_ARG0_ARG1 (the person (smoke-02_ARG1 Lucky_Strike)) (the juice (source (the orange))))	D	the smoker a description, as in z7, and *orange juice* the juice whose source is the orange (AMR's :source, Q-M2.57), where zebra4 and spaCy name one thing by the words
+z14	(smokes Japanese Parliaments)	(smoke Japanese Parliaments)	R		(smoke-02_ARG0_ARG1 Japan_person (the parliament))	R	SPRING reads *Parliaments* the legislature, `(the parliament)`; the theory takes it as the brand
+z15	(lives-next-to Norwegian blue_house)	(live_next_to Norwegian blue_house)	R		(live-01_ARG0_location_next-to Norway_person blue_house)	R
+q	(drinks ?who_water water) (owns ?who_zebra zebra)	(drink ?x16 (the water)) (own ?x17 (the zebra))	R	the questions in the statements' relations, as zebra4's	(drink-01_ARG0_ARG1 ?x16 (the water)) (own-01_ARG0_ARG1 ?x17 (the zebra))	R

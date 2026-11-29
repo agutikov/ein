@@ -1,6 +1,10 @@
 # L-M2.82 — What one fact a sentence leaves to the theory: a clause's missing place, a description's `the`, the parse's words for a pronoun and a brand
 
-**Status:** open
+**Status:** closed by [S2.2f.2c](../../s2.2f.2c_the_rules_step_1_to_the_answer.md), 2026-11-29: a theory written
+once after the step-1 program reads each of them, one rule a clause relation, a bare noun's description a thing of
+its kind, a pronoun by a coreference, the three descriptions written alike one term, and *the right of* by one rule
+([L-M2.84](L-M2.84-what-a-step-2-must-bring-after-the-rules-step-1-counted.md) counts it); the questions it raised
+stay open on their defaults, which held
 **Found:** by [S2.2f.2b](../../s2.2f.2b_one_fact_a_sentence.md), 2026-11-29
 **Owner:** [S2.2f.2c](../../s2.2f.2c_the_rules_step_1_to_the_answer.md), and the questions it raised
 ([Q-M2.55](../../open_questions/formalizer/Q-M2.55-where-does-the-described-thing-stand-in-its-clause.md),

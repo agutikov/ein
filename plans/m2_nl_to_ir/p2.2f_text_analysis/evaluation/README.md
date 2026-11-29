@@ -16,7 +16,9 @@ next free was E-146): what the kernel showed of itself loading the analysis as f
 over it (S2.2f.2a, E-144 and E-145). **The user ruled the same day** that E-140, E-141 and
 E-143 are expected behaviour, and proposed, *maybe*, a warning, a limit and a flag for `ein render kb` (E-141).
 Filed by S2.2f.2b, 2026-11-29: E-146 (a wrong answer: a rule whose activator binds a fact finds no fact of two places
-by it) and E-147 (a description, a fact inside a fact); the next free is **E-148**.
+by it) and E-147 (a description, a fact inside a fact). Filed by S2.2f.2c the same day: E-148 (the static check reads
+a rule's relations, not the shapes of the terms it matches) and E-149 (a description placed by its links, the search
+zebra4's). The phase's block is taken; a later stage takes the milestone's next free.
 
 | id | title | kind | topic | status | owner |
 |---|---|---|---|---|---|
@@ -28,3 +30,5 @@ by it) and E-147 (a description, a fact inside a fact); the next free is **E-148
 | [E-145](language/E-145-a-relation-made-of-a-parses-words-reaches-ein-through-an-activator-an-outside-pass-writes.md) | A relation made of a parse's words reaches Ein through an activator an outside pass writes, and the program again derives exactly what the pass states | strength | `language` | standing (a strength) | — |
 | [E-146](language/E-146-a-rule-whose-activator-binds-a-fact-finds-no-fact-of-two-places-by-it.md) | A rule whose activator binds a parameter to a fact finds no fact of two places or more by it: a firing is lost, and every command agrees on the wrong answer | weakness: a wrong answer of a monotone program | `language` | closed by [S2.2e.8](../../p2.2e_kernel_fixes/s2.2e.8_an_activator_bound_to_a_fact.md) (`1fd61b0b`); was the register's `W98/activator-fact`, now the regression `activator-fact` | [S2.2e.8](../../p2.2e_kernel_fixes/s2.2e.8_an_activator_bound_to_a_fact.md), P2.2e reopened for it |
 | [E-147](language/E-147-a-description-is-a-fact-inside-a-fact-ein-loads-builds-and-checks.md) | A description is a fact inside a fact, which Ein loads, builds at root through an activator and holds to its declaration, at no cost the step-1 program feels | strength | `language` | standing (a strength) | — |
+| [E-148](answer/E-148-the-static-check-reads-a-rules-relations-not-the-shapes-it-matches.md) | The static check reads a rule's relations, not the shapes of the terms it matches: a theory that reads the descriptions of a relation it also derives is flagged, and answered by the cube | cost as the application met it; conservative by design | `answer` | open, for the user: whether it is expected | the iteration of Ein, with the user |
+| [E-149](hypotheses/E-149-a-description-is-placed-by-its-links-and-the-search-is-zebra4s.md) | A description is a thing the partition places by its links alone, and the rules' step 1 with zebra4's theory searches as zebra4 does | strength | `hypotheses` | standing (a strength) | — |

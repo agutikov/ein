@@ -12,7 +12,8 @@ topic; what is closed goes with the phase's folder.
 
 Filed by S2.2f.1, S2.2f.2 and S2.2f.2a, 2026-11-27, from the phase's reserved block (L-M2.40 to L-M2.49, all
 taken; a later stage of the phase takes **L-M2.80** to L-M2.84, as the coordinator set aside). L-M2.80 filed 2026-11-29
-from the user's review of S2.2f.2a; L-M2.81 and L-M2.82 by S2.2f.2b the same day; the next free is **L-M2.83**.
+from the user's review of S2.2f.2a; L-M2.81 and L-M2.82 by S2.2f.2b the same day; L-M2.83 and L-M2.84 by S2.2f.2c
+the same day, which closed L-M2.82. The phase's block is taken; a later stage takes the milestone's next free.
 
 | id | finding | topic | status | owner |
 |---|---|---|---|---|
@@ -28,4 +29,6 @@ from the user's review of S2.2f.2a; L-M2.81 and L-M2.82 by S2.2f.2b the same day
 | [L-M2.49](text-analysis/L-M2.49-the-two-parses-reach-complementary-cells-and-name-a-voice-two-ways.md) | The two parses reach complementary cells, 61 of 68 between them, and name an active and a passive two ways | `text-analysis` | open | [S2.2f.4](../s2.2f.4_verdict.md) |
 | [L-M2.80](text-analysis/L-M2.80-the-rules-split-a-sentence-into-facts-that-do-not-carry-it.md) | The rules' step 1 splits a sentence into facts that do not carry it (the user's review, 2026-11-29) | `text-analysis` | closed by S2.2f.2b (L-M2.81) | [S2.2f.2b](../s2.2f.2b_one_fact_a_sentence.md) |
 | [L-M2.81](text-analysis/L-M2.81-one-fact-a-sentence-carries-every-sentence-the-parse-read-right.md) | One fact a sentence carries every sentence the parse read right (34 of 34 over spaCy, 30 over SPRING), and the check's cells do not see the difference | `text-analysis` | open | [S2.2f.2c](../s2.2f.2c_the_rules_step_1_to_the_answer.md), [S2.2f.4](../s2.2f.4_verdict.md) |
-| [L-M2.82](text-analysis/L-M2.82-what-one-fact-a-sentence-leaves-to-the-theory.md) | What one fact a sentence leaves to the theory: a clause's missing place, a description's `the`, the parse's words for a pronoun and a brand | `text-analysis` | open | [S2.2f.2c](../s2.2f.2c_the_rules_step_1_to_the_answer.md); Q-M2.55, Q-M2.56, Q-M2.57 |
+| [L-M2.82](text-analysis/L-M2.82-what-one-fact-a-sentence-leaves-to-the-theory.md) | What one fact a sentence leaves to the theory: a clause's missing place, a description's `the`, the parse's words for a pronoun and a brand | `text-analysis` | closed by S2.2f.2c (L-M2.84) | [S2.2f.2c](../s2.2f.2c_the_rules_step_1_to_the_answer.md); Q-M2.55, Q-M2.56, Q-M2.57 |
+| [L-M2.83](text-analysis/L-M2.83-the-rules-step-1-completed-by-a-theory-reaches-the-zebra-puzzles-answer.md) | The rules' step 1, completed by a theory written once after it with no fact edited, reaches the Zebra puzzle's answer as R's one state over both parses; what keeps the other texts from theirs is the parse's or a moment | `text-analysis` | open | [S2.2f.3](../s2.2f.3_step1_with_the_analysis.md), [S2.2f.4](../s2.2f.4_verdict.md) |
+| [L-M2.84](text-analysis/L-M2.84-what-a-step-2-must-bring-after-the-rules-step-1-counted.md) | What a step 2 must bring after the rules' step 1, counted: 79 forms over spaCy and 78 over SPRING on the Zebra puzzle, mostly kinds and the descriptions' readers; on the word problems a coreference and a moment | `text-analysis` | open | [S2.2f.3](../s2.2f.3_step1_with_the_analysis.md), [S2.2f.4](../s2.2f.4_verdict.md), [P2.2d](../../p2.2d_formalizer_corrected/README.md); Q-M2.58, Q-M2.59 |
