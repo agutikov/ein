@@ -18,7 +18,7 @@ ROOT = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))
 RUNS = os.path.join(HERE, "runs")
 EINAF = os.environ.get("EINAF", os.path.join(ROOT, "einaf", "target", "release", "einaf"))
 CONTRACT = ["zebra", "youngest", "seating", "apples", "together", "more"]
-ORDER = ["steps-off", "steps-guided", "whole-off", "whole-guided"]
+ORDER = ["steps-off", "steps-guided", "steps-budget", "whole-off", "whole-guided", "whole-budget"]
 
 
 def plan():

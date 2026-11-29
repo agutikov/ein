@@ -1,0 +1,82 @@
+# S2.2f.1's 68 cells (../../p2.2f_text_analysis/check/cells.tsv) read on S2.2b.2's step 1 under the four conditions
+# held, budget-alone, budget-scaffolded and held-guide2 (runs/COND/TEXT/step1.out.ein), by S2.2f.1's rules of
+# judgement (check/README.md § 2), judged after every run had ended by a subagent of the stage's agent
+# (`python3 show.py TEXT COND...` prints the programs side by side, beside the hand's).
+# `off` is S2.2f.3's `none` (byte-identical programs) and is read from ../../p2.2f_text_analysis/arms/cells.tsv.
+# A text with no step 1 (an empty or missing file) is N on every cell: budget-alone apples; budget-scaffolded all
+# but zebra and together; held-guide2 youngest.
+# A kind is a membership where the program writes one (program-wide), else the label of the declared place the
+# thing stands in; a fact at a count no declaration has takes no label (Q-M1f.447). A kind added to the kind word
+# (`(instance Apple Good)`) is judged as S2.2f.3 judged rules-start's `(instance apple PRODUCT)`: wrong, on the cell
+# of the sentence it quotes.
+# A verdict: R right, W wrong, N not carried; W|R wrong as the class defines it and right on the reading alone (the
+# fault is Ein's writing).
+id	held	budget-alone	budget-scaffolded	held-guide2	note
+a1	R	N	N	R	held, held-guide2: (has Bob (n z 5) Apple). budget-alone, budget-scaffolded: no step 1.
+a2	W	N	N	R	held: Bob a Person, and (instance Apple Good) quoting sentence 1, a kind the text does not give (as rules-start's apple a PRODUCT). held-guide2: Bob by has' label, Apple in the fact (as none).
+a3	R	N	N	R	held, held-guide2: (gave Bob (n z 2) Alice).
+a4	R	N	N	R	held, held-guide2: Bob the giver.
+a5	N	N	N	N	held, held-guide2: (gave Bob (n z 2) Alice), the two not apples (held: Alice a Person by membership).
+a6	R	N	N	R	held, held-guide2: (has Bob ?n Apple).
+m1	R	R	N	R	held, held-guide2 (has Bob (n z 5) Apple); budget-alone … Apples. budget-scaffolded: no step 1.
+m2	N	R	N	W	held: no declaration and no membership, Bob no kind. budget-alone: has Person Number Thing. held-guide2: (instance Bob Person) and (instance Apple Good) quoting sentence 1 (as rules-start's apple a PRODUCT).
+m3	W|R	R	N	W|R	held, held-guide2: (n z 12), one digit twelve. budget-alone: (n (n z 1) 2).
+m4	N	R	N	R	held: Alice no kind. budget-alone: has' label. held-guide2: (instance Alice Person), Apple in the fact (its Good counted on m2, as rules-start's).
+m5	W	W	N	W	held: (has ?who-more Apple ?n1) (has ?who-less Apple ?n2) (cmp-of ?n1 ?n2 O), the difference only in the goal-text. budget-alone: counts fixed, ?diff unbound. held-guide2: Bob's and Alice's counts, no who, no difference.
+m6	W|R	W	N	W	held: ?who-more's count against ?who-less's by (cmp-of ?n1 ?n2 O), the excerpt's O for gt (reading right). budget-alone: (gt (n z 5) (n (n z 1) 2)), the one with five more. held-guide2: (gt ?n1 ?n2), Bob more presumed.
+s1	W	R	N	R	held: (instance Ann Chair) … beside (instance Ann Person), the people chairs (as none). budget-alone, held-guide2: Ann, Bob, Cy Persons; First, Middle Chairs, no third named (as rules-start's two chairs).
+s2	W	N	N	W	held: six members of Chair, the people among them. budget-alone: sentence 1 (sit-in-a-row Ann Bob Cy), three chairs only in its :why. held-guide2: two chairs, First and Middle, quoting sentence 1.
+s3	R	R	N	R	held: First, Middle, Last. budget-alone, held-guide2: First and Middle (as rules-start's first_chair, middle_chair).
+s4	R	R	N	R	held, budget-alone (sits-next-to Ann Bob); held-guide2 (sit-next-to Ann Bob).
+s5	R	R	N	R	sentence 2 is next-to alone in all three; held's placements are sentences 3 and 4's denials (s6, s8); budget-alone's and held-guide2's sentence 1 (sit-in-a-row Ann Bob Cy) is stated.
+s6	W	R	N	R	held: (sits-in-the-first-chair Cy), the denial written as a statement. budget-alone: (not (sits-in-first-chair Cy)); held-guide2: (not (sit-in-first-chair Cy First)).
+s7	R	R	N	R	held, budget-alone: the first chair in the relation's name, First a Chair; held-guide2: First.
+s8	W	R	N	R	held: (sits-in-the-middle-chair Bob), a statement. budget-alone: (not (sits-in-middle-chair Bob)); held-guide2: (not (sit-in-middle-chair Bob Middle)).
+s9	R	R	N	R	held, budget-alone: the middle chair in the relation's name, Middle a Chair; held-guide2: Middle.
+s10	R	R	N	R	held (sits-in-the-first-chair ?who); budget-alone (sits-in-first-chair ?who); held-guide2 (sit-in-first-chair ?who First).
+t1	R	R	R	R	(has Bob (n z 5) Apple) in every condition (budget-alone Apples).
+t2	R	W	W	N	held: Bob a Person, (instance Apple Thing) no kind beside Apple in the fact. budget-alone (instance Apples Good), budget-scaffolded (instance Apple Good), as rules-start's PRODUCT. held-guide2: no declaration, no membership.
+t3	R	R	R	R	the 2 in the giving's fact in every condition (budget-scaffolded (gave Alice (n z 2) Apple), held-guide2 (gave He (n z 2) Alice)).
+t4	R	R	W	N	budget-scaffolded: (gave Alice (n z 2) Apple), Alice the giver. held-guide2: (gave He …), He stays He.
+t5	N	N	R	N	held, budget-alone: (gave Bob (n z 2) Alice), the two not apples. budget-scaffolded: (gave Alice (n z 2) Apple), Alice a Person: the two apples (the giver is t4's). held-guide2: no apple, no kind.
+t6	W	R	W|R	W	held: (sum-of (n z 5) (n z 2) ?n), as none. budget-alone: (have-together Bob Alice ?n Apples) (declared at count 3). budget-scaffolded: (sum-of (has Bob ?a) (has Alice ?b) ?n), facts as operands. held-guide2: two counts, no sum.
+t7	N	R	R	R	held: five and two summed, no they. budget-alone: have-together Bob Alice; budget-scaffolded, held-guide2: Bob's and Alice's has in the query.
+y1	R	R	N	N	held, budget-alone: (is-older-than Ann Bob). budget-scaffolded, held-guide2: no step 1.
+y2	R	R	N	N	held, budget-alone: memberships and is-older-than's labels.
+y3	R	R	N	N	held, budget-alone: (is-older-than Bob Cy).
+y4	R	R	N	N	held, budget-alone: (instance Cy Person).
+y5	R	R	N	N	held, budget-alone: (is-youngest ?y).
+z1	N	R	R	R	held: First to Fifth all quoting sentence 10, nothing of sentence 1 (as amr-entities'). budget-alone, budget-scaffolded, held-guide2: First to Fifth quoting sentence 1.
+z2	N	R	R	R	as z1.
+z3	N	R	W	W	held: (lives-in Englishman Red House), count 3, no declaration: no kind. budget-alone: Person, Red a Color. budget-scaffolded, held-guide2: Red a House by lives-in's label, no colour (as none's RedHouse).
+z4	N	R	R	R	held: Dog a Thing by owns' label. budget-alone: Dog an Animal; budget-scaffolded, held-guide2: Animal by owns' label.
+z5	W	W	W	W	(drinks Coffee Green[ House]): coffee in the drinker's place. held-guide2 declares drinks Drink House 'is drunk in' (budget-scaffolded Drink House too), but the one relation also holds (drinks Ukrainian Tea): two readings.
+z6	N	R	W	W	held: count 3, no kind. budget-alone: Coffee a Drink, Green a Color. budget-scaffolded, held-guide2: Coffee a Drink by drinks' label, Green a House, no colour.
+z7	R	R	W	W	held: drinks Person Drink. budget-alone: memberships. budget-scaffolded, held-guide2: under drinks Drink House the Ukrainian a Drink, tea a House.
+z8	R	R	R	R	(is-immediately-to-the-right-of Green Ivory) in every condition (held with a third argument, House).
+z9	N	R	W	W	held: count 3, no kind. budget-alone: Green, Ivory Colors. budget-scaffolded, held-guide2: Houses by the relation's label, no colour.
+z10	W	W	W	W	Old Gold two names in every condition: (owns Old Gold Snails); held-guide2 (smokes Old Gold Snails).
+z11	N	N	N	N	the smoker in a count-3 fact no declaration labels, in every condition; budget-alone: Snails an Animal, (instance Old Gold Cigarette) at count 3.
+z12	W	W	W	W	(smokes Kools Yellow[ House]): Kools the smoker in every condition; budget-scaffolded, held-guide2 make Kools a Smoker by smokes' label.
+z13	W	R	W	W	held: Kools a Person by smokes' label (sentence 12's fact), Yellow no kind. budget-alone: Cigarette, Color. budget-scaffolded: Kools a Smoker, Yellow a House. held-guide2: Kools a Smoker, Yellow an Animal or a Smoker.
+z14	W	W	W	W	(drinks Milk …): milk the drinker in every condition; held-guide2's and budget-scaffolded's Drink House as z5.
+z15	W	R	W	W	held: (drinks Milk Middle House), Middle beside First to Fifth. budget-alone: Third, the middle of the five. budget-scaffolded: Second. held-guide2: Middle beside the five.
+z16	N	R	R	R	held: count 3, no kind. budget-alone: Milk a Drink, Third a House. budget-scaffolded: Milk a Drink by label, Second a House. held-guide2: Milk a Drink, Middle a House by drinks' label.
+z17	R	R	R	R	held (lives Norwegian First House); the others (lives-in Norwegian First).
+z18	N	R	R	R	held: the Norwegian in (lives …), undeclared, and a count-3 lives-next-to: no kind; First a House. budget-alone, budget-scaffolded, held-guide2: Norwegian a Person, First a House.
+z19	R	W	W	W	held: (lives-next-to Chesterfields Fox), the hand's fact. budget-alone, budget-scaffolded, held-guide2: (lives-in Chesterfields Next-to-Fox), the man with the fox folded into a name.
+z20	R	W	W	W	held: lives-next-to. budget-alone, budget-scaffolded, held-guide2: next to inside a name.
+z21	W	N	N	N	held: Fox a House by lives-next-to's label (Person House). budget-alone: Chesterfields a Cigarette; budget-scaffolded, held-guide2: a Person; the fox only inside Next-to-Fox.
+z22	W	W	W	W	held (smokes Kools Horse); the others (smokes Kools Next-to-Horse): Kools the smoker.
+z23	W	W	W	W	held: next to dropped. budget-alone, budget-scaffolded, held-guide2: next to inside a name.
+z24	R	R	R	R	held: Horse, the hand's name (next to dropped is z23's). budget-alone, budget-scaffolded, held-guide2: Next-to-Horse, the horse's house in the name (as amr-entities').
+z25	W	R	W	W	held: Kools a Person by smokes' label (Person Thing), Horse a Thing. budget-alone: Cigarette, Animal. budget-scaffolded, held-guide2: Kools a Smoker, the horse only in Next-to-Horse.
+z26	W	W	W	W	Lucky Strike two names in every condition; held also Orange Juice two.
+z27	N	N	N	N	the smoker in a count-3 (held count-4) drinks no declaration labels, in every condition; budget-alone: Orange-Juice a Drink, (instance Lucky Strike Cigarette) at count 3.
+z28	N	R	W	W	held: Parliaments a Thing (smokes Person Thing). budget-alone: Person, Cigarette. budget-scaffolded: Parliaments a House (smokes Smoker House). held-guide2: an Animal or a Smoker.
+z29	R	W	W	W	held: (lives-next-to Norwegian Blue House). budget-alone, budget-scaffolded, held-guide2: (lives-in Norwegian Next-to-Blue), next to inside a name.
+z30	N	R	N	N	held: count 3, Blue no kind. budget-alone: Blue a Color. budget-scaffolded, held-guide2: blue only inside Next-to-Blue.
+z31	R	R	R	R	(drinks ?who Water) in every condition.
+z32	R	R	W	W	held: Water a Drink by drinks' label (Person Drink). budget-alone: a Drink. budget-scaffolded, held-guide2: Water a House by drinks' label (Drink House).
+z33	W	W	W	W	one ?who for both questions in every condition.
+z34	N	R	R	R	held: the zebra a Thing (owns Person Thing). budget-alone: an Animal; budget-scaffolded, held-guide2: an Animal by owns' label.

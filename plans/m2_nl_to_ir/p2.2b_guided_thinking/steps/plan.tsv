@@ -83,3 +83,43 @@ whole-guided	kinds_full	word	8	--mode whole --request-mode thinking-held --guide
 whole-guided	boxes12	word	4	--mode whole --request-mode thinking-held --guide 2 --max-tokens 16384
 whole-guided	boxes13	word	@undetermined	--mode whole --request-mode thinking-held --guide 2 --max-tokens 16384
 whole-guided	pencils	word	47|21	--mode whole --request-mode thinking-held --guide 2 --max-tokens 16384
+#
+# Amendment 1, committed while steps-off ran and before any line below: S2.2b.2's 68 cells, judged after its runs had
+# ended, put the budget on its own (one of the phase's four ways: budget-alone, the thinking left alone and closed at
+# 2 048 tokens) first on step 1, 43 right and 14 wrong against off's 31 and 24, where held-guide2, the way this plan
+# was written for, is 29 and 26; held-guide2 was chosen for ending most often with a thinking of the questions' shape
+# (15 of 16 against budget-alone's 11). So the budget runs here too, steps and one call, the same items:
+#   steps-budget  the three steps, each step's thinking left alone and closed by the runtime at 2 048 tokens;
+#   whole-budget  the program in one call, the same.
+steps-budget	zebra	zebra	Norwegian water|Japanese zebra	--request-mode thinking-alone --think-budget 2048 --max-tokens 16384
+steps-budget	youngest	generic	Cy	--request-mode thinking-alone --think-budget 2048 --max-tokens 16384
+steps-budget	seating	generic	Bob	--request-mode thinking-alone --think-budget 2048 --max-tokens 16384
+steps-budget	apples	word	3	--request-mode thinking-alone --think-budget 2048 --max-tokens 16384
+steps-budget	together	word	@undetermined	--request-mode thinking-alone --think-budget 2048 --max-tokens 16384
+steps-budget	more	word	Alice 7	--request-mode thinking-alone --think-budget 2048 --max-tokens 16384
+steps-budget	gap_fact	word	Bob 3|Alice 6|9	--request-mode thinking-alone --think-budget 2048 --max-tokens 16384
+steps-budget	contra	word	@contradiction	--request-mode thinking-alone --think-budget 2048 --max-tokens 16384
+steps-budget	unused	word	3	--request-mode thinking-alone --think-budget 2048 --max-tokens 16384
+steps-budget	bystander	word	9	--request-mode thinking-alone --think-budget 2048 --max-tokens 16384
+steps-budget	before	word	7	--request-mode thinking-alone --think-budget 2048 --max-tokens 16384
+steps-budget	kinds	word	@undetermined	--request-mode thinking-alone --think-budget 2048 --max-tokens 16384
+steps-budget	kinds_full	word	8	--request-mode thinking-alone --think-budget 2048 --max-tokens 16384
+steps-budget	boxes12	word	4	--request-mode thinking-alone --think-budget 2048 --max-tokens 16384
+steps-budget	boxes13	word	@undetermined	--request-mode thinking-alone --think-budget 2048 --max-tokens 16384
+steps-budget	pencils	word	47|21	--request-mode thinking-alone --think-budget 2048 --max-tokens 16384
+whole-budget	zebra	zebra	Norwegian water|Japanese zebra	--mode whole --request-mode thinking-alone --think-budget 2048 --max-tokens 16384
+whole-budget	youngest	generic	Cy	--mode whole --request-mode thinking-alone --think-budget 2048 --max-tokens 16384
+whole-budget	seating	generic	Bob	--mode whole --request-mode thinking-alone --think-budget 2048 --max-tokens 16384
+whole-budget	apples	word	3	--mode whole --request-mode thinking-alone --think-budget 2048 --max-tokens 16384
+whole-budget	together	word	@undetermined	--mode whole --request-mode thinking-alone --think-budget 2048 --max-tokens 16384
+whole-budget	more	word	Alice 7	--mode whole --request-mode thinking-alone --think-budget 2048 --max-tokens 16384
+whole-budget	gap_fact	word	Bob 3|Alice 6|9	--mode whole --request-mode thinking-alone --think-budget 2048 --max-tokens 16384
+whole-budget	contra	word	@contradiction	--mode whole --request-mode thinking-alone --think-budget 2048 --max-tokens 16384
+whole-budget	unused	word	3	--mode whole --request-mode thinking-alone --think-budget 2048 --max-tokens 16384
+whole-budget	bystander	word	9	--mode whole --request-mode thinking-alone --think-budget 2048 --max-tokens 16384
+whole-budget	before	word	7	--mode whole --request-mode thinking-alone --think-budget 2048 --max-tokens 16384
+whole-budget	kinds	word	@undetermined	--mode whole --request-mode thinking-alone --think-budget 2048 --max-tokens 16384
+whole-budget	kinds_full	word	8	--mode whole --request-mode thinking-alone --think-budget 2048 --max-tokens 16384
+whole-budget	boxes12	word	4	--mode whole --request-mode thinking-alone --think-budget 2048 --max-tokens 16384
+whole-budget	boxes13	word	@undetermined	--mode whole --request-mode thinking-alone --think-budget 2048 --max-tokens 16384
+whole-budget	pencils	word	47|21	--mode whole --request-mode thinking-alone --think-budget 2048 --max-tokens 16384
