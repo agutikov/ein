@@ -7,6 +7,7 @@
 #
 #   EINAF=einaf/target/release/einaf EIN=ein.rs/target/gate/ein sh plans/m2_nl_to_ir/p2.2b_guided_thinking/report/make_report.sh
 set -u
+export LC_ALL=C
 HERE=$(cd "$(dirname "$0")" && pwd)
 P=$(cd "$HERE/.." && pwd)
 ROOT=$(cd "$P/../../.." && pwd)
@@ -78,7 +79,7 @@ if needs "$S1" s2; then
     run s2-table python3 "$P/step1/table.py"
     run s2-runs python3 "$P/step1/table.py" --runs
     run s2-sample python3 "$P/step1/table.py" --sample
-    for c in off alone instructed scaffolded held budget-alone; do
+    for c in off alone instructed scaffolded held budget-alone budget-scaffolded held-guide2; do
         d=$S1/$c/zebra
         needs "$d/calls.jsonl" "s2-replay-$c" || continue
         r=$OUT/replay/step1-$c-zebra
@@ -98,7 +99,7 @@ fi
 # ── S2.2b.3: the one shots ──
 if needs "$S3" s3; then
     run s3-table python3 "$P/steps/table.py"
-    for c in steps-off steps-guided whole-off whole-guided; do
+    for c in steps-off steps-guided steps-budget whole-off whole-guided whole-budget; do
         d=$S3/$c/zebra
         needs "$d/generations.jsonl" "s3-replay-$c" || continue
         line=$(grep -v '^#' "$P/steps/plan.tsv" | awk -F'\t' -v c="$c" '$1 == c && $2 == "zebra"')

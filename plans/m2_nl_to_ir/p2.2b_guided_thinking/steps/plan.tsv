@@ -123,3 +123,22 @@ whole-budget	kinds_full	word	8	--mode whole --request-mode thinking-alone --thin
 whole-budget	boxes12	word	4	--mode whole --request-mode thinking-alone --think-budget 2048 --max-tokens 16384
 whole-budget	boxes13	word	@undetermined	--mode whole --request-mode thinking-alone --think-budget 2048 --max-tokens 16384
 whole-budget	pencils	word	47|21	--mode whole --request-mode thinking-alone --think-budget 2048 --max-tokens 16384
+#
+# Amendment 2, committed after every line above had run and before any line below. The one shot under the budget
+# loses on steps 2 and 3 what its step 1 gains (S2.2b.2: its step 1 is the best on the 68 cells; here 1 right of 16),
+# so the plan's risk *better step 1, same program* is asked directly: step 1 the program S2.2b.2's budget-alone wrote
+# (step1/runs/budget-alone/ITEM/step1.out.ein, this host's record), given as step 1 itself (`--step1`, no step-1 call),
+# steps 2 and 3 thinking off, as steps-off writes them:
+#   step1-budget  the eleven items budget-alone wrote a step 1 for; the five it did not (apples, unused, bystander,
+#                 kinds, boxes13) have no step 1 to give, and count as no answer.
+step1-budget	zebra	zebra	Norwegian water|Japanese zebra	--request-mode thinking-off --step1 plans/m2_nl_to_ir/p2.2b_guided_thinking/step1/runs/budget-alone/zebra/step1.out.ein
+step1-budget	youngest	generic	Cy	--request-mode thinking-off --step1 plans/m2_nl_to_ir/p2.2b_guided_thinking/step1/runs/budget-alone/youngest/step1.out.ein
+step1-budget	seating	generic	Bob	--request-mode thinking-off --step1 plans/m2_nl_to_ir/p2.2b_guided_thinking/step1/runs/budget-alone/seating/step1.out.ein
+step1-budget	together	word	@undetermined	--request-mode thinking-off --step1 plans/m2_nl_to_ir/p2.2b_guided_thinking/step1/runs/budget-alone/together/step1.out.ein
+step1-budget	more	word	Alice 7	--request-mode thinking-off --step1 plans/m2_nl_to_ir/p2.2b_guided_thinking/step1/runs/budget-alone/more/step1.out.ein
+step1-budget	gap_fact	word	Bob 3|Alice 6|9	--request-mode thinking-off --step1 plans/m2_nl_to_ir/p2.2b_guided_thinking/step1/runs/budget-alone/gap_fact/step1.out.ein
+step1-budget	contra	word	@contradiction	--request-mode thinking-off --step1 plans/m2_nl_to_ir/p2.2b_guided_thinking/step1/runs/budget-alone/contra/step1.out.ein
+step1-budget	before	word	7	--request-mode thinking-off --step1 plans/m2_nl_to_ir/p2.2b_guided_thinking/step1/runs/budget-alone/before/step1.out.ein
+step1-budget	kinds_full	word	8	--request-mode thinking-off --step1 plans/m2_nl_to_ir/p2.2b_guided_thinking/step1/runs/budget-alone/kinds_full/step1.out.ein
+step1-budget	boxes12	word	4	--request-mode thinking-off --step1 plans/m2_nl_to_ir/p2.2b_guided_thinking/step1/runs/budget-alone/boxes12/step1.out.ein
+step1-budget	pencils	word	47|21	--request-mode thinking-off --step1 plans/m2_nl_to_ir/p2.2b_guided_thinking/step1/runs/budget-alone/pencils/step1.out.ein
