@@ -29,7 +29,8 @@ None found at the milestone's level: M2's README and [its analysis](../analysis/
 kind that something else does not hold (the host's, for one, is [`analysis/host.md`](../analysis/host.md)'s). Those
 below are P2.1's, moved here open at its close, 2026-11-26, and P2.2's, moved here open at its close, 2026-11-27,
 with the seven the analysis of that phase held and no ledger had (L-M2.24 to L-M2.30), filed at the same close,
-and P2.2e's two open, L-M2.32 and L-M2.33, moved here at its close, 2026-11-27.
+and P2.2e's two open, L-M2.32 and L-M2.33, moved here at its close, 2026-11-27, and L-M2.34 at its second close,
+2026-11-29.
 
 | id | finding | topic | status | owner since |
 |---|---|---|---|---|
@@ -53,6 +54,7 @@ and P2.2e's two open, L-M2.32 and L-M2.33, moved here at its close, 2026-11-27.
 | [L-M2.30](model/L-M2.30-modules-shown-with-no-description-were-imported-by-no-run.md) | Modules shown with no description were imported by no run | `model` | open | [S2.2d.3](../p2.2d_formalizer_corrected/s2.2d.3_entries_described.md); [Q-M2.37](../p2.2g_names_across_an_import/open_questions/kernel/Q-M2.37-where-do-a-library-s-descriptions-of-its-rules-live.md) |
 | [L-M2.32](wrong-answers/L-M2.32-the-guarantee-of-q-m2-24-has-a-known-wrong-answer-against-it.md) | The guarantee of Q-M2.24 has a known wrong answer against it, the register's `W8/fifo-gap-root` | `wrong-answers` | open, a known wrong answer; the guarantee kept whole, the user's word | the register's row's, S1n.2.1 ([M1n](../../m1n_non_monotone_programs/README.md)), since P2.2e's S2.2e.4 |
 | [L-M2.33](einaf/L-M2.33-a-replayed-slim-record-written-again-loses-each-calls-token-digest.md) | A slim record replayed and written again loses each call's token digest | `einaf` | closed by S2.5.1 (`b01f1966`) | the default, [S2.5.1](../p2.5_harness/s2.5.1_experiment_record.md), since P2.2e's S2.2e.5 |
+| [L-M2.34](einaf/L-M2.34-einafs-reading-binds-a-sentence-first-for-a-reason-ein-no-longer-has.md) | EinAf's reading binds a sentence's name first, for a reason Ein no longer has | `einaf` | open; filed by P2.2e's S2.2e.8, which kept EinAf's way round of E-146 | none; the user's or EinAf's next stage on its rules |
 
 ## In a phase's folder
 
@@ -75,5 +77,6 @@ One line a phase whose `findings/` holds entries, so that every id is found from
   `W8/fifo-gap-root`, L-M2.33 by S2.2e.5 on a slim record written again. At the phase's close, 2026-11-27, the two
   open moved [here](#index); L-M2.31 stays in [the phase's folder](../p2.2e_kernel_fixes/findings/README.md), which
   M2 keeps. **L-M2.34** was filed there by S2.2e.8, the phase reopened for it on 2026-11-29: EinAf's reading binds a
-  sentence's name first for a reason Ein no longer has; open.
+  sentence's name first for a reason Ein no longer has; open, it moved [here](#index) at the phase's second close,
+  2026-11-29.
 - P2.3 to P2.10: none yet.

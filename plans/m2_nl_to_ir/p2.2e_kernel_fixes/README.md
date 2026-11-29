@@ -1,11 +1,11 @@
 # P2.2e — Ein's two bugs, and a clock
 
-**Status:** **reopened 2026-11-29** on the user's word, *"E-146 - can it be new stage in plans/m2_nl_to_ir/p2.2e_kernel_fixes ?"*, for
+**Status:** **closed again 2026-11-29** on the user's word, *"close p2.2e"* ([the second close](#the-second-close-2026-11-29)).
+**Reopened 2026-11-29** on the user's word, *"E-146 - can it be new stage in plans/m2_nl_to_ir/p2.2e_kernel_fixes ?"*, for
 **[S2.2e.8](s2.2e.8_an_activator_bound_to_a_fact.md)**, the fix of [E-146](../p2.2f_text_analysis/evaluation/language/E-146-a-rule-whose-activator-binds-a-fact-finds-no-fact-of-two-places-by-it.md)
 (the register's `W98/activator-fact`), started on the user's word the same day (*"run s2.2e.8 in worktree"*) and
 **done** (`1fd61b0b`): a constant fact probes as the nested pattern that spells it; E-146 closed, the row moved to the
-regressions as `activator-fact`, EinAf's way round kept (L-M2.34); no corpus answer moved. The phase waits on the
-user's word to close again; Ein's gate and the nightly are the coordinator's, after the merge. **Closed 2026-11-27** on the user's word, *"postpone E-132, move other open items from the phase into milestone and close p2.2e"* ([the close](#the-close-2026-11-27)).
+regressions as `activator-fact`, EinAf's way round kept (L-M2.34); no corpus answer moved. **Closed 2026-11-27** on the user's word, *"postpone E-132, move other open items from the phase into milestone and close p2.2e"* ([the close](#the-close-2026-11-27)).
 Its folder is kept, as M2 keeps a closed phase's. **Planned 2026-11-27** on the user's word, *"Ok I agree, do it"*, to the routing of P2.2's results at
 its close (the two bugs of Ein that P2.2 filed with no owner, fixed in a short phase before the benchmark is
 built). **Started 2026-11-27** on the user's word, *"start p2.2e"*: its stages run one by one, each in a subagent
@@ -31,6 +31,35 @@ target shape, which selects `std.slots` ([S2.3.1](../p2.3_benchmark/s2.3.1_famil
 **Ruling it rests on:** [Q-M2.16](../open_questions/kernel/Q-M2.16-what-of-the-kernel-may-change-inside-m2.md):
 the kernel may gain any feature and any bug fix that leaves Ein's syntax and semantics as they are.
 **The question it answers by default:** [Q-M2.42](../open_questions/kernel/Q-M2.42-are-e-104-and-e-105-fixed-before-the-benchmark-is-built.md).
+
+## The second close (2026-11-29)
+
+**The user's words.** After S2.2e.8's report, its merge and Ein's gate and nightly on it: *"close p2.2e"*.
+
+**What the reopened phase did.** One stage, in a subagent's worktree, merged into master as `fbfb2239`:
+
+| stage | what it did | commits |
+|---|---|---|
+| [S2.2e.8](s2.2e.8_an_activator_bound_to_a_fact.md) | a rule's parameter its activator binds to a fact finds the facts it stands in, at any place, and an `absent` over such a premise no longer holds beside the fact: the compiler's probe list reads a constant fact as the nested pattern that spells it; the place-by-place test fails on the old code (192 of 680 premise cases, 64 of 136 `absent` cases); no corpus answer moved; the calculator's batch identical; the register's `W98/activator-fact` moved to the regressions as `activator-fact`; E-146 closed | `1fd61b0b`, `1b829c1f` |
+
+**Ein's gate and nightly**, the coordinator's, on master:
+
+- **The gate on `fbfb2239` failed** on one test, `alive_invariant`'s `every_name_of_the_program_is_a_candidate_object`:
+  its banked `SEEDED` did not list the regression witness's two names held only inside a fact, `a` in `(p2 (f a) one)`
+  and `b` in `(p2 two (f b))`, a sweep the stage did not run. No answer moved; `b34faafb` lists them.
+- **The gate on `b34faafb`**: `./run_tests.sh` exited 0, its 30 steps, 1 588 tests passed and none failed; the
+  register 9 rows, each still answered wrong, 0 defects.
+- **The nightly on `163250b8`** (`b34faafb`'s engine, S2.2f.2c's EinAf merged after, its tests and the static checks
+  run on it): `./run_tests.sh --nightly` exited 0, its 79 steps, 213 tests passed and none failed; the twelve
+  shards of the library's mutants each holding the survivors to the banked set; the parser's fuzzer at both seeds.
+
+**What the close moved**, by the ledgers' rule:
+
+- the one open finding, [L-M2.34](../findings/einaf/L-M2.34-einafs-reading-binds-a-sentence-first-for-a-reason-ein-no-longer-has.md)
+  (EinAf's reading binds a sentence's name first, for a reason Ein no longer has), to
+  [the milestone's findings](../findings/README.md);
+- E-146, closed, stays in [P2.2f's evaluation](../p2.2f_text_analysis/evaluation/README.md), where S2.2f.2b filed it;
+- no question and no evaluation entry: the stage raised none.
 
 ## The close (2026-11-27)
 
