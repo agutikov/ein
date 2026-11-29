@@ -11,4 +11,4 @@ under the same topic; what is ruled goes with the phase's folder.
 
 ## Index
 
-None yet: the phase is planned and not started.
+None yet.

@@ -276,11 +276,17 @@ fn render(args: &[String]) -> ExitCode {
     let mut n = None;
     let (mut program, mut text) = (None, None);
     let (mut after, mut request, mut fence) = (false, false, false);
+    // `--thinking` joins the step's thinking's grammar ahead of it, from the
+    // first heading; `--thinking-begun` from the first heading's lines, as a
+    // request begun with the scaffold carries it.
+    let mut thinking: Option<einaf::grammar::thinking::Begun> = None;
     let mut it = args.iter();
     while let Some(a) = it.next() {
         match a.as_str() {
             "--program" => program = it.next().cloned(),
             "--text" => text = it.next().cloned(),
+            "--thinking" => thinking = Some(einaf::grammar::thinking::Begun::AtFirstHeading),
+            "--thinking-begun" => thinking = Some(einaf::grammar::thinking::Begun::AtFirstLines),
             "--after-thinking" => after = true,
             "--fence" => fence = true,
             "--request" => request = true,
@@ -321,7 +327,19 @@ fn render(args: &[String]) -> ExitCode {
         after_thinking: after,
         fence,
     };
-    let g = einaf::grammar::request_grammar(&gbnf, &root, frame);
+    let g = match thinking {
+        Some(begun) => {
+            let of = einaf::thinking::Of::of_step(n.as_deref().unwrap_or("")).expect("a step");
+            einaf::grammar::thinking::joined(
+                &gbnf,
+                &root,
+                &einaf::thinking::headings(of),
+                begun,
+                einaf::grammar::thinking::Bounds::STAGE,
+            )
+        }
+        None => einaf::grammar::request_grammar(&gbnf, &root, frame),
+    };
     if request {
         println!("{}", serde_json::to_string(&g).expect("a grammar is JSON"));
     } else {

@@ -1,0 +1,11 @@
+## Read-back
+none
+
+## Rules
+missing: the youngest, the one older than nobody: youngest-is-older-than-nobody
+
+## Left open
+every fact is stated
+
+## Mechanism
+no-search

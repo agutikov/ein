@@ -1,0 +1,35 @@
+## Sentences
+states: A pen costs 3 coins.
+states: Ann buys 4 pens.
+asks: How many coins does Ann pay?
+
+## Things
+Pen: "A pen", "pens"
+Coin: "coins"
+Ann: "Ann"
+
+## Kinds
+none
+
+## Relations
+costs Thing Number Money: "costs"
+buys Person Number Thing: "buys"
+pays Person Number Money: "pay"
+
+## Properties
+none
+
+## Attributes
+Thing: a price in Money
+
+## Quantities
+(n z 3): "3 coins"
+(n z 4): "4 pens"
+asks: product
+
+## Changes
+none
+
+## Question
+goal: (pays Ann ?n Coin)
+answer: Ann pays {?n} coins.

@@ -67,7 +67,7 @@ fn steps_run(args: &[String]) -> ExitCode {
                 "--request-mode" => {
                     let v = value("--request-mode")?;
                     options.request = RequestMode::parse(&v)
-                        .ok_or(format!("--request-mode {v}: thinking-off"))?;
+                        .ok_or(format!("--request-mode {v}: thinking-off, thinking-alone, thinking-instructed, thinking-scaffolded or thinking-held"))?;
                 }
                 "--catalogue" => {
                     let v = value("--catalogue")?;
@@ -83,6 +83,11 @@ fn steps_run(args: &[String]) -> ExitCode {
                     options.clock_s = v.parse().map_err(|_| format!("-T {v}"))?;
                 }
                 "--loop-stop" => options.loop_stop = Some(einaf::model::LoopStop::STAGE),
+                "--think-budget" => {
+                    let v = value("--think-budget")?;
+                    options.think_budget =
+                        Some(v.parse().map_err(|_| format!("--think-budget {v}"))?);
+                }
                 "--comment-lines" => {
                     let v = value("--comment-lines")?;
                     options.comment_lines =

@@ -104,7 +104,12 @@ seed 1, a budget of generated tokens (12 288 by default); under the step's gramm
 ([the grammars § 3](06-grammars.md#3-a-grammar-a-step)), rendered on the text's sentences (step 1) or on the
 catalogue and the program of the steps before it (steps 2, 2b and 3), inside the fenced block the prompt asks for
 and held to by the chain's choice first, or under no grammar (`--no-grammar`). How a request is made beside its
-prompt and grammar is a **request mode**, `thinking-off` today, which a later stage extends. **What the step wrote**
+prompt and grammar is a **request mode**: `thinking-off` by default; `thinking-alone`, thinking on and its grammar
+begun at the model's `</think>`; and the three guided modes, `thinking-instructed`, `thinking-scaffolded` and
+`thinking-held`, whose user message ends with the guide of the step's questions, whose assistant's turn the second and
+third begin with the scaffold, and whose thinking the third holds to a grammar of the questions' sections
+([guided thinking § 2](14-thinking.md#2-the-four-ways)); with thinking on, `--think-budget N` has the runtime close a
+thinking still open at `N` generated tokens. **What the step wrote**
 is its answer's first fenced block, or the whole answer where it wrote none, parsed alone through `einaf::kernel::parse`.
 
 **An output the budget cut** is read as it stands (`--cut end`, this command's reading by default): cut inside a
@@ -180,7 +185,7 @@ one that names a misspelling.
 | file | what |
 |---|---|
 | `calls.jsonl` | every call, `einaf-generation/1`, a line a call: the request whole and the generation or the failure ([the model's runtime § 9](05-model.md#9-replay)) |
-| `run.json` | the run, `einaf-steps/1`: the options (`through` where set); the digests of the text, the answer line, the excerpt and the catalogue; `stdlib`, the library's manifest digest, the library the run was made against, which no prompt shows; every program a prompt quoted; each step's template and its digest, the library's digest beside them, the rendered prompt's digest, the grammar's, the request's, the tokens, what it wrote, its parse, its markers, its program, and its judgement (each feedback object, the writer of H and root's firings counted, the check's findings and the mechanism); where the run stopped; the complete program, its judgement and its categories; what step 2 changed of step 1's ontology; `given1`, where the run was given a step 1, how (`start` or `step`), the file and its digest |
+| `run.json` | the run, `einaf-steps/1`: the options (`through` where set); the digests of the text, the answer line, the excerpt and the catalogue; `stdlib`, the library's manifest digest, the library the run was made against, which no prompt shows; every program a prompt quoted; each step's template and its digest, the library's digest beside them, the rendered prompt's digest, the grammar's, the request's, the tokens, what it wrote, its parse, its markers, its program, and its judgement (each feedback object, the writer of H and root's firings counted, the check's findings and the mechanism); where the run stopped; the complete program, its judgement and its categories; what step 2 changed of step 1's ontology; `given1`, where the run was given a step 1, how (`start` or `step`), the file and its digest; each step's `thinking` where its model thought ([guided thinking § 6](14-thinking.md#6-the-record)) and `think_budget` in the options where one was set |
 | `stepN.out.ein` | what each step wrote |
 | `program.ein` | the complete program |
 
@@ -195,7 +200,7 @@ replay naming the library it was replayed against.
 
 ```sh
 einaf steps run TEXT --out DIR --model PATH [--id ID] [--answer-line zebra|word|generic]
-     [--mode steps|whole] [--no-grammar] [--request-mode thinking-off]
+     [--mode steps|whole] [--no-grammar] [--request-mode MODE] [--think-budget N]
      [--catalogue whole|minimal] [--max-tokens N] [-T SECONDS]   # with --replay FILE in place of --model
      [--cut end|keep-forms] [--loop-stop] [--comment-lines N] [--through 1|2|3]
      [--analysis FILE [--analysis-parser P] [--analysis-form F] [--analysis-entities]

@@ -42,6 +42,7 @@ use crate::model::{
     self, Failure, Generation, Message, Prompt, Recorded, Request, Runtime, Sampler, sha256_hex,
 };
 use crate::prompts::{self, AnswerLine, Example, Shown, Template};
+use crate::thinking;
 
 /// The schema of a run's record.
 pub const SCHEMA: &str = "einaf-steps/1";
@@ -68,36 +69,81 @@ impl Mode {
     }
 }
 
-/// **How a request is made**, beside its prompt and grammar. One mode today,
-/// thinking off; a later stage adds the thinking it guides.
+/// **How a request is made**, beside its prompt and grammar: thinking off,
+/// or on, left alone or guided one of three ways
+/// ([guided thinking](../../docs/einaf/14-thinking.md)), each the one before
+/// it and more.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum RequestMode {
     /// Thinking off, the grammar from the first token inside the fence.
     #[default]
     ThinkingOff,
+    /// **Thinking on, nothing guiding it**: the step's prompt as it is, the
+    /// grammar begun at the model's `</think>`.
+    ThinkingAlone,
+    /// **Instructed**: the step's prompt and, after it, the guide: the
+    /// questions the thinking answers, and that it is not to solve.
+    ThinkingInstructed,
+    /// **Scaffolded**: instructed, and the assistant's turn begun with the
+    /// scaffold, which ends with the first heading of the questions.
+    ThinkingScaffolded,
+    /// **Held to the grammar**: scaffolded, and the thinking itself under the
+    /// thinking's grammar, from the first generated token to `</think>`,
+    /// then the step's grammar in its fence.
+    ThinkingHeld,
 }
 
 impl RequestMode {
     pub fn parse(s: &str) -> Option<RequestMode> {
         match s {
             "thinking-off" => Some(RequestMode::ThinkingOff),
+            "thinking-alone" => Some(RequestMode::ThinkingAlone),
+            "thinking-instructed" => Some(RequestMode::ThinkingInstructed),
+            "thinking-scaffolded" => Some(RequestMode::ThinkingScaffolded),
+            "thinking-held" => Some(RequestMode::ThinkingHeld),
             _ => None,
         }
     }
 
-    fn thinking(self) -> bool {
+    /// The mode's word, as a command takes it.
+    pub fn word(self) -> &'static str {
         match self {
-            RequestMode::ThinkingOff => false,
+            RequestMode::ThinkingOff => "thinking-off",
+            RequestMode::ThinkingAlone => "thinking-alone",
+            RequestMode::ThinkingInstructed => "thinking-instructed",
+            RequestMode::ThinkingScaffolded => "thinking-scaffolded",
+            RequestMode::ThinkingHeld => "thinking-held",
         }
     }
 
+    /// Whether the model thinks.
+    pub fn thinking(self) -> bool {
+        !matches!(self, RequestMode::ThinkingOff)
+    }
+
+    /// Whether the user message ends with the guide.
+    pub fn guided(self) -> bool {
+        matches!(
+            self,
+            RequestMode::ThinkingInstructed
+                | RequestMode::ThinkingScaffolded
+                | RequestMode::ThinkingHeld
+        )
+    }
+
+    /// Whether the assistant's turn is begun with the scaffold.
+    pub fn scaffolded(self) -> bool {
+        matches!(
+            self,
+            RequestMode::ThinkingScaffolded | RequestMode::ThinkingHeld
+        )
+    }
+
     fn frame(self) -> Frame {
-        match self {
-            RequestMode::ThinkingOff => Frame {
-                after_thinking: false,
-                fence: true,
-            },
+        Frame {
+            after_thinking: self.thinking(),
+            fence: true,
         }
     }
 }
@@ -169,6 +215,11 @@ pub struct Options {
     /// absent, every step.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub through: Option<u8>,
+    /// **The thinking's budget**, with thinking on: at this many generated
+    /// tokens with the thinking not closed, the runtime writes `</think>`
+    /// itself ([`model::Request::think_budget`]); absent, none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub think_budget: Option<u32>,
 }
 
 impl Default for Options {
@@ -185,6 +236,7 @@ impl Default for Options {
             loop_stop: None,
             comment_lines: None,
             through: None,
+            think_budget: None,
         }
     }
 }
@@ -365,6 +417,36 @@ pub struct StepRun {
     pub program: Option<String>,
     /// The judgement of that program at root, and the check's findings.
     pub judged: Option<Judged>,
+    /// **The thinking**, where the request asked the model to think: what
+    /// guided it, and what it wrote. Absent with thinking off, and the
+    /// record is as it was.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub thinking: Option<Thought>,
+}
+
+/// **A step's thinking, as the record keeps it.**
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Thought {
+    /// The request's mode.
+    pub mode: RequestMode,
+    /// Whose questions it was asked, where it was guided.
+    pub of: Option<thinking::Of>,
+    /// The digest of the question files, the guide and the scaffold, where it
+    /// was guided ([`thinking::digest`]).
+    pub guide_sha256: Option<String>,
+    /// The scaffold the assistant's turn was begun with, where it was.
+    pub scaffold: Option<String>,
+    /// The thinking's budget, where one was set, and the generated token at
+    /// which the runtime closed the thinking, where it did.
+    pub budget: Option<u32>,
+    pub closed_at: Option<usize>,
+    /// Whether the thinking was closed, by the model or by the budget.
+    pub closed: bool,
+    /// The thinking's tokens, the closing tag among them.
+    pub tokens: usize,
+    /// **The thinking's text**: the scaffold, where there was one, and what
+    /// the model wrote up to `</think>`.
+    pub text: String,
 }
 
 /// **What [`Cut::KeepForms`] dropped of an output the budget cut.**
@@ -622,8 +704,15 @@ impl Shared<'_> {
         }
     }
 
-    /// A request: the system message, the user message, the grammar.
-    fn request(&self, user: String, grammar: Option<model::Grammar>) -> Request {
+    /// A request: the system message, the user message, the grammar, and
+    /// the assistant's turn begun where the mode begins it.
+    fn request(
+        &self,
+        user: String,
+        grammar: Option<model::Grammar>,
+        prefill: Option<String>,
+    ) -> Request {
+        let thinking = self.options.request.thinking();
         Request {
             prompt: Prompt::Chat {
                 messages: vec![
@@ -632,7 +721,7 @@ impl Shared<'_> {
                 ],
                 tools: Vec::new(),
             },
-            thinking: self.options.request.thinking(),
+            thinking,
             grammar,
             sampler: Sampler::greedy(),
             seed: self.options.seed,
@@ -640,6 +729,8 @@ impl Shared<'_> {
             logprobs: None,
             keep: None,
             loop_stop: self.options.loop_stop,
+            prefill,
+            think_budget: self.options.think_budget.filter(|_| thinking),
         }
     }
 
@@ -769,6 +860,23 @@ pub fn run_begun(
     };
     let mut quoted: Vec<String> = prompts::EXAMPLES.iter().flat_map(Example::files).collect();
     quoted.extend(shared.catalogue.entries.iter().map(|e| e.file()));
+    if options.request.guided() {
+        let ofs = match options.mode {
+            Mode::Whole => vec![thinking::Of::Whole],
+            Mode::Steps => vec![
+                thinking::Of::Step1,
+                thinking::Of::Step2,
+                thinking::Of::Step3,
+            ],
+        };
+        for of in ofs {
+            for q in thinking::quoted(of) {
+                if !quoted.contains(&q) {
+                    quoted.push(q);
+                }
+            }
+        }
+    }
     let answer_line = input
         .answer_line
         .template
@@ -847,7 +955,10 @@ pub fn fits1(given1: &Given1, with_analysis: bool, options: Options) -> Result<(
     Ok(())
 }
 
-/// One call: render, ask, read the fenced block, parse.
+/// One call: render, ask, read the fenced block, parse. Where the mode
+/// guides the thinking, the user message ends with the guide of the step's
+/// questions, the assistant's turn is begun with the scaffold, and, held to
+/// the grammar, the thinking is the thinking's grammar's.
 #[allow(clippy::too_many_arguments)]
 fn call(
     runtime: &mut dyn Runtime,
@@ -859,21 +970,35 @@ fn call(
     whole_root: bool,
     calls: &mut Vec<Recorded>,
 ) -> StepRun {
-    let frame = shared.options.request.frame();
-    let (g, grammar_sha) = if whole_root {
-        let text = grammar::root_text();
-        let sha = sha256_hex(text.as_bytes());
-        (
-            Some(grammar::request_grammar(&text, "root", frame)),
-            Some(sha),
-        )
-    } else {
-        match &grammar {
-            Some(r) => (Some(r.request(frame)), Some(r.sha256.clone())),
-            None => (None, None),
-        }
+    let mode = shared.options.request;
+    let of = thinking::Of::of_step(step).filter(|_| mode.guided());
+    let user = match of {
+        Some(of) => format!("{}\n{}", user.trim_end(), thinking::guide(of)),
+        None => user,
     };
-    let request = shared.request(user.clone(), g);
+    let prefill = of.filter(|_| mode.scaffolded()).map(thinking::scaffold);
+    let frame = mode.frame();
+    // The step's grammar, its text and root, or the whole grammar's root.
+    let step_grammar: Option<(String, String)> = if whole_root {
+        Some((grammar::root_text(), "root".to_string()))
+    } else {
+        grammar.as_ref().map(|r| (r.text.clone(), r.root.clone()))
+    };
+    let grammar_sha = step_grammar.as_ref().map(|(t, _)| sha256_hex(t.as_bytes()));
+    let g = match (&step_grammar, of) {
+        (Some((text, root)), Some(of)) if mode == RequestMode::ThinkingHeld => {
+            Some(grammar::thinking::joined(
+                text,
+                root,
+                &thinking::headings(of),
+                grammar::thinking::Begun::AtFirstLines,
+                grammar::thinking::Bounds::STAGE,
+            ))
+        }
+        (Some((text, root)), _) => Some(grammar::request_grammar(text, root, frame)),
+        (None, _) => None,
+    };
+    let request = shared.request(user.clone(), g, prefill.clone());
     let result: Result<Generation, Failure> = runtime.generate(&request);
     calls.push(Recorded::new(&request, &result));
     let mut out = StepRun {
@@ -896,9 +1021,24 @@ fn call(
         markers: Vec::new(),
         program: None,
         judged: None,
+        thinking: None,
     };
     match result {
         Ok(g) => {
+            if mode.thinking() {
+                let generation = &g.envelope.generation;
+                out.thinking = Some(Thought {
+                    mode,
+                    of,
+                    guide_sha256: of.map(thinking::digest),
+                    scaffold: prefill.clone(),
+                    budget: request.think_budget,
+                    closed_at: generation.closed_at,
+                    closed: generation.thinking < generation.count(),
+                    tokens: generation.thinking,
+                    text: format!("{}{}", prefill.as_deref().unwrap_or(""), g.thinking),
+                });
+            }
             out.generated_tokens = Some(g.envelope.generation.count());
             out.prompt_tokens = Some(g.envelope.prompt.tokens);
             out.stop = serde_json::to_value(g.envelope.generation.stop)
@@ -964,6 +1104,7 @@ fn given_step1(shared: &Shared<'_>, g: &Given1) -> StepRun {
         cut: None,
         program: None,
         judged: None,
+        thinking: None,
     }
 }
 

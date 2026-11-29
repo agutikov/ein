@@ -1,0 +1,34 @@
+## Sentences
+states: Bob has 5 apples.
+states: Alice has 12 apples.
+asks: Who has more apples, and by how many?
+
+## Things
+Bob: "Bob"
+Alice: "Alice"
+Apple: "apples"
+
+## Kinds
+none
+
+## Relations
+has Person Number Kind Moment: "has 5 apples"
+has-more Person Number Kind Person Moment: "has more apples", "by how many"
+
+## Properties
+none
+
+## Attributes
+Person: a count of each Kind at each Moment
+
+## Quantities
+(n z 5): "5 apples"
+(n (n z 1) 2): "12 apples"
+asks: difference, comparison
+
+## Changes
+Now: the one moment of every sentence; nothing changes
+
+## Question
+goal: (has-more ?who ?by Apple ?other Now)
+answer: {?who} has {?by} more apples than {?other}.

@@ -1,0 +1,16 @@
+## Groups
+none
+
+## Orders
+none
+
+## One to one
+none
+
+## Dependencies
+what Bob has after the giving: what he had less what he gave, the calculator's difference, sub and diff-of; missing: what a giver has after giving
+
+## Selections
+(import std.math.decimal-arith :symbols (sub diff-of)): the difference
+(import std.math.decimal :symbols (n)): the numerals
+(import std.math.arith :symbols (z)): the numerals' zero

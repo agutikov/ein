@@ -15,7 +15,7 @@
 use minijinja::value::ValueKind;
 use minijinja::{Environment, Error, ErrorKind, Value};
 
-use super::{Failure, Message, ToolDecl};
+use super::{Failure, Message, Prompt, Request, ToolDecl};
 
 /// What renders the template, as the envelope names it.
 pub const RENDERER: &str = "minijinja 2, trim_blocks and lstrip_blocks, pycompat";
@@ -52,6 +52,20 @@ pub fn render(
     }
     let ctx: Value = ctx.into_iter().collect();
     tmpl.render(ctx).map_err(failure)
+}
+
+/// **The text a request's prompt is**: a chat rendered through `template`,
+/// then the assistant's turn begun where the request begins it
+/// ([`Request::prefill`]); a text prompt as it stands, the prefill after it.
+pub fn render_request(template: &str, request: &Request) -> Result<String, Failure> {
+    let mut text = match &request.prompt {
+        Prompt::Chat { messages, tools } => render(template, messages, tools, request.thinking)?,
+        Prompt::Text { text } => text.clone(),
+    };
+    if let Some(p) = &request.prefill {
+        text.push_str(p);
+    }
+    Ok(text)
 }
 
 /// A declared function as the chat API writes it, keys in this order.

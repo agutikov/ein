@@ -108,6 +108,25 @@ pub const STEP3: Template = template!("steps/step3.v1.md");
 /// The whole program in one call.
 pub const WHOLE: Template = template!("steps/whole.v1.md");
 
+/// **The questions step 1's thinking answers**, a heading each, in order
+/// ([`crate::thinking`]).
+pub const QUESTIONS1: Template = template!("thinking/step1.v1.md");
+/// The questions step 2's thinking answers: the structure, against the
+/// catalogue.
+pub const QUESTIONS2: Template = template!("thinking/step2.v1.md");
+/// The questions step 3's thinking answers, and step 2's second call's: the
+/// read-back, the rules, what is left open, the mechanism.
+pub const QUESTIONS3: Template = template!("thinking/step3.v1.md");
+/// **The guide** a step's user message ends with where its thinking is
+/// guided: what the thinking is for, the questions, the examples' thinking.
+pub const GUIDE: Template = template!("thinking/guide.v1.md");
+/// **The scaffold**: the text the assistant's turn is begun with, after
+/// the template's own `<think>`.
+pub const SCAFFOLD: Template = template!("thinking/scaffold.v1.md");
+
+/// The templates of guided thinking.
+pub const THINKING_TEMPLATES: [Template; 5] = [QUESTIONS1, QUESTIONS2, QUESTIONS3, GUIDE, SCAFFOLD];
+
 /// Every template of the steps, the excerpt among them.
 pub const TEMPLATES: [Template; 9] = [
     EXCERPT,
@@ -163,6 +182,10 @@ pub struct Example {
     /// What step 1, step 2 and step 3 each wrote: a step's own output, not
     /// the program so far.
     pub steps: [&'static str; 3],
+    /// **The thinking a formalizer wrote before each step**, by hand, under
+    /// the questions of that step ([`crate::thinking`]): what a guided
+    /// prompt shows beside the example.
+    pub thinking: [&'static str; 3],
 }
 
 macro_rules! example {
@@ -175,6 +198,11 @@ macro_rules! example {
                 include_str!(concat!("../prompts/examples/", $id, "/step1.ein")),
                 include_str!(concat!("../prompts/examples/", $id, "/step2.ein")),
                 include_str!(concat!("../prompts/examples/", $id, "/step3.ein")),
+            ],
+            thinking: [
+                include_str!(concat!("../prompts/examples/", $id, "/thinking1.txt")),
+                include_str!(concat!("../prompts/examples/", $id, "/thinking2.txt")),
+                include_str!(concat!("../prompts/examples/", $id, "/thinking3.txt")),
             ],
         }
     };

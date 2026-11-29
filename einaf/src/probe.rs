@@ -365,6 +365,8 @@ fn chat(system: String, user: String, thinking: bool, max_tokens: u32) -> Reques
         logprobs: None,
         keep: None,
         loop_stop: None,
+        prefill: None,
+        think_budget: None,
     }
 }
 

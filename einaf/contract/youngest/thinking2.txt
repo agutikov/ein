@@ -1,0 +1,15 @@
+## Groups
+none
+
+## Orders
+older: Ann, Bob and Cy: ranking; older than one who is older than another is older than that other
+
+## One to one
+none
+
+## Dependencies
+the youngest: the person older than nobody; missing: the youngest, the one older than nobody
+
+## Selections
+(import std.algebra :symbols (transitive)): an order
+(transitive older): older is a ranking

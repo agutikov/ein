@@ -1,0 +1,12 @@
+## Read-back
+none
+
+## Rules
+missing: what a buyer pays is the count times the price, asked of the calculator: buying-asks-the-product
+missing: the product, read back as what the buyer pays: buying-pays-the-product
+
+## Left open
+every fact is stated
+
+## Mechanism
+no-search

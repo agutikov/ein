@@ -20,6 +20,7 @@
 
 pub mod gbnf;
 pub mod steps;
+pub mod thinking;
 pub mod whole;
 
 /// **The rules a sample of the whole grammar favours**: the hand-written

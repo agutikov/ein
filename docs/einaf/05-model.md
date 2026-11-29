@@ -69,6 +69,8 @@ A request (`einaf::model::Request`), as JSON:
 | `logprobs` | `null`, or how many alternatives each generated token's log-probability is returned with |
 | `keep` | `null`, or the name of a kept context the call continues (§ 7) |
 | `loop_stop` | absent, or `{repeats, min_tokens, max_period}`: **the stop on a loop** ([below](#the-stop-on-a-loop)); absent, the request is as one was before the field, its digest the same |
+| `prefill` | absent, or **the assistant's turn begun**: a text written after the template's generation prompt (with thinking on, after its `<think>`), which the model continues; its tokens are the prompt's. Absent, the digest is as before the field ([guided thinking § 2](14-thinking.md#2-the-four-ways)) |
+| `think_budget` | absent, or **the thinking's budget**: with thinking on, where the thinking has not closed by this many generated tokens, the runtime writes `</think>`, one token of the model's, as the next token, fed to the grammar and the chain as a generated token is, and the generation goes on, a grammar that waits for the tag beginning there. Absent, the digest is as before the field |
 
 `Sampler::greedy()` is greedy decoding; `Sampler::model_default()` is the model's card's chain: a presence penalty of
 1.5, top-k 20, top-p 0.95, temperature 1, then a draw. **Against repetition** the binding exposes llama.cpp's
@@ -124,7 +126,7 @@ What every call returns, beside the generation, and every record keeps:
 | `prompt` | `text_sha256` of the rendered text, `tokens_sha256` of its token ids (one a line, in decimal), their count, and how many a kept context `reused` |
 | `sampler` | the `chain` in order, and the `seed` |
 | `grammar` | `sha256` of its text, its `root`, where it was asked to `start`, the generated token it `began_at`; `build_ms`, the wall time of its sampler's making; its `check`, and under `chosen-first` `chosen_again`, the tokens whose first choice it refused |
-| `generation` | the generated `tokens`, the thinking's included and the end of turn not; the counts of `thinking` and `answer` tokens; why it `stop`ped, and under `loop` the `cycle`, `{began_at, period}`; the wall time of the prompt's evaluation and of the generation, in milliseconds |
+| `generation` | the generated `tokens`, the thinking's included and the end of turn not; the counts of `thinking` and `answer` tokens; why it `stop`ped, and under `loop` the `cycle`, `{began_at, period}`; `closed_at`, the generated token the runtime wrote `</think>` at, where a budget closed the thinking; the wall time of the prompt's evaluation and of the generation, in milliseconds |
 
 A record is JSON lines, a call a line, `einaf::model::Recorded`: the schema `einaf-generation/1`, the request's
 `digest` (SHA-256 of the request as JSON), the request, and the generation or the failure.
@@ -136,7 +138,8 @@ templates and no Jinja. So **EinAf renders the template's text itself**, `einaf:
 `minijinja`, as Hugging Face's renderer and llama.cpp's server render a template: blocks trimmed, Python's string
 methods, `raise_exception`, and `tojson` writing as Python's `json.dumps` does, keys in the order given. The
 template reads `messages`, `tools` (absent where none is declared), `add_generation_prompt` and `enable_thinking`,
-which is the request's `thinking`. The rendered text is tokenised with the special tokens parsed. A declared
+which is the request's `thinking`. A request's `prefill` is written after the rendered text
+(`einaf::model::template::render_request`). The rendered text is tokenised with the special tokens parsed. A declared
 function (`einaf::model::ToolDecl`, its parameters strings, every one required) is written as the chat API writes
 it, `{"type": "function", "function": {…}}`; the model's call comes back in the answer as the model wrote it.
 

@@ -395,6 +395,21 @@ pub struct Request {
     /// digest the same.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub loop_stop: Option<LoopStop>,
+    /// **The assistant's turn begun**: a text written after the chat
+    /// template's own generation prompt (with thinking on, after its
+    /// `<think>`), which the model continues as if it had written it. Its
+    /// tokens are the prompt's, not the generation's. Absent, the prompt is
+    /// the template's alone, and the request's digest is as before the field.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub prefill: Option<String>,
+    /// **The thinking's budget**: with thinking on, where the thinking has
+    /// not closed by this many generated tokens, the runtime writes the
+    /// closing tag `</think>` itself as the next token, and the generation
+    /// goes on after it, a grammar that waits for the tag beginning there.
+    /// Absent, the thinking runs until the model closes it, and the request's
+    /// digest is as before the field.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub think_budget: Option<u32>,
 }
 
 impl Request {
@@ -413,6 +428,8 @@ impl Request {
             logprobs: None,
             keep: None,
             loop_stop: None,
+            prefill: None,
+            think_budget: None,
         }
     }
 
@@ -605,6 +622,11 @@ pub struct GenerationId {
     /// token's index, **and its period**; absent under any other stop.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cycle: Option<Cycle>,
+    /// **Where the runtime closed the thinking**, by the request's
+    /// [`Request::think_budget`]: the index of the generated token
+    /// `</think>` it wrote. Absent where the model closed it, or none was.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub closed_at: Option<usize>,
     /// The wall time of the prompt's evaluation, in milliseconds.
     pub prompt_ms: f64,
     /// The wall time of the generation, in milliseconds.

@@ -1,0 +1,33 @@
+## Sentences
+states: Tom is 12 years old.
+states: His sister is 5 years younger than him.
+asks: How old is his sister?
+
+## Things
+Tom: "Tom", "His", "him"
+Sister: "His sister", "his sister"
+
+## Kinds
+none
+
+## Relations
+is-years-old Person Number: "is 12 years old"
+is-years-younger-than Person Number Person: "is 5 years younger than"
+
+## Properties
+none
+
+## Attributes
+Person: an age in years
+
+## Quantities
+(n (n z 1) 2): "12 years"
+(n z 5): "5 years"
+asks: difference
+
+## Changes
+none
+
+## Question
+goal: (is-years-old Sister ?n)
+answer: His sister is {?n} years old.

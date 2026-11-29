@@ -47,4 +47,5 @@ pub mod probe;
 pub mod prompts;
 pub mod readings;
 pub mod record;
+pub mod thinking;
 pub mod tool_probe;

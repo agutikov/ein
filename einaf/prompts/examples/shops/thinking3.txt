@@ -1,0 +1,19 @@
+## Read-back
+(top seller-and-stall instance Seller Stall): a seller and a stall
+(meet same-stall seller-and-stall has): a seller has the stall it shares
+(top good-and-stall instance Good Stall): a good and a stall
+(meet same-stall good-and-stall are-sold-at): a good is sold at the stall it shares
+(top stall-and-color instance Stall Color): a stall and a colour
+(meet same-stall stall-and-color stall-has-color): a stall is the colour it shares
+(converse are-sold-at stall-sells): what is sold at a stall, the stall sells
+(compose has stall-sells sells): a seller sells what its stall sells
+(compose has stall-has-color has): a seller has the colour of its stall
+
+## Rules
+none
+
+## Left open
+which stall each seller, good and colour is at
+
+## Mechanism
+obligations

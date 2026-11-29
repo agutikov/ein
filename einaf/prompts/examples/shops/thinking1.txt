@@ -1,0 +1,52 @@
+## Sentences
+states: There are three stalls in a row.
+states: Ann has the blue stall.
+states: Apples are sold at the green stall.
+states: The green stall is immediately to the left of the blue stall.
+states: Ben sells fish.
+states: Cal has the stall next to Ben's.
+asks: Who sells bread?
+asks: Who has the red stall?
+
+## Things
+First: "three stalls in a row"
+Second: "three stalls in a row"
+Third: "three stalls in a row"
+Ann: "Ann"
+Ben: "Ben", "Ben's"
+Cal: "Cal"
+Blue: "the blue stall"
+Green: "the green stall"
+Red: "the red stall"
+Apples: "Apples"
+Fish: "fish"
+Bread: "bread"
+
+## Kinds
+Stall: First, Second, Third
+Seller: Ann, Ben, Cal
+Color: Blue, Green, Red
+Good: Apples, Fish, Bread
+
+## Relations
+has Seller Stall: "has"
+are-sold-at Good Stall: "are sold at"
+is-immediately-to-the-left-of Stall Stall: "is immediately to the left of"
+sells Seller Good: "sells"
+has-the-stall-next-to Seller Seller: "has the stall next to"
+
+## Properties
+none
+
+## Attributes
+Stall: Seller, Color, Good
+
+## Quantities
+none
+
+## Changes
+none
+
+## Question
+goal: (and (sells ?who_bread Bread) (has ?who_red Red))
+answer: {?who_bread} sells bread. {?who_red} has the red stall.

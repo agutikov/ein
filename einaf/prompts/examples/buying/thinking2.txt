@@ -1,0 +1,16 @@
+## Groups
+none
+
+## Orders
+none
+
+## One to one
+none
+
+## Dependencies
+what Ann pays: the count she buys times the price, the calculator's product, mul and product-of; missing: what a buyer pays is the count times the price
+
+## Selections
+(import std.math.decimal-arith :symbols (mul product-of)): the product
+(import std.math.decimal :symbols (n)): the numerals
+(import std.math.arith :symbols (z)): the numerals' zero

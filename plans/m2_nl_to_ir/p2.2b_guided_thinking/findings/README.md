@@ -10,4 +10,6 @@ topic; what is closed goes with the phase's folder.
 
 ## Index
 
-None yet: the phase is planned and not started.
+| id | finding | topic | status |
+|---|---|---|---|
+| [L-M2.90](thinking/L-M2.90-the-questions-written-to-the-table-missed-two-decisions-of-step-1.md) | The questions written to the table missed two decisions of step 1, and two ask nothing step 1 writes | `thinking` | open |

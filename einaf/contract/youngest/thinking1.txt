@@ -1,0 +1,31 @@
+## Sentences
+states: Ann is older than Bob.
+states: Bob is older than Cy.
+asks: Who is the youngest?
+
+## Things
+Ann: "Ann"
+Bob: "Bob"
+Cy: "Cy"
+
+## Kinds
+person: Ann, Bob, Cy
+
+## Relations
+older Person Person: "is older than"
+
+## Properties
+youngest Person: "the youngest"
+
+## Attributes
+none
+
+## Quantities
+none
+
+## Changes
+none
+
+## Question
+goal: (youngest ?who)
+answer: {?who} is the youngest

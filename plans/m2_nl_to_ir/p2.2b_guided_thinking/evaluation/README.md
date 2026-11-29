@@ -10,4 +10,6 @@ phase's folder.
 
 ## Index
 
-None yet: the phase is planned and not started.
+| id | entry | kind | topic | status |
+|---|---|---|---|---|
+| [E-135](natural-language/E-135-a-name-holds-no-words-of-the-text-that-name-its-thing.md) | A name holds no words of the text that name its thing | gap | `natural-language` | open |

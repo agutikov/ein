@@ -1,0 +1,40 @@
+## Groups
+the houses: each holds one colour, one man, one drink, one cigarette and one pet, by lives-in, owns, is-drunk-in, drinks, are-smoked-in and smokes: whole
+
+## Orders
+is-immediately-to-the-right-of: the houses, First to Fifth: row
+(is-immediately-to-the-right-of Second First)
+(is-immediately-to-the-right-of Middle Second)
+(is-immediately-to-the-right-of Fourth Middle)
+(is-immediately-to-the-right-of Fifth Fourth)
+next-to: the houses beside each other, by lives-next-to and are-smoked-next-to: row
+
+## One to one
+Color House: one-to-one
+Nationality House: one-to-one
+Drink House: one-to-one
+Cigarette House: one-to-one
+Pet House: one-to-one
+
+## Dependencies
+same-house: a verb of one house says its two things are in one house: (includes lives-in same-house)
+next-to: a verb of a neighbour says two houses are side by side: (includes lives-next-to next-to)
+a passive of place goes through the man who lives there: step 3's read-back
+
+## Selections
+(import std.algebra :symbols (symmetric includes converse compose top meet)): the parts, and step 3's read-back
+(import std.slots :symbols (slot-partition slot-spatial)): the houses as slots
+(includes lives-in same-house): lives in is in one house
+(includes owns same-house): owns is in one house
+(includes is-drunk-in same-house): is drunk in is in one house
+(includes drinks same-house): drinks is in one house
+(includes are-smoked-in same-house): are smoked in is in one house
+(includes smokes same-house): smokes is in one house
+(includes is-immediately-to-the-right-of next-to): to the right of is next to
+(includes lives-next-to next-to): lives next to is next to
+(includes are-smoked-next-to next-to): smoked next to is next to
+(symmetric same-house): one house, either way
+(symmetric next-to): next to, either way
+(slot-partition same-house instance type Attribute House): the houses, each one of every kind
+(slot-spatial same-house is-immediately-to-the-right-of instance House): the row
+(slot-spatial same-house next-to instance House): neighbours in the row

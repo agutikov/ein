@@ -9,7 +9,7 @@ use std::process::ExitCode;
 
 use einaf::model::again::Condition;
 use einaf::model::replay::{InOrder, Replay};
-use einaf::model::{Prompt, Recorded, Request, Runtime, template};
+use einaf::model::{Recorded, Request, Runtime, template};
 use einaf::probe::{self, Line, Planned};
 
 use crate::usage_error;
@@ -153,13 +153,7 @@ pub fn render(args: &[String]) -> ExitCode {
         .map_err(|e| format!("{t}: {e}"))
         .and_then(|text| {
             let req = read_request(&r)?;
-            match &req.prompt {
-                Prompt::Chat { messages, tools } => {
-                    template::render(&text, messages, tools, req.thinking)
-                        .map_err(|e| e.to_string())
-                }
-                Prompt::Text { text } => Ok(text.clone()),
-            }
+            template::render_request(&text, &req).map_err(|e| e.to_string())
         });
     match result {
         Ok(text) => {

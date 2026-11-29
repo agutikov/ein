@@ -1,0 +1,36 @@
+## Sentences
+states: Bob has 5 apples.
+states: He gave 2 to Alice.
+asks: How many apples do they have together?
+
+## Things
+Bob: "Bob", "He", "they"
+Alice: "Alice", "they"
+Apple: "apples"
+
+## Kinds
+none
+
+## Relations
+has Person Number Kind Moment: "has 5 apples"
+gave Person Number Kind Person Moment Moment: "gave 2 to"
+have-together Person Person Number Kind Moment: "have together"
+
+## Properties
+none
+
+## Attributes
+Person: a count of each Kind at each Moment
+
+## Quantities
+(n z 5): "5 apples"
+(n z 2): "2"
+asks: difference, sum
+
+## Changes
+Start: before "He gave 2 to Alice."
+After: after "He gave 2 to Alice."
+
+## Question
+goal: (have-together Bob Alice ?n Apple After)
+answer: Bob and Alice have {?n} apples together.

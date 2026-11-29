@@ -44,7 +44,10 @@ layers defined once, a share per family and their mean; the answer read for what
 places, a program's off its rows; the readings of *certified*, each kept; and the kernel's own cost, by replay. And
 **the tool, probed** ([the tool, probed](13-tool-probe.md)): Ein offered to the model as one function, `ein_solve`,
 in a conversation the model leads on one kept context, each call's program through the bounded call and its reply what
-`ein solve` prints of it, cut to a stated size.
+`ein solve` prints of it, cut to a stated size. And **guided thinking** ([guided thinking](14-thinking.md)): the
+questions a thinking answers before each step writes its part, what the text is made of and not who or what the answer
+is; the four ways EinAf guides it, an instruction, a scaffold the assistant's turn is begun with, a grammar of the
+questions' sections, a budget of thinking tokens; and a thinking read, and held to what its step wrote.
 
 | page | what |
 |---|---|
@@ -61,6 +64,7 @@ in a conversation the model leads on one kept context, each call's program throu
 | [11-record.md](11-record.md) | the experiment record: an experiment registered, run, evaluated and tabled; the plan; the record file by file; what was run, key by key; the code, the library and the machine a record names; the metrics; the table; the commands |
 | [12-metrics.md](12-metrics.md) | the metrics: a metric and its families; the answer rule; the answer read for what it states, `stated/1`; the readings of certified; the kernel's cost by replay; the layers; the commands |
 | [13-tool-probe.md](13-tool-probe.md) | the tool, probed: the function and its description, the reply and its cut, an episode and its five ends, what a call is judged by, the record, the commands |
+| [14-thinking.md](14-thinking.md) | guided thinking: the questions, the four ways and the guide and the scaffold, the thinking's grammar joined to a step's, a thinking read and held to a program, the analyses by hand, the record, the commands |
 
 ## What it depends on
 
