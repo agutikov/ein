@@ -25,9 +25,14 @@ state ([`proposal/DESIGN.md`](proposal/DESIGN.md)): every question of the phase 
 and two superseded; the loader's refusals and a module's relation declared again; the library's selecting words
 declared and closed, and nineteen described programs under `stdlib/described/`, which EinAf's catalogue reads; 57
 corpus programs edited, every answer as before but one, restated (E-177); EinAf's three recorded runs recorded
-again; E-177 and E-178 filed. The gate and the nightly on the merged commit are the coordinator's. **S2.2g.4 runs
-on the user's ruling of E-177** (2026-11-29, *"E-177 - No labels"*; [its file](s2.2g.4_selecting_words_without_labels.md)):
-the selecting words declared with no label and no closure written. **Widened the same day** by the user's generic questions, filed as
+again; E-177 and E-178 filed. The gate and the nightly on the merged commit are the coordinator's. **S2.2g.4 is done**
+(2026-11-29, on the user's ruling of E-177, *"E-177 - No labels"*; [its record](s2.2g.4_selecting_words_without_labels.md#record)):
+the library's eighteen selecting words declared with no label and none closed; EinAf's counts of a word read off
+its module, every grammar and check as before; the two closure programs answering as before S2.2g.3, no exit code
+moved; E-177 closed, E-178 narrowed with a probe, E-179 filed. **The gate is red by one view**: this host's Graphviz
+does not route `examples/zebra3.3.ein`'s `kb-fold`, which the stage changed as it should, and `dot_wellformed` reads
+the router's warning as a refusal ([§ 13](s2.2g.4_selecting_words_without_labels.md#13-the-gates-failure-one-view-graphvizs-spline-router-does-not-route));
+for the user's ruling. **Widened the same day** by the user's generic questions, filed as
 [Q-M2.45](open_questions/kernel/Q-M2.45-what-is-a-module-its-names-the-order-imports-make-and-what-is-public.md):
 *"every module has it's atoms, facts and rules; modules form a lattice with import (are they?); what and where we
 want to be feasible/exposed/public and what hidden/private"*. **[Q-M2.37](open_questions/kernel/Q-M2.37-where-do-a-library-s-descriptions-of-its-rules-live.md)
@@ -117,7 +122,7 @@ The starting point, in Q-M2.45's file, is what the decisions in force say:
 | [S2.2g.1](s2.2g.1_every_name_a_module_writes.md) | Every name a module writes, today (**done**) | a table: each kind of name a module writes against each import shape, what the loaded program holds, which decision says so, which test holds it; the order imports make, as the loader builds it; what of a module a program may write, state and see, today; and, counted by a script, the corpus programs and library modules a module-scoped constant or declarator, or a hidden name, would read otherwise. No change to Ein |
 | [S2.2g.2](s2.2g.2_the_users_reading_worked_out.md) | The user's reading, worked out (**done**; [the proposal](proposal/README.md); the phase stops for the user's review) | the user's reading written as a page, for Q-M2.45's three questions (what a module owns, the order, public and private), Q-M2.43's cases and Q-M2.37's (where a module's descriptions live); for each, the options, today's among them, each worked on Q-M2.43's probes and on a library program, with what loads, what each query answers, what the kernel would read, and which decisions it supersedes; the coordinator's recommendation; **stops for the user's ruling** |
 | [S2.2g.3](s2.2g.3_the_ruling_made_true.md) | The ruling made true (**done**) | the decisions under `docs/decisions/`, the loader, the tests and the pages; every corpus answer that moves, with the reason; EinAf following; where the ruling puts a module's descriptions in the library, S2.2d.3's moved there from EinAf's catalogue and held by the gate; the gate (and the nightly). Runs only after the ruling, and only if it changes something |
-| [S2.2g.4](s2.2g.4_selecting_words_without_labels.md) | The selecting words without labels (**running**) | on the user's ruling of E-177, *"E-177 - No labels"*: each library module's selecting words declared with no label and no closure of them written; their `:why`s, the pages and the decisions to the unlabelled form; EinAf's counts of a selecting word from the module's text; the two closure programs restored and the goldens re-banked with what moved; before against after over the corpus; E-177 closed, E-178 narrowed; `DESIGN.md` § 5 and § 6 |
+| [S2.2g.4](s2.2g.4_selecting_words_without_labels.md) | The selecting words without labels (**done**; the gate red by one view, for a ruling) | on the user's ruling of E-177, *"E-177 - No labels"*: each library module's selecting words declared with no label and no closure of them written; their `:why`s, the pages and the decisions to the unlabelled form; EinAf's counts of a selecting word from the module's text; the two closure programs restored and the goldens re-banked with what moved; before against after over the corpus; E-177 closed, E-178 narrowed; `DESIGN.md` § 5 and § 6 |
 
 ### Order
 
