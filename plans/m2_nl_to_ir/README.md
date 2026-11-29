@@ -388,7 +388,7 @@ user's word. **The order is the user's, 2026-11-27**: *"p2.2d will be run comple
 finish all other p2.2* phases"*. It replaces the order the routing of P2.2's results proposed, which had P2.2d before
 P2.2b's runs.
 
-1. **[P2.2e](p2.2e_kernel_fixes/README.md)**: **closed** (2026-11-27).
+1. **[P2.2e](p2.2e_kernel_fixes/README.md)**: **closed** (2026-11-27); **reopened 2026-11-29** for S2.2e.8 (E-146), done and merged, its close again the user's word.
 2. **Started 2026-11-27, side by side** (the user's tracks, quoted in the status at the head of this page):
    - **A**, [P2.2c](p2.2c_decoding_and_model_alone/README.md) to its end, with a report. It holds the GPU, and its
      first stage is what every later run with the model reads.
