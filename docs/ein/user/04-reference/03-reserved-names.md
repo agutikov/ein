@@ -95,6 +95,22 @@ form: `(false)` takes no argument, and `(not X)` one fact. A macro named after e
 **The guard holds through every import route.** A reserved name declared by a module is refused whether the module is
 imported bare, under `:as`, or with `:symbols`, as it is written directly.
 
+**The reserved names are below every module**
+([Q-M2.80](../../../decisions/imports/Q-M2.80-the-declarator-the-kernels-words-and-false-and.md)): `relation`,
+`absent`, `open`, `eq`, `neq`, `and`, `or`, `__closed__`, `false` and `not` are each one atom in every file, which no
+file owns. A module's declaration is a fact of the same `relation` a program's is, so a library rule that reads
+`(relation ?R …)` reads every file's declarations; there is no `m.relation`. No import lists one and no prefix
+qualifies one, so `m.relation`, `a.relation` under an alias, `:symbols (relation)` and `:symbols (__closed__)` are
+refused ([`07-diagnostics.md` § 2.27](07-diagnostics.md#227-an-import-is-by-full-name-and-a-short-name-names-one-declaration-in-a-file)).
+A declaration of `false` or `not` in a module takes no full name, as in a program, so a rule named `false` in two
+files is one rule declared twice, and refused.
+
+| kind of name | the names | the atom it denotes |
+|---|---|---|
+| below every module | the ten above | one atom in every file |
+| declared | a relation, a rule or a macro a file declares | the declaring file's: a module's has a full name, `m.likes` |
+| shared | every other name: an object, a label, a relation no file declares | one atom a spelling, in every file |
+
 ### Two sets: what a declarator may bind, and what is never a name
 
 Two sets answer two questions, and neither contains the other:

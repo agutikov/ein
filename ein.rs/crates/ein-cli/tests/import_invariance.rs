@@ -552,3 +552,64 @@ fn an_import_of_the_module_every_program_gets_changes_no_answer() {
     }
     assert_eq!(compared, 6 * 3 * 2);
 }
+
+/// **A relation declared again answers alike in the three spellings**
+/// (Q-M2.43, Q-M1f.249): a program that declares, under each import form, the
+/// relation it takes from a module, and writes a fact of it, is one program.
+/// The module's rule reads the program's fact, and the two rules that read
+/// declarations, the module's and the program's, see one declaration of the
+/// relation over its labels.
+#[test]
+fn a_relation_declared_again_answers_alike_in_the_three_spellings() {
+    let module = "(relation likes Person Drink :why \"{?3} likes {?4}\")\n\
+         (rule mfan () :match (likes ?a ?b) :assert (mfan ?a) :why \"{?a} likes {?b}\")\n\
+         (rule mdecl () :match (relation ?R ?A ?B) :assert (mdecl ?R ?A ?B)\n  \
+           :why \"{?R} is declared over {?A} and {?B}\")\n\
+         (likes Cy Milk)\n";
+    let program = |import: &str, p: &str| {
+        format!(
+            "{import}\n\
+             (relation {p}likes Person Drink :why \"{{?3}} is fond of {{?4}}\")\n\
+             ({p}likes Ann Tea)\n\
+             (rule pdecl () :match (relation ?R ?A ?B) :assert (pdecl ?R ?A ?B)\n  \
+               :why \"{{?R}} is declared over {{?A}} and {{?B}}\")\n\
+             (query :goal ({p}mfan ?a))\n\
+             (query :goal ({p}likes ?a ?b))\n\
+             (query :goal ({p}mdecl ?R ?A ?B))\n\
+             (query :goal (pdecl ?R ?A ?B))\n"
+        )
+    };
+    let scratch = Scratch::new("ein-declared-again");
+    let dir = scratch.path();
+    std::fs::write(dir.join("m.ein"), module).expect("the module");
+    let prefixes = vec!["m".to_string(), "a".to_string()];
+    let chars: Vec<Vec<char>> = prefixes.iter().map(|p| p.chars().collect()).collect();
+    let mut signatures = Vec::new();
+    for (name, text) in [
+        (
+            "listed.ein",
+            program("(import m :symbols (likes mfan mdecl))", ""),
+        ),
+        ("aliased.ein", program("(import m :as a)", "a.")),
+        ("full.ein", program("(import m)", "m.")),
+    ] {
+        std::fs::write(dir.join(name), &text).expect("the program");
+        let v = summary(dir, name).unwrap_or_else(|code| panic!("{name}: exit {code}"));
+        let rows = |i: usize| -> Vec<String> {
+            v["queries"][i]["classes"][0]["rows"]
+                .as_array()
+                .map(|a| a.iter().map(|r| strip(&r.to_string(), &chars)).collect())
+                .unwrap_or_default()
+        };
+        // The module's rule reads the program's fact beside the module's.
+        assert_eq!(rows(0).len(), 2, "{name}: (mfan ?a) {:?}", rows(0));
+        // One declaration of the relation, over the labels both write, seen
+        // by the module's rule and the program's.
+        assert_eq!(rows(2).len(), 1, "{name}: (mdecl …) {:?}", rows(2));
+        assert_eq!(rows(3).len(), 1, "{name}: (pdecl …) {:?}", rows(3));
+        signatures.push((name, signature(&v, &prefixes)));
+    }
+    for (name, s) in &signatures[1..] {
+        assert_eq!(s, &signatures[0].1, "{name} against listed.ein");
+    }
+}

@@ -41,7 +41,7 @@ use ein_infer::region::{Candidate, Nodes};
 use ein_ir::{Ast, load_query, parse};
 
 /// What asks the module for everything it states.
-const ASKED: &str = "\n(import std.debts)\n(debts-of-owed)\n";
+const ASKED: &str = "\n(import std.debts :symbols (debts-of-owed))\n(debts-of-owed)\n";
 
 /// One node, read both ways.
 #[derive(Debug)]
@@ -60,10 +60,18 @@ impl Read {
     }
 }
 
+/// `std.debts`' relation `short`, as the program prints it: short where it
+/// lists the name, in full where it does not (Q-M2.82).
+fn debts_name(terms: &Terms, short: &str) -> Option<(ein_core::Symbol, String)> {
+    [short.to_string(), format!("std.debts.{short}")]
+        .into_iter()
+        .find_map(|n| terms.syms.get(&n).map(|s| (s, n)))
+}
+
 /// The instances a fixpoint holds under `relation`: each fact's text less
 /// its relation, so a requirement and its payment read alike.
 fn instances(kb: &Kb, terms: &Terms, relation: &str) -> BTreeSet<String> {
-    let Some(sym) = terms.syms.get(relation) else {
+    let Some((sym, relation)) = debts_name(terms, relation) else {
         return BTreeSet::new();
     };
     kb.facts_of(sym)
@@ -88,10 +96,8 @@ fn read(kb: &Kb, terms: &mut Terms, ast: &Ast) -> Read {
         "a payment is of a requirement: {:?}",
         paid.difference(&due).collect::<Vec<_>>()
     );
-    let discharged = terms
-        .syms
-        .get("debts-discharged")
-        .is_some_and(|s| kb.facts_of(s).next().is_some());
+    let discharged =
+        debts_name(terms, "debts-discharged").is_some_and(|(s, _)| kb.facts_of(s).next().is_some());
     Read {
         owes,
         due: due.len(),

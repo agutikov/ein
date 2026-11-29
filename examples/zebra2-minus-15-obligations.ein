@@ -69,7 +69,7 @@
 ;; next-to. The three are listed in `:symbols`, so those facts write the
 ;; names short.
 ;; The file sets no `(config …)`: every flag has its default.
-(import std.algebra :symbols (symmetric transitive includes))
+(import std.algebra :symbols (symmetric transitive includes bijective))
 
 ;; ──── Binary-relation property contradiction rules ─────────
 ;; Four mathematical properties of a binary relation R ⊆ A × B:
@@ -110,7 +110,7 @@
 ;; activate; it writes neither, and a listed name costs nothing. `bijective`,
 ;; `bijection-hierarchy` and `typecheck-hierarchy` are relations no module
 ;; declares, one name in every file.
-(import std.bijection :symbols (bijective-setup typecheck-setup))
+(import std.bijection :symbols (bijective-setup typecheck-setup bijection-hierarchy typecheck-hierarchy))
 
 ;; The two type-membership hierarchies the bijection rules quantify over:
 ;;   is-a   — DIRECT membership (elimination / totality / negative completion);

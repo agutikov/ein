@@ -1,0 +1,22 @@
+;;; std.algebra · compose
+;;;
+;;; For:     R then S is in T: R a b and S b c give T a c.
+;;; Write:   `(compose R S T)`; R, S and T relations of two places the program declares, `compose`
+;;;          listed from std.algebra.
+;;; Gives:   for every held (R a b) and (S b c), the fact (T a c).
+;;; Gives H: nothing.
+;;; Needs:   nothing else.
+
+(import std.algebra :symbols (compose))
+
+(relation is-parent-of      Person Person :why "a {?3} is a parent of a {?4}")
+(relation is-grandparent-of Person Person :why "a {?3} is a grandparent of a {?4}")
+(is-parent-of Ann Bob)
+(is-parent-of Bob Cy)
+
+;; R then S is T: R a b and S b c give T a c.
+(compose is-parent-of is-parent-of is-grandparent-of)
+
+(query :goal (is-grandparent-of ?g Cy) :goal-text "{?g} is a grandparent of Cy."
+       :expect (model (is-grandparent-of Ann Cy)))
+(solve :no-search)

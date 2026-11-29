@@ -1,0 +1,24 @@
+;;; std.algebra · meet
+;;;
+;;; For:     where R a b and S a b both hold, T a b holds.
+;;; Write:   `(meet R S T)`; R, S and T relations of two places the program declares, `meet` listed
+;;;          from std.algebra.
+;;; Gives:   for every pair held by both R and S, the fact (T a b).
+;;; Gives H: nothing.
+;;; Needs:   nothing else.
+
+(import std.algebra :symbols (meet))
+
+(relation lives-with Person Person :why "a {?3} lives with a {?4}")
+(relation works-with Person Person :why "a {?3} works with a {?4}")
+(relation is-close-to Person Person :why "a {?3} is close to a {?4}")
+(lives-with Ann Bob)
+(works-with Ann Bob)
+(works-with Ann Cy)
+
+;; Where both R a b and S a b hold, T a b.
+(meet lives-with works-with is-close-to)
+
+(query :goal (is-close-to Ann ?b) :goal-text "Ann is close to {?b}."
+       :expect (model (is-close-to Ann Bob)))
+(solve :no-search)

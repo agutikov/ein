@@ -27,7 +27,7 @@
 ;;; of a search. How much root owes is asserted there too.
 
 (import std.algebra :symbols (total-owed))
-(import std.debts)
+(import std.debts :symbols (debt-due debt-paid debts-of-owed total-owed-of))
 
 (relation is-a  T T         :why "{?3} is a {?4}")
 (relation likes Person Food :why "{?3} likes {?4}")

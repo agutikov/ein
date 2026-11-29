@@ -14,9 +14,12 @@
 //! `corpus/regressions.toml` that held the refusal load; a relation declared
 //! twice, and at two counts, loads, and a query at each count answers that
 //! count's facts; what reads a declaration reads each, the blind
-//! enumerator at each count and `std.contradiction`'s activators; and a
+//! enumerator at each count and `std.contradiction`'s activators; a
 //! program and a module that declare one short name, under a bare import or
-//! an alias, declare two relations.
+//! an alias, declare two relations; a program's declaration of a relation it
+//! binds to a module's is one more declaration of the module's (Q-M2.43); a
+//! module's rule reads the program's declarations under every import shape;
+//! and a module's label is no candidate of the program (Q-M2.83).
 //!
 //! **Each case is held as written and with an import**, [`IMPORT`] written
 //! first: a program that imports is read by the pass that brings its modules,
@@ -48,8 +51,9 @@ fn ein(args: &[&str]) -> Run {
 }
 
 /// An import that brings its module whole and activates nothing a case here
-/// reads: `std.algebra` declares no relation, and its rules wait for an
-/// activator no case writes. Every case is run with this line first too.
+/// reads: `std.algebra`'s two relations, its selecting words, are closed, so
+/// no search guesses them, and its rules wait for an activator no case
+/// writes. Every case is run with this line first too.
 const IMPORT: &str = "(import std.algebra)\n";
 
 /// A case as written, and the same with [`IMPORT`] first: `(suffix, prefix)`.
@@ -425,7 +429,7 @@ fn what_is_not_a_declared_relations_form_loads() {
 }
 
 /// **A program and a module that declare one short name, under a bare
-/// import or an alias, declare two relations** (Q-M1f.231, Q-M1f.236): the
+/// import or an alias, declare two relations** (Q-M1f.231, Q-M2.81): the
 /// module's is `m.likes`, written `a.likes` under `(import m :as a)`, and the
 /// program's own is `likes`, two atoms. Neither declaration is refused, at
 /// the module's count or at another, and neither file's rule reads the
@@ -484,4 +488,105 @@ fn under_a_bare_import_or_an_alias_a_program_and_a_module_declare_two_relations(
             );
         }
     }
+}
+
+/// **A relation declared again under an import is the module's, in every
+/// spelling** (Q-M2.43): listed, under the alias, in full, the program's
+/// declaration is one more declaration of `m.likes`, its fact one the
+/// module's rule reads, and the declaration one fact of `relation` where the
+/// labels agree.
+#[test]
+fn a_relation_declared_again_under_an_import_is_the_modules_in_every_spelling() {
+    let scratch = Scratch::new("ein-declared-again-under-an-import");
+    std::fs::write(
+        scratch.path().join("m.ein"),
+        "(relation likes Person Drink :why \"{?3} likes {?4}\")\n\
+         (rule mfan () :match (likes ?a ?b) :assert (mfan ?a) :why \"{?a} likes {?b}\")\n\
+         (likes Cy Milk)\n",
+    )
+    .expect("written");
+    for (name, import, p, fan) in [
+        ("listed", "(import m :symbols (likes))", "", "m.mfan"),
+        ("aliased", "(import m :as a)", "a.", "a.mfan"),
+        ("full", "(import m)", "m.", "m.mfan"),
+    ] {
+        let file = scratch.path().join(format!("{name}.ein"));
+        std::fs::write(
+            &file,
+            format!(
+                "{import}\n\
+                 (relation {p}likes Person Drink :why \"{{?3}} is fond of {{?4}}\")\n\
+                 ({p}likes Ann Tea)\n\
+                 (solve :no-search)\n\
+                 (query :goal ({fan} ?a) :expect (model ({fan} Ann) ({fan} Cy)))\n\
+                 (query :goal ({p}likes ?a ?b) \
+                    :expect (model ({p}likes Ann Tea) ({p}likes Cy Milk)))\n\
+                 (query :goal (relation {p}likes ?a ?b) \
+                    :expect (model (relation {p}likes Person Drink)))\n"
+            ),
+        )
+        .expect("written");
+        let r = ein(&["test", &file.display().to_string()]);
+        assert_eq!(r.code, 0, "{name}: {}{}", r.out, r.err);
+        assert!(r.out.contains("3 held, 0 FAILED"), "{name}: {}", r.out);
+    }
+}
+
+/// **A module's rule reads the program's declarations under every import
+/// shape** (Q-M2.80): `std.contradiction`'s activators read `(relation ?R …)`,
+/// the one declarator, so a fact beside its stored negation of a relation the
+/// program declares is a contradiction under a bare import, an alias and a
+/// list alike.
+#[test]
+fn a_modules_rule_reads_the_programs_declarations_under_every_import_shape() {
+    let scratch = Scratch::new("ein-declarations-read-by-a-module");
+    for (name, import) in [
+        ("bare", "(import std.contradiction)"),
+        ("aliased", "(import std.contradiction :as c)"),
+        ("listed", "(import std.contradiction :symbols (clash-2))"),
+    ] {
+        let file = scratch.path().join(format!("{name}.ein"));
+        std::fs::write(
+            &file,
+            format!(
+                "{import}\n\
+                 (relation likes Person Drink :why \"{{?3}} likes {{?4}}\")\n\
+                 (likes Ann Tea)\n\
+                 (not (likes Ann Tea))\n\
+                 (solve :no-search :expect (false))\n"
+            ),
+        )
+        .expect("written");
+        let r = ein(&["test", &file.display().to_string()]);
+        assert_eq!(r.code, 0, "{name}: {}{}", r.out, r.err);
+        assert!(r.out.contains("1 held, 0 FAILED"), "{name}: {}", r.out);
+    }
+}
+
+/// **A module's label is no candidate of the program** (Q-M2.83): a program
+/// that writes `Thing` as an object guesses about it, and the same program
+/// importing a module that writes `Thing` as a label guesses about nothing.
+#[test]
+fn a_modules_label_is_no_candidate_of_the_program() {
+    let scratch = Scratch::new("ein-label-across-an-import");
+    let dir = scratch.path();
+    std::fs::write(
+        dir.join("lab.ein"),
+        "(relation owns Person Thing :why \"{?3} owns {?4}\")\n",
+    )
+    .expect("written");
+    let body = "(relation kind T :why \"{?3} is a kind\")\n(kind Ann)\n(kind Bo)\n(seen Thing)\n";
+    std::fs::write(dir.join("own.ein"), body).expect("written");
+    std::fs::write(
+        dir.join("hides.ein"),
+        format!("(import lab :symbols (owns))\n{body}(__closed__ owns)\n"),
+    )
+    .expect("written");
+    let own = ein(&["show", "hyps", &dir.join("own.ein").display().to_string()]);
+    assert_eq!(own.code, 0, "{}", own.err);
+    assert_eq!(own.out.trim(), "(kind Thing)", "{}", own.err);
+    let hides = ein(&["show", "hyps", &dir.join("hides.ein").display().to_string()]);
+    assert_eq!(hides.code, 0, "{}", hides.err);
+    assert_eq!(hides.out.trim(), "", "{}", hides.err);
+    assert!(hides.err.contains("no candidate"), "{}", hides.err);
 }

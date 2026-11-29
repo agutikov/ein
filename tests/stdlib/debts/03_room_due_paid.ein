@@ -27,7 +27,7 @@
 ;;; The claims close the two relations' held extents. The instance names the
 ;;; activator's five arguments, the member and its kind.
 
-(import std.debts :symbols (room-due room-paid))
+(import std.debts :symbols (room-due room-paid debt-due debt-paid debts-discharged slot-owed-room-of))
 
 (relation type     T T :why "{?3} is a subtype of {?4}")
 (relation instance T T :why "{?3} is an instance of {?4}")

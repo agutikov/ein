@@ -44,7 +44,7 @@
 ;;; ── usage ───────────────────────────────────────────────────────────────────
 ;;; One fact asks for all of it:
 ;;;
-;;;     (import std.debts)
+;;;     (import std.debts :symbols (debts-of-owed))
 ;;;     (debts-of-owed)
 ;;;
 ;;; Where the program holds `(debts-of-owed)`, `debts-of-total`,
@@ -69,36 +69,63 @@
 ;;; monotone. It is judged at the boundary, when the closure is at its
 ;;; fixpoint, as every `absent` is.
 ;;;
-;;; ── the relations are no module's ───────────────────────────────────────────
+;;; ── the relations are the module's ──────────────────────────────────────────
 ;;; `debt-due`, `debt-paid`, `debts-discharged`, the four instance relations
-;;; and `debts-of-owed` are relations the module writes or reads and does not
-;;; declare, so a program writes each as it is, with nothing to list, as it
-;;; writes `(bijective R)` for `std.algebra`. A declaration would bring its
-;;; labels to every program that imports the module, as names, and a relation
-;;; of two labels would need its held extent closed against the blind
-;;; enumerator, a fact a program's rule can read: an import would then move
-;;; what a program that asked for nothing holds. Undeclared, none of the
-;;; relations is one the blind enumerator guesses about.
+;;; and `debts-of-owed` are the module's names (Q-M2.82): it declares each, and
+;;; a program lists the ones it writes,
+;;;
+;;;     (import std.debts :symbols (debts-of-owed debts-discharged debt-due debt-paid))
+;;;
+;;; one written unlisted being refused at load (Q-M2.81). Each is closed, so
+;;; that no search guesses a fact of one: the rules state them, and a program
+;;; writes `(debts-of-owed)`.
 ;;;
 ;;; ── what an import brings ───────────────────────────────────────────────────
 ;;; `std.algebra` and `std.slots`, whole (Q-M1f.247): the obligations' names
-;;; are theirs. Of its own, thirteen rules and nothing else: no relation and
-;;; no fact. Each rule acts under its activator or where the program holds
+;;; are theirs. Of its own, thirteen rules, the eight declarations and their
+;;; closures. Each rule acts under its activator or where the program holds
 ;;; `(debts-of-owed)`, so a program that imports the module beside those two
-;;; and asks for nothing holds what it held.
+;;; and asks for nothing derives nothing of it.
 ;;;
 ;;; ── The names this module occupies ──────────────────────────────────────────
 ;;; The rules `total-due`, `total-paid`, `surjective-due`, `surjective-paid`,
 ;;; `room-due`, `room-paid`, `fill-due`, `fill-paid`, `debts-of-total`,
 ;;; `debts-of-surjective`, `debts-of-room`, `debts-of-fill` and
-;;; `discharged-from-nothing-unpaid`. It writes `debt-due`, `debt-paid`,
-;;; `debts-discharged`, `total-owed-of`, `surjective-owed-of`,
-;;; `slot-owed-room-of` and `slot-owed-fill-of`, and reads `debts-of-owed`,
-;;; which are no module's: a program that uses one of those eight words for a
-;;; relation of its own shares it with these rules.
+;;; `discharged-from-nothing-unpaid`; and the relations `debt-due`,
+;;; `debt-paid`, `debts-discharged`, `total-owed-of`, `surjective-owed-of`,
+;;; `slot-owed-room-of`, `slot-owed-fill-of` and `debts-of-owed`.
 
 (import std.algebra :symbols (total-owed surjective-owed))
 (import std.slots   :symbols (slot-owed-room slot-owed-fill))
+
+;; ── the module's relations (Q-M2.82) ─────────────────────────────────────────
+;; What a program asks for, the two halves of a debt, the instance a debt is
+;; of, and the verdict; each closed: the rules state them, and no search
+;; guesses one.
+(relation debts-of-owed
+  :why "every activated obligation's requirements and payments are asked for")
+(relation debt-due R Instance
+  :why "{?3} is required to pay {?4}")
+(relation debt-paid R Instance
+  :why "{?3} has paid {?4}")
+(relation debts-discharged
+  :why "no requirement is unpaid")
+(relation total-owed-of R Isa Domain Range Member
+  :why "{?3} owes {?7} a {?6}, by total-owed over {?4}")
+(relation surjective-owed-of R Isa Domain Range Member
+  :why "{?3} owes {?7} a preimage in {?5}, by surjective-owed over {?4}")
+(relation slot-owed-room-of R Isa Sub Super Index Member Kind
+  :why "{?3} owes the {?9} {?8} a {?7}, by slot-owed-room")
+(relation slot-owed-fill-of R Isa Sub Super Index Slot Kind
+  :why "{?3} owes the {?7} {?8} a {?9}, by slot-owed-fill")
+(__closed__ debts-of-owed)
+(__closed__ debt-due)
+(__closed__ debt-paid)
+(__closed__ debts-discharged)
+(__closed__ total-owed-of)
+(__closed__ surjective-owed-of)
+(__closed__ slot-owed-room-of)
+(__closed__ slot-owed-fill-of)
 
 ;; ── std.algebra's pair ───────────────────────────────────────────────────────
 ;; `total-owed` is

@@ -191,6 +191,10 @@ def inventory() -> tuple[list[dict], dict[str, list[str]]]:
     # Every module at any depth, a dot a directory: `stdlib/math/decimal-arith.ein`
     # is `std.math.decimal-arith` (M1f S1f.6.31).
     for path in sorted(STDLIB.rglob("*.ein"), key=lambda p: p.relative_to(STDLIB).as_posix()):
+        # A described program under `described/` is the library's and no
+        # module (Q-M2.37): its rules are a program's.
+        if path.relative_to(STDLIB).parts[0] == "described":
+            continue
         module = "std." + ".".join(path.relative_to(STDLIB).with_suffix("").parts)
         imports[module] = []
         for form in read_forms(path.read_text(encoding="utf-8")):

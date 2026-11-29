@@ -40,9 +40,9 @@
 ;;; can fire first. `03_range_elimination.ein` is the same puzzle transposed.
 
 (import std.macro     :symbols (forall unknown))
-(import std.algebra   :symbols (bijective-properties functional injective total surjective))
+(import std.algebra   :symbols (bijective-properties functional injective total surjective bijective))
 (import std.bijection :symbols (bijective-setup functional-negative injective-negative
-                                domain-elimination range-elimination))
+                                domain-elimination range-elimination bijection-hierarchy))
 
 (relation is-a      T T          :why "{?3} is a {?4}")
 (relation wears     Agent Colour :why "{?3} wears {?4}")

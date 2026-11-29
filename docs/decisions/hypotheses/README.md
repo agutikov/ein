@@ -36,3 +36,4 @@ Decisions on hypotheses: the rules that conclude one, obligations, the writers o
 - [Q-M1f.619](Q-M1f.619-the-puzzles-share-of-a-program-is-read-off.md) — The puzzle's share of a program is read off the writers that built H
 - [Q-M1f.637](Q-M1f.637-beside-an-obligation-a-rules-hypotheses-make.md) — Beside an obligation a rule's hypotheses make the rung `union`, and stuck is owing with an empty H
 - [Q-M1f.685](Q-M1f.685-a-rule-that-concludes-a-hypothesis-reads-its.md) — A rule that concludes a hypothesis reads its `absent` premises
+- [Q-M2.83](Q-M2.83-a-modules-label-is-a-shared-name.md) — A module's label is a shared name, and no candidate is about it

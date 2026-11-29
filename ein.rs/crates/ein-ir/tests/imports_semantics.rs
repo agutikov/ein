@@ -14,6 +14,7 @@
 //! | a facts library reached by two flat paths | [`a_diamond_of_flat_imports_yields_each_fact_once`] |
 //! | a relation's every declaration comes as written, a rule or a macro written twice the same once, and one with two bodies refused | [`every_declaration_of_a_relation_comes_and_a_rule_or_a_macro_once`] |
 //! | the 9 `.expected` fixtures of the resolver and the expander | [`the_import_and_macro_failures_are_byte_identical`]; three more, refused at the parse, are under `examples/broken/` |
+//! | a theory's selecting words are its module's relations, each closed (Q-M2.82) | [`every_selecting_word_a_module_declares_is_closed`] |
 
 use std::path::{Path, PathBuf};
 
@@ -310,12 +311,20 @@ fn reserved_names_are_reserved_through_every_import_route() {
             let module = declaration(decl, name);
             for (route, src) in [
                 ("direct", format!("{module}(p A)\n")),
-                ("symbols", format!("(import m :symbols ({name}))\n(p A)\n")),
-                ("qualified", "(import m)\n(p A)\n".to_string()),
-                ("aliased", "(import m :as z)\n(p A)\n".to_string()),
+                (
+                    "symbols",
+                    format!("(import m :symbols ({name} p))\n(p A)\n"),
+                ),
+                ("qualified", "(import m)\n(m.p A)\n".to_string()),
+                ("aliased", "(import m :as z)\n(z.p A)\n".to_string()),
             ] {
                 let cell = format!("{decl} {name} via {route}");
-                let want = if name.starts_with("__") {
+                // A word below every module is no module's to list
+                // (Q-M2.80): the list is refused before the module's
+                // declaration is read.
+                let want = if name.starts_with("__") && route == "symbols" {
+                    format!("{name} is below every module")
+                } else if name.starts_with("__") {
                     "shadows a reserved kernel name".to_string()
                 } else {
                     format!(":3:{}: unexpected `{name}`", decl.len() + 3)
@@ -353,10 +362,10 @@ fn an_unreserved_name_still_qualifies_through_all_four_routes() {
         ("direct", format!("{module}(p A)\n")),
         (
             "symbols",
-            "(import m :symbols (opennnn))\n(p A)\n".to_string(),
+            "(import m :symbols (opennnn p))\n(p A)\n".to_string(),
         ),
-        ("qualified", "(import m)\n(p A)\n".to_string()),
-        ("aliased", "(import m :as z)\n(p A)\n".to_string()),
+        ("qualified", "(import m)\n(m.p A)\n".to_string()),
+        ("aliased", "(import m :as z)\n(z.p A)\n".to_string()),
     ] {
         m.load(&module, &src)
             .unwrap_or_else(|e| panic!("{route}: an unreserved name must load: {e}"));
@@ -991,7 +1000,7 @@ fn a_selection_names_and_the_module_comes_whole() {
             ),
         ]
     };
-    for listed in [&["owns"][..], &["owns", "__closed__"], &["close"]] {
+    for listed in [&["owns"][..], &["close"]] {
         let import = format!("(import m :symbols ({}))", listed.join(" "));
         assert_eq!(
             resolved(&[("m", m)], &import).expect("resolves"),
@@ -999,6 +1008,16 @@ fn a_selection_names_and_the_module_comes_whole() {
             "{import}"
         );
     }
+    // The marker is below every module, and no import lists it (Q-M2.80):
+    // its facts come with the module all the same.
+    let e = resolved(&[("m", m)], "(import m :symbols (owns __closed__))")
+        .expect_err("__closed__ listed");
+    assert!(
+        e.contains(
+            "__closed__ is below every module, one word in every file, which no import lists"
+        ),
+        "{e}"
+    );
 }
 
 /// **A diamond of imports of one facts library yields each fact once**
@@ -1233,4 +1252,54 @@ fn a_library_with_no_std_core_is_refused_and_one_with_another_is_read() {
         "{}",
         err.to_string()
     );
+}
+
+/// **A theory's selecting words are its module's, and closed** (Q-M2.82):
+/// each module a program selects by declared words declares each word and
+/// closes it, so that it has the module's full name and no search guesses
+/// a fact of it; and the words the table names are exactly the module's
+/// relations.
+#[test]
+fn every_selecting_word_a_module_declares_is_closed() {
+    for (module, words) in [
+        ("std.algebra", &["bijective", "join"][..]),
+        ("std.slots", &["slot-partition", "slot-spatial"]),
+        (
+            "std.bijection",
+            &["bijection-hierarchy", "typecheck-hierarchy"],
+        ),
+        ("std.elim", &["functional", "total"]),
+        ("std.typing", &["type-hierarchy", "reflexive"]),
+        (
+            "std.debts",
+            &[
+                "debts-of-owed",
+                "debt-due",
+                "debt-paid",
+                "debts-discharged",
+                "total-owed-of",
+                "surjective-owed-of",
+                "slot-owed-room-of",
+                "slot-owed-fill-of",
+            ],
+        ),
+    ] {
+        let got = resolved(&[], &format!("(import {module})\n")).expect("resolves");
+        let declared: std::collections::BTreeSet<String> = got
+            .iter()
+            .filter_map(|l| l.strip_prefix("(relation "))
+            .filter_map(|l| l.split([' ', ')']).next())
+            .filter(|n| n.starts_with(&format!("{module}.")))
+            .map(str::to_string)
+            .collect();
+        let want: std::collections::BTreeSet<String> =
+            words.iter().map(|w| format!("{module}.{w}")).collect();
+        assert_eq!(declared, want, "{module}'s declared relations");
+        for full in &want {
+            assert!(
+                got.contains(&format!("(__closed__ {full})")),
+                "{module} does not close {full}"
+            );
+        }
+    }
 }

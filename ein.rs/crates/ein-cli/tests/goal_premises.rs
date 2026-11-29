@@ -542,7 +542,7 @@ fn a_goal_over_a_relation_of_the_program_loads() {
     // not list is its own.
     programs.push((
         "an-imported-rules-conclusion".to_string(),
-        "(import std.algebra :symbols (bijective-properties functional injective))\n\
+        "(import std.algebra :symbols (bijective-properties functional injective bijective))\n\
          (relation r A B :why \"{?3} r {?4}\")\n(is-a a A) (is-a b B)\n(bijective r)\n\
          (query :goal (injective ?R))\n"
             .to_string(),

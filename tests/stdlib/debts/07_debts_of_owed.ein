@@ -39,7 +39,7 @@
 (import std.slots   :symbols (slot-owed-room slot-owed-fill))
 (import std.debts
   :symbols (total-due total-paid surjective-due surjective-paid
-            room-due room-paid fill-due fill-paid))
+            room-due room-paid fill-due fill-paid debts-discharged debts-of-owed))
 
 (relation is-a     T T         :why "{?3} is a {?4}")
 (relation likes    Person Food :why "{?3} likes {?4}")

@@ -43,7 +43,7 @@ and these three are facts every larger state keeps.
 ## Using `std.debts`
 
 ```lisp
-(import std.debts)
+(import std.debts :symbols (debts-of-owed))
 (debts-of-owed)
 ```
 
@@ -73,9 +73,9 @@ a relation named for the obligation, the obligation's parameters in their order,
 obligations over one relation have different instances, so a requirement is paid only by its own payment.
 
 **The names.** `debt-due`, `debt-paid`, `debts-discharged`, the four instance relations and `debts-of-owed` are
-relations the module writes or reads and does not declare, so a program writes each as it is, with nothing to list
-([what to list](README.md#what-to-list)). The rules are the module's, and a program that writes one's name, to
-activate a pair by hand or to ask for its activators, lists it.
+the module's: it declares each and closes it, so no search guesses one, and a program lists the ones it writes
+([Q-M2.82](../../../../decisions/stdlib/Q-M2.82-a-theory-of-the-library-is-selected-by-the-names.md); [what to list](README.md#what-to-list)). The rules are the module's too, and a program that
+writes one's name, to activate a pair by hand or to ask for its activators, lists it.
 
 ### A search: every state of R is discharged
 
@@ -83,7 +83,7 @@ Two guests, two chairs, every guest owed a chair and every chair a guest, and no
 
 ```lisp
 (import std.algebra :symbols (total-owed surjective-owed functional injective))
-(import std.debts)
+(import std.debts :symbols (debts-of-owed debt-due debt-paid debts-discharged))
 
 (relation is-a  T T         :why "{?3} is a {?4}")
 (relation seats Guest Chair :why "{?3} is seated at {?4}")
@@ -153,7 +153,7 @@ Root of the program above owes four and is no state of R, so no query reads it. 
 
 ```lisp
 (import std.algebra :symbols (total-owed))
-(import std.debts)
+(import std.debts :symbols (debts-of-owed))
 
 (relation is-a  T T         :why "{?3} is a {?4}")
 (relation likes Person Food :why "{?3} likes {?4}")
@@ -294,7 +294,7 @@ until the program states its two halves, by two rules that conclude `debt-due` a
 trigger with the witness:
 
 ```lisp
-(import std.debts)
+(import std.debts :symbols (debts-of-owed debt-due debt-paid debts-discharged))
 
 (relation is-a   T T         :why "{?3} is a {?4}")
 (relation seats  Guest Chair :why "{?3} is seated at {?4}")
@@ -362,12 +362,12 @@ activated: the pair reads the declaration and the membership relation, as the ob
 
 ### What an import brings, and what the facts cost
 
-- **An import by itself changes nothing a program holds.** The module declares no relation and writes no fact, and
+- **An import by itself derives nothing.** The module's facts are its eight declarations and their closures, and
   each of its rules acts under its activator or where the program holds `(debts-of-owed)`. It brings `std.algebra`
   and `std.slots` whole, whose names the rules read.
-- **The words are shared.** `debt-due`, `debt-paid`, `debts-discharged`, `debts-of-owed` and the four instance
-  relations are no module's, so a program that uses one of them for a relation of its own shares it with these
-  rules.
+- **The words are the module's.** `debt-due`, `debt-paid`, `debts-discharged`, `debts-of-owed` and the four
+  instance relations have full names, `std.debts.debt-due`: a program that declares one of those words owns a
+  relation of its own, which these rules do not read.
 - **A state holds more.** A requirement for each instance and a payment for each paid one are facts of every state,
   and a description's budget counts facts (`--region-budget`): a description that stops at its budget stops sooner.
   A description that is exhausted answers the same R.

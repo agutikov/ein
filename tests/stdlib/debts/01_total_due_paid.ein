@@ -32,7 +32,7 @@
 ;;; round concludes another. Nothing concludes `(debts-discharged)`: the fact
 ;;; `(debts-of-owed)` is not written, and Ann is unpaid besides.
 
-(import std.debts :symbols (total-due total-paid))
+(import std.debts :symbols (total-due total-paid debt-due debt-paid debts-discharged total-owed-of))
 
 (relation is-a  T T         :why "{?3} is a {?4}")
 (relation likes Person Food :why "{?3} likes {?4}")

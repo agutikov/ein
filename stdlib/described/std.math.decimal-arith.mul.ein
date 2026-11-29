@@ -1,0 +1,33 @@
+;;; std.math.decimal-arith · mul
+;;;
+;;; For:     P is X times Y.
+;;; Write:   `(mul X Y)`, answered by `(product-of X Y P)`; X and Y numerals, `mul` and `product-
+;;;          of` listed from std.math.decimal-arith, `n` from std.math.decimal and `z` from
+;;;          std.math.arith.
+;;; Gives:   the fact (product-of X Y P), P the numeral of X times Y.
+;;; Gives H: nothing; this program states (solve :no-search).
+;;; Needs:   X and Y written as numerals; a malformed one is flagged and its state is dead.
+
+(import std.math.decimal-arith :symbols (mul product-of))
+(import std.math.decimal :symbols (n))
+(import std.math.arith :symbols (z))
+
+(relation has-rows  Room Number :why "a {?3} has {?4} rows")
+(relation row-seats Room Number :why "a row of a {?3} has {?4} seats")
+(relation seats     Room Number :why "a {?3} has {?4} seats")
+(has-rows  Hall (n z 4))
+(row-seats Hall (n z 6))
+
+;; (mul X Y) is answered by (product-of X Y P).
+(rule seats-asks-the-product ()
+  :match  (and (has-rows ?r ?k) (row-seats ?r ?m))
+  :assert (mul ?k ?m)
+  :why    "{?r} has {?k} rows of {?m}: ask {?k} times {?m}")
+(rule seats-is-the-product ()
+  :match  (and (has-rows ?r ?k) (row-seats ?r ?m) (product-of ?k ?m ?p))
+  :assert (seats ?r ?p)
+  :why    "{?k} rows of {?m} are {?p} seats")
+
+(query :goal (seats Hall ?p) :goal-text "The hall has {?p} seats."
+       :expect (model (seats Hall (n (n z 2) 4))))
+(solve :no-search)

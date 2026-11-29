@@ -20,6 +20,19 @@
 ;;; An import brings every rule of the module (Q-M1f.247); `:symbols` names
 ;;; the rules whose activators the puzzle writes, so their bare names resolve.
 ;;;
+;;; ── the words a program selects it by ────────────────────────────────────────
+;;; A program selects the module by its names (Q-M2.82): the rules' names it
+;;; writes as activators, and two relations the module declares for the
+;;; purpose, `(bijective R)`, which `bijective-properties` fans out into the
+;;; four cardinality markers, and `(join R S U)`, which `derive-join` fans out
+;;; into its two copiers. A program lists each name it writes,
+;;;
+;;;     (import std.algebra :symbols (bijective join symmetric))
+;;;
+;;; and a short name the module declares, written unlisted, is refused at load
+;;; (Q-M2.81). The two relations are closed: a program writes them, and no
+;;; search guesses them.
+;;;
 ;;; ── intrinsic vs extensive ───────────────────────────────────────────────────
 ;;; INTRINSIC ops (`compose` / `meet` / `difference` / `converse` / `join` /
 ;;; `difunctional`) read only existing edges — pure joins / NAF over the KB.
@@ -48,6 +61,16 @@
 ;; declares.
 (import std.macro :symbols (forall))
 (import std.contradiction)
+
+;; ── the selecting words (Q-M2.82) ────────────────────────────────────────────
+;; Declared so that each is the module's name, `std.algebra.bijective`, and
+;; closed, so that no search guesses a fact of either: a program states them.
+(relation bijective R
+  :why "{?3} is bijective: functional, injective, total and surjective")
+(relation join R S U
+  :why "{?5} holds wherever {?3} or {?4} holds")
+(__closed__ bijective)
+(__closed__ join)
 
 ;; ── converse — (converse R1 R2) ⟺ R2 = R1° (the inverse relation).
 ;; Mirrors each R1-edge into R2 with the endpoints swapped. `right-of`/`left-of`

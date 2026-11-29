@@ -40,7 +40,7 @@
 ;;; into it, so its extent is saturation-determined and the NAF reading is
 ;;; sound. `04_extensive.ein` is where a program has to say so out loud.
 
-(import std.algebra :symbols (meet difference derive-join join-l join-r))
+(import std.algebra :symbols (meet difference derive-join join-l join-r join))
 
 (relation owns      Person Thing :why "{?3} owns {?4}")
 (relation rents     Person Thing :why "{?3} rents {?4}")

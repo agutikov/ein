@@ -107,9 +107,9 @@ The first query is `Xor`'s truth table. The second reads the table the other way
 
 **A function's name is the module's**, as a relation and as an argument of the table's facts, `std.bool.gates.Xor`, so a
 program that writes one, as a gate's function too, lists it: `(import std.bool.gates :symbols (Xor And))`. A name
-a program writes and does not list is its own, a name no row has: a gate of that function computes nothing, and
-nothing says so
-([Q-M1f.264](../../../../decisions/imports/Q-M1f.264-a-gate-functions-name-a-program-writes-and-does.md);
+a program writes short and does not list is refused at load where the program imports the module, and one it
+declares is its own, a name no row has: a gate of that function computes nothing
+([Q-M2.81](../../../../decisions/imports/Q-M2.81-a-short-name-an-imported-module-declares.md);
 [the run is below](#using-stdboolcircuit--a-circuit-simulated-by-saturation)).
 
 ## Using `std.bool.props` — what is known of the sixteen
@@ -309,8 +309,9 @@ A gate whose input carries no value computes nothing, and its output carries non
   as :expect        (model)
 ```
 
-A function's name the file does not list is the file's own name, which no row of the table has, so the gate
-computes nothing, and nothing says so. This program lists nothing from `std.bool.gates`:
+A function's name a file writes where it imports no module that declares it is the file's own name, which no row of
+the table has, so the gate computes nothing, and nothing says so; a file that imports `std.bool.gates` and writes it
+unlisted is refused at load. This program imports `std.bool.circuit` alone, and lists nothing from `std.bool.gates`:
 
 ```lisp
 (import std.bool.circuit :symbols (gate val))

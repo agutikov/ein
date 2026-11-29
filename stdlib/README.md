@@ -58,7 +58,16 @@ problem's file
 a module there. One file is one coherent concern: every import brings its
 module whole, and a small module is what keeps a program from loading what it
 does not use. A `README.md` here is ignored by the resolver; only `*.ein`
-files are modules.
+files are modules, but those under [`described/`](described/).
+
+**`described/` holds the library's described programs**
+([Q-M2.37](../docs/decisions/stdlib/Q-M2.37-a-modules-public-face-is-described-by-programs.md)):
+one a selecting word, a request or a result of a module, named by the full
+name it describes, `std.algebra.symmetric.ein`, its header saying `For:`,
+`Write:`, `Gives:`, `Gives H:` and `Needs:`, and then a program that runs with
+a claim, which the gate holds. A dot in its name keeps it from every import:
+`std.x.y` is the file `x/y.ein`, never `x.y.ein`. The manifest lists them
+beside the modules, so a library carries its own.
 
 | module | file | what it is | entry |
 |---|---|---|---|
@@ -123,9 +132,10 @@ re-exported
 ([Q-M1f.232](../docs/decisions/imports/Q-M1f.232-a-module-has-no-export-list.md)),
 so `std.math.int`'s programs list `int-add`, `int`, … from `std.math.int`, `n`
 from `std.math.decimal` and `z` from `std.math.arith`, since `std.math.int`
-only imports them. A short name a file writes and lists from no import is the
-file's own, whatever a module calls the same
-([Q-M1f.236](../docs/decisions/imports/Q-M1f.236-a-short-name-a-file-writes-and-lists-from-no.md));
+only imports them. A short name a module the file imports declares, which the
+file neither lists nor declares, is refused at load, and one the file declares
+is its own, whatever a module calls the same
+([Q-M2.81](../docs/decisions/imports/Q-M2.81-a-short-name-an-imported-module-declares.md));
 one short name bound to two full names in one file is refused
 ([Q-M1f.234](../docs/decisions/imports/Q-M1f.234-one-short-name-bound-to-two-full-names-in-one.md)).
 A module's entry rule (`decimal-arith`, `int-arith`, `rat-arith`, `arith9`) may
@@ -138,6 +148,15 @@ its path: `std.x.y` under this directory, any other name a path from the
 ([Q-M1f.235](../docs/decisions/imports/Q-M1f.235-a-module-has-one-path-from-the-program-files.md)).
 No import brings a module's `(query …)`, `(solve …)` or `(config …)`
 ([Q-M1f.215](../docs/decisions/imports/Q-M1f.215-no-import-brings-a-modules-query-solve-config.md)).
+A module owns the names it declares, and every other name it writes is one
+atom a spelling in every file; the declarator `relation`, the kernel's other
+words and `false` and `not` are below every module, which no import lists and
+no prefix qualifies
+([Q-M2.45](../docs/decisions/imports/Q-M2.45-a-module-owns-what-it-declares-and-imports-order.md),
+[Q-M2.80](../docs/decisions/imports/Q-M2.80-the-declarator-the-kernels-words-and-false-and.md)).
+A file's declaration of a relation it lists from a module is one more
+declaration of the module's
+([Q-M2.43](../docs/decisions/imports/Q-M2.43-a-files-declaration-of-a-modules-relation-is-one.md)).
 The whole rule, the refusals and what prints are
 [`02-syntax.md` § Import](../docs/ein/user/04-reference/02-syntax.md#import) and
 [`07-diagnostics.md` § 2.27](../docs/ein/user/04-reference/07-diagnostics.md#227-an-import-is-by-full-name-and-a-short-name-names-one-declaration-in-a-file).
@@ -172,7 +191,18 @@ of its own imports `std.macro` and lists it; the loader refuses an unexpanded
 
 **Rule modules are generic**, parametrised over a relation: a puzzle writes
 an activator fact, `(symmetric next-to)`, and lists the rule it names, so the
-short name is the module's. A module imports its own dependencies
+short name is the module's. **A theory is selected by its module's names**
+([Q-M2.82](../docs/decisions/stdlib/Q-M2.82-a-theory-of-the-library-is-selected-by-the-names.md)):
+a rule's name, or a relation the module declares for the purpose and closes,
+`std.algebra`'s `bijective` and `join`, `std.slots`' `slot-partition` and
+`slot-spatial`, `std.bijection`'s `bijection-hierarchy` and
+`typecheck-hierarchy`, `std.elim`'s `functional` and `total`, `std.typing`'s
+`type-hierarchy` and `reflexive`, and `std.debts`' eight; a program lists each
+it writes. Each is described by a program under
+[`described/`](described/), its header saying what it is for, how a program
+writes it, what it gives and what it needs, and a claim the gate holds
+([Q-M2.37](../docs/decisions/stdlib/Q-M2.37-a-modules-public-face-is-described-by-programs.md)).
+A module imports its own dependencies
 (`std.algebra` brings `std.macro`; `std.bijection` brings `std.algebra` and
 `std.macro`), and every import brings its module whole, one copy per program,
 so a diamond of imports is one copy and an importer need not know a module's
@@ -180,7 +210,8 @@ dependencies. The whole bijection stack, elimination, negatives, typecheck,
 the cardinality checks and `forall`, is one line:
 
 ```lisp
-(import std.bijection :symbols (bijective-setup typecheck-setup))
+(import std.algebra :symbols (bijective))
+(import std.bijection :symbols (bijection-hierarchy typecheck-hierarchy))
 ```
 
 **`std.bijection` or `std.slots`: pick by how the puzzle names its links.**
@@ -387,15 +418,13 @@ with what the engine says a state owes where every obligation the program
 activates is one of the four; a program restates an obligation of its own by
 two rules that conclude `debt-due` and `debt-paid`.
 
-**The relations are not declared**, and that is what lets an import move
-nothing. A declaration's labels are names of every program that imports the
-module, which a goal that binds over the program's names reads; and a
-declared relation of one or two labels is one the blind enumerator guesses
-about unless its held extent is closed, by a `(__closed__ R)` a program's rule
-can read. So `debt-due`, `debt-paid`, `debts-discharged`, the four instance
-relations and `debts-of-owed` are no module's, as `bijective` is: a program
-writes each as it is, and one that uses one of those words for a relation of
-its own shares it with these rules.
+**The relations are the module's**
+([Q-M2.82](../docs/decisions/stdlib/Q-M2.82-a-theory-of-the-library-is-selected-by-the-names.md)):
+`debt-due`, `debt-paid`, `debts-discharged`, the four instance relations and
+`debts-of-owed` are declared here, each closed so that no search guesses one,
+and a program lists the ones it writes, as it lists `bijective` from
+`std.algebra`. A program that declares one of those words for a relation of
+its own owns it, and these rules do not read it.
 
 **What holds it.** [`tests/stdlib/debts/`](../tests/stdlib/debts/), and
 [`ein-infer/tests/debts_rules.rs`](../ein.rs/crates/ein-infer/tests/debts_rules.rs),
@@ -1526,10 +1555,11 @@ not edited by hand; the rest is written by hand, the sixteen rules among it.
 **A function's name is the module's.** Declared as a relation, each name has
 one full name, `std.bool.gates.Xor`, as the relation and as the argument in the
 table, so a program that writes it, as a gate's function too, lists it:
-`(import std.bool.gates :symbols (Xor And))`. A name a program writes and does
-not list is its own, a name no row has: a gate of that function computes
-nothing, and nothing says so
-([Q-M1f.264](../docs/decisions/imports/Q-M1f.264-a-gate-functions-name-a-program-writes-and-does.md)).
+`(import std.bool.gates :symbols (Xor And))`. A name a program writes short
+and does not list is refused at load where the program imports the module
+([Q-M2.81](../docs/decisions/imports/Q-M2.81-a-short-name-an-imported-module-declares.md)),
+and one it declares is its own, a name no row has: a gate of that function
+computes nothing.
 Every program that imports the module derives the second layout, 64 firings at
 root: an import brings every rule, so the sixteen are not a program's to select
 ([Q-M1f.263](../docs/decisions/stdlib/bool/Q-M1f.263-every-program-that-imports-std-bool-gates.md)).

@@ -112,7 +112,7 @@ It uses one membership relation, `is-a`, and its transitive closure `is-a*`:
 
 ```lisp
 (import std.algebra   :symbols (symmetric transitive includes))
-(import std.bijection :symbols (bijective-setup typecheck-setup))
+(import std.bijection :symbols (bijective-setup typecheck-setup bijection-hierarchy typecheck-hierarchy))
 (relation is-a  T T :why "{?3} is a {?4}")
 (relation is-a* T T :why "{?3} is a {?4} (transitively)")
 (bijection-hierarchy is-a)

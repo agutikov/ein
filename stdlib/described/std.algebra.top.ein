@@ -1,0 +1,25 @@
+;;; std.algebra · top
+;;;
+;;; For:     R holds between every member of Dom and every member of Ran, a member being what the
+;;;          membership relation isa says.
+;;; Write:   `(top R isa Dom Ran)`; R a relation of two places the program declares, isa its
+;;;          membership relation, Dom and Ran two kinds, `top` listed from std.algebra.
+;;; Gives:   for every a with (isa a Dom) and every b with (isa b Ran), the fact (R a b).
+;;; Gives H: nothing.
+;;; Needs:   the members of Dom and Ran held by isa: a member the program does not state is in no
+;;;          fact.
+
+(import std.algebra :symbols (top))
+
+(relation instance       T T           :why "{?3} is a {?4}")
+(relation person-and-pet Person Pet    :why "a {?3} and a {?4}")
+(instance Ann Person)
+(instance Rex Pet)
+
+;; R holds between every member of Dom and every member of Ran, by the
+;; membership relation isa.
+(top person-and-pet instance Person Pet)
+
+(query :goal (person-and-pet ?p ?q) :goal-text "{?p} and {?q} are a person and a pet."
+       :expect (model (person-and-pet Ann Rex)))
+(solve :no-search)

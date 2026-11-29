@@ -70,7 +70,7 @@
 ;;; reached, which is what an `:expect` is about however the read-out words it.
 
 (import std.algebra :symbols (symmetric symmetric-negative-setup))
-(import std.slots   :symbols (slot-partition-setup slot-spatial-setup))
+(import std.slots   :symbols (slot-partition-setup slot-spatial-setup slot-partition slot-spatial))
 
 (relation type     T T :why "{?3} is a subtype of {?4}")
 (relation instance T T :why "{?3} is an instance of {?4}")

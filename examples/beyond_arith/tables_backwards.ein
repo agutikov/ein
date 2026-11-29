@@ -16,7 +16,7 @@
 ;;;
 ;;; `docs/ein/user/02-guide/08-word-problems.md` § Beyond word problems reads
 ;;; this program, and what it shows.
-(import std.math.digits :symbols (fa md nz __closed__))
+(import std.math.digits :symbols (fa md nz))
 
 (relation unmul Digit Number :why "asked: which x makes x times {?3} = {?4}?")
 (relation halve Number :why "asked: which x makes x + x = {?3}?")

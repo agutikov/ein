@@ -331,9 +331,13 @@ So the answer does not depend on the import form
 - **Short names are local to a file**: its own declarations, the names an import's `:symbols` lists, and the prefix
   `:as a` gives (`a.add`); a bare import binds none, and nothing is re-exported. One short name bound to two full
   names in one file is refused
-  ([Q-M1f.234](../../../decisions/imports/Q-M1f.234-one-short-name-bound-to-two-full-names-in-one.md)); a short
-  name a file writes and binds through no import is its own
-  ([Q-M1f.236](../../../decisions/imports/Q-M1f.236-a-short-name-a-file-writes-and-lists-from-no.md)). A prefixed
+  ([Q-M1f.234](../../../decisions/imports/Q-M1f.234-one-short-name-bound-to-two-full-names-in-one.md)), but where
+  the file's declaration of a relation it lists is one more declaration of the module's (`tables`;
+  [Q-M2.43](../../../decisions/imports/Q-M2.43-a-files-declaration-of-a-modules-relation-is-one.md)); a short name
+  that a module the file imports declares, which the file neither lists nor declares, is refused (`name_map`;
+  [Q-M2.81](../../../decisions/imports/Q-M2.81-a-short-name-an-imported-module-declares.md)), and the words below
+  every module are no module's to list or prefix
+  ([Q-M2.80](../../../decisions/imports/Q-M2.80-the-declarator-the-kernels-words-and-false-and.md)). A prefixed
   or full name that names nothing its module declares is refused
   ([Q-M1f.251](../../../decisions/imports/Q-M1f.251-a-prefixed-name-that-names-nothing-its-module.md)), and so is a
   full name of a module no import brings, in a program with no import too (`refuse_unbrought`;

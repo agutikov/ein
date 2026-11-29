@@ -1,0 +1,23 @@
+;;; std.algebra · injective
+;;;
+;;; For:     a check: R a c and R b c, a and b two things, is a contradiction.
+;;; Write:   `(injective R)`; R a relation of two places the program declares, `injective` listed
+;;;          from std.algebra.
+;;; Gives:   no fact: (false) where a state holds (R a c) and (R b c), a and b two things, so that
+;;;          state is dead.
+;;; Gives H: nothing; it kills a state that breaks it.
+;;; Needs:   nothing else; a state that breaks it is dead, and the rule says which facts did.
+
+(import std.algebra :symbols (injective))
+
+(relation sits-in Person Seat :why "a {?3} sits in a {?4}")
+(sits-in Ann Front)
+
+;; A check: R a c and R b c with a and b two things is a contradiction, so a
+;; state that supposes Bob sits in Ann's seat is dead.
+(injective sits-in)
+
+(open (sits-in Bob Front))
+
+(query :goal (sits-in ?p Front) :goal-text "{?p} sits in the front seat."
+       :expect (model (sits-in Ann Front)))

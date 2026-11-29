@@ -29,7 +29,7 @@
 ;; ── reference; their `forall` dependency comes from std.macro.
 (import std.macro :symbols (forall))
 (import std.elim :symbols (typecheck-arg-0 typecheck-arg-1
-                           domain-elimination no-room-left))
+                           domain-elimination no-room-left functional total))
 ;; A fact beside its stored negation is a contradiction by this module's rules (Q-M1f.557).
 (import std.contradiction)
 

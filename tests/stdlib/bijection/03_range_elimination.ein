@@ -24,9 +24,9 @@
 ;;; out of a column that still has two candidates.
 
 (import std.macro     :symbols (forall unknown))
-(import std.algebra   :symbols (bijective-properties functional injective total surjective))
+(import std.algebra   :symbols (bijective-properties functional injective total surjective bijective))
 (import std.bijection :symbols (bijective-setup functional-negative injective-negative
-                                domain-elimination range-elimination))
+                                domain-elimination range-elimination bijection-hierarchy))
 
 (relation is-a      T T          :why "{?3} is a {?4}")
 (relation wears     Agent Colour :why "{?3} wears {?4}")

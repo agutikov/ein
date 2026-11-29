@@ -5,8 +5,10 @@
 ;;; Answered by silence, neither flagged nor answered, as in decimal: a fact
 ;;; of another relation where a number goes, `(pair 1 0)`; a decimal number,
 ;;; `(n z 5)`, which is such a fact in binary's eyes; the theory's own
-;;; accumulator, `(bin-b 1 z)`; and a name that stands for one of them. A
-;;; request beside them that the theory can read is answered.
+;;; accumulator, written by its full name, `(std.math.binary-arith.bin-b 1 z)`,
+;;; since a short name the module declares is written listed or not at all
+;;; (Q-M2.81); and a name that stands for one of them. A request beside them
+;;; that the theory can read is answered.
 ;;;
 ;;; ── What the expectation means ─────────────────────────────────────────────
 ;;;
@@ -27,7 +29,7 @@
 (bin-let odd (pair 1 0))
 (bin-add (pair 1 0) (b2 z 1))
 (bin-add (n z 5) (b2 z 1))
-(bin-add (bin-b 1 z) (b2 z 1))
+(bin-add (std.math.binary-arith.bin-b 1 z) (b2 z 1))
 (bin-add odd (b2 z 1))
 (bin-add (b2 z 1) (b2 z 1))
 

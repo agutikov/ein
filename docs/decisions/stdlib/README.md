@@ -12,3 +12,5 @@ in [`math/`](math/README.md), Boolean functions' in [`bool/`](bool/README.md).
 - [Q-M1f.557](Q-M1f.557-the-contradiction-is-a-theory-a-program-imports.md) — The contradiction is a theory a program imports
 - [Q-M1f.559](Q-M1f.559-the-elimination-of-a-double-negation-is-a-module.md) — The elimination of a double negation is a module a program imports
 - [Q-M1f.658](Q-M1f.658-a-declared-relation-takes-the-contradictions.md) — A declared relation takes the contradiction's rule of no argument too
+- [Q-M2.37](Q-M2.37-a-modules-public-face-is-described-by-programs.md) — A module's public face is described by programs in the library's tree
+- [Q-M2.82](Q-M2.82-a-theory-of-the-library-is-selected-by-the-names.md) — A theory of the library is selected by the names its module declares

@@ -22,7 +22,7 @@
 ;;; I + BB = ILL beside it, `cryptarithm.ein`, is the same rules on 30
 ;;; candidates; `docs/ein/user/02-guide/08-word-problems.md` § Cryptarithms
 ;;; reads both.
-(import std.math.digits :symbols (fa nz __closed__))
+(import std.math.digits :symbols (fa nz))
 (import std.algebra :symbols (total-owed functional injective))
 
 (relation is-a Thing Type :why "{?3} is a {?4}")

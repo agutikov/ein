@@ -33,10 +33,29 @@
 ;;; read from `(relation R A B)`, plus `range-elimination` + negative-completion
 ;;; — is `std.bijection`; the two
 ;;; coexist. This module keeps the positional form for its demo + tests.
+;;;
+;;; The two property facts are this module's names (Q-M2.82), declared and
+;;; closed here, `std.elim.functional` and `std.elim.total`: a puzzle lists
+;;; them beside the rules,
+;;;     (import std.elim :symbols (functional total domain-elimination …))
+;;; and one written unlisted is refused at load (Q-M2.81). std.algebra's rules
+;;; `functional` and `total` are other names, of one argument and of two: a
+;;; program that imports both modules lists one of each pair and writes the
+;;; other in full.
 
 ;; Dependency self-imported (one copy per program): domain-elimination /
 ;; no-room-left quantify with `forall` (std.macro).
 (import std.macro :symbols (forall))
+
+;; ── the selecting words (Q-M2.82) ─────────────────────────────────────────────
+;; Declared so that each is the module's name, and closed so that no search
+;; guesses one: a puzzle states them, with the places they name.
+(relation functional R From To
+  :why "{?3} is functional from its place {?4} to its place {?5}")
+(relation total R At
+  :why "{?3} is total at its place {?4}")
+(__closed__ functional)
+(__closed__ total)
 
 (rule typecheck-arg-0 (?R ?isa ?Dom)
   :match  (and (?R ?a ?b)

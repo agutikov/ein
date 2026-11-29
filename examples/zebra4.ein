@@ -175,7 +175,7 @@
 ;; ──── The theory ───────────────────────────────────────────────
 
 (import std.algebra :symbols (symmetric includes converse compose top meet))
-(import std.slots)
+(import std.slots :symbols (slot-partition slot-spatial))
 
 ;; Whether an explanation searches every derivation of a fact for the smallest
 ;; core. One link re-derived many ways (each verb, the symmetry, std.slots'

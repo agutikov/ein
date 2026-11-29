@@ -1006,8 +1006,20 @@ fn the_zebra_registries_and_indexes_hold_what_the_puzzle_declared() {
     };
     assert_eq!(
         declared,
-        ["co-located", "instance", "next-to", "right-of", "type"],
-        "five declared relations; `type` / `instance` are ordinary ones here"
+        [
+            "co-located",
+            "instance",
+            "next-to",
+            "right-of",
+            "slot-partition",
+            "slot-spatial",
+            "std.algebra.bijective",
+            "std.algebra.join",
+            "type"
+        ],
+        "the puzzle's five declared relations, `type` / `instance` ordinary ones here, and the \
+         four the library declares of what a program selects it by (Q-M2.82), std.slots' two \
+         listed"
     );
     let open_world: Vec<&str> = kb
         .program()
@@ -1016,7 +1028,7 @@ fn the_zebra_registries_and_indexes_hold_what_the_puzzle_declared() {
         .filter(|(_, r)| !r.declared)
         .map(|(n, _)| terms.sym(n))
         .collect();
-    for tag in ["symmetric", "includes", "slot-partition", "slot-spatial"] {
+    for tag in ["symmetric", "includes"] {
         assert!(open_world.contains(&tag), "{tag} should have vivified");
     }
     assert!(
@@ -1134,23 +1146,25 @@ fn the_zebra_registries_and_indexes_hold_what_the_puzzle_declared() {
     assert_eq!(kb.facts().filter(|&f| f == again.id()).count(), 1);
 }
 
-/// `examples/zebra.ein` loads to 76 facts, 18 of them given and none derived.
+/// `examples/zebra.ein` loads to 88 facts, 18 of them given and none derived.
 ///
 /// The count is the puzzle's own arithmetic and is worth spelling out because
 /// most of it is *not* in the file as facts: 5 relation declarations each also
 /// emit a companion `(relation R)` membership fact, and those cover exactly the
 /// declared relations — an auto-vivified property-tag carrier gets no
-/// declaration, so it gets no membership fact either; and the hypothesis
-/// rule's five activators, `(guess co-located Color House)` and its four
-/// siblings, are facts the file writes. That asymmetry is the part a refactor
-/// breaks: vivify a membership fact for `symmetric` and the count silently
-/// becomes 80 with nothing else looking wrong.
+/// declaration, so it gets no membership fact either; the hypothesis rule's
+/// five activators, `(guess co-located Color House)` and its four siblings,
+/// are facts the file writes; and the library's selecting words, two of
+/// std.algebra and two of std.slots (Q-M2.82), are 12: four declarations,
+/// their four membership facts and their four closures. That asymmetry is the
+/// part a refactor breaks: vivify a membership fact for `symmetric` and the
+/// count silently becomes 92 with nothing else looking wrong.
 ///
 /// "None derived" is the other half, and it is the load-time invariant the
 /// whole trace rests on: everything the engine later attributes to a rule was
 /// put there by the engine.
 #[test]
-fn zebra_loads_seventy_six_facts_eighteen_of_them_given_and_none_derived() {
+fn zebra_loads_eighty_eight_facts_eighteen_of_them_given_and_none_derived() {
     let mut terms = Terms::new();
     let kb = load_file(
         &mut Ast::new(),
@@ -1159,7 +1173,7 @@ fn zebra_loads_seventy_six_facts_eighteen_of_them_given_and_none_derived() {
     )
     .expect("zebra.ein loads");
 
-    assert_eq!(kb.n_facts(), 76);
+    assert_eq!(kb.n_facts(), 88);
     let kinds = |want: ProvKind, with_source: bool| {
         kb.facts()
             .filter(|&f| {
@@ -1210,8 +1224,19 @@ fn zebra_loads_seventy_six_facts_eighteen_of_them_given_and_none_derived() {
     };
     assert_eq!(
         membership,
-        ["co-located", "instance", "next-to", "right-of", "type"],
-        "one companion fact per *declaration*, and none for a vivified tag"
+        [
+            "co-located",
+            "instance",
+            "next-to",
+            "right-of",
+            "slot-partition",
+            "slot-spatial",
+            "std.algebra.bijective",
+            "std.algebra.join",
+            "type"
+        ],
+        "one companion fact per *declaration*, the library's selecting words among them, and \
+         none for a vivified tag"
     );
 }
 

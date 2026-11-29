@@ -156,12 +156,16 @@ const INJECTED: &str = "(color-loc Green House-1)";
 
 /// The nine `(relation …)` signatures `zebra2.ein`'s encoding declares: the
 /// attribute → house projections, five typed `*-loc` bijections, the two
-/// spatial relations, and the is-a pair.
+/// spatial relations, and the is-a pair; and the four the library declares
+/// of what a program selects it by (Q-M2.82), three of them listed and
+/// printed short, `std.algebra`'s `join` in full.
 ///
-/// The registry also holds auto-vivified heads (`co-located`, `bijective`, …)
-/// with `declared = false`; those are incidental to how a puzzle is written,
-/// so the contract is on the *declared* set.
-const DECLARED: [&str; 9] = [
+/// The registry also holds auto-vivified heads (`co-located`, …) with
+/// `declared = false`; those are incidental to how a puzzle is written, so
+/// the contract is on the *declared* set.
+const DECLARED: [&str; 13] = [
+    "bijection-hierarchy",
+    "bijective",
     "color-loc",
     "drink-loc",
     "is-a",
@@ -171,6 +175,8 @@ const DECLARED: [&str; 9] = [
     "pet-loc",
     "right-of",
     "smoke-loc",
+    "std.algebra.join",
+    "typecheck-hierarchy",
 ];
 
 /// What "the same encoding" means, reduced to comparable sets.
@@ -301,7 +307,7 @@ fn the_written_send_is_the_by_column_send_with_one_line_reordered() {
     );
 }
 
-/// The landmarks of the canonical encoding: nine declared relations, a query
+/// The landmarks of the canonical encoding: thirteen declared relations, a query
 /// block, more than twenty rules, and eighteen authored conditions.
 ///
 /// Eighteen rather than fifteen because condition (1) expands to four
@@ -764,11 +770,11 @@ fn the_step_limit_is_one_line_in_eins_spelling_and_exits_0() {
     assert_eq!(all.field("total firings").as_deref(), Some("1"));
     assert_eq!(one.field("total firings").as_deref(), Some("1"));
     // A redundant last firing re-derived what the KB held.
-    let (_, l) = limit(&["--max-steps", "15", "tests/stdlib/algebra/03_boolean.ein"]);
+    let (_, l) = limit(&["--max-steps", "19", "tests/stdlib/algebra/03_boolean.ein"]);
     assert_eq!(
         l,
         [
-            "--max-steps 15 stopped saturation after 15 firings, before it checked for a fixpoint. \
+            "--max-steps 19 stopped saturation after 19 firings, before it checked for a fixpoint. \
              The last firing: (join-r owns rents either) with ?R1 = owns · ?R2 = rents · \
              ?R3 = either · ?a = Ann · ?b = Car re-derived (either Ann Car) from (rents Ann Car), \
              which the KB already held"

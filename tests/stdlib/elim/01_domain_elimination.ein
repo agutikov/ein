@@ -46,7 +46,7 @@
 ;;; `02_no_room_left.ein` is the state where it is not.
 
 (import std.macro :symbols (forall unknown))
-(import std.elim  :symbols (domain-elimination no-room-left))
+(import std.elim  :symbols (domain-elimination no-room-left functional total))
 
 (relation is-a      T T        :why "{?3} is a {?4}")
 (relation holds     Slot Value :why "{?3} holds {?4}")

@@ -126,10 +126,10 @@ A loader line about a top-level form that carries no position of its own ends in
 kb load error: duplicate rule name 'g' at None
 ```
 
-So do a duplicate rule or macro, a rule missing its `:match` or `:assert` (§ 2.32), an import cycle, a bare
-`(import std)`, an import that writes both `:as` and `:symbols` (§ 2.34), and a `:symbols` name the module does not
-provide (§ 2.25) (the fixtures under [`examples/broken/load/`](../../../../examples/broken/load/) whose `.expected`
-holds `at None`).
+So do a duplicate rule or macro, a rule missing its `:match` or `:assert` (§ 2.32), a bare `(import std)`, an import
+that writes both `:as` and `:symbols` (§ 2.34), a `:symbols` name the module does not provide (§ 2.25), and one that
+is a word below every module (§ 2.27) (the fixtures under [`examples/broken/load/`](../../../../examples/broken/load/)
+whose `.expected` holds `at None`). An import cycle names the files of its chain and no place (§ 2.34).
 A line raised where a position is known carries it: a macro called with the wrong count ends
 `at <file>:<line>:<col>`, and every refusal of § 2 whose table shows a place starts with `<file>:<line>:<col>: `. A
 line about a rule's shape that names the rule and no place, as most of § 2.9's and § 2.15's do, ends in neither.
@@ -1097,26 +1097,37 @@ Every import brings its module whole (§ 2.25); a name a module declares has one
 a path from the program file's directory or `std.x`
 ([Q-M1f.231](../../../decisions/imports/Q-M1f.231-every-name-a-module-declares-has-a-full-name.md),
 [Q-M1f.235](../../../decisions/imports/Q-M1f.235-a-module-has-one-path-from-the-program-files.md)); a file writes
-short the names it declares, lists or prefixes with an alias, and any other short name it writes is its own
-([`11-macros.md`](../03-syntax-and-semantics/11-macros.md) has imports). Each of the following is refused at load, one
+short the names it declares, lists or prefixes with an alias, and a short name a module it imports declares is
+written so or refused ([Q-M2.81](../../../decisions/imports/Q-M2.81-a-short-name-an-imported-module-declares.md));
+the declarator, the kernel's other words and `false` and `not` are below every module
+([Q-M2.80](../../../decisions/imports/Q-M2.80-the-declarator-the-kernels-words-and-false-and.md);
+[`11-macros.md`](../03-syntax-and-semantics/11-macros.md) has imports). Each of the following is refused at load, one
 `kb load error:` line, placed where the form or the name is written:
 
 | the program | the line |
 |---|---|
-| one short name bound to two full names in one file, by two imports or by an import and the file's own declaration ([Q-M1f.234](../../../decisions/imports/Q-M1f.234-one-short-name-bound-to-two-full-names-in-one.md)) | `p.ein:2:9: 'done' is bound to two full names in the program, m.done and n.done — one short name names one declaration in a file: list it from one module, or write the other by its full name`; `… infer-closure (its own declaration) and std.closure.infer-closure …` |
+| one short name bound to two full names in one file, by two imports, or by an import of a module's rule or macro and the file's own declaration ([Q-M1f.234](../../../decisions/imports/Q-M1f.234-one-short-name-bound-to-two-full-names-in-one.md)) | `p.ein:2:9: 'done' is bound to two full names in the program, m.done and n.done — one short name names one declaration in a file: list it from one module, or write the other by its full name`; `… infer-closure (its own declaration) and std.closure.infer-closure …` |
+| a short name a module the file imports declares, which the file neither lists nor declares ([Q-M2.81](../../../decisions/imports/Q-M2.81-a-short-name-an-imported-module-declares.md)) | `unlisted.ein:3:2: 'likes' is a name drinks declares, which this file neither lists nor declares — list it, write drinks.likes, or declare it to make it the file's own` |
+| a rule or a macro declared under a name the file binds to a module's relation, listed, under the alias or in full ([Q-M2.43](../../../decisions/imports/Q-M2.43-a-files-declaration-of-a-modules-relation-is-one.md)) | `rule-under-import.ein:3:7: 'likes' is drinks' relation, which this file lists — a file may declare a module's relation again, and never a rule or a macro under its name: give the rule a name of its own` |
+| a declaration under an import's alias of a name the module does not declare as a relation ([Q-M2.43](../../../decisions/imports/Q-M2.43-a-files-declaration-of-a-modules-relation-is-one.md)) | `p.ein:2:11: the program declares 'd.hates' under d, the alias of drinks, which declares no relation 'hates' — a declaration under a module's name is one more declaration of a relation the module declares (Q-M2.43)` |
+| a word below every module under a module's prefix or an alias's: `m.relation`, `a.relation`, `m.absent`, `m.false`, … ([Q-M2.80](../../../decisions/imports/Q-M2.80-the-declarator-the-kernels-words-and-false-and.md)) | `relation-prefixed.ein:3:2: 'drinks.relation' names nothing: relation is below every module, the word every file declares with; drinks' declarations are facts of it`; `… 'drinks.absent' names nothing: absent is below every module, one word in every file, which no import qualifies` |
+| a word below every module in a `:symbols` list ([Q-M2.80](../../../decisions/imports/Q-M2.80-the-declarator-the-kernels-words-and-false-and.md)) | `(import drinks :symbols …) — relation is below every module, the word every file declares with, which no import lists; drinks' declarations are facts of it at None`; `(import std.math.digits :symbols …) — __closed__ is below every module, one word in every file, which no import lists at None` |
+| a rule named `false` or `not` in two files, which take no full name ([Q-M2.80](../../../decisions/imports/Q-M2.80-the-declarator-the-kernels-words-and-false-and.md)) | `nd2.ein:2:7: 'false' is declared as a rule by nd and by nd2 — false and not take no full name, so two modules' rules of one such name are one rule declared twice` |
 | one alias prefixing two modules in one file | `p.ein:2:9: 'x' prefixes two modules in one file, m and n — one short name names one thing in a file` |
 | a prefixed or full name that names nothing its module declares ([Q-M1f.251](../../../decisions/imports/Q-M1f.251-a-prefixed-name-that-names-nothing-its-module.md)) | `p.ein:2:2: 'x.nope' names nothing: m declares no 'nope' — a prefixed name is a full name of a declaration of the module it names (Q-M1f.251)` |
 | a full name of a module no import of the program brings, with an import of another module or with none ([Q-M1f.238](../../../decisions/imports/Q-M1f.238-a-full-name-of-a-module-no-import-brings-is.md)) | `p.ein:1:2: 'std.math.decimal-arith.add' is a full name of std.math.decimal-arith, which no import of the program brings — a module enters a program by an import of it: write (import std.math.decimal-arith …) (Q-M1f.238)` |
-| the main file declaring a name under the full name of a module the program imports ([Q-M1f.239](../../../decisions/imports/Q-M1f.239-a-program-declares-no-name-under-the-full-name.md)) | `p.ein:2:11: the program declares 'm.mine', a full name of m, which the program imports — a declaration's full name is its own file's, and a full name of m is one m declares (Q-M1f.239)` |
+| the main file declaring a name under the full name of a module the program imports, where the module declares no relation of that name ([Q-M1f.239](../../../decisions/imports/Q-M1f.239-a-program-declares-no-name-under-the-full-name.md)) | `p.ein:2:11: the program declares 'm.mine', a full name of m, which the program imports — a declaration's full name is its own file's, and a full name of m is one m declares (Q-M1f.239)` |
 | a module declaring a name with a dot ([Q-M1f.241](../../../decisions/imports/Q-M1f.241-a-modules-declared-name-holds-no-dot.md)) | `d.ein:2:11: d declares 'y.z', a name with a dot — a module's declared name holds no dot, so that a full name such as d.x reads one way (Q-M1f.241)` |
 | a module's name with an empty segment or a `/`, `..` among them ([Q-M1f.252](../../../decisions/imports/Q-M1f.252-a-modules-name-has-no-empty-segment-and-no-slash.md)) | `(import ..m) — a module's name is its path from the program's directory, a name per directory joined by dots, none empty and none holding a '/': no '..', no path (Q-M1f.252) at None` |
 | a module's own import of a file-relative module written from the module's directory | `(import words) — module not found at <program's directory>/words.ein (None)`: every module is found from the program file's directory |
 
-What is **not** refused: one short name bound to one full name twice; a short name the file writes that no import of
-it lists, which is the file's own whatever a module declares under it
-([Q-M1f.236](../../../decisions/imports/Q-M1f.236-a-short-name-a-file-writes-and-lists-from-no.md)); a dotted name the
-main file declares where no module of the program has its prefix; and a dotted name whose prefix is no module at all,
-a name like another.
+What is **not** refused: one short name bound to one full name twice; a short name the file declares, which is the
+file's own whatever a module it imports declares under it, and one no module the file imports declares
+([Q-M2.81](../../../decisions/imports/Q-M2.81-a-short-name-an-imported-module-declares.md)); a declaration of a
+relation the file binds to a module's, which is one more declaration of the module's
+([Q-M2.43](../../../decisions/imports/Q-M2.43-a-files-declaration-of-a-modules-relation-is-one.md)); a dotted name
+the main file declares where no module of the program has its prefix and no import of the file its alias; and a
+dotted name whose prefix is no module at all, a name like another.
 
 **What prints** is the main file's listed short name, else its first alias's spelling, else the full name, every
 surface alike: a state, a trace, a core, `refuted by`, `--events`
@@ -1274,11 +1285,13 @@ fixtures are `macro_arity_mismatch` and `unimported_std_macro` in
 **Kind:** `import`.
 
 An import names a module by its path from the program file's directory, or `std.x`, and brings it once (§ 2.25,
-§ 2.27). One that cannot is refused, one line, `at None` where the import is a top-level form (§ 1.5):
+§ 2.27); imports form a partial order, which a cycle breaks
+([Q-M2.45](../../../decisions/imports/Q-M2.45-a-module-owns-what-it-declares-and-imports-order.md)). One that
+cannot is refused, one line, `at None` where the import is a top-level form (§ 1.5), and a cycle naming its chain:
 
 | the import | the line, behind `kb load error: ` |
 |---|---|
-| a module that imports, through its own imports, a file that imports it | `import cycle: <a> -> <b> -> <a> (at None)`, each file by the path its import resolves to, the program's directory as given joined with the module's name |
+| a module that imports, through its own imports, a file that imports it, itself among them | `import cycle: <a> -> <b> -> <a>`, each file by the path its import resolves to, the program's directory as given joined with the module's name; `import cycle: selfm.ein -> selfm.ein` |
 | `(import std)` | `(import std) — bare 'std' is not a module at None` |
 | both `:as` and `:symbols` | `(import m) — :as and :symbols are mutually exclusive at None` |
 | a `std.*` module's import of a module that is not one | `(import m) — a std.* module may import only std.* modules; a file-relative import there resolves under a checkout and not under the embedded copy an installed binary carries, at None` |

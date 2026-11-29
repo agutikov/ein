@@ -1,0 +1,34 @@
+;;; std.math.decimal-arith · div
+;;;
+;;; For:     Q is X divided by Y and R what is left.
+;;; Write:   `(div X Y)`, answered by `(quot-of X Y Q R)`; X and Y numerals, `div` and `quot-of`
+;;;          listed from std.math.decimal-arith, `n` from std.math.decimal and `z` from
+;;;          std.math.arith.
+;;; Gives:   the fact (quot-of X Y Q R), Q the quotient of X by Y and R what is left.
+;;; Gives H: nothing; this program states (solve :no-search).
+;;; Needs:   X and Y written as numerals, Y not zero: a division by zero is a contradiction, and
+;;;          its state is dead.
+
+(import std.math.decimal-arith :symbols (div quot-of))
+(import std.math.decimal :symbols (n))
+(import std.math.arith :symbols (z))
+
+(relation has      Person Number :why "a {?3} has {?4} sweets")
+(relation shared-among Person Number :why "a {?3} shares among {?4} friends")
+(relation each-gets Number Number  :why "each friend gets {?3} and {?4} are left")
+(has Ann (n (n z 1) 7))
+(shared-among Ann (n z 5))
+
+;; (div X Y) is answered by (quot-of X Y Q R): Q the quotient, R the rest.
+(rule sharing-asks-the-quotient ()
+  :match  (and (has Ann ?a) (shared-among Ann ?k))
+  :assert (div ?a ?k)
+  :why    "Ann shares {?a} among {?k}: ask {?a} divided by {?k}")
+(rule sharing-is-the-quotient ()
+  :match  (and (has Ann ?a) (shared-among Ann ?k) (quot-of ?a ?k ?q ?r))
+  :assert (each-gets ?q ?r)
+  :why    "{?a} among {?k} is {?q} each and {?r} left")
+
+(query :goal (each-gets ?q ?r) :goal-text "Each friend gets {?q} sweets and {?r} are left."
+       :expect (model (each-gets (n z 3) (n z 2))))
+(solve :no-search)

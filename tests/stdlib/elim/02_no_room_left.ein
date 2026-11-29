@@ -50,7 +50,7 @@
 ;;; collision is.
 
 (import std.macro :symbols (forall))
-(import std.elim  :symbols (no-room-left))
+(import std.elim  :symbols (no-room-left functional total))
 
 (relation is-a  T T        :why "{?3} is a {?4}")
 (relation holds Slot Value :why "{?3} holds {?4}")

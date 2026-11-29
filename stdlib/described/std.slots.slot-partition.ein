@@ -1,0 +1,46 @@
+;;; std.slots · slot-partition
+;;;
+;;; For:     R is an equivalence whose classes are the places: each place holds exactly one member
+;;;          of every kind that is a sub of Super, and its member of the kind Index names it.
+;;; Write:   `(slot-partition R isa sub Super Index)`; R a symmetric relation of two places the
+;;;          program declares, isa its membership relation, sub its kind-of relation, Super the
+;;;          kind whose sub-kinds the places hold, Index the kind whose members name the places,
+;;;          `slot-partition` listed from std.slots.
+;;; Gives:   the placements R's equivalence implies: a value linked to a placed value shares its
+;;;          place, two members of one kind never share one, and a value with every place but one
+;;;          excluded is in that one.
+;;; Gives H: its obligations propose every placement as a hypothesis: the program states no other
+;;;          mechanism.
+;;; Needs:   R symmetric, which std.algebra's `symmetric` states; a state where a value has no
+;;;          place left, or a place no member of a kind, is dead.
+
+(import std.algebra :symbols (symmetric includes top meet))
+(import std.slots :symbols (slot-partition))
+
+(relation lives-in       Person House    :why "a {?3} lives in a {?4}")
+(relation same-house     Attribute Attribute :why "a {?3} and a {?4} are in the same house")
+(relation person-and-house Person House  :why "a {?3} and a {?4}")
+(relation instance       T T             :why "{?3} is a {?4}")
+(relation type           T T             :why "{?3} is a kind of {?4}")
+(type Attribute T)
+(type House     Attribute)
+(type Person    Attribute)
+(instance Left  House)
+(instance Right House)
+(instance Ann   Person)
+(instance Bob   Person)
+(lives-in Ann Left)
+
+;; R is an equivalence whose classes are the places: each holds exactly one
+;; member of every kind sub Super, and its Index member names it. Its
+;; obligations propose every placement as a hypothesis.
+(includes lives-in same-house)
+(symmetric same-house)
+(slot-partition same-house instance type Attribute House)
+
+;; Read back: a person lives in the house it shares a place with.
+(top  person-and-house instance Person House)
+(meet same-house person-and-house lives-in)
+
+(query :goal (lives-in Bob ?h) :goal-text "Bob lives in the {?h} house."
+       :expect (model (lives-in Bob Right)))

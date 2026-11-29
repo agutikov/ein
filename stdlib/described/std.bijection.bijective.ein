@@ -1,0 +1,37 @@
+;;; std.bijection · bijective
+;;;
+;;; For:     R is one to one between the members of its two labels: each member of the first has
+;;;          exactly one of the second, and each of the second exactly one of the first.
+;;; Write:   `(bijective R)` and `(bijection-hierarchy isa)`; R a relation the program declares
+;;;          with two labels, isa its membership relation, `bijective` listed from std.algebra and
+;;;          `bijection-hierarchy` from std.bijection.
+;;; Gives:   the negatives and eliminations a one-to-one relation implies: a fact of R excludes
+;;;          every other partner of each side, and a member with every partner but one excluded
+;;;          takes that one.
+;;; Gives H: its obligations propose the facts of R as hypotheses: the program states no other
+;;;          mechanism.
+;;; Needs:   a declaration of R with two labels, and the members of each held by isa; a member with
+;;;          every partner excluded is a contradiction.
+
+(import std.algebra :symbols (bijective))
+(import std.bijection :symbols (bijection-hierarchy))
+
+(relation instance T T         :why "{?3} is a {?4}")
+(relation wears    Person Color :why "a {?3} wears {?4}")
+(instance Ann  Person)
+(instance Bob  Person)
+(instance Cy   Person)
+(instance Red   Color)
+(instance Green Color)
+(instance Blue  Color)
+(wears Ann Red)
+(not (wears Bob Blue))
+
+;; R is one to one between its two labels: each member of the first has
+;; exactly one of the second and each of the second exactly one of the first.
+;; Its obligations propose the facts of R as hypotheses.
+(bijective wears)
+(bijection-hierarchy instance)
+
+(query :goal (wears Cy ?c) :goal-text "Cy wears {?c}."
+       :expect (model (wears Cy Blue)))
