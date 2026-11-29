@@ -305,7 +305,7 @@ The view draws no SVG, as no `ein render` view does: a graph is DOT for Graphviz
 h-space      examples/zebra2.ein
 H            56 candidates · 21 dead alone · 0 at root · from `union`
 pairs        1 540 · 408 saturated · 327 excluded at root · 66 interacting · 234 implications · 9 equivalence classes
-theory       128 pairs excluded by the theory alone · of root's 327, 45 the theory's and 282 the puzzle's · the small KB drops 18 of 75 stated facts and kills 0 candidates alone
+theory       128 pairs excluded by the theory alone · of root's 327, 45 the theory's and 282 the puzzle's · the small KB drops 18 of 71 stated facts and kills 0 candidates alone
 supports     not asked: --supports names the statements each pair of the puzzle rests on
 cover        36 groups · 0 candidates in no group · 5 components of the theory's graph
 exactly one  36 owed groups · 0 groups nothing owes (0 an unlicensed instance is about) · 0 owed sets that are no group · 0 instances L5 does not license, of the 36 root owes
@@ -386,7 +386,8 @@ one house of `examples/zebra.ein` do.
 (`graphs`), so a reader knows before asking Graphviz.
 
 **No picture is held to its bytes.** A layout is Graphviz's, and nothing here pins one engine's or one version's. What
-is held is the DOT: its bytes in any id space, and that `dot` draws it.
+is held is the DOT: its bytes in any id space, and that `dot` lays it out with every node and line it states, with no
+error and no warning but its spline router's fallback for one edge's curve, which is routing and no structure.
 
 ### 2.4 `h-space.json`
 
@@ -557,7 +558,7 @@ third question of the hat, are not corpus programs; their graphs are what `ein r
 | the read-out block of § 2.3 is the binary's; this page names every key a document holds, on six documents of six kinds | `ein-cli/tests/h_space_view.rs`: `the_pages_read_out_is_the_binarys`, `the_page_names_every_key_a_document_holds` |
 | the dump, a stopped structure, the witnesses' holders read and unread, a flagged program, a program that does not search, a refused program | `ein-cli/tests/h_space_view.rs`: `the_dump_is_every_view_and_moves_no_stdout`, `a_stopped_structure_says_what_was_not_read`, `a_layer_read_whole_has_its_holders_read`, `holders_a_stopped_layer_left_unread_are_said`, `a_flagged_programs_document_says_what_it_is_about`, `a_program_that_does_not_search_says_so`, `a_refused_program_has_no_h_space` |
 | the listing block of § 1.3 is the binary's; nothing else on stdout, the note, an empty $H$, a dead root, a refused program, a `.einb` | `ein-cli/tests/show_hyps.rs`: `the_pages_listing_is_the_binarys`, `stdout_is_the_facts_and_stderr_one_note`, `an_empty_h_prints_nothing_and_says_why`, `a_dead_roots_h_is_listed`, `a_refused_program_lists_nothing` |
-| Graphviz draws every graph, and every corpus structure that searches is whole at the default budget | `ein-render/tests/dot_wellformed.rs` |
+| Graphviz lays out every graph with every node and line it states, and every corpus structure that searches is whole at the default budget | `ein-render/tests/dot_wellformed.rs` |
 | every order the obligation tree can take, the coupling's among them, gives the oracle's answer | `ein-infer/tests/explore.rs`: `every_order_of_the_tree_is_the_oracle`; `ein-infer/tests/order.rs`: `every_order_gives_one_answer` |
 
 ---

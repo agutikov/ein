@@ -14,7 +14,7 @@
 //! | a facts library reached by two flat paths | [`a_diamond_of_flat_imports_yields_each_fact_once`] |
 //! | a relation's every declaration comes as written, a rule or a macro written twice the same once, and one with two bodies refused | [`every_declaration_of_a_relation_comes_and_a_rule_or_a_macro_once`] |
 //! | the 9 `.expected` fixtures of the resolver and the expander | [`the_import_and_macro_failures_are_byte_identical`]; three more, refused at the parse, are under `examples/broken/` |
-//! | a theory's selecting words are its module's relations, each closed (Q-M2.82) | [`every_selecting_word_a_module_declares_is_closed`] |
+//! | a theory's selecting words are its module's relations, each declared with no label and none closed (Q-M2.82) | [`every_selecting_word_a_module_declares_has_no_label`] |
 
 use std::path::{Path, PathBuf};
 
@@ -1254,13 +1254,13 @@ fn a_library_with_no_std_core_is_refused_and_one_with_another_is_read() {
     );
 }
 
-/// **A theory's selecting words are its module's, and closed** (Q-M2.82):
-/// each module a program selects by declared words declares each word and
-/// closes it, so that it has the module's full name and no search guesses
-/// a fact of it; and the words the table names are exactly the module's
-/// relations.
+/// **A theory's selecting words are its module's, declared with no label**
+/// (Q-M2.82): each module a program selects by declared words declares each
+/// word, so that it has the module's full name, with no label, so that no
+/// search guesses a fact of it, and closes none of them; and the words the
+/// table names are exactly the module's relations.
 #[test]
-fn every_selecting_word_a_module_declares_is_closed() {
+fn every_selecting_word_a_module_declares_has_no_label() {
     for (module, words) in [
         ("std.algebra", &["bijective", "join"][..]),
         ("std.slots", &["slot-partition", "slot-spatial"]),
@@ -1296,9 +1296,22 @@ fn every_selecting_word_a_module_declares_is_closed() {
             words.iter().map(|w| format!("{module}.{w}")).collect();
         assert_eq!(declared, want, "{module}'s declared relations");
         for full in &want {
+            let declarations: Vec<&String> = got
+                .iter()
+                .filter(|l| {
+                    l.strip_prefix("(relation ")
+                        .and_then(|l| l.split([' ', ')']).next())
+                        == Some(full.as_str())
+                })
+                .collect();
+            assert_eq!(
+                declarations,
+                [&format!("(relation {full})")],
+                "{module} declares {full} with a label"
+            );
             assert!(
-                got.contains(&format!("(__closed__ {full})")),
-                "{module} does not close {full}"
+                !got.contains(&format!("(__closed__ {full})")),
+                "{module} closes {full}"
             );
         }
     }

@@ -145,14 +145,13 @@
 ;; The two facts a program writes are the module's names (Q-M2.82):
 ;; `std.slots.slot-partition` and `std.slots.slot-spatial`, which a program
 ;; lists, `(import std.slots :symbols (slot-partition slot-spatial))`; one
-;; written unlisted is refused at load (Q-M2.81). The roles of their places are
-;; the labels. Each is closed: a program states it, and no search guesses it.
-(relation slot-partition R Isa Sub Super Index
-  :why "{?3} is an equivalence whose classes are slots, each holding one {?4}-member of every {?5}-child of {?6}, named by its {?7} member")
-(relation slot-spatial R S Isa Index
-  :why "{?4} holds between two members of {?3}'s slots where it holds between their {?6} members")
-(__closed__ slot-partition)
-(__closed__ slot-spatial)
+;; written unlisted is refused at load (Q-M2.81). Each is declared with no
+;; label, so no search guesses a fact of it: a program states it. The roles of
+;; their places are said in the header above and in their described programs.
+(relation slot-partition
+  :why "a fact of {?2} names an equivalence whose classes are slots, each holding one member of every sub-kind of a kind, named by its member of an index kind")
+(relation slot-spatial
+  :why "a fact of {?2} names a relation that holds between two members of a partition's slots where it holds between their index members")
 
 
 ;; ══ glue ════════════════════════════════════════════════════════════════════

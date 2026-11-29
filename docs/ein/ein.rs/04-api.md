@@ -294,14 +294,14 @@ fn run(path: &Path) -> Result<String, String> {
 Output, on [`examples/zebra2.ein`](../../../examples/zebra2.ein):
 
 ```text
-loaded 101 facts
+loaded 93 facts
 one state: 25 facts over H
   h_water = House-1
   h_zebra = House-5
   who_water = Norwegian
   who_zebra = Japanese
 saturations: 7, R listed whole: true
-trace: 607 steps
+trace: 603 steps
 ```
 
 `one state` counts the state's `(model …)`, the positive facts over H's relations and root's own, which is what

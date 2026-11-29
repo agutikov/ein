@@ -3,7 +3,7 @@
 //! A digest sweep (`corpus_shapes.md5`) proves every view still renders the
 //! bytes it rendered. It cannot prove those bytes are *valid*: a golden of a
 //! broken file reproduces just as well as a golden of a good one. So every
-//! view of every corpus entry also goes through `dot -Tsvg`, which is the only
+//! view of every corpus entry also goes through `dot -Tjson`, which is the only
 //! authority on whether the grammar and the attribute values are real.
 //!
 //! **Every corpus program outside `tests/`; under `EIN_CORPUS_SLOW=1`,
@@ -14,7 +14,17 @@
 //! corpus's traces are too many slices to lay out at any depth.
 //!
 //! **No layout is a claim here**: where Graphviz puts a node is a reader's
-//! preference, and only its refusal is the DOT's fault (Q21).
+//! preference, and only its refusal is the DOT's fault (Q21). **The test holds
+//! a drawing's structure, not its routing.** A view fails where `dot` exits
+//! non-zero or writes an error, where it writes a warning [`ROUTER_FALLBACK`]
+//! does not list, and where its laid-out output, read off `-Tjson`, lacks a
+//! node or an edge of the DOT, or holds one the DOT does not state: the test
+//! reads the DOT's nodes and edges off its text by DOT's grammar ([`stated`])
+//! and holds Graphviz's to them ([`structure`]). Graphviz's spline router may
+//! find no shortest path for one edge's curve and draw that edge by its
+//! fallback, writing so; that is a routing, and the view passes where its
+//! layout holds every node and edge. Every other warning refuses it, so a new
+//! kind passes only by being listed.
 //!
 //! ## When Graphviz is the one that is broken
 //!
@@ -81,6 +91,10 @@ fn require_graphviz() {
 /// What Graphviz made of one DOT text.
 enum Verdict {
     Accepted,
+    /// Laid out with every node and edge of the DOT, its spline router
+    /// writing as many warnings [`ROUTER_FALLBACK`] lists: a routing, and no
+    /// statement about the graph.
+    Routed(usize),
     /// It read the input and complained — a statement about the bytes.
     Rejected(String),
     /// It died of a signal — a statement about Graphviz.
@@ -174,29 +188,518 @@ fn edges(dot: &str) -> usize {
     dot.matches(" -> ").count()
 }
 
-/// Feed one DOT text to Graphviz, `-Tsvg`, discarding the SVG.
-fn graphviz(dot: &str) -> Verdict {
+/// **The warnings Graphviz may write of a view that still passes**: its
+/// spline router's, each saying that the router found no shortest path for
+/// one edge's curve through the polygon it routes in, and drew that edge by its
+/// fallback. Each changes how one edge is curved and nothing of the graph, and
+/// a view that draws one passes only where its laid-out output holds every
+/// node and edge of its DOT ([`structure`]): the test holds a drawing's
+/// structure and not its routing. Each is matched by the source file Graphviz
+/// names, a line number, and the message. **Any other line on stderr refuses
+/// the view**: a new kind of warning is added here, with what it says, or
+/// fails; none passes in silence.
+const ROUTER_FALLBACK: [(&str, &str); 2] = [
+    ("lib/pathplan/shortest.c", "triangulation failed"),
+    ("lib/pathplan/shortest.c", "cannot find triangle path"),
+];
+
+/// Whether one line of Graphviz's stderr is a warning [`ROUTER_FALLBACK`]
+/// lists: `FILE:LINE: MESSAGE`, the message whole.
+fn is_router_fallback(line: &str) -> bool {
+    ROUTER_FALLBACK.iter().any(|(file, message)| {
+        line.trim_end()
+            .strip_prefix(file)
+            .and_then(|rest| rest.strip_prefix(':'))
+            .and_then(|rest| rest.split_once(": "))
+            .is_some_and(|(n, m)| {
+                !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()) && m == *message
+            })
+    })
+}
+
+/// Lay one DOT text out with Graphviz, `-Tjson`: its exit, its JSON and its
+/// stderr. The text is written from a thread of its own, since `dot` writes a
+/// graph's output before it reads the next graph of a stream, and a view of
+/// many graphs would otherwise fill both pipes.
+fn run_dot(dot: &str) -> std::process::Output {
     let mut child = Command::new("dot")
-        .args(["-Tsvg", "-o", "/dev/null"])
+        .arg("-Tjson")
         .stdin(Stdio::piped())
-        .stdout(Stdio::null())
+        .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
         .expect("graphviz was there a moment ago");
-    child
-        .stdin
-        .take()
-        .expect("piped")
-        .write_all(dot.as_bytes())
-        .expect("dot reads its input");
+    let mut stdin = child.stdin.take().expect("piped");
+    let text = dot.to_string();
+    // A `dot` that refuses the text early closes its input: the refusal is
+    // read off its exit and stderr, and the write's broken pipe is no news.
+    let writer = std::thread::spawn(move || {
+        let _ = stdin.write_all(text.as_bytes());
+    });
     let out = child.wait_with_output().expect("dot exits");
+    writer.join().expect("the writer does not panic");
+    out
+}
+
+/// Put one DOT text to Graphviz. It fails where `dot` exits non-zero, writes
+/// any line [`ROUTER_FALLBACK`] does not list, or lays out a graph that lacks
+/// a node or an edge of the DOT, or holds one it does not state
+/// ([`structure`]).
+fn graphviz(dot: &str) -> Verdict {
+    let out = run_dot(dot);
     let err = String::from_utf8_lossy(&out.stderr);
     match out.status.code() {
-        // Graphviz exits 0 on a warning, so the stderr text is the real signal.
-        Some(0) if err.trim().is_empty() => Verdict::Accepted,
-        Some(_) => Verdict::Rejected(format!("exit {}: {}", out.status, err.trim())),
         // `code()` is `None` exactly when a signal killed it.
-        None => Verdict::Crashed(format!("{}: {}", out.status, err.trim())),
+        None => return Verdict::Crashed(format!("{}: {}", out.status, err.trim())),
+        Some(0) => {}
+        Some(_) => return Verdict::Rejected(format!("exit {}: {}", out.status, err.trim())),
+    }
+    // Graphviz exits 0 on a warning, so the stderr text is the real signal.
+    let lines: Vec<&str> = err.lines().filter(|l| !l.trim().is_empty()).collect();
+    if lines.iter().any(|l| !is_router_fallback(l)) {
+        return Verdict::Rejected(format!("exit {}: {}", out.status, err.trim()));
+    }
+    match structure(dot, &String::from_utf8_lossy(&out.stdout)) {
+        Err(why) if lines.is_empty() => Verdict::Rejected(why),
+        Err(why) => Verdict::Rejected(format!("{why}\n  beside: {}", lines.join(" · "))),
+        Ok(()) if lines.is_empty() => Verdict::Accepted,
+        Ok(()) => Verdict::Routed(lines.len()),
+    }
+}
+
+// ── A graph's structure ──────────────────────────────────────────────
+
+/// One graph's structure: its nodes, and its edges each by its two ends, as
+/// many times as it states them (an undirected edge's ends in order, a strict
+/// graph's edges once).
+#[derive(Debug, Default, Clone, PartialEq)]
+struct Structure {
+    nodes: std::collections::BTreeSet<String>,
+    edges: std::collections::BTreeMap<(String, String), usize>,
+}
+
+impl Structure {
+    fn edge(&mut self, tail: &str, head: &str, directed: bool, strict: bool) {
+        let (a, b) = if directed || tail <= head {
+            (tail, head)
+        } else {
+            (head, tail)
+        };
+        let n = self
+            .edges
+            .entry((a.to_string(), b.to_string()))
+            .or_default();
+        *n = if strict { 1 } else { *n + 1 };
+    }
+}
+
+/// **The laid-out output holds the DOT's graph, node for node and edge for
+/// edge**: the graphs [`stated`] reads off the DOT against the graphs
+/// Graphviz's JSON holds ([`laid_out`]), each node and edge of the output
+/// with a position. Where the layout lacks one, or holds one the DOT does not
+/// state, the view fails with the first of them.
+fn structure(dot: &str, json: &str) -> Result<(), String> {
+    compare(&stated(dot)?, &laid_out(json)?)
+}
+
+fn compare(stated: &[Structure], laid: &[Structure]) -> Result<(), String> {
+    if stated.len() != laid.len() {
+        return Err(format!(
+            "the DOT states {} graphs and the layout holds {}",
+            stated.len(),
+            laid.len()
+        ));
+    }
+    let mut off: Vec<String> = Vec::new();
+    for (i, (s, l)) in stated.iter().zip(laid).enumerate() {
+        off.extend(
+            s.nodes
+                .difference(&l.nodes)
+                .map(|n| format!("graph {i}: the layout lacks the node {n:?}")),
+        );
+        off.extend(
+            l.nodes.difference(&s.nodes).map(|n| {
+                format!("graph {i}: the layout holds a node the DOT does not state, {n:?}")
+            }),
+        );
+        for ((a, b), k) in &s.edges {
+            let have = l.edges.get(&(a.clone(), b.clone())).copied().unwrap_or(0);
+            if have != *k {
+                off.push(format!(
+                    "graph {i}: the edge {a:?} → {b:?}, stated {k} times, is laid out {have}"
+                ));
+            }
+        }
+        for ((a, b), _) in l.edges.iter().filter(|(e, _)| !s.edges.contains_key(*e)) {
+            off.push(format!(
+                "graph {i}: the layout holds an edge the DOT does not state, {a:?} → {b:?}"
+            ));
+        }
+    }
+    match off.len() {
+        0 => Ok(()),
+        n => Err(format!(
+            "the layout is not the DOT's graph, {n} places:\n  {}",
+            off.iter()
+                .take(10)
+                .cloned()
+                .collect::<Vec<_>>()
+                .join("\n  ")
+        )),
+    }
+}
+
+/// The graphs of Graphviz's `-Tjson` output, one JSON document a graph: its
+/// nodes, the objects after its subgraphs, and its edges by their ends'
+/// names. A node or an edge with no position is not laid out, and is left
+/// out here, so that [`compare`] names it.
+fn laid_out(json: &str) -> Result<Vec<Structure>, String> {
+    let mut out = Vec::new();
+    for doc in serde_json::Deserializer::from_str(json).into_iter::<serde_json::Value>() {
+        let v = doc.map_err(|e| format!("Graphviz's JSON does not read: {e}"))?;
+        let directed = v["directed"].as_bool().unwrap_or(true);
+        let strict = v["strict"].as_bool().unwrap_or(false);
+        let subgraphs = v["_subgraph_cnt"].as_u64().unwrap_or(0) as usize;
+        let objects = v["objects"].as_array().cloned().unwrap_or_default();
+        let placed = |o: &serde_json::Value| o["pos"].as_str().is_some_and(|p| !p.is_empty());
+        let mut s = Structure::default();
+        for o in objects.iter().skip(subgraphs).filter(|o| placed(o)) {
+            let name = o["name"].as_str().ok_or("a node of the JSON has no name")?;
+            s.nodes.insert(name.to_string());
+        }
+        let name_of = |i: &serde_json::Value| -> Result<String, String> {
+            i.as_u64()
+                .and_then(|i| objects.get(i as usize))
+                .and_then(|o| o["name"].as_str())
+                .map(str::to_string)
+                .ok_or_else(|| "an edge of the JSON names no node".to_string())
+        };
+        for e in v["edges"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter(|e| placed(e))
+        {
+            s.edge(
+                &name_of(&e["tail"])?,
+                &name_of(&e["head"])?,
+                directed,
+                strict,
+            );
+        }
+        out.push(s);
+    }
+    Ok(out)
+}
+
+/// One token of DOT text: an ID, unquoted or quoted (its text, unescaped), or
+/// a punctuation mark, the two edge operators among them.
+#[derive(Debug, Clone, PartialEq)]
+enum Token {
+    Id { text: String, quoted: bool },
+    Mark(&'static str),
+}
+
+/// DOT's lexical grammar, as far as a structure needs it: whitespace, the
+/// three kinds of comment, quoted strings (`\"` a quote, a backslash before a
+/// newline nothing, every other backslash kept with the character after it,
+/// as Graphviz's scanner keeps it, `"a" + "b"` one string),
+/// HTML strings, numerals, IDs and the marks.
+fn tokens(dot: &str) -> Result<Vec<Token>, String> {
+    let c: Vec<char> = dot.chars().collect();
+    let (mut i, mut out) = (0usize, Vec::new());
+    let id_char = |ch: char| ch.is_alphanumeric() || ch == '_' || !ch.is_ascii();
+    while i < c.len() {
+        let ch = c[i];
+        let at_line_start = i == 0 || c[i - 1] == '\n';
+        if ch.is_whitespace() {
+            i += 1;
+        } else if (ch == '#' && at_line_start) || (ch == '/' && c.get(i + 1) == Some(&'/')) {
+            // A line Graphviz discards, or a line comment: to the line's end.
+            while i < c.len() && c[i] != '\n' {
+                i += 1;
+            }
+        } else if ch == '/' && c.get(i + 1) == Some(&'*') {
+            i += 2;
+            while i + 1 < c.len() && !(c[i] == '*' && c[i + 1] == '/') {
+                i += 1;
+            }
+            i += 2;
+        } else if ch == '"' {
+            let mut text = String::new();
+            i += 1;
+            loop {
+                match c.get(i) {
+                    None => return Err("a quoted string does not close".to_string()),
+                    Some('"') => break,
+                    Some('\\') if c.get(i + 1) == Some(&'"') => {
+                        text.push('"');
+                        i += 2;
+                    }
+                    Some('\\') if c.get(i + 1) == Some(&'\n') => i += 2,
+                    // A backslash and the character after it are one pair,
+                    // kept as written: `\\` before a quote does not escape it.
+                    Some('\\') if i + 1 < c.len() => {
+                        text.push('\\');
+                        text.push(c[i + 1]);
+                        i += 2;
+                    }
+                    Some(&x) => {
+                        text.push(x);
+                        i += 1;
+                    }
+                }
+            }
+            i += 1;
+            // `"a" + "b"` is one string.
+            match out.last_mut() {
+                Some(Token::Mark("+")) => {
+                    out.pop();
+                    match out.last_mut() {
+                        Some(Token::Id {
+                            text: t,
+                            quoted: true,
+                        }) => t.push_str(&text),
+                        _ => return Err("a `+` follows no string".to_string()),
+                    }
+                }
+                _ => out.push(Token::Id { text, quoted: true }),
+            }
+        } else if ch == '<' {
+            let (mut depth, start) = (0i32, i);
+            loop {
+                match c.get(i) {
+                    None => return Err("an HTML string does not close".to_string()),
+                    Some('<') => depth += 1,
+                    Some('>') => depth -= 1,
+                    _ => {}
+                }
+                i += 1;
+                if depth == 0 {
+                    break;
+                }
+            }
+            let text: String = c[start + 1..i - 1].iter().collect();
+            out.push(Token::Id { text, quoted: true });
+        } else if ch == '-' && c.get(i + 1) == Some(&'>') {
+            out.push(Token::Mark("->"));
+            i += 2;
+        } else if ch == '-' && c.get(i + 1) == Some(&'-') {
+            out.push(Token::Mark("--"));
+            i += 2;
+        } else if ch == '-' || ch == '.' || ch.is_ascii_digit() {
+            let start = i;
+            i += 1;
+            while i < c.len() && (c[i].is_ascii_digit() || c[i] == '.') {
+                i += 1;
+            }
+            let text: String = c[start..i].iter().collect();
+            out.push(Token::Id {
+                text,
+                quoted: false,
+            });
+        } else if id_char(ch) {
+            let start = i;
+            while i < c.len() && id_char(c[i]) {
+                i += 1;
+            }
+            let text: String = c[start..i].iter().collect();
+            out.push(Token::Id {
+                text,
+                quoted: false,
+            });
+        } else {
+            let mark = match ch {
+                '{' => "{",
+                '}' => "}",
+                '[' => "[",
+                ']' => "]",
+                ';' => ";",
+                ',' => ",",
+                '=' => "=",
+                ':' => ":",
+                '+' => "+",
+                other => return Err(format!("the DOT writes {other:?} where no token begins")),
+            };
+            out.push(Token::Mark(mark));
+            i += 1;
+        }
+    }
+    Ok(out)
+}
+
+/// **The graphs a DOT text states**, read off its text by DOT's grammar: each
+/// node a statement or an edge names, and each edge between the nodes of its
+/// two ends, a subgraph's every node where an end is a subgraph. A port
+/// (`a:p`) names its node. The test's own reading, not Graphviz's: what the
+/// layout is held to.
+fn stated(dot: &str) -> Result<Vec<Structure>, String> {
+    let toks = tokens(dot)?;
+    let mut p = Reader { toks: &toks, at: 0 };
+    let mut out = Vec::new();
+    while p.at < toks.len() {
+        out.push(
+            p.graph()
+                .map_err(|e| format!("the test cannot read the DOT: {e}"))?,
+        );
+    }
+    Ok(out)
+}
+
+/// DOT's grammar over [`tokens`].
+struct Reader<'a> {
+    toks: &'a [Token],
+    at: usize,
+}
+
+impl Reader<'_> {
+    fn peek(&self, k: usize) -> Option<&Token> {
+        self.toks.get(self.at + k)
+    }
+
+    fn mark(&self, k: usize, m: &str) -> bool {
+        matches!(self.peek(k), Some(Token::Mark(x)) if *x == m)
+    }
+
+    /// An unquoted ID that is the keyword `kw`, in any case.
+    fn keyword(&self, k: usize, kw: &str) -> bool {
+        matches!(self.peek(k), Some(Token::Id { text, quoted: false }) if text.eq_ignore_ascii_case(kw))
+    }
+
+    fn expect(&mut self, m: &str) -> Result<(), String> {
+        if self.mark(0, m) {
+            self.at += 1;
+            Ok(())
+        } else {
+            Err(format!("`{m}` expected, {:?} found", self.peek(0)))
+        }
+    }
+
+    fn id(&mut self) -> Result<String, String> {
+        match self.peek(0) {
+            Some(Token::Id { text, .. }) => {
+                let text = text.clone();
+                self.at += 1;
+                Ok(text)
+            }
+            other => Err(format!("an ID expected, {other:?} found")),
+        }
+    }
+
+    /// `[strict] (graph | digraph) [ID] { … }`.
+    fn graph(&mut self) -> Result<Structure, String> {
+        let strict = self.keyword(0, "strict");
+        if strict {
+            self.at += 1;
+        }
+        let directed = if self.keyword(0, "digraph") {
+            true
+        } else if self.keyword(0, "graph") {
+            false
+        } else {
+            return Err(format!("a graph expected, {:?} found", self.peek(0)));
+        };
+        self.at += 1;
+        if !self.mark(0, "{") {
+            self.id()?;
+        }
+        self.expect("{")?;
+        let mut s = Structure::default();
+        self.statements(&mut s, directed, strict)?;
+        Ok(s)
+    }
+
+    /// The statements up to the `}` that closes them, which is read: the
+    /// nodes they name, for an edge whose end is their subgraph.
+    fn statements(
+        &mut self,
+        s: &mut Structure,
+        directed: bool,
+        strict: bool,
+    ) -> Result<std::collections::BTreeSet<String>, String> {
+        let mut here = std::collections::BTreeSet::new();
+        loop {
+            if self.mark(0, "}") {
+                self.at += 1;
+                return Ok(here);
+            }
+            if self.mark(0, ";") || self.mark(0, ",") {
+                self.at += 1;
+                continue;
+            }
+            if self.peek(0).is_none() {
+                return Err("a `}` expected, the text ends".to_string());
+            }
+            // `graph [...]`, `node [...]`, `edge [...]`.
+            if ["graph", "node", "edge"].iter().any(|k| self.keyword(0, k)) && self.mark(1, "[") {
+                self.at += 1;
+                self.attributes()?;
+                continue;
+            }
+            // `ID = ID`.
+            if matches!(self.peek(0), Some(Token::Id { .. })) && self.mark(1, "=") {
+                self.at += 2;
+                self.id()?;
+                continue;
+            }
+            let mut tails = self.end(s, directed, strict)?;
+            here.extend(tails.iter().cloned());
+            while self.mark(0, "->") || self.mark(0, "--") {
+                self.at += 1;
+                let heads = self.end(s, directed, strict)?;
+                here.extend(heads.iter().cloned());
+                for t in &tails {
+                    for h in &heads {
+                        s.edge(t, h, directed, strict);
+                    }
+                }
+                tails = heads;
+            }
+            self.attributes()?;
+        }
+    }
+
+    /// An edge's end, or a statement's: a node, its port aside, or a
+    /// subgraph, `[subgraph [ID]] { … }`, its every node.
+    fn end(
+        &mut self,
+        s: &mut Structure,
+        directed: bool,
+        strict: bool,
+    ) -> Result<std::collections::BTreeSet<String>, String> {
+        if self.keyword(0, "subgraph") {
+            self.at += 1;
+            if !self.mark(0, "{") {
+                self.id()?;
+            }
+        }
+        if self.mark(0, "{") {
+            self.at += 1;
+            return self.statements(s, directed, strict);
+        }
+        let name = self.id()?;
+        for _ in 0..2 {
+            if self.mark(0, ":") {
+                self.at += 1;
+                self.id()?;
+            }
+        }
+        s.nodes.insert(name.clone());
+        Ok(std::iter::once(name).collect())
+    }
+
+    /// `[ … ]`, as many as written: their content is no structure.
+    fn attributes(&mut self) -> Result<(), String> {
+        while self.mark(0, "[") {
+            while !self.mark(0, "]") {
+                if self.peek(0).is_none() {
+                    return Err("a `]` expected, the text ends".to_string());
+                }
+                self.at += 1;
+            }
+            self.at += 1;
+        }
+        Ok(())
     }
 }
 
@@ -264,6 +767,159 @@ fn a_complaint_is_a_rejection_and_not_a_crash() {
     require_graphviz();
     assert!(matches!(graphviz("digraph { a -> b; }"), Verdict::Accepted));
     assert!(matches!(graphviz("digraph { a -> }"), Verdict::Rejected(_)));
+    // A warning no list names refuses: here a port of a node that has none.
+    assert!(matches!(
+        graphviz("digraph { a:p -> b; }"),
+        Verdict::Rejected(_)
+    ));
+}
+
+/// **Only the router's listed warnings pass**, each whole, from its own
+/// source file, after a line number; anything else on stderr is a refusal.
+#[test]
+fn only_the_listed_router_warnings_pass() {
+    assert!(is_router_fallback(
+        "lib/pathplan/shortest.c:338: triangulation failed"
+    ));
+    assert!(is_router_fallback(
+        "lib/pathplan/shortest.c:205: cannot find triangle path\n"
+    ));
+    for other in [
+        "Warning: node a, port p unrecognized",
+        "lib/pathplan/shortest.c:338: triangulation failed twice",
+        "lib/pathplan/route.c:338: triangulation failed",
+        "lib/pathplan/shortest.c:: triangulation failed",
+        "Error: syntax error in line 1 near '}'",
+        "triangulation failed",
+    ] {
+        assert!(!is_router_fallback(other), "{other}");
+    }
+}
+
+/// **The test reads a DOT text's structure by DOT's grammar**: comments, a
+/// rank's anonymous subgraph, a cluster, attributes, a port, a subgraph as an
+/// edge's end, a quoted name with a space or a brace, an undirected graph and
+/// a strict one.
+#[test]
+fn the_test_reads_a_dot_texts_nodes_and_edges() {
+    let dot = "// a comment\n\
+               # a line Graphviz discards\n\
+               digraph g {\n  rankdir=TB; node [shape=box];\n\
+               { rank=same; \"a\"; \"b c\"; }\n\
+               subgraph cluster_x { label=\"x\"; \"d\"; }\n\
+               \"a\" -> \"b c\" [xlabel=\"1\"];\n\
+               \"a\":p:n -> \"a\" [style=invis];\n\
+               \"a\" -> \"b c\";\n\
+               \"d\" -> {\"a\" e} [constraint=false];\n\
+               /* a block\n   comment */\n\
+               \"f}\" [label=\"{\\\"}\"];\n}\n\
+               graph u { p -- q; q -- p; }\n\
+               strict digraph s { x -> y; x -> y; }\n\
+               digraph w { \"a\\\\\" -> \"#b\"; }\n";
+    let s = stated(dot).expect("it reads");
+    assert_eq!(s.len(), 4);
+    let names = |s: &Structure| s.nodes.iter().cloned().collect::<Vec<_>>();
+    assert_eq!(names(&s[0]), ["a", "b c", "d", "e", "f}"]);
+    let edge = |s: &Structure, a: &str, b: &str| {
+        s.edges
+            .get(&(a.to_string(), b.to_string()))
+            .copied()
+            .unwrap_or(0)
+    };
+    assert_eq!(edge(&s[0], "a", "b c"), 2);
+    assert_eq!(edge(&s[0], "a", "a"), 1);
+    assert_eq!(edge(&s[0], "d", "a"), 1);
+    assert_eq!(edge(&s[0], "d", "e"), 1);
+    assert_eq!(s[0].edges.values().sum::<usize>(), 5);
+    assert_eq!(edge(&s[1], "p", "q"), 2);
+    assert_eq!(edge(&s[2], "x", "y"), 1);
+    // A backslash and the character after it are one pair, as Graphviz reads
+    // them: `"a\\"` ends at its quote, and `#` inside a string is no comment.
+    assert_eq!(names(&s[3]), ["#b", "a\\\\"]);
+    assert_eq!(edge(&s[3], "a\\\\", "#b"), 1);
+}
+
+/// **Graphviz's layout holds what the test reads**, on the same text but its
+/// port: the two readings meet, node for node and edge for edge.
+#[test]
+fn a_layout_holds_the_nodes_and_edges_the_test_reads() {
+    require_graphviz();
+    let dot = "digraph g {\n  { rank=same; \"a\"; \"b c\"; }\n\
+               subgraph cluster_x { \"d\"; }\n\
+               \"a\" -> \"b c\" [xlabel=\"1\"];\n  \"a\" -> \"a\" [style=invis];\n\
+               \"a\" -> \"b c\";\n  \"d\" -> {\"a\" e} [constraint=false];\n}\n\
+               graph u { p -- q; q -- p; }\n\
+               strict digraph s { x -> y; x -> y; }\n\
+               digraph w { \"a\\\\\" -> \"#b\"; }\n";
+    let out = run_dot(dot);
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    assert_eq!(
+        structure(dot, &String::from_utf8_lossy(&out.stdout)),
+        Ok(())
+    );
+    assert!(matches!(graphviz(dot), Verdict::Accepted));
+}
+
+/// **A layout that lacks a node or an edge of the DOT, or holds one it does
+/// not state, is refused**, whatever Graphviz wrote on stderr.
+#[test]
+fn a_layout_that_lacks_a_node_or_an_edge_is_refused() {
+    let whole = stated("digraph { a -> b; a -> b; c; }").expect("it reads");
+    assert_eq!(compare(&whole, &whole), Ok(()));
+    let mut no_edge = whole.clone();
+    no_edge[0].edges.insert(("a".into(), "b".into()), 1);
+    let mut no_node = whole.clone();
+    no_node[0].nodes.remove("c");
+    let mut more = whole.clone();
+    more[0].edges.insert(("b".into(), "a".into()), 1);
+    for laid in [no_edge, no_node, more, Vec::new()] {
+        assert!(compare(&whole, &laid).is_err(), "{laid:?}");
+    }
+}
+
+/// **`examples/zebra3.3.ein`'s knowledge base, folded, as loaded**: the view
+/// on which Graphviz 16.1.1's spline router writes *triangulation failed*
+/// and draws one edge by its fallback. It passes, and its layout holds every
+/// node and edge of its DOT, which the test reads and counts here.
+#[test]
+fn zebra3_3s_folded_kb_is_laid_out_with_every_node_and_edge() {
+    require_graphviz();
+    let path = repo_root().join("examples/zebra3.3.ein");
+    let text = std::fs::read_to_string(&path).expect("the program");
+    let mut ast = Ast::new();
+    let mut terms = Terms::new();
+    let forms = ein_ir::saved::parse_text(&mut ast, &text, path.to_str()).expect("it parses");
+    let mut kb = ein_ir::load(&mut ast, &mut terms, &forms, path.parent()).expect("it loads");
+    let dot =
+        digraphs_only(&kb_dot_shape(&ast, &mut terms, &mut kb, "kb-fold").expect("the view draws"));
+    let out = run_dot(&dot);
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let err = String::from_utf8_lossy(&out.stderr);
+    let routed: Vec<&str> = err.lines().filter(|l| !l.trim().is_empty()).collect();
+    assert!(routed.iter().all(|l| is_router_fallback(l)), "{err}");
+    let stated = stated(&dot).expect("the test reads the DOT");
+    let laid = laid_out(&String::from_utf8_lossy(&out.stdout)).expect("the JSON reads");
+    assert_eq!(compare(&stated, &laid), Ok(()));
+    assert_eq!(stated.len(), 1);
+    eprintln!(
+        "dot_wellformed: zebra3.3.ein [kb-fold]: {} nodes, {} edges stated, all laid out; {} \
+         warnings of the router",
+        stated[0].nodes.len(),
+        stated[0].edges.values().sum::<usize>(),
+        routed.len()
+    );
+    assert!(matches!(
+        graphviz(&dot),
+        Verdict::Accepted | Verdict::Routed(_)
+    ));
 }
 
 /// The splitter's two hazards, pinned: the cut is at depth zero rather than at
@@ -390,27 +1046,47 @@ fn draw_file(path: &std::path::Path, views: &[&'static str]) -> FileViews {
     file
 }
 
-/// What Graphviz made of one view: accepted, accepted digraph by digraph
-/// once `dot` had died on the stream (`Ok(true)`), or why not.
-fn put_to_graphviz(dot: &str) -> Result<bool, String> {
+/// How a view passed: on the stream or digraph by digraph once `dot` had
+/// died on it (`split`), and how many warnings [`ROUTER_FALLBACK`] lists its
+/// layout wrote (`routed`), every node and edge laid out.
+#[derive(Clone, Copy, Debug, Default)]
+struct Put {
+    split: bool,
+    routed: usize,
+}
+
+/// What Graphviz made of one view: how it passed, or why not.
+fn put_to_graphviz(dot: &str) -> Result<Put, String> {
     match graphviz(dot) {
-        Verdict::Accepted => Ok(false),
+        Verdict::Accepted => Ok(Put::default()),
+        Verdict::Routed(routed) => Ok(Put {
+            split: false,
+            routed,
+        }),
         Verdict::Rejected(why) => Err(why),
         Verdict::Crashed(why) => {
             // Ask again, one digraph at a time. All accepted, and more
             // than one of them, is the answer that the stream was fine
             // and `dot` was not.
             let parts = digraphs(dot);
+            let mut routed = 0;
             let per: Vec<String> = parts
                 .iter()
                 .enumerate()
                 .filter_map(|(i, part)| match graphviz(part) {
                     Verdict::Accepted => None,
+                    Verdict::Routed(n) => {
+                        routed += n;
+                        None
+                    }
                     Verdict::Rejected(w) | Verdict::Crashed(w) => Some(format!("digraph {i}: {w}")),
                 })
                 .collect();
             if per.is_empty() && parts.len() > 1 {
-                return Ok(true);
+                return Ok(Put {
+                    split: true,
+                    routed,
+                });
             }
             Err(format!("{why}\n  {}", per.join("\n  ")))
         }
@@ -462,6 +1138,7 @@ fn graphviz_accepts_every_view_of_every_corpus_file() {
     );
     let mut verdict = units.iter().zip(verdicts);
     let (mut bad, mut checked, mut resplit) = (Vec::new(), 0usize, Vec::new());
+    let mut routed: Vec<String> = Vec::new();
     let (mut skipped, mut skipped_files) = (Vec::new(), 0usize);
     let mut skipping = std::collections::BTreeSet::new();
     for file in &drawn {
@@ -479,11 +1156,17 @@ fn graphviz_accepts_every_view_of_every_corpus_file() {
                     let (_, said) = verdict.next().expect("a verdict a view drawn");
                     checked += 1;
                     match said {
-                        Ok(false) => {}
-                        Ok(true) => resplit.push(format!(
-                            "{name} [{view}] ({} digraphs)",
-                            digraphs(dot).len()
-                        )),
+                        Ok(put) => {
+                            if put.split {
+                                resplit.push(format!(
+                                    "{name} [{view}] ({} digraphs)",
+                                    digraphs(dot).len()
+                                ));
+                            }
+                            if put.routed > 0 {
+                                routed.push(format!("{name} [{view}] ({} lines)", put.routed));
+                            }
+                        }
                         Err(why) => bad.push(format!("{name} [{view}]\n  {why}")),
                     }
                 }
@@ -519,6 +1202,14 @@ fn graphviz_accepts_every_view_of_every_corpus_file() {
             "  {} of them digraph by digraph, `dot` having died on the stream: {}",
             resplit.len(),
             resplit.join(", ")
+        );
+    }
+    if !routed.is_empty() {
+        eprintln!(
+            "  {} of them with the spline router's fallback for an edge, every node and edge \
+             laid out: {}",
+            routed.len(),
+            routed.join(", ")
         );
     }
     assert!(checked >= 500, "only {checked} views reached Graphviz");
@@ -743,7 +1434,7 @@ fn sweep_structure(path: &std::path::Path) -> StructureSweep {
         }
         out.checked += 1;
         match graphviz(&graph.dot) {
-            Verdict::Accepted => {}
+            Verdict::Accepted | Verdict::Routed(_) => {}
             Verdict::Rejected(why) | Verdict::Crashed(why) => {
                 out.bad.push(format!("{name} [{}]\n  {why}", graph.name));
             }
@@ -765,7 +1456,8 @@ const PAST_THE_BUDGET: [&str; 4] = [
 /// **Graphviz accepts every graph `ein render h-space` writes**, of every
 /// corpus program that searches: the exclusion graph, the cover, the
 /// questions' hypergraph and its edges read one application back, each one
-/// graph, each put to `dot -Tsvg` with nothing to say of it.
+/// graph, each put to `dot -Tjson`, laid out with every node and line of it
+/// and with nothing to say of it but a warning [`ROUTER_FALLBACK`] lists.
 ///
 /// Without `EIN_CORPUS_SLOW`, the programs that search outside `tests/` but
 /// for the corpus's `slow` entries; under `EIN_CORPUS_SLOW=1`, every one that

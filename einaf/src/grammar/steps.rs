@@ -87,7 +87,9 @@ pub struct Module {
     /// The names `:symbols` may list: the relations, rules and macros it
     /// declares.
     pub symbols: BTreeSet<String>,
-    /// Its relations, and the counts each is declared at.
+    /// Its relations, and the counts each is declared at: a word a library
+    /// module declares with no label to be selected by, at the counts the
+    /// module writes it at ([`crate::kernel::Vocabulary::places`]).
     pub relations: BTreeMap<String, BTreeSet<usize>>,
     /// Its rules of one parameter or more, a fact of whose name activates
     /// them, and the count of their parameters.
@@ -95,8 +97,11 @@ pub struct Module {
     /// The relations its rules read that no module of the library declares,
     /// written as they are, and their counts.
     pub unlisted: BTreeMap<String, BTreeSet<usize>>,
-    /// The relations it declares and closes, the words a program selects it
-    /// by (`slot-partition`), and their counts: a program lists them.
+    /// The words a program selects it by (`slot-partition`), and their
+    /// counts: a program lists them. A library module's are the relations
+    /// it declares with no label and writes, and the ones it declares and
+    /// closes ([`crate::kernel::Vocabulary::selecting`]); a module given
+    /// beside the library's, the ones it declares and closes.
     pub selecting: BTreeMap<String, BTreeSet<usize>>,
     /// Names its rules read as values, which no module declares and a
     /// program writes as they are (`gt`, the calculator's order); a program
@@ -139,7 +144,7 @@ impl Catalogue {
             .map(|(m, v)| Module {
                 module: m.clone(),
                 symbols: v.declared.keys().chain(v.rules.keys()).cloned().collect(),
-                relations: v.declared.clone(),
+                relations: v.places(),
                 activators: v
                     .rules
                     .iter()
@@ -154,12 +159,7 @@ impl Catalogue {
                     })
                     .map(|(r, c)| (r.clone(), c.clone()))
                     .collect(),
-                selecting: v
-                    .declared
-                    .iter()
-                    .filter(|(r, _)| v.closed.contains(r.as_str()))
-                    .map(|(r, c)| (r.clone(), c.clone()))
-                    .collect(),
+                selecting: v.selecting(),
                 values: BTreeSet::new(),
             })
             .collect();
@@ -851,8 +851,8 @@ fn closed(p: &Params) -> Closed {
         for (a, &n) in &m.activators {
             activators.entry(written(a)).or_default().insert(n);
         }
-        // A word the module declares and closes to be selected by is
-        // written as the import spells it, as an activator is.
+        // A word the module is selected by is written as the import spells
+        // it, as an activator is.
         for (s, counts) in &m.selecting {
             activators
                 .entry(written(s))

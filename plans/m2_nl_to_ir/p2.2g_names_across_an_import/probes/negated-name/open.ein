@@ -1,0 +1,8 @@
+;;; E-178, the control: `neg` concludes (not ?x) of what (q ?x) binds, and no
+;;; fact of `q` is written, so ?x holds a name only where a commitment holds a
+;;; fact of `q` over one. The program writes no closure, the load reads the
+;;; commitments, and it is refused: `(not Ann)` is the negation of no fact.
+(relation q T :why "{?3} is q")
+(relation r T :why "{?3} is r")
+(r Ann)
+(rule neg () :match (q ?x) :assert (not ?x) :why "{?x} is q, so not {?x}")

@@ -17,7 +17,8 @@ are [the next page](06-slots-rules.md).
 ```
 
 `slot-partition` and `slot-spatial` are `std.slots`' names, which a program lists ([Q-M2.82](../../../../decisions/stdlib/Q-M2.82-a-theory-of-the-library-is-selected-by-the-names.md)): the module
-declares each, the roles of its places as labels, and closes it, so no search guesses one. The import brings
+declares each with no label, so no search guesses a fact of one, and the roles of its places are the table's
+below and its described program's. The import brings
 `std.macro`; R's symmetry is `std.algebra`'s, which the program imports and declares, and its negative mirror
 comes with it.
 
@@ -307,11 +308,13 @@ The obligation is the same question asked before anything is excluded.
 A rule of the module may be activated by itself, as that program does, with the activator its parameters name; the
 file then lists it. [`tests/stdlib/slots/`](../../../../../tests/stdlib/slots/) has a program for each rule.
 
-### The words it shares
+### The words it is selected by
 
-A fact of a relation no module declares has no full name: `(bijective R)` is the same fact whoever writes it. So a module that reads such a relation reads it in every program that imports the module, a fact the program wrote for a rule of its own among them, and a module that writes one writes the program's fact. These are the words the module reads and does not declare: `slot-partition`, read by `slot-partition-setup`, and
-`slot-spatial`, read by `slot-spatial-setup`. A program writes them to use the module, `(slot-partition R isa sub
-Super Index)`, and a fact of either that a program writes for a rule of its own activates the module's rules too.
+`slot-partition`, read by `slot-partition-setup`, and `slot-spatial`, read by `slot-spatial-setup`, are the module's
+relations, `std.slots.slot-partition` and `std.slots.slot-spatial`, declared with no label so that no search guesses
+a fact of either ([Q-M2.82](../../../../decisions/stdlib/Q-M2.82-a-theory-of-the-library-is-selected-by-the-names.md)). A program lists them and writes them to use the module, `(slot-partition R isa
+sub Super Index)`; a relation `slot-partition` a program declares and does not list is its own, another atom, and a
+fact of it activates neither rule ([Q-M2.81](../../../../decisions/imports/Q-M2.81-a-short-name-an-imported-module-declares.md)).
 
 ## How it works
 

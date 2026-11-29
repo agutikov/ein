@@ -3598,7 +3598,7 @@ note   = "the module every program gets with no import line (Q-M1f.551): one rul
 path   = "stdlib/debts.ein"
 group  = "stdlib"
 runs   = ["solve", "saturate", "render rules", "render constraints"]
-note   = "what an obligation requires and what pays it, as facts: `(debt-due R J)` from the trigger of each of the library's four obligations, `(debt-paid R J)` from the trigger with its witness, and `(debts-discharged)` where no requirement lacks its payment. A pair of rules an obligation, activated by hand or, where the program holds `(debts-of-owed)`, from the obligation's own activator. It imports `std.algebra` and `std.slots`, declares no relation and writes no fact. The module alone activates nothing: R {∅}."
+note   = "what an obligation requires and what pays it, as facts: `(debt-due R J)` from the trigger of each of the library's four obligations, `(debt-paid R J)` from the trigger with its witness, and `(debts-discharged)` where no requirement lacks its payment. A pair of rules an obligation, activated by hand or, where the program holds `(debts-of-owed)`, from the obligation's own activator. It imports `std.algebra` and `std.slots`, declares its eight words with no label and writes no fact. The module alone activates nothing: R {∅}."
 
 [[entry]]
 path   = "stdlib/math/digits.ein"

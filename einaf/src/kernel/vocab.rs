@@ -32,10 +32,49 @@ pub struct Vocabulary {
     /// Every name the text writes where a value goes, a declaration's labels
     /// and a fact's relation among them.
     pub names: BTreeSet<String>,
-    /// The relations a top-level `(__closed__ R)` fact closes: a library
-    /// module closes so the words a program selects it by (Ein's decision
-    /// Q-M2.82).
+    /// The relations a top-level `(__closed__ R)` fact closes: the
+    /// calculator's tables, which `std.math.digits` and `std.math.bits`
+    /// close.
     pub closed: BTreeSet<String>,
+}
+
+impl Vocabulary {
+    /// **The relations a library module is selected by, at their counts**
+    /// (Ein's decision Q-M2.82): each it declares with no label and writes
+    /// as a fact or a pattern, at the counts it writes it at, since a
+    /// library module declares the words a theory is selected by with no
+    /// label, so that no search guesses one; and each it declares and
+    /// closes, at the counts of its labels, the calculator's tables.
+    pub fn selecting(&self) -> BTreeMap<String, BTreeSet<usize>> {
+        let mut out: BTreeMap<String, BTreeSet<usize>> = self
+            .declared
+            .iter()
+            .filter(|(r, _)| self.closed.contains(r.as_str()))
+            .map(|(r, c)| (r.clone(), c.clone()))
+            .collect();
+        out.extend(self.unlabelled_written());
+        out
+    }
+
+    /// **Each relation a library module declares, at its counts**: the
+    /// counts of its labels, and for a word declared with no label to be
+    /// selected by, the counts the module writes it at
+    /// ([`Vocabulary::selecting`]).
+    pub fn places(&self) -> BTreeMap<String, BTreeSet<usize>> {
+        let mut out = self.declared.clone();
+        out.extend(self.unlabelled_written());
+        out
+    }
+
+    /// The relations declared with no label only that the text writes as a
+    /// fact or a pattern, at the counts it writes them at.
+    fn unlabelled_written(&self) -> BTreeMap<String, BTreeSet<usize>> {
+        self.declared
+            .iter()
+            .filter(|(_, c)| c.iter().all(|&k| k == 0))
+            .filter_map(|(r, _)| self.written.get(r).map(|w| (r.clone(), w.clone())))
+            .collect()
+    }
 }
 
 /// An `(import MODULE …)` form.
