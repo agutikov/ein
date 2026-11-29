@@ -94,8 +94,8 @@ From [the phase's README](../README.md#acceptance); each stage's own table is in
 
 | item | | where | here |
 |---|---|---|---|
-| A generation whose tail repeats ends with the stop `loop`, where its request asks for it; a request that names no such stop generates as before, and every record of P2.2 replays as recorded | **met**, with one caveat not the phase's | `Request::loop_stop`, `Stop::Loop`; `a_request_with_no_stop_on_a_loop_keeps_its_digest`. The field moves no digest; but **P2.2's records past step 1 replay only in order**, because S2.2e.5 took the library's digest out of the prompt before this phase began ([L-M2.52](../findings/einaf/L-M2.52-p2-2s-records-of-step-2-on-no-longer-replay-by-digest.md)) | [§ 3.1](#31-s22c1-the-stop-on-a-loop), [§ 4.1](#41-a-loop-and-where-the-stop-ends-it-youngests-step-2) |
-| On every recorded generation of P2.2, with no model: the detector stops each one that ran to its budget in a loop, at a token the test names, and none that ended by itself; on the one shot's eight, the forms kept are the budget's cut's | **met** | `einaf/tests/loops.rs` (24 loops at the token named, 14 ended); `loops/scan.sh` (56 and 155, numpy agreeing on 395); `the_forms_kept_under_the_stop_are_the_forms_the_budgets_cut_keeps`. One loop no exact cycle names, the probe's line 32, is no loop by the tables' criterion and runs to its budget ([L-M2.51](../findings/model/L-M2.51-a-block-whose-heading-counts-up-is-a-loop-no-exact-cycle-names.md)) | [§ 3.1](#31-s22c1-the-stop-on-a-loop): the tables written again, identical |
+| A generation whose tail repeats ends with the stop `loop`, where its request asks for it; a request that names no such stop generates as before, and every record of P2.2 replays as recorded | **met**, with one caveat not the phase's | `Request::loop_stop`, `Stop::Loop`; `a_request_with_no_stop_on_a_loop_keeps_its_digest`. The field moves no digest; but **P2.2's records past step 1 replay only in order**, because S2.2e.5 took the library's digest out of the prompt before this phase began ([L-M2.52](../../findings/einaf/L-M2.52-p2-2s-records-of-step-2-on-no-longer-replay-by-digest.md)) | [§ 3.1](#31-s22c1-the-stop-on-a-loop), [§ 4.1](#41-a-loop-and-where-the-stop-ends-it-youngests-step-2) |
+| On every recorded generation of P2.2, with no model: the detector stops each one that ran to its budget in a loop, at a token the test names, and none that ended by itself; on the one shot's eight, the forms kept are the budget's cut's | **met** | `einaf/tests/loops.rs` (24 loops at the token named, 14 ended); `loops/scan.sh` (56 and 155, numpy agreeing on 395); `the_forms_kept_under_the_stop_are_the_forms_the_budgets_cut_keeps`. One loop no exact cycle names, the probe's line 32, is no loop by the tables' criterion and runs to its budget ([L-M2.51](../../findings/model/L-M2.51-a-block-whose-heading-counts-up-is-a-loop-no-exact-cycle-names.md)) | [§ 3.1](#31-s22c1-the-stop-on-a-loop): the tables written again, identical |
 | The fifteen calls that looped under a grammar, run again with the model under the stop alone, with a bound on comment lines, and under a chain with a repetition sampler; a plan first | **met** | `again/plan.tsv` (`25f9a5c3`, before 18:19's first generation), amended before DRY's second run (`d340fbf1`, L-M2.53); [`again/tables.md`](../again/tables.md) | [§ 3.1](#31-s22c1-the-stop-on-a-loop): every judgement made again, identical; [§ 4.2](#42-the-same-call-under-the-bound-and-under-dry) |
 | The model alone has a record on each of the five texts under each decoding, with the answer it gave, whether it is right, and whether its thinking named the puzzle; the report says where the minimal goal's premise stands | **met** | `alone/plan.jsonl` (`d73029af`); [`alone/tables.md`](../alone/tables.md); [its report § 8](../alone/README.md#8-the-minimal-goals-premise) | [§ 3.2](#32-s22c2-the-model-alone), [§ 4.3](#43-the-model-alone-the-zebra-text-beside-the-renamed-puzzle) |
 | Q-M2.27, Q-M2.31 and Q-M2.39 each carry the measurement they rest on; none is ruled by the phase | **met** | each question's *Measured by* paragraphs; Q-M2.27 twice (S2.2c.1, S2.2c.2) | [§ 8](#8-questions-for-the-user) |
@@ -287,7 +287,7 @@ einaf outcome · $P/alone/programs/unseen.ein --single
   one           over all of R           Solution: one state
 ```
 
-**The kernel on the Zebra text's two edits** ([E-150](../evaluation/answer/E-150-on-the-zebra-texts-two-edits-the-kernel-says-what-the-model-alone-never-says.md)),
+**The kernel on the Zebra text's two edits** ([E-150](../../evaluation/answer/E-150-on-the-zebra-texts-two-edits-the-kernel-says-what-the-model-alone-never-says.md)),
 the target shape by hand, `examples/zebra3.1.ein`, with sentence (15) dropped and with *The Norwegian drinks milk.*
 added ([the two diffs](out/s2/edits-diff.out)): what the model alone never says, the kernel says at once:
 
@@ -691,7 +691,7 @@ $ show-generation $O/s1/a1-stop-dry.out | grep -v '^```' | tail -3          # it
 Judged, step 2 is 13 forms, *not decided* at root, the blind enumerator's H and no finding of the check, though
 another program than the budget's
 ([out](out/s1/a1-judged-stop-dry.out)); the run ends because the record holds no step 3 (DRY changes every token,
-[L-M2.55](../findings/model/L-M2.55-dry-ahead-of-greedy-ends-seven-of-the-eleven-step-calls-with-a-program-and-sends-two-past-the-stop.md)):
+[L-M2.55](../../findings/model/L-M2.55-dry-ahead-of-greedy-ends-seven-of-the-eleven-step-calls-with-a-program-and-sends-two-past-the-stop.md)):
 
 <!-- output -->
 ```text
@@ -708,7 +708,7 @@ youngest: steps mode, grammar on, whole
 ```
 
 Over the 11 step calls, the bound turned 5 into a program and 5 into another loop; DRY turned 7 into a program that
-loads ([§ 6](#6-the-numbers-as-committed); [L-M2.54](../findings/model/L-M2.54-a-bound-of-three-comment-lines-turns-half-the-comment-loops-into-a-program.md)).
+loads ([§ 6](#6-the-numbers-as-committed); [L-M2.54](../../findings/model/L-M2.54-a-bound-of-three-comment-lines-turns-half-the-comment-loops-into-a-program.md)).
 
 ### 4.3 The model alone: the Zebra text beside the renamed puzzle
 
@@ -906,7 +906,7 @@ declared any relations*) and rewrites everything, and from then on the program n
 separate `(source "…")` form five times, the last two word for word the same refusal, and a `:source` written after
 its fact's closing parenthesis. Nothing in eight calls states a
 theory that places a value; the episode ends at the guard with no answer
-([L-M2.87](../findings/model/L-M2.87-with-nothing-holding-the-syntax-no-episode-s-eight-programs-reach-one-that-prints-an-answer.md)).
+([L-M2.87](../../findings/model/L-M2.87-with-nothing-holding-the-syntax-no-episode-s-eight-programs-reach-one-that-prints-an-answer.md)).
 
 **Call 2's program, the one that loaded**, whole ([the file](out/s3/programs/renamed.s1/call2/program.ein)), and the
 reply it got ([out](out/s3/renamed.s1-call2-reply.out)): the statements as facts of relations the program never
@@ -961,7 +961,7 @@ $ einaf tool-probe reply program.ein | sed -n '/^  query 1/,$p'
 ```
 
 **The recalled answer, written as facts** (`zebra-contradiction.s2`, this host's record;
-[L-M2.89](../findings/model/L-M2.89-when-its-programs-failed-the-model-wrote-the-answer-it-recalls-as-facts-of-its-program.md)):
+[L-M2.89](../../findings/model/L-M2.89-when-its-programs-failed-the-model-wrote-the-answer-it-recalls-as-facts-of-its-program.md)):
 after two refusals the model turns to the puzzle it knows (turn 4), and call 4's program states Einstein's version's
 solution as facts; the load refuses it for its query's relation, and the same refusal comes back to the end
 ([out](out/s3/calls-zebra-contradiction.s2.out), [the program](out/s3/programs/zebra-contradiction.s2/call4/program.ein)):
@@ -1029,7 +1029,7 @@ places a value; the two queries' relations hold no fact of `Mead` or `Llama`:
 | [hand-unseen/kb](out/render/hand-unseen/kb.svg), [query](out/render/hand-unseen/query.svg) | the unseen puzzle by hand as written |
 | [hand-unseen-answer-query](out/render/hand-unseen-answer-query.svg), [works-at](out/render/hand-unseen-answer-works-at.svg) | its one state: the answer, and who works at which stall |
 | [model-renamed.s1-call2/kb](out/render/model-renamed.s1-call2/kb.svg), [query](out/render/model-renamed.s1-call2/query.svg), [saturated](out/render/model-renamed.s1-call2-kb.svg) | the model's program that loaded in `renamed.s1` (call 2) |
-| [model-zebra-minus-15.s2-call4/kb](out/render/model-zebra-minus-15.s2-call4/kb.svg), [query](out/render/model-zebra-minus-15.s2-call4/query.svg), [saturated](out/render/model-zebra-minus-15.s2-call4-kb.svg) | `zebra-minus-15.s2`'s call 4 (this host's record): `std.slots` imported and the example's selecting fact copied, `(slot-partition House lives-in type Person House)`, with no kind of the text's a `type` of `Attribute`, so the partition owes nothing and proposes nothing ([E-152](../evaluation/answer/E-152-every-program-the-model-got-to-load-was-answered-one-with-no-row-and-nothing-said-why.md)) |
+| [model-zebra-minus-15.s2-call4/kb](out/render/model-zebra-minus-15.s2-call4/kb.svg), [query](out/render/model-zebra-minus-15.s2-call4/query.svg), [saturated](out/render/model-zebra-minus-15.s2-call4-kb.svg) | `zebra-minus-15.s2`'s call 4 (this host's record): `std.slots` imported and the example's selecting fact copied, `(slot-partition House lives-in type Person House)`, with no kind of the text's a `type` of `Attribute`, so the partition owes nothing and proposes nothing ([E-152](../../evaluation/answer/E-152-every-program-the-model-got-to-load-was-answered-one-with-no-row-and-nothing-said-why.md)) |
 
 <details><summary>The sizes</summary>
 
@@ -1113,7 +1113,7 @@ judged under both S2.2.4's and S2.2.5's readings counted twice; the tokens and t
 
 The kept context: in 62 of the 72 later turns the prompt began with every kept token; in 10 the conversation rendered
 again was not the kept tokens and was evaluated whole
-([L-M2.88](../findings/einaf/L-M2.88-a-turn-re-rendered-from-the-model-s-own-turn-is-not-the-kept-context-in-10-of-72-later-turns.md)).
+([L-M2.88](../../findings/einaf/L-M2.88-a-turn-re-rendered-from-the-model-s-own-turn-is-not-the-kept-context-in-10-of-72-later-turns.md)).
 
 ## 7. The defaults taken, for the user to correct
 
@@ -1163,9 +1163,9 @@ None is ruled by the phase; each has a default that stands meanwhile, and the me
 | [Q-M2.39](../../open_questions/milestone/Q-M2.39-what-is-the-minimal-goal-s-instance-if-the-model-alone-solves-the-zebra-text.md) What is the minimal goal's instance, if the model alone solves the Zebra text? | the Zebra text, as ruled | **it does, 5 of 5 under its own chain**; it fails alone on the renamed puzzle (0 of 7) and both edits (0 of 7 each), not on the unseen puzzle (4 of 5). **The question's proposal**: read the goal on a puzzle the model does not solve alone, the Zebra text beside it; on this record, the renamed puzzle (its program by hand answers *one*), with the two edits beside it |
 | [Q-M2.27](../../open_questions/model/Q-M2.27-do-the-phase-s-thinking-runs-stay-greedy-when-greedy-thinking-loops.md) Do the runs with thinking on stay greedy, when greedy thinking loops? | greedy, the loop recorded | the stop ends 35 of the probe's 36 thinking runs (16.2 % of their tokens); the model alone greedy: 5 loops in 5, no answer; under its own chain no loop in 25, an answer in each. Greedy thinking measures where the model loops; the chain, what it answers |
 | [Q-M2.31](../../open_questions/model/Q-M2.31-does-a-step-s-grammar-bound-the-comment-lines-the-model-writes.md) Does a step's grammar bound the comment lines? | no bound | with no model, a bound of 3 refuses 10 of the 11 comment loops early and 4 of 42 calls that ended by themselves; with the model, 5 programs (4 refused at the load) and 5 other loops of 11; DRY beside it, 7 programs that load |
-| [Q-M2.60](../open_questions/model/Q-M2.60-does-every-run-of-einaf-ask-for-the-stop-on-a-loop.md) Does every run of EinAf ask for the stop on a loop? | no: a run asks where it says so | greedy: changes no token before it, ends 56 of 56 loops and 0 of 155 ended, the judgements unchanged 17 of 17, 259 s for 2 891 s; under the chain it fired on none of 25. Alternative 3: on for greedy alone |
+| [Q-M2.60](../../open_questions/model/Q-M2.60-does-every-run-of-einaf-ask-for-the-stop-on-a-loop.md) Does every run of EinAf ask for the stop on a loop? | no: a run asks where it says so | greedy: changes no token before it, ends 56 of 56 loops and 0 of 155 ended, the judgements unchanged 17 of 17, 259 s for 2 891 s; under the chain it fired on none of 25. Alternative 3: on for greedy alone |
 | [Q-M2.40](../../open_questions/einaf/Q-M2.40-is-the-model-reasons-and-ein-checks-its-answer-an-arm.md) Is *the model reasons, and Ein checks its answer* an arm? | no third arm | alone, on the edits, the model sometimes held the evidence in its thinking and answered anyway; offered the tool, **it delegated at once, did not reason and then check**; the guard's failure seen once (the recalled answer as facts). The arrangement would have to be asked for: alternative 2 or 3 |
-| [Q-M2.61](../open_questions/einaf/Q-M2.61-does-the-tool-s-argument-stay-free-of-a-grammar.md) Does the tool's argument stay free of a grammar? | free, as ruled | 44 of 72 programs refused at the parse, a refusal back the same in 18 of 38; but the 14 that loaded answered nothing either, and the model left its reasoning before any program was written: a grammar removes the parse refusals, not the missing theory |
+| [Q-M2.61](../../open_questions/einaf/Q-M2.61-does-the-tool-s-argument-stay-free-of-a-grammar.md) Does the tool's argument stay free of a grammar? | free, as ruled | 44 of 72 programs refused at the parse, a refusal back the same in 18 of 38; but the 14 that loaded answered nothing either, and the model left its reasoning before any program was written: a grammar removes the parse refusals, not the missing theory |
 
 ## 9. What the phase found
 
@@ -1174,30 +1174,30 @@ the block L-M2.85 to L-M2.89, both spent):
 
 | id | what | status |
 |---|---|---|
-| [L-M2.50](../findings/einaf/L-M2.50-a-stop-on-a-loop-ends-every-recorded-loop-and-no-generation-that-ended-by-itself.md) | a stop on a loop ends every loop P2.2 recorded and no generation that ended by itself, and changes no token before it | open, a measurement; Q-M2.60, Q-M2.27 |
-| [L-M2.51](../findings/model/L-M2.51-a-block-whose-heading-counts-up-is-a-loop-no-exact-cycle-names.md) | a block whose heading counts up is a loop no exact cycle names | open; P2.2b |
-| [L-M2.52](../findings/einaf/L-M2.52-p2-2s-records-of-step-2-on-no-longer-replay-by-digest.md) | P2.2's records of step 2 on no longer replay by digest, and a slim call's request only its own commit renders | open; bears on S2.5.1 |
+| [L-M2.50](../../findings/einaf/L-M2.50-a-stop-on-a-loop-ends-every-recorded-loop-and-no-generation-that-ended-by-itself.md) | a stop on a loop ends every loop P2.2 recorded and no generation that ended by itself, and changes no token before it | open, a measurement; Q-M2.60, Q-M2.27 |
+| [L-M2.51](../../findings/model/L-M2.51-a-block-whose-heading-counts-up-is-a-loop-no-exact-cycle-names.md) | a block whose heading counts up is a loop no exact cycle names | open; P2.2b |
+| [L-M2.52](../../findings/einaf/L-M2.52-p2-2s-records-of-step-2-on-no-longer-replay-by-digest.md) | P2.2's records of step 2 on no longer replay by digest, and a slim call's request only its own commit renders | open; bears on S2.5.1 |
 | [L-M2.53](../findings/einaf/L-M2.53-llama-cpp-reads-a-samplers-window-of-minus-one-as-zero.md) | llama.cpp reads a sampler's window of −1 as 0, which turned DRY off | closed by `fa3122b5` |
-| [L-M2.54](../findings/model/L-M2.54-a-bound-of-three-comment-lines-turns-half-the-comment-loops-into-a-program.md) | a bound of three comment lines turns half the comment loops into a program, most refused at the load, and the rest into a loop of forms | open, a measurement; Q-M2.31 |
-| [L-M2.55](../findings/model/L-M2.55-dry-ahead-of-greedy-ends-seven-of-the-eleven-step-calls-with-a-program-and-sends-two-past-the-stop.md) | DRY ahead of greedy ends 7 of the 11 step calls with a program that loads, and sends 2 to the budget | open, a measurement; Q-M2.27, S2.5.2 |
-| [L-M2.56](../findings/model/L-M2.56-the-model-alone-solves-the-zebra-text-under-its-own-chain-and-names-it-first.md) | the model alone solves the Zebra text under its own chain, 5 of 5, naming the puzzle in its first 63 tokens | open, a measurement; Q-M2.39 |
-| [L-M2.57](../findings/model/L-M2.57-on-the-two-edits-the-model-alone-never-says-not-determined-or-contradictory.md) | on the two edits the model alone never says *not determined* or *contradictory* | open, a measurement; Q-M2.39 |
-| [L-M2.58](../findings/model/L-M2.58-the-renamed-zebra-puzzle-defeats-the-model-alone-and-an-unseen-puzzle-of-its-size-does-not.md) | the renamed Zebra puzzle defeats the model alone, 0 of 7, and an unseen puzzle of its size does not, 4 of 5 | open, a measurement; Q-M2.39 |
-| [L-M2.59](../findings/model/L-M2.59-greedy-thinking-loops-before-an-answer-on-every-text-and-the-model-s-own-chain-ends-every-thinking.md) | greedy thinking loops before an answer on every text; the model's own chain ends every thinking | open, a measurement; Q-M2.27, Q-M2.60, S2.5.2 |
-| [L-M2.85](../findings/einaf/L-M2.85-an-answer-can-hold-a-thinking-the-model-closed-itself.md) | an answer can hold a thinking the model closed itself, which EinAf's split leaves in the answer | open; S2.5.2, S2.5.3 |
-| [L-M2.86](../findings/model/L-M2.86-offered-ein-solve-the-model-calls-it-in-its-first-turn-and-stops-reasoning-the-puzzle-out.md) | offered `ein_solve`, the model calls it in its first turn and stops reasoning the puzzle out | open, a measurement; S2.4.6, Q-M2.40 |
-| [L-M2.87](../findings/model/L-M2.87-with-nothing-holding-the-syntax-no-episode-s-eight-programs-reach-one-that-prints-an-answer.md) | with nothing holding the syntax, no episode's eight programs reach one that prints an answer | open, a measurement; S2.4.6, Q-M2.61 |
-| [L-M2.88](../findings/einaf/L-M2.88-a-turn-re-rendered-from-the-model-s-own-turn-is-not-the-kept-context-in-10-of-72-later-turns.md) | a turn re-rendered from the model's own turn is not the kept context's tokens in 10 of 72 later turns | open, a measurement; S2.4.6 |
-| [L-M2.89](../findings/model/L-M2.89-when-its-programs-failed-the-model-wrote-the-answer-it-recalls-as-facts-of-its-program.md) | when its programs failed, the model wrote the answer it recalls as facts of its program | open, a measurement; Q-M2.40's guard, S2.4.4 |
+| [L-M2.54](../../findings/model/L-M2.54-a-bound-of-three-comment-lines-turns-half-the-comment-loops-into-a-program.md) | a bound of three comment lines turns half the comment loops into a program, most refused at the load, and the rest into a loop of forms | open, a measurement; Q-M2.31 |
+| [L-M2.55](../../findings/model/L-M2.55-dry-ahead-of-greedy-ends-seven-of-the-eleven-step-calls-with-a-program-and-sends-two-past-the-stop.md) | DRY ahead of greedy ends 7 of the 11 step calls with a program that loads, and sends 2 to the budget | open, a measurement; Q-M2.27, S2.5.2 |
+| [L-M2.56](../../findings/model/L-M2.56-the-model-alone-solves-the-zebra-text-under-its-own-chain-and-names-it-first.md) | the model alone solves the Zebra text under its own chain, 5 of 5, naming the puzzle in its first 63 tokens | open, a measurement; Q-M2.39 |
+| [L-M2.57](../../findings/model/L-M2.57-on-the-two-edits-the-model-alone-never-says-not-determined-or-contradictory.md) | on the two edits the model alone never says *not determined* or *contradictory* | open, a measurement; Q-M2.39 |
+| [L-M2.58](../../findings/model/L-M2.58-the-renamed-zebra-puzzle-defeats-the-model-alone-and-an-unseen-puzzle-of-its-size-does-not.md) | the renamed Zebra puzzle defeats the model alone, 0 of 7, and an unseen puzzle of its size does not, 4 of 5 | open, a measurement; Q-M2.39 |
+| [L-M2.59](../../findings/model/L-M2.59-greedy-thinking-loops-before-an-answer-on-every-text-and-the-model-s-own-chain-ends-every-thinking.md) | greedy thinking loops before an answer on every text; the model's own chain ends every thinking | open, a measurement; Q-M2.27, Q-M2.60, S2.5.2 |
+| [L-M2.85](../../findings/einaf/L-M2.85-an-answer-can-hold-a-thinking-the-model-closed-itself.md) | an answer can hold a thinking the model closed itself, which EinAf's split leaves in the answer | open; S2.5.2, S2.5.3 |
+| [L-M2.86](../../findings/model/L-M2.86-offered-ein-solve-the-model-calls-it-in-its-first-turn-and-stops-reasoning-the-puzzle-out.md) | offered `ein_solve`, the model calls it in its first turn and stops reasoning the puzzle out | open, a measurement; S2.4.6, Q-M2.40 |
+| [L-M2.87](../../findings/model/L-M2.87-with-nothing-holding-the-syntax-no-episode-s-eight-programs-reach-one-that-prints-an-answer.md) | with nothing holding the syntax, no episode's eight programs reach one that prints an answer | open, a measurement; S2.4.6, Q-M2.61 |
+| [L-M2.88](../../findings/einaf/L-M2.88-a-turn-re-rendered-from-the-model-s-own-turn-is-not-the-kept-context-in-10-of-72-later-turns.md) | a turn re-rendered from the model's own turn is not the kept context's tokens in 10 of 72 later turns | open, a measurement; S2.4.6 |
+| [L-M2.89](../../findings/model/L-M2.89-when-its-programs-failed-the-model-wrote-the-answer-it-recalls-as-facts-of-its-program.md) | when its programs failed, the model wrote the answer it recalls as facts of its program | open, a measurement; Q-M2.40's guard, S2.4.4 |
 
 **Of Ein**, in [the phase's evaluation](../evaluation/README.md) (nothing of Ein changed):
 
 | id | what | kind |
 |---|---|---|
-| [E-150](../evaluation/answer/E-150-on-the-zebra-texts-two-edits-the-kernel-says-what-the-model-alone-never-says.md) | on the Zebra text's two edits the kernel says what the model alone never says: *several* and *inconsistent*, each at once | strength |
-| [E-151](../evaluation/diagnostics/E-151-a-model-takes-a-parse-error-s-repair-where-it-names-the-token-and-misreads-it-where-the-cause-is-elsewhere.md) | a model takes a parse error's repair where it names the token to write, and misreads it where the cause is elsewhere | weakness; owners E-52, S2.4.3 |
-| [E-152](../evaluation/answer/E-152-every-program-the-model-got-to-load-was-answered-one-with-no-row-and-nothing-said-why.md) | every program the model got to load was answered *one* with no row, and nothing said why | weakness; owners E-116, E-123 |
-| [E-153](../evaluation/diagnostics/E-153-a-refusal-at-the-load-names-what-to-change-and-the-model-said-it-back-in-12-of-14.md) | a refusal at the load names what to change, and the model said it back in 12 of 14 | strength |
+| [E-150](../../evaluation/answer/E-150-on-the-zebra-texts-two-edits-the-kernel-says-what-the-model-alone-never-says.md) | on the Zebra text's two edits the kernel says what the model alone never says: *several* and *inconsistent*, each at once | strength |
+| [E-151](../../evaluation/diagnostics/E-151-a-model-takes-a-parse-error-s-repair-where-it-names-the-token-and-misreads-it-where-the-cause-is-elsewhere.md) | a model takes a parse error's repair where it names the token to write, and misreads it where the cause is elsewhere | weakness; owners E-52, S2.4.3 |
+| [E-152](../../evaluation/answer/E-152-every-program-the-model-got-to-load-was-answered-one-with-no-row-and-nothing-said-why.md) | every program the model got to load was answered *one* with no row, and nothing said why | weakness; owners E-116, E-123 |
+| [E-153](../../evaluation/diagnostics/E-153-a-refusal-at-the-load-names-what-to-change-and-the-model-said-it-back-in-12-of-14.md) | a refusal at the load names what to change, and the model said it back in 12 of 14 | strength |
 
 and a line each on the milestone's [E-52](../../evaluation/diagnostics/E-52-a-parse-errors-repairs-are-in-the-parsers-words.md)
 (a parse error's repairs in the parser's words, measured by a model reading them), [E-73](../../evaluation/diagnostics/E-73-a-refusal-about-a-top-level-form-has-no-place.md)

@@ -15,12 +15,14 @@ use einaf::prompts;
 
 use crate::analysis_cmd::{self, AnalysisArgs};
 use crate::model_cmd::{Opened, RuntimeArgs};
+use crate::steps_cmd::{Given1Args, given1_line};
 use crate::usage_error;
 
 /// `einaf from-text TEXT RUNTIME [options]`.
 pub fn from_text(args: &[String]) -> ExitCode {
     let mut rt = RuntimeArgs::new();
     let mut analysis = AnalysisArgs::new();
+    let mut given1 = Given1Args::new();
     let mut config = Config::default();
     let (mut text, mut id) = (None::<PathBuf>, None::<String>);
     let (mut out, mut explain, mut record) = (None::<PathBuf>, None::<PathBuf>, None::<PathBuf>);
@@ -34,6 +36,11 @@ pub fn from_text(args: &[String]) -> ExitCode {
             Err(e) => return usage_error(&e),
         }
         match analysis.take(a, &mut it) {
+            Ok(true) => continue,
+            Ok(false) => {}
+            Err(e) => return usage_error(&e),
+        }
+        match given1.take(a, &mut it, &mut config.options) {
             Ok(true) => continue,
             Ok(false) => {}
             Err(e) => return usage_error(&e),
@@ -121,6 +128,15 @@ pub fn from_text(args: &[String]) -> ExitCode {
     {
         return usage_error(&e);
     }
+    config.given1 = match given1.open() {
+        Ok(g) => g,
+        Err(e) => return usage_error(&e),
+    };
+    if let Some(g) = &config.given1
+        && let Err(e) = einaf::formalize::fits1(g, config.analysis.is_some(), config.options)
+    {
+        return usage_error(&e);
+    }
     let mut runtime = match rt.open() {
         Ok(r) => r,
         Err(Opened::Failed(f)) => {
@@ -184,6 +200,9 @@ pub fn progress(ft: &FromText) -> String {
     if let Some(a) = &run.analysis {
         s.push_str(&format!("{}\n", analysis_cmd::line(a)));
     }
+    if let Some(g) = &run.given1 {
+        s.push_str(&format!("{}\n", given1_line(g)));
+    }
     for st in &run.steps {
         let parsed = match &st.parsed {
             Some(p) if p.forms.is_some() => format!("{} forms", p.forms.unwrap_or(0)),
@@ -193,15 +212,19 @@ pub fn progress(ft: &FromText) -> String {
             ),
             None => "no output".to_string(),
         };
-        s.push_str(&format!(
-            "step {:<5} {} prompt tokens, {} generated ({}, {:.1} s), {}",
-            st.step,
-            st.prompt_tokens.unwrap_or(0),
-            st.generated_tokens.unwrap_or(0),
-            st.stop.as_deref().or(st.failure.as_deref()).unwrap_or("-"),
-            st.generation_ms.unwrap_or(0.0) / 1e3,
-            parsed
-        ));
+        if st.template == einaf::formalize::GIVEN {
+            s.push_str(&format!("step {:<5} given, no call, {parsed}", st.step));
+        } else {
+            s.push_str(&format!(
+                "step {:<5} {} prompt tokens, {} generated ({}, {:.1} s), {}",
+                st.step,
+                st.prompt_tokens.unwrap_or(0),
+                st.generated_tokens.unwrap_or(0),
+                st.stop.as_deref().or(st.failure.as_deref()).unwrap_or("-"),
+                st.generation_ms.unwrap_or(0.0) / 1e3,
+                parsed
+            ));
+        }
         if let Some(c) = &st.cut {
             let by = if st.stop.as_deref() == Some("loop") {
                 "stopped on a loop"

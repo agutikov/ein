@@ -43,18 +43,18 @@ chain, which the binding gives (any of the four is a request's `sampler` field).
 the user; the question is not ruled. **The third alternative now exists**: a request's `loop_stop`, `--loop-stop` on
 `einaf steps run` and `einaf from-text`, which ends a generation where its tail is one cycle of tokens four times over,
 over 64 tokens or more, and changes no token before it
-([L-M2.50](../../p2.2c_decoding_and_model_alone/findings/einaf/L-M2.50-a-stop-on-a-loop-ends-every-recorded-loop-and-no-generation-that-ended-by-itself.md)).
+([L-M2.50](../../findings/einaf/L-M2.50-a-stop-on-a-loop-ends-every-recorded-loop-and-no-generation-that-ended-by-itself.md)).
 On the probe's 36 runs with thinking on it ends 35, at their 701st to 12 545th token, 106 848 of the 660 672 tokens
 they generated (16.2 %); the 36th, line 32, loops on a block whose heading counts up, which no exact cycle names, and
-runs to its budget as before ([L-M2.51](../../p2.2c_decoding_and_model_alone/findings/model/L-M2.51-a-block-whose-heading-counts-up-is-a-loop-no-exact-cycle-names.md)).
+runs to its budget as before ([L-M2.51](../../findings/model/L-M2.51-a-block-whose-heading-counts-up-is-a-loop-no-exact-cycle-names.md)).
 A thinking that loops then costs its loop's start and four cycles; what it measures is still where the model loops,
 and a stopped thinking writes no answer. The phase's own greedy runs ask for the stop (P2.2c's default 1), which is
 this question's third alternative taken for those runs alone; whether every run does is
-[Q-M2.60](../../p2.2c_decoding_and_model_alone/open_questions/model/Q-M2.60-does-every-run-of-einaf-ask-for-the-stop-on-a-loop.md).
+[Q-M2.60](Q-M2.60-does-every-run-of-einaf-ask-for-the-stop-on-a-loop.md).
 
 **Measured again by [S2.2c.2](../../p2.2c_decoding_and_model_alone/s2.2c.2_the_model_alone.md)** (2026-11-27), the
 model alone on five puzzle texts, thinking on, a budget of 65 000 tokens; the question is not ruled
-([L-M2.59](../../p2.2c_decoding_and_model_alone/findings/model/L-M2.59-greedy-thinking-loops-before-an-answer-on-every-text-and-the-model-s-own-chain-ends-every-thinking.md)).
+([L-M2.59](../../findings/model/L-M2.59-greedy-thinking-loops-before-an-answer-on-every-text-and-the-model-s-own-chain-ends-every-thinking.md)).
 **Greedy with the stop**: 5 runs, 5 loops (cycles of 12 to 196 tokens begun at 5 122 to 11 561), no answer printed;
 two had both answers in their thinking and looped weighing their wording, 84 to 187 s a run. **The model's own
 chain** (the second alternative), seeds 1 to 5 on each text: 25 runs, **no loop, every thinking ended by itself**

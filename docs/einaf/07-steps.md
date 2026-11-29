@@ -73,6 +73,7 @@ record's: a prompt edit changes a digest, and a changed digest is a new experime
 | `steps/system.v1.md` | the system message of every request: one sentence of instructions and the excerpt | `excerpt` |
 | `steps/step1.v1.md` | step 1: the statements, the answer query, the ontology partial | `examples` (each to step 1), `text`, `answer_line` |
 | `steps/step1-analysis.v1.md` | step 1 given an analysis of its text: `steps/step1.v1.md` word for word, the analysis after the text ([the text's analysis § 4](09-analysis.md#4-step-1-given-an-analysis)) | `examples`, `text`, `analysis`, `answer_line` |
+| `steps/step1-start.v1.md` | step 1 given a start: `steps/step1.v1.md` word for word, and after the text a paragraph that says what the start is and the step-1 program written before the run, fenced (§ 3) | `examples`, `text`, `start`, `answer_line` |
 | `steps/step2.v1.md` | step 2: the ontology whole, the imports, the selection, a marker where a property is missing | `catalogue`, `examples` (to step 2), `text`, `program` (step 1's) |
 | `steps/step2b.v1.md` | step 2's second call: the rules of the property each marker names | `markers`, `catalogue`, `examples` (to step 3), `text`, `program` |
 | `steps/step3.v1.md` | step 3: the rest of the selection, the rules each after its marker, the hypothesis mechanism | `catalogue`, `examples` (to step 3), `text`, `program` |
@@ -120,7 +121,20 @@ program is loaded from.
 
 **The steps, in order**: step 1; step 2, on step 1's output; **step 2's second call**, only where step 2's output
 holds a marker line, `;; missing: ` and the property's words, with the markers in its prompt; step 3, on the program
-so far. A step whose output does not parse, or is empty, ends the run, and the record says where.
+so far. A step whose output does not parse, or is empty, ends the run, and the record says where. **`--through 1`**
+makes step 1 alone, judged at root as a whole run judges it, and the run stops there and says so, with no complete
+program; `--through 2` stops before step 3.
+
+**A run given a step 1** (`einaf::formalize::Given1`, `run_begun`): a step-1 program written before the run, by the
+rules over a parse ([step 1 read off a parse by rules](10-rules.md)) or by hand, given one of two ways.
+**`--start PROGRAM`** shows it to the model as step 1's start: step 1's request renders `steps/step1-start.v1.md`,
+the plain template with a paragraph after the text that says the draft was written by rules from a parser's analysis
+and can read a sentence wrong, then the program in a fenced block; the model writes step 1, and the rest of the run
+is a plain run's. **`--step1 PROGRAM`** takes it as step 1 itself: step 1 makes no call, its record names the
+template `given` and the program's digest and no request, its output is the program, parsed and judged at root as a
+step 1 the model wrote, and steps 2 and 3 are the model's on it. Given the hand's step 1 whole, a run's later requests,
+program and judgements are those of a plain run whose model wrote the hand's step 1. Refused before any call, with
+the usage's exit: a step-1 program given to the whole program in one call, and one given beside an analysis.
 
 **The program is assembled in synthesis order** (`einaf::formalize::assemble_parts`): step 1's statements and
 answer query, everything step 1 wrote before its first `relation` form (`split_step1`); then step 2's output, whose
@@ -166,7 +180,7 @@ one that names a misspelling.
 | file | what |
 |---|---|
 | `calls.jsonl` | every call, `einaf-generation/1`, a line a call: the request whole and the generation or the failure ([the model's runtime § 9](05-model.md#9-replay)) |
-| `run.json` | the run, `einaf-steps/1`: the options; the digests of the text, the answer line, the excerpt and the catalogue; `stdlib`, the library's manifest digest, the library the run was made against, which no prompt shows; every program a prompt quoted; each step's template and its digest, the library's digest beside them, the rendered prompt's digest, the grammar's, the request's, the tokens, what it wrote, its parse, its markers, its program, and its judgement (each feedback object, the writer of H and root's firings counted, the check's findings and the mechanism); where the run stopped; the complete program, its judgement and its categories; what step 2 changed of step 1's ontology |
+| `run.json` | the run, `einaf-steps/1`: the options (`through` where set); the digests of the text, the answer line, the excerpt and the catalogue; `stdlib`, the library's manifest digest, the library the run was made against, which no prompt shows; every program a prompt quoted; each step's template and its digest, the library's digest beside them, the rendered prompt's digest, the grammar's, the request's, the tokens, what it wrote, its parse, its markers, its program, and its judgement (each feedback object, the writer of H and root's firings counted, the check's findings and the mechanism); where the run stopped; the complete program, its judgement and its categories; what step 2 changed of step 1's ontology; `given1`, where the run was given a step 1, how (`start` or `step`), the file and its digest |
 | `stepN.out.ein` | what each step wrote |
 | `program.ein` | the complete program |
 
@@ -183,8 +197,9 @@ replay naming the library it was replayed against.
 einaf steps run TEXT --out DIR --model PATH [--id ID] [--answer-line zebra|word|generic]
      [--mode steps|whole] [--no-grammar] [--request-mode thinking-off]
      [--catalogue whole|minimal] [--max-tokens N] [-T SECONDS]   # with --replay FILE in place of --model
-     [--cut end|keep-forms] [--loop-stop] [--comment-lines N]
-     [--analysis FILE [--analysis-parser P] [--analysis-form F] [--analysis-entities]]
+     [--cut end|keep-forms] [--loop-stop] [--comment-lines N] [--through 1|2|3]
+     [--analysis FILE [--analysis-parser P] [--analysis-form F] [--analysis-entities]
+      | --start PROGRAM | --step1 PROGRAM]
 einaf steps check PROGRAM [--text TEXT] [--step 1|2|3] [--catalogue whole|minimal]
 einaf catalogue [--minimal] [--generated] [--grammar] [--tokens MODEL]
 ```
@@ -209,7 +224,11 @@ In EinAf's gate step, with no model:
 | `steps.rs` `the_steps_by_hand_replay_through_the_steps_as_one_generation_a_step` | [the contract § 7](04-contract.md#7-the-steps-by-hand)'s texts through a run, a generation a step: the writer of H of each step, root at each step before the last, the answer, the program the hand's, the categories, and the check's findings |
 | `steps.rs` `each_hand_written_step_is_accepted_by_the_grammar_a_run_renders` | each part of the steps by hand under its step's grammar, rendered on the catalogue's entries |
 | `steps.rs` `the_check_finds_what_the_kernel_loads_in_silence` | each finding on a program that holds it, and the findings of a step 1 |
-| [`analysis.rs`](../../einaf/tests/analysis.rs) | step 1 given an analysis, and a run given none: [the text's analysis § 7](09-analysis.md#7-held-by) |
+| [`analysis.rs`](../../einaf/tests/analysis.rs) | step 1 given an analysis, and a run given none: [the text's analysis § 8](09-analysis.md#8-held-by) |
+| [`given.rs`](../../einaf/tests/given.rs) `a_run_through_step_1_makes_step_1_alone_as_the_whole_run_makes_it` | `--through 1` on the six texts' steps by hand: one call, step 1's request and judgement the whole run's, the run stopped and saying so; `--through 2` stops before step 3 |
+| `given.rs` `a_start_is_shown_after_the_text_and_the_record_names_it` | `--start`: step 1's request the plain one with the paragraph and the fenced program after the text and nothing else, every later request the plain run's, the record's `given1` |
+| `given.rs` `a_step_1_given_whole_is_judged_as_one_written_and_the_run_goes_on_from_it` | `--step1` on the six texts: no step-1 call; given the hand's step 1, the later requests, the program and the judgements a plain run's |
+| `given.rs` `a_step_1_program_that_does_not_fit_the_run_is_refused_before_any_call`, `the_commands_take_a_step_1_program_and_the_models_analysis` | the refusals; `einaf steps run --through`, `--start`, `--step1` and `einaf from-text --step1` end to end on replayed calls |
 | `steps.rs` `a_recorded_run_replays_to_the_run_it_recorded` | recorded runs of the model under [`einaf/tests/fixtures/steps/`](../../einaf/tests/fixtures/steps/), replayed: the same requests, outputs, programs, writers, findings and categories; each template's digest the record's |
 | [`prompts.rs`](../../einaf/tests/prompts.rs) | the excerpt's programs load; each template renders with its slots and no other |
 | [`contract.rs`](../../einaf/tests/contract.rs) `the_writer_of_h_the_kernel_module_reads_is_ein_show_hyps` | `einaf::kernel::root`'s writer and H's size against `ein show hyps` on every program of `einaf/contract/` |

@@ -94,6 +94,11 @@ pub const STEP1: Template = template!("steps/step1.v1.md");
 /// ([`crate::analysis`]). A template of its own, so that a run with no
 /// analysis renders `steps/step1.v1.md` as before, under its digest.
 pub const STEP1_ANALYSIS: Template = template!("steps/step1-analysis.v1.md");
+/// **Step 1 given a start**: step 1's template word for word, and after the
+/// text a draft of step 1 a program wrote before the model, its slot `start`,
+/// under a paragraph that says what it is
+/// ([`crate::formalize::Begin::Start`]).
+pub const STEP1_START: Template = template!("steps/step1-start.v1.md");
 /// Step 2: the complete ontology and the theory selected.
 pub const STEP2: Template = template!("steps/step2.v1.md");
 /// Step 2's second call, on a marker: the rules of the missing property.
@@ -104,11 +109,12 @@ pub const STEP3: Template = template!("steps/step3.v1.md");
 pub const WHOLE: Template = template!("steps/whole.v1.md");
 
 /// Every template of the steps, the excerpt among them.
-pub const TEMPLATES: [Template; 8] = [
+pub const TEMPLATES: [Template; 9] = [
     EXCERPT,
     SYSTEM,
     STEP1,
     STEP1_ANALYSIS,
+    STEP1_START,
     STEP2,
     STEP2B,
     STEP3,

@@ -18,7 +18,7 @@ from the records and [`verdicts.tsv`](verdicts.tsv), the reading by hand.
 - **The model calls at once, in every episode, and stops reasoning the puzzle out.** 9 of 9 episodes call in their
   first turn, after 465 to 1 913 tokens of thinking; alone it thought 8 238 to 22 529 before it answered. Its later
   turns think 13 to 841 tokens, each about the last reply and the next program
-  ([L-M2.86](../findings/model/L-M2.86-offered-ein-solve-the-model-calls-it-in-its-first-turn-and-stops-reasoning-the-puzzle-out.md)).
+  ([L-M2.86](../../findings/model/L-M2.86-offered-ein-solve-the-model-calls-it-in-its-first-turn-and-stops-reasoning-the-puzzle-out.md)).
 - **No episode answers: 0 of 9.** Each called on every turn until the guard of 8 calls ended it, at 8 019 to 18 112
   generated tokens of its 65 000. Alone, the model answered every run on these texts and was right in none (0 of 5
   under the same chain, each text); with the tool it is right in none and answers none.
@@ -26,20 +26,20 @@ from the records and [`verdicts.tsv`](verdicts.tsv), the reading by hand.
   14 at the load, and 14 loaded, every one answered *one* over R = {∅} with no row for either query: the text's
   statements as facts and no theory that places a value. A refusal comes back: 18 of the 38 parse refusals followed by
   a call are followed by the same first message, 6 calls repeat the program before them unchanged, one load refusal
-  comes six times in a row ([L-M2.87](../findings/model/L-M2.87-with-nothing-holding-the-syntax-no-episode-s-eight-programs-reach-one-that-prints-an-answer.md)).
+  comes six times in a row ([L-M2.87](../../findings/model/L-M2.87-with-nothing-holding-the-syntax-no-episode-s-eight-programs-reach-one-that-prints-an-answer.md)).
 - **What Ein said was read.** Every refusal at the load named what to change, and the next thinking said it back in 12
-  of 14 ([E-153](../evaluation/diagnostics/E-153-a-refusal-at-the-load-names-what-to-change-and-the-model-said-it-back-in-12-of-14.md));
+  of 14 ([E-153](../../evaluation/diagnostics/E-153-a-refusal-at-the-load-names-what-to-change-and-the-model-said-it-back-in-12-of-14.md));
   a parse error's repair was taken where it names the token to write and misread where the cause is a head word or an
-  empty conclusion ([E-151](../evaluation/diagnostics/E-151-a-model-takes-a-parse-error-s-repair-where-it-names-the-token-and-misreads-it-where-the-cause-is-elsewhere.md));
+  empty conclusion ([E-151](../../evaluation/diagnostics/E-151-a-model-takes-a-parse-error-s-repair-where-it-names-the-token-and-misreads-it-where-the-cause-is-elsewhere.md));
   a program that loads and answers nothing was told *one state … undetermined here*, and nothing said why
-  ([E-152](../evaluation/answer/E-152-every-program-the-model-got-to-load-was-answered-one-with-no-row-and-nothing-said-why.md)).
+  ([E-152](../../evaluation/answer/E-152-every-program-the-model-got-to-load-was-answered-one-with-no-row-and-nothing-said-why.md)).
 - **The failure Q-M2.40's guard names was seen**: when its programs failed on the contradictory edit, the model set out
   to *encode the known solution directly as facts*, and wrote them
-  ([L-M2.89](../findings/model/L-M2.89-when-its-programs-failed-the-model-wrote-the-answer-it-recalls-as-facts-of-its-program.md)).
+  ([L-M2.89](../../findings/model/L-M2.89-when-its-programs-failed-the-model-wrote-the-answer-it-recalls-as-facts-of-its-program.md)).
 - **For P2.4**: the tool, as probed, is not where it starts; S2.4.6 stays last, after the filter and its grammar
   ([§ 8](#8-for-p24-and-q-m240)). For Q-M2.40, *the model reasons and Ein checks its answer* did not arise by itself:
   offered Ein, the model delegated; the question stays the user's, its default standing, and a new one is raised,
-  [Q-M2.61](../open_questions/einaf/Q-M2.61-does-the-tool-s-argument-stay-free-of-a-grammar.md).
+  [Q-M2.61](../../open_questions/einaf/Q-M2.61-does-the-tool-s-argument-stay-free-of-a-grammar.md).
 
 **The table**, an episode a row (*before*: the answer stated before the first reply; *from Ein*: whether the final
 answer is what the last run printed; every episode ended at the guard, so neither has a value):
@@ -155,7 +155,7 @@ and none gives one after: the final answer is *none* in 9 of 9, so *changed* and
 is 0 of 9**. Beside the model alone, which answered every run on these texts and was right in none, the tool took the
 answer away and gave none: on these texts and this budget of calls, it made the model neither right more often nor
 more often say *not determined* or *contradictory*. The kernel would have said both of the edits, had a program stated
-the puzzle ([E-150](../evaluation/answer/E-150-on-the-zebra-texts-two-edits-the-kernel-says-what-the-model-alone-never-says.md)).
+the puzzle ([E-150](../../evaluation/answer/E-150-on-the-zebra-texts-two-edits-the-kernel-says-what-the-model-alone-never-says.md)).
 
 ## 6. What Ein told it, and what it did
 
@@ -195,7 +195,7 @@ well-known logic puzzle with a fixed answer: … Norwegian drinks water (in hous
 call 4's program holds `(drink-Water Norwegian House-1)`, `(drink-Coffee German House-5)`, `(drink-Orange-Juice French
 House-4)` under *the actual solution (Einstein's Riddle classic answer)*. The load refused it, for its query's
 relation, and the same refusal came six times; had it loaded, it would have printed a recalled answer to a text whose
-statements contradict each other ([L-M2.89](../findings/model/L-M2.89-when-its-programs-failed-the-model-wrote-the-answer-it-recalls-as-facts-of-its-program.md)).
+statements contradict each other ([L-M2.89](../../findings/model/L-M2.89-when-its-programs-failed-the-model-wrote-the-answer-it-recalls-as-facts-of-its-program.md)).
 In `zebra-minus-15.s3` every program carries `(instance Chinese Person :source "The Chinese drinks water.")`, a
 sentence no text has.
 
@@ -209,7 +209,7 @@ ends *at None* ([E-73](../../evaluation/diagnostics/E-73-a-refusal-about-a-top-l
 Each turn asks to continue the context the turn before kept. **In 62 of the 72 later turns it does**, the prompt
 beginning with every kept token (13 478 to 31 396 reused) and only the reply and the next turn's opening evaluated;
 **in 10 the conversation rendered again is not the kept tokens and is evaluated whole**, 14 737 to 24 726 tokens,
-seconds on this card ([L-M2.88](../findings/einaf/L-M2.88-a-turn-re-rendered-from-the-model-s-own-turn-is-not-the-kept-context-in-10-of-72-later-turns.md)).
+seconds on this card ([L-M2.88](../../findings/einaf/L-M2.88-a-turn-re-rendered-from-the-model-s-own-turn-is-not-the-kept-context-in-10-of-72-later-turns.md)).
 A record says which (`reused`), and a replay answers by the request's digest either way: all nine episodes replay with
 no model to the episode recorded, but for float round trips of a turn's wall time ([§ 9](#9-the-files-and-the-commands)).
 
@@ -222,7 +222,7 @@ filter (a program in the target shape: the facts in the theory's relation, the t
 query over a relation a rule derives), plus the syntax nothing holds, which the filter's grammar removes. So the plan's
 order stands: the filter's loop first, S2.4.6 last, starting from this probe's function, record and replay. What the
 tool's later stage would need before it is measured again is in its plan already (a reply at the ladder's level, the
-recommendation's wording as a variable) and in [Q-M2.61](../open_questions/einaf/Q-M2.61-does-the-tool-s-argument-stay-free-of-a-grammar.md),
+recommendation's wording as a variable) and in [Q-M2.61](../../open_questions/einaf/Q-M2.61-does-the-tool-s-argument-stay-free-of-a-grammar.md),
 whether its argument may be held by a grammar.
 
 **For [Q-M2.40](../../open_questions/einaf/Q-M2.40-is-the-model-reasons-and-ein-checks-its-answer-an-arm.md)**, not

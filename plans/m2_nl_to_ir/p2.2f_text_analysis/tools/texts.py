@@ -4,6 +4,9 @@
 A text is `einaf/contract/<name>/text.txt`; the Zebra puzzle's is a sentence a line, the others' a paragraph split
 after `.` or `?`. `--check` holds each split to the hand's step 1: every `:source` of `step1.ein` must be one of
 the text's sentences. Standard library only, and runs under every Python the check's environments have (3.8 on).
+
+`$NLP_TEXTS`, where set, names a directory of other texts, `<name>.txt` each, which every script of the folder then
+reads in place of the six (S2.2f.3's word problems; `--check` reads the six alone).
 """
 
 import json
@@ -13,11 +16,19 @@ import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), *[".."] * 4))
 CONTRACT = os.path.join(ROOT, "einaf", "contract")
-NAMES = ["apples", "more", "seating", "together", "youngest", "zebra"]
+OTHER = os.environ.get("NLP_TEXTS")
+NAMES = (sorted(f[:-4] for f in os.listdir(OTHER) if f.endswith(".txt")) if OTHER
+         else ["apples", "more", "seating", "together", "youngest", "zebra"])
+
+
+def path_of(name):
+    if OTHER:
+        return os.path.join(OTHER, f"{name}.txt")
+    return os.path.join(CONTRACT, name, "text.txt")
 
 
 def text_of(name):
-    with open(os.path.join(CONTRACT, name, "text.txt"), encoding="utf-8") as f:
+    with open(path_of(name), encoding="utf-8") as f:
         return f.read().strip()
 
 

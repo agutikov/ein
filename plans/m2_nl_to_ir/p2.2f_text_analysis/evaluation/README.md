@@ -18,7 +18,7 @@ E-143 are expected behaviour, and proposed, *maybe*, a warning, a limit and a fl
 Filed by S2.2f.2b, 2026-11-29: E-146 (a wrong answer: a rule whose activator binds a fact finds no fact of two places
 by it) and E-147 (a description, a fact inside a fact). Filed by S2.2f.2c the same day: E-148 (the static check reads
 a rule's relations, not the shapes of the terms it matches) and E-149 (a description placed by its links, the search
-zebra4's). The phase's block is taken; a later stage takes the milestone's next free.
+zebra4's). The phase's block is taken; a later stage takes the milestone's next free: S2.2f.3 took E-133 (2026-11-29, two declarations of one relation at one count) and E-134 (a description past the host's memory).
 
 | id | title | kind | topic | status | owner |
 |---|---|---|---|---|---|
@@ -32,3 +32,5 @@ zebra4's). The phase's block is taken; a later stage takes the milestone's next 
 | [E-147](language/E-147-a-description-is-a-fact-inside-a-fact-ein-loads-builds-and-checks.md) | A description is a fact inside a fact, which Ein loads, builds at root through an activator and holds to its declaration, at no cost the step-1 program feels | strength | `language` | standing (a strength) | — |
 | [E-148](answer/E-148-the-static-check-reads-a-rules-relations-not-the-shapes-it-matches.md) | The static check reads a rule's relations, not the shapes of the terms it matches: a theory that reads the descriptions of a relation it also derives is flagged, and answered by the cube | cost as the application met it; conservative by design | `answer` | open, for the user: whether it is expected | the iteration of Ein, with the user |
 | [E-149](hypotheses/E-149-a-description-is-placed-by-its-links-and-the-search-is-zebra4s.md) | A description is a thing the partition places by its links alone, and the rules' step 1 with zebra4's theory searches as zebra4 does | strength | `hypotheses` | standing (a strength) | — |
+| [E-133](language/E-133-two-declarations-of-one-relation-at-one-count-are-one-relation.md) | Two declarations of one relation at one count, with other labels and another `:why`, are one relation: a step 1 that writes the passive in the active's relation loads in silence, and no rule can tell the two readings apart | cost as the application met it; designed (Q-M1f.447) | `language` | open, for the user: whether a check of EinAf's is wanted | EinAf's contract check, should the user want a finding |
+| [E-134](bounds/E-134-a-one-shot-grew-past-the-hosts-memory.md) | The facts budget does not bound a description's memory, and EinAf's clock does not end it past a point: a program whose blind H is 1 377 candidates grows by 100 to 200 MB a second, and a one shot reached 26 GB of the host's 32 | weakness as the application met it (a resource bound) | `bounds` | open, for the user | the iteration of Ein, with the user; EinAf's own bound |
