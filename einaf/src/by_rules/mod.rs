@@ -52,8 +52,14 @@
 //! binds, so the relation the pass makes needs the activator the pass
 //! writes. The program loaded again derives, under the new relations,
 //! exactly the facts the step-1 program writes.
+//!
+//! **The step-1 program completed** ([`theory`]): the step-1 program as the
+//! pass wrote it, and after it a theory written once by hand over the names
+//! the rules write, solved by the bounded call to the answer, or to the
+//! facts that keep it from it.
 
 pub mod sexpr;
+pub mod theory;
 
 use std::collections::{BTreeMap, BTreeSet};
 

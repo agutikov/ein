@@ -1,0 +1,147 @@
+;;; The Zebra puzzle's theory, written once, after the rules' step 1:
+;;; examples/zebra4.ein's ontology and theory as they stand, but for the
+;;; statements, which the step-1 program holds, and the kinds of the things
+;;; it names and what a name built of other words says of its thing, which
+;;; are written in each parse's names (zebra.spacy.ein, zebra.spring.ein).
+;;;
+;;; One name differs. zebra4.ein's membership, `instance`, is `is-a` here:
+;;; the step-1 program's `instance` holds the parse's kinds (`NORP`,
+;;; `PRODUCT`, `person`) and the head word of a modified noun, so a house the
+;;; text names by its place is a `house` there, `(instance first_house
+;;; house)`, and the partition below, which reads a membership in one of its
+;;; kinds as one of the five, would count it a sixth house and kill root.
+;;; `is-a` is the theory's: a thing is one of the five of a kind where this
+;;; theory says so.
+
+
+;; ──── Count: the five houses are five places ─────────────────────
+
+;; *There are five houses*: a row of five places, a house at each. The rules
+;; write the count as the parse has it, `five` or `(n z 5)`; the places are
+;; the theory's.
+(is-a first  place)
+(is-a second place)
+(is-a third  place)
+(is-a fourth place)
+(is-a fifth  place)
+
+
+;; ──── Row: the order the text speaks of and never states ─────────
+
+(is-immediately-to-the-right-of second first)
+(is-immediately-to-the-right-of third  second)
+(is-immediately-to-the-right-of fourth third)
+(is-immediately-to-the-right-of fifth  fourth)
+
+
+;; ──── Kinds: the kinds of the five things of a house ─────────────
+
+;; A house named by its place is a house, and a smoker a man, but neither is
+;; a sixth of the five.
+(type place     thing)
+(type house     thing)
+(type man       thing)
+(type drink     thing)
+(type cigarette thing)
+(type pet       thing)
+(type house-by-place house)
+(type smoker         man)
+
+
+;; ──── Theory: zebra4.ein's relations and the library's rules ──────
+
+;; The verbs, each with the kinds of the things its sentences put in its
+;; places; their passives; where a house stands, the place that holds it, and
+;; two names of one thing.
+(relation lives-in       man house       :why "a {?3} lives in a {?4}")
+(relation owns           man pet         :why "a {?3} owns a {?4}")
+(relation is-drunk-in    drink house     :why "a {?3} is drunk in a {?4}")
+(relation drinks         man drink       :why "a {?3} drinks a {?4}")
+(relation are-smoked-in  cigarette house :why "{?3}s are smoked in a {?4}")
+(relation smokes         man cigarette   :why "a {?3} smokes {?4}s")
+(relation is-immediately-to-the-right-of thing thing
+  :why "a {?3} is immediately to the right of a {?4}")
+(relation lives-next-to  thing thing     :why "a {?3} lives next to a {?4}")
+(relation are-smoked-next-to cigarette pet
+  :why "{?3}s are smoked in the house next to the house where a {?4} is kept")
+(relation is-drunk-by    drink man       :why "a {?3} is drunk by a {?4}")
+(relation are-smoked-by  cigarette man   :why "{?3}s are smoked by a {?4}")
+(relation is-owned-by    pet man         :why "a {?3} is owned by a {?4}")
+(relation is-lived-in-by house man       :why "a {?3} is lived in by a {?4}")
+(relation is-kept-in     pet house       :why "a {?3} is kept in a {?4}")
+(relation stands-at      house place     :why "a {?3} stands at a {?4}")
+(relation holds          place house     :why "a {?3} holds a {?4}")
+(relation is             thing thing     :why "the {?3} is the {?4}")
+
+;; What the theory reads the verbs into, and the kinds.
+(relation same-house     thing thing     :why "a {?3} and a {?4} are in the same house")
+(relation next-to        thing thing     :why "a {?3}'s house is next to a {?4}'s")
+(relation in             thing house     :why "a {?3} is in a {?4}")
+(relation house-and-place     house place     :why "a {?3} and a {?4}")
+(relation man-and-house       man house       :why "a {?3} and a {?4}")
+(relation drink-and-house     drink house     :why "a {?3} and a {?4}")
+(relation cigarette-and-house cigarette house :why "a {?3} and a {?4}")
+(relation pet-and-house       pet house       :why "a {?3} and a {?4}")
+(relation is-a           T T             :why "{?3} is a {?4}")
+(relation type           T T             :why "{?3} is a kind of {?4}")
+
+(import std.algebra :symbols (symmetric includes converse compose top meet))
+(import std.slots)
+
+;; Whether an explanation searches every derivation of a fact for the smallest
+;; core; off, as zebra4.ein sets it. It changes which core is named, and no
+;; state.
+(config :record-alternative-justifications false)
+
+;; A verb of a shared house is a part of `same-house`, a verb of a neighbour
+;; a part of `next-to`. A house stands at a place in the house the place
+;; names.
+(includes lives-in      same-house)
+(includes owns          same-house)
+(includes is-drunk-in   same-house)
+(includes drinks        same-house)
+(includes are-smoked-in same-house)
+(includes smokes        same-house)
+(includes stands-at     same-house)
+(includes is-immediately-to-the-right-of next-to)
+(includes lives-next-to      next-to)
+(includes are-smoked-next-to next-to)
+(symmetric same-house)
+(symmetric next-to)
+
+;; `same-house`'s classes are the houses of the row, each holding one thing
+;; of every kind, and a place names its class; the two relations of a row
+;; hold between things exactly where they hold between their places.
+(slot-partition same-house is-a type thing place)
+(slot-spatial   same-house is-immediately-to-the-right-of is-a place)
+(slot-spatial   same-house next-to is-a place)
+
+;; The order of the coloured houses: a coloured house stands at the place of
+;; its class. Two houses that stand at one place are one house.
+(top      house-and-place is-a house place)
+(meet     same-house house-and-place stands-at)
+(converse stands-at holds)
+(compose  stands-at holds is)
+
+;; Where a thing is, in each name of the house at its place, and in the verb
+;; of its kind.
+(compose  same-house holds in)
+(top  man-and-house       is-a man house)
+(meet in man-and-house       lives-in)
+(top  drink-and-house     is-a drink house)
+(meet in drink-and-house     is-drunk-in)
+(top  cigarette-and-house is-a cigarette house)
+(meet in cigarette-and-house are-smoked-in)
+(top  pet-and-house       is-a pet house)
+(meet in pet-and-house       is-kept-in)
+
+;; A verb's active and passive are converses, and a passive of place goes
+;; through the man who lives there. Two men who smoke one brand are one man.
+(converse lives-in is-lived-in-by)
+(compose  is-drunk-in   is-lived-in-by is-drunk-by)
+(converse drinks        is-drunk-by)
+(compose  are-smoked-in is-lived-in-by are-smoked-by)
+(converse smokes        are-smoked-by)
+(compose  is-kept-in    is-lived-in-by is-owned-by)
+(converse owns          is-owned-by)
+(compose  smokes        are-smoked-by is)

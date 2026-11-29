@@ -1,0 +1,41 @@
+;;; *Bob has 5 apples. He gave 2 to Alice. How many apples does Bob have?*
+;;; The theory over the names the rules write from SPRING's AMR graphs,
+;;; written once, after the step-1 program: the theory of the steps by hand
+;;; (einaf/contract/apples/step3.ein), restated. The giving is `give-01`'s
+;;; ARG0, the count, its ARG1, `thing` (AMR's word for a noun the text leaves
+;;; out), and its ARG2.
+;;;
+;;; The hand's theory reads the sentences' order as their time, `Start` and
+;;; `After`, and asks the question after the giving. No fact of the step-1
+;;; program carries a moment, and none can: the question is
+;;; `(have-03_ARG0_ARG1 Bob ?x3 apple)`, of every count Bob has, and the
+;;; giving takes from every count it finds. The theory says what it can.
+
+
+;; ──── Coreference: one thing the text names twice ──────────────────
+
+(relation refers-to Thing Thing :why "{?3} is {?4}")
+(refers-to (the he) Bob)
+
+
+;; ──── Theory: what the library and the hand bring ─────────────────
+
+(import std.math.decimal-arith :symbols (sub diff-of))
+(import std.math.decimal :symbols (n))
+(import std.math.arith :symbols (z))
+
+;; What a giver has after giving is what the giver had less what was given,
+;; of the kind the giver has: *2* names none.
+(rule giving-asks-the-difference ()
+  :match  (and (give-01_ARG0_ARG1_ARG2 ?he ?k ?thing ?whom) (refers-to ?he ?who)
+               (have-03_ARG0_ARG1 ?who ?m ?kind))
+  :assert (sub ?m ?k)
+  :why    "{?who} had {?m} {?kind}s and gave {?k}: ask {?m} less {?k}")
+(rule giving-leaves-the-difference ()
+  :match  (and (give-01_ARG0_ARG1_ARG2 ?he ?k ?thing ?whom) (refers-to ?he ?who)
+               (have-03_ARG0_ARG1 ?who ?m ?kind) (diff-of ?m ?k ?d z))
+  :assert (have-03_ARG0_ARG1 ?who ?d ?kind)
+  :why    "{?who} had {?m} {?kind}s and gave {?k}, so {?who} has {?d}")
+
+;; The text states every fact there is.
+(solve :no-search)

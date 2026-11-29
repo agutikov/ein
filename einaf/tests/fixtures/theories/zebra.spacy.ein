@@ -1,0 +1,105 @@
+;;; The Zebra puzzle's theory over the names the rules write from spaCy's
+;;; parse: written once, after zebra.ein, which it reads in. What kind of
+;;; thing each name is, what a name built of other words says of its thing,
+;;; each relation of the rules as a verb of the theory, and each clause of a
+;;; description read to the thing it describes.
+
+
+;; ──── Kinds: what kind of thing each name is, as the hand groups them ────
+
+;; The rules call a modified noun by its words and give it its head's kind
+;; (`(instance red_house house)`), a name its entity type (`NORP`,
+;; `PRODUCT`), and a bare noun no kind: `(the dog)` is a description. Water
+;; and the zebra are named only in the questions.
+(is-a red_house    house) (is-a green_house house) (is-a ivory_house house)
+(is-a yellow_house house) (is-a blue_house  house)
+(is-a first_house  house-by-place) (is-a middle_house house-by-place)
+(is-a Englishman man) (is-a Spaniard  man)
+(is-a Ukrainian  man) (is-a Norwegian man)
+(is-a Japanese   man)
+(is-a Old_Gold_smoker smoker) (is-a Lucky_Strike_smoker smoker)
+(is-a (the coffee) drink) (is-a (the tea) drink) (is-a (the milk) drink)
+(is-a orange_juice drink) (is-a (the water) drink)
+(is-a Old_Gold      cigarette) (is-a (the kool)   cigarette)
+(is-a Chesterfields cigarette) (is-a Lucky_Strike cigarette)
+(is-a Parliaments   cigarette)
+(is-a (the dog)   pet) (is-a (the snail) pet) (is-a (the fox) pet)
+(is-a (the horse) pet) (is-a (the zebra) pet)
+
+
+;; ──── Names: what a name built of other words says of its thing ──────
+
+;; *The first house* stands at the first place, *the middle house* at the
+;; middle of the five; *the Old Gold smoker* smokes Old Gold, a brand no
+;; sentence names alone.
+(stands-at first_house  first)
+(stands-at middle_house third)
+(smokes Old_Gold_smoker     Old_Gold)
+(smokes Lucky_Strike_smoker Lucky_Strike)
+
+
+;; ──── Verbs: each relation of the rules a verb of the theory ─────────
+
+;; *To be immediately to* a place is to be in the house there: the place is
+;; the description `(the right (of ivory_house))`, read below.
+(includes live_in      lives-in)
+(includes own          owns)
+(includes be_drunk_in  is-drunk-in)
+(includes drink        drinks)
+(includes be_smoked_in are-smoked-in)
+(includes smoke        smokes)
+(includes live_next_to lives-next-to)
+(includes be_immediately_to same-house)
+
+;; The questions are asked in the rules' relations, which the theory derives
+;; from its own.
+(includes drinks drink)
+(includes owns   own)
+
+
+;; ──── Descriptions: each clause read to the thing it describes ────────
+
+;; Every thing a statement names, and every thing a clause of a mentioned
+;; description names. A relation the theory derives (`drink`, `own`) is not
+;; read: no description of the step-1 program stands in one, and a reading of
+;; it would make what the row's rules read under an `absent` depend on what a
+;; state guesses.
+(relation mentioned Thing :why "{?3} is named")
+(rule mention-2 (?R)
+  :match  (?R ?a ?b)
+  :assert (and (mentioned ?a) (mentioned ?b))
+  :why    "a fact of {?R} names {?a} and {?b}")
+(rule mention-in-1 (?C)
+  :match  (mentioned (the ?h (?C ?x)))
+  :assert (mentioned ?x)
+  :why    "the {?h} that {?C} {?x} names {?x}")
+(mention-2 live_in) (mention-2 be_drunk_in) (mention-2 be_immediately_to)
+(mention-2 be_smoked_in) (mention-2 smoke) (mention-2 live_next_to)
+(mention-in-1 smoke) (mention-in-1 next_to) (mention-in-1 with)
+(mention-in-1 be_kept) (mention-in-1 of)
+
+;; A clause leaves out the place of the thing it describes: the theory knows
+;; it, one rule a clause relation. The man who smokes is the subject of
+;; *smoke*; the house next to a thing is next to it; the man with a thing is
+;; where it is; the house where a thing is kept is where it is; the right of a
+;; thing is the house immediately to its right.
+(rule the-one-who-smokes ()
+  :match  (mentioned (the ?h (smoke ?x)))
+  :assert (smokes (the ?h (smoke ?x)) ?x)
+  :why    "the {?h} who smokes {?x} smokes {?x}")
+(rule the-one-next-to ()
+  :match  (mentioned (the ?h (next_to ?x)))
+  :assert (next-to (the ?h (next_to ?x)) ?x)
+  :why    "the {?h} next to {?x} is next to {?x}")
+(rule the-one-with ()
+  :match  (mentioned (the ?h (with ?x)))
+  :assert (same-house (the ?h (with ?x)) ?x)
+  :why    "the {?h} with {?x} is where {?x} is")
+(rule the-one-where-kept ()
+  :match  (mentioned (the ?h (be_kept ?x)))
+  :assert (same-house (the ?h (be_kept ?x)) ?x)
+  :why    "the {?h} where {?x} is kept is where {?x} is")
+(rule the-right-of ()
+  :match  (mentioned (the right (of ?x)))
+  :assert (is-immediately-to-the-right-of (the right (of ?x)) ?x)
+  :why    "the right of {?x} is immediately to the right of {?x}")

@@ -1,14 +1,16 @@
 //! `einaf rules`: step 1's facts read off a text's parse by Ein rules, with
 //! no model ([`einaf::by_rules`]): `run`, the rules on one recorded analysis's
-//! parse, the pass, the program again and the step-1 program judged; and
-//! `check`, the rule files held to their parses' closed vocabularies.
+//! parse, the pass, the program again and the step-1 program judged, and,
+//! given a theory written after it, the whole program solved
+//! ([`einaf::by_rules::theory`]); and `check`, the rule files held to their
+//! parses' closed vocabularies.
 
 use std::path::PathBuf;
 use std::process::ExitCode;
 use std::time::Duration;
 
 use einaf::analysis::{Choice, Given};
-use einaf::by_rules::{self, Parse, Version};
+use einaf::by_rules::{self, Parse, Version, theory};
 use einaf::kernel::Bounds;
 
 use crate::usage_error;
@@ -30,9 +32,10 @@ fn bounds() -> Bounds {
 }
 
 /// `einaf rules run FILE [--parse spring|xfm|ibm|spacy] [--rules v1|v2]
-/// [--out DIR]`.
+/// [--theory FILE]… [--out DIR]`.
 fn run(args: &[String]) -> ExitCode {
     let (mut file, mut parse, mut out) = (None::<PathBuf>, None::<Parse>, None::<PathBuf>);
+    let mut theories: Vec<PathBuf> = Vec::new();
     let mut version = Version::default();
     let mut it = args.iter();
     while let Some(a) = it.next() {
@@ -48,6 +51,10 @@ fn run(args: &[String]) -> ExitCode {
             "--out" => match it.next() {
                 Some(d) => out = Some(d.into()),
                 None => return usage_error("--out takes a directory"),
+            },
+            "--theory" => match it.next() {
+                Some(t) => theories.push(t.into()),
+                None => return usage_error("--theory takes a file"),
             },
             s if s.starts_with('-') => return usage_error(&format!("unknown option {s}")),
             s if file.is_none() => file = Some(s.into()),
@@ -78,10 +85,37 @@ fn run(args: &[String]) -> ExitCode {
     };
     let text = given.analysis.sentences.join(" ");
     let judged = by_rules::judge(&run.written.step1, &text, bounds());
-    let summary = summary(&run, &judged);
+    let mut summary = summary(&run, &judged);
+    let mut files = Vec::new();
+    for t in &theories {
+        match std::fs::read_to_string(t) {
+            Ok(text) => files.push(theory::File {
+                name: t.display().to_string(),
+                text,
+            }),
+            Err(e) => return usage_error(&format!("{}: {e}", t.display())),
+        }
+    }
+    let completed = if files.is_empty() {
+        None
+    } else {
+        match theory::complete(&run.written.step1, &files, bounds()) {
+            Ok(c) => Some(c),
+            Err(e) => {
+                eprintln!("error: {e}");
+                return ExitCode::from(1);
+            }
+        }
+    };
+    if let Some((_, c)) = &completed {
+        summary.push_str(&completed_summary(c));
+    }
     match out {
         None => {
-            print!("{}", run.written.step1);
+            match &completed {
+                Some((whole, _)) => print!("{whole}"),
+                None => print!("{}", run.written.step1),
+            }
             eprint!("{summary}");
         }
         Some(dir) => {
@@ -100,12 +134,17 @@ fn run(args: &[String]) -> ExitCode {
                 "made": run.made.len(),
                 "micros": [run.micros.0, run.micros.1],
                 "judged": judged,
+                "completed": completed.as_ref().map(|(_, c)| c),
             });
             let done = std::fs::create_dir_all(&dir)
                 .map_err(|e| format!("{}: {e}", dir.display()))
                 .and_then(|_| write("reading.ein", &run.program))
                 .and_then(|_| write("again.ein", &run.again))
                 .and_then(|_| write("step1.ein", &run.written.step1))
+                .and_then(|_| match &completed {
+                    Some((whole, _)) => write("whole.ein", whole),
+                    None => Ok(()),
+                })
                 .and_then(|_| {
                     write(
                         "summary.json",
@@ -189,6 +228,83 @@ fn summary(run: &by_rules::Run, j: &by_rules::Judged) -> String {
         },
         j.nested_findings.len()
     ));
+    s
+}
+
+/// The summary's lines of the whole program: what the theory brings, the
+/// description of R, and the answer query's classes or a dead root's core.
+fn completed_summary(c: &theory::Completed) -> String {
+    let mut s = format!(
+        "  the theory       {} forms after the step-1 program, none of its facts edited: {}\n",
+        c.forms,
+        c.files.join(", ")
+    );
+    s.push_str(&format!(
+        "  it brings        {}\n",
+        c.brings
+            .iter()
+            .map(|(k, n)| format!("{k} {n}"))
+            .collect::<Vec<_>>()
+            .join(", ")
+    ));
+    if let Some(r) = &c.refused {
+        s.push_str(&format!("  the whole        refused: {r}\n"));
+        return s;
+    }
+    if let Some(f) = &c.fault {
+        s.push_str(&format!("  the whole        the kernel's fault: {f}\n"));
+        return s;
+    }
+    let count = |n: Option<u64>, one: &str, many: &str| match n {
+        Some(1) => format!("1 {one}"),
+        Some(n) => format!("{n} {many}"),
+        None => format!("no {many}"),
+    };
+    s.push_str(&format!(
+        "  the whole        {}; describe: {}, {}, {}\n",
+        if c.flagged {
+            "FLAGGED, not monotone: nothing is claimed of its answer"
+        } else {
+            "monotone"
+        },
+        c.outcome,
+        count(c.states, "state", "states"),
+        count(c.saturations, "saturation", "saturations")
+    ));
+    for (i, k) in c.classes.iter().enumerate() {
+        let rows = if k.rows.is_empty() {
+            "no row".to_string()
+        } else {
+            k.rows
+                .iter()
+                .map(|r| {
+                    r.iter()
+                        .map(|(v, x)| format!("?{v} = {x}"))
+                        .collect::<Vec<_>>()
+                        .join(" · ")
+                })
+                .collect::<Vec<_>>()
+                .join("; ")
+        };
+        s.push_str(&format!(
+            "  the answer       class {} of {}, {}: {rows}\n",
+            i + 1,
+            c.classes.len(),
+            count(Some(k.states as u64), "state", "states")
+        ));
+        for line in &k.lines {
+            s.push_str(&format!("                   “{line}”\n"));
+        }
+    }
+    for (fact, source) in &c.core {
+        s.push_str(&format!(
+            "  the core         {fact}{}\n",
+            source
+                .as_deref()
+                .map(|t| format!(" — \"{t}\""))
+                .unwrap_or_default()
+        ));
+    }
     s
 }
 

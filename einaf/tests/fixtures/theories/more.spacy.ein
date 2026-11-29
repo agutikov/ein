@@ -1,0 +1,28 @@
+;;; *Bob has 5 apples. Alice has 12 apples. Who has more apples, and by how
+;;; many?* The theory over the names the rules write from spaCy's parse,
+;;; written once, after the step-1 program: the theory of the steps by hand
+;;; (einaf/contract/more/step3.ein), restated. The question is `(have_by ?x3
+;;; more_apple ?x3_2)`: who has, by how many, *more apples*, a thing the rules
+;;; name by its words.
+
+
+;; ──── Theory: what the library and the hand bring ─────────────────
+
+(import std.math.decimal-arith :symbols (sub diff-of))
+(import std.math.decimal :symbols (n))
+(import std.math.arith :symbols (z))
+
+;; Of two who have the same kind, the one who has more is the one whose count
+;; less the other's is more than nothing, and by that difference.
+(rule two-counts-ask-the-difference ()
+  :match  (and (have ?a ?x ?kind) (have ?b ?y ?kind) (neq ?a ?b))
+  :assert (sub ?x ?y)
+  :why    "{?a} has {?x} {?kind}s and {?b} has {?y}: ask {?x} less {?y}")
+(rule more-is-a-difference-past-nothing ()
+  :match  (and (have ?a ?x ?kind) (have ?b ?y ?kind) (neq ?a ?b)
+               (diff-of ?x ?y ?d z) (neq ?d z))
+  :assert (have_by ?a more_apple ?d)
+  :why    "{?a} has {?x} {?kind}s and {?b} has {?y}, so {?a} has {?d} more")
+
+;; The text states every fact there is.
+(solve :no-search)

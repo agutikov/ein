@@ -33,6 +33,15 @@ carry 34 of the six texts' 34 sentences over spaCy and 30 over SPRING (the first
 misreadings; S2.2f.1's 68 cells read as before ([the stage's record](s2.2f.2b_one_fact_a_sentence.md#record), [the
 page](../../../docs/einaf/10-rules.md)). It found a wrong answer of Ein, a rule whose activator binds a fact finding
 no fact of two places by it (E-146). The phase stops there for the user; S2.2f.2c runs on the user's word.
+**S2.2f.2c is done (2026-11-29)**, run on the user's word (*"run … s2.2f.2b_one_fact_a_sentence.md and then
+s2.2f.2c"*): the rules' step 1, unedited, completed by a theory written once after it and solved (`einaf rules run …
+--theory …`), **reaches the Zebra puzzle's published answer as R's one state over spaCy and over SPRING**, with
+`examples/zebra4.ein`'s ontology and theory (its membership renamed, Q-M2.58) and one reader a clause relation; the
+seating, *youngest* and *more* reach theirs over spaCy; over SPRING the seating's sitter and *more*'s *by how many*
+stay lost (the parse's), and *apples* needs a moment no fact carries (Q-M2.59). What a step 2 must bring is counted,
+79 forms over spaCy on the Zebra puzzle, mostly kinds ([the stage's record](s2.2f.2c_the_rules_step_1_to_the_answer.md#record),
+[the page](../../../docs/einaf/10-rules.md#5-the-step-1-program-completed-by-a-theory)). The phase stops there for the
+user.
 **Depends on:** [P2.2](../p2.2_formalizer/README.md), closed: the steps by hand of six texts
 ([`docs/einaf/04-contract.md` § 7](../../../docs/einaf/04-contract.md#7-the-steps-by-hand), `einaf/contract/`), which
 are the reference a reading is checked against, and step 1 with the model, whose failures are what this phase asks

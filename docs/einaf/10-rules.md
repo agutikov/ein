@@ -10,7 +10,9 @@ which the kernel loads and the contract's check reads as it reads any step 1. **
 rule names only its parse's closed vocabulary**, AMR's roles and special concepts or the label sets of the parser's
 model, held to it by a check; a concept, a word and a lemma are carried as data and never matched. The code is
 [`einaf::by_rules`](../../einaf/src/by_rules/mod.rs); the rules and the vocabularies are under
-[`einaf/rules/`](../../einaf/rules/), EinAf's files and no module of Ein's library.
+[`einaf/rules/`](../../einaf/rules/), EinAf's files and no module of Ein's library. **Whether the step-1 program
+carries its text** is asked of its answer: the program completed by a theory written once after it, none of its facts
+edited, and solved ([§ 5](#5-the-step-1-program-completed-by-a-theory)).
 
 | section | what |
 |---|---|
@@ -18,8 +20,9 @@ model, held to it by a check; a concept, a word and a lemma are carried as data 
 | [2. The closed vocabularies and the check](#2-the-closed-vocabularies-and-the-check) | what a rule may name, where each list comes from, what the check holds |
 | [3. The reading](#3-the-reading) | the vocabulary every parse's rules conclude, how a thing is written, what each rule set reads, the first rules |
 | [4. The pass](#4-the-pass) | the requests, the spelling, the descriptions, the step-1 program, the program again and its activators |
-| [5. The commands](#5-the-commands) | `einaf rules run`, `einaf rules check`, `einaf analysis show --dependencies` |
-| [6. Held by](#6-held-by) | the tests |
+| [5. The step-1 program completed by a theory](#5-the-step-1-program-completed-by-a-theory) | a theory written once after the step-1 program, none of its facts edited; what it brings; the six texts' answers over both parses |
+| [6. The commands](#6-the-commands) | `einaf rules run`, `einaf rules check`, `einaf analysis show --dependencies` |
+| [7. Held by](#7-held-by) | the tests |
 
 ## 1. The dependency parse as facts
 
@@ -176,10 +179,62 @@ the green house.*, is `(drink-01_ARG1_location (the coffee) green_house)` over S
 green_house)` over the dependency parse, where the parser read *drunk* as an adjective and the rules carry the
 sentence's words in its voice, the step 1 by hand's `(is-drunk-in Coffee Green)` spelt otherwise.
 
-## 5. The commands
+## 5. The step-1 program completed by a theory
+
+**A step-1 program that carries its text can be completed to the text's answer by a theory that reads only its
+facts.** [`einaf::by_rules::theory`](../../einaf/src/by_rules/theory.rs) writes the whole program, the step-1 program
+as the pass wrote it, byte for byte, and after it the files of a theory written once by hand over the names the rules
+write, and solves it by the bounded call: a description of R, its outcome over all of R, the answer query's classes,
+or a dead root's core with each fact's `:source`. **A theory quotes no sentence and asks nothing** (no `:source`, no
+`query`): every statement and the question stay the step-1 program's, and no fact of it is edited, so a theory can add
+what a sentence implies and never take back what the rules wrote.
+
+The theories are EinAf's fixtures, under
+[`einaf/tests/fixtures/theories/`](../../einaf/tests/fixtures/theories/): one a text and parse, over SPRING's names
+and over the dependency parse's, `TEXT.spring.ein` and `TEXT.spacy.ein`, each the theory of the steps by hand
+(`einaf/contract/TEXT/step3.ein`) restated over the rules' relations and names; and, for the Zebra puzzle, a part both
+share, [`zebra.ein`](../../einaf/tests/fixtures/theories/zebra.ein), which is `examples/zebra4.ein`'s ontology and
+theory as they stand but for its statements and one name: its membership `instance` is `is-a`, since the step-1
+program's `instance` holds the parse's kinds and gives a house the text names by its place its head's kind,
+`(instance first_house house)`, which the partition would count a sixth house.
+
+**What a theory brings is counted by section** (`theory::brings`): a comment line `;; ──── Word: …` opens one, and
+every form after it is counted under its word:
+
+| section | what the theory brings that the step-1 program does not carry |
+|---|---|
+| `Kinds` | what kind of thing each name is, as the hand groups them: `(is-a (the dog) pet)`, `(type smoker man)` |
+| `Count` | the things a count stands for: the five places of *five houses*, the third of *three chairs*, which no sentence names |
+| `Row` | the order the text speaks of and never states |
+| `Names` | what a name built of other words says of its thing: `(stands-at first_house first)`, `(smokes Old_Gold_smoker Old_Gold)` |
+| `Coreference` | one thing named twice: *He* is Bob, SPRING's `green-03_house` the green house |
+| `Verbs` | each relation of the rules as a relation of the theory: `(includes live_in lives-in)` |
+| `Descriptions` | each clause of a description read to the thing it describes, one rule a clause relation, which knows the place the clause leaves out: `(the man (smoke Chesterfields))` smokes Chesterfields |
+| `Theory` | the library and the rules of the steps by hand, with their relations |
+
+**On the six texts** (`the_rules_step_1_completed_by_a_theory_written_after_it` pins each row; `einaf rules run …
+--theory …` prints it):
+
+| text | over SPRING | over the dependency parse |
+|---|---|---|
+| the Zebra puzzle | *one*: the Norwegian (`Norway_person`) drinks water, the Japanese (`Japan_person`) owns the zebra | *one*: `Norwegian`, `Japanese` |
+| *youngest* | *one*: Cy | *one*: Cy |
+| the seating | *several*, three states, Ann or Bob in the first chair: the graph of *Ann sits next to Bob* has no sitter, `(sit-01_ARG2_next-to Bob)` | *one*: Bob |
+| *more* | *one*: Alice, and not by how many: the graph of the question asks only who has more | *one*: Alice, by `(n z 7)` |
+| *apples* | *one* state and three rows, `(n z 1)`, `(n z 3)`, `(n z 5)` | the same |
+| *together* | *one* state and no row, as the steps by hand have none: the text does not say what Alice had | the same |
+
+*apples* is the case a theory cannot complete: the steps by hand read the sentences' order as time and ask the
+question after the giving, and no fact of the step-1 program carries a moment, so its question, `(have Bob ?x3
+apple)`, asks of every count Bob has, the giving takes from every count it finds, and the stated 5 stays an answer.
+The Zebra puzzle over SPRING reaches its answer though SPRING read *Chesterfields* as a road, because the theory
+reads where a thing is smoked, `:location`, as the same house, and its kinds are its own: without that reading R has
+two states (`what_the_zebra_puzzles_answer_rests_on`).
+
+## 6. The commands
 
 ```sh
-einaf rules run FILE [--parse spring|xfm|ibm|spacy] [--rules v1|v2] [--out DIR]
+einaf rules run FILE [--parse spring|xfm|ibm|spacy] [--rules v1|v2] [--theory FILE]… [--out DIR]
 einaf rules check
 einaf analysis show FILE --dependencies
 ```
@@ -190,7 +245,11 @@ program: at root (`--no-search`), under `--single`, by the contract's check at s
 4](07-steps.md#4-the-contracts-check)), and by its finding 4 at step 2, where it reads a fact inside a fact, which a
 description is (a numeral's relation aside, which a later step's calculator declares). It prints the step-1 program,
 and a summary on stderr; with `--out DIR` it writes `reading.ein` (the rules' program), `again.ein`, `step1.ein` and
-`summary.json`, and prints the summary. `check` holds every rule file, of both versions, to its list.
+`summary.json`, and prints the summary. `--theory FILE`, once a file in order, completes the step-1 program by the
+theory ([§ 5](#5-the-step-1-program-completed-by-a-theory)): it prints the whole program instead, `whole.ein` under
+`--out`, and the summary's last lines say what the theory brings, the description's outcome and the answer query's
+classes, or a dead root's core; `summary.json` holds them as `completed`. `check` holds every rule file, of both
+versions, to its list.
 
 <!-- output -->
 ```text
@@ -203,6 +262,13 @@ einaf rules · zebra · spacy · v2
   again            derives the 15 facts the step-1 program states: yes; 59 ms
   step 1           loads; --no-search: not decided; --single: several; H from blind (12522 candidates)
   the check        0 findings at step 1; 0 of a fact inside a fact at step 2
+$ T=einaf/tests/fixtures/theories
+$ einaf rules run einaf/tests/fixtures/analysis/zebra.json --parse spacy --theory $T/zebra.ein --theory $T/zebra.spacy.ein --out DIR | tail -5
+  the theory       145 forms after the step-1 program, none of its facts edited: einaf/tests/fixtures/theories/zebra.ein, einaf/tests/fixtures/theories/zebra.spacy.ein
+  it brings        count 5, descriptions 19, kinds 37, names 4, row 4, theory 66, verbs 10
+  the whole        monotone; describe: one, 1 state, 353 saturations
+  the answer       class 1 of 1, 1 state: ?x16 = Norwegian · ?x17 = Japanese
+                   “Who drinks water? Norwegian. Who owns the zebra? Japanese.”
 $ einaf rules check
 einaf/rules/amr.v2.ein: 0 names outside einaf/rules/vocabulary/amr.txt
 einaf/rules/spacy.v2.ein: 0 names outside einaf/rules/vocabulary/spacy.txt
@@ -215,7 +281,7 @@ einaf/rules/reading.v1.ein: 0 names outside EinAf's names
 A step-1 program states no mechanism, so H is the blind enumerator's, as a step 1 by hand's is
 ([the contract § 7.1](04-contract.md#71-each-steps-program-judged)).
 
-## 6. Held by
+## 7. Held by
 
 In EinAf's gate step, with no parser and no model, [`by_rules.rs`](../../einaf/tests/by_rules.rs):
 
@@ -228,9 +294,12 @@ In EinAf's gate step, with no parser and no model, [`by_rules.rs`](../../einaf/t
 | `a_thing_is_written_as_the_text_names_it` | on the 24 runs, no thing a clause describes is called; no thing is the bare atom of a common noun (a noun's lemma, a concept with no name and no modifier) but the forty a number counts |
 | `the_zebra_puzzles_descriptions_and_the_cases_the_record_reads` | sentences 11 and 12 of the Zebra puzzle over both parses, one fact each and its descriptions nested; no fact of `next_to` or `with`; a row of three chairs; AMR's pronoun a concept, `(the he)`; IBM's description of two clauses and `the` at three |
 | `the_first_rules_read_every_text_under_every_parse_into_a_step_1_program`, `the_cases_the_first_rules_record_reads_are_in_their_programs` | the first rules, each count pinned and judged as above; their facts of a preposition and of a relative clause |
-| `einaf_rules_run_and_check_end_to_end` | the command's two subcommands, `--rules v1` and `v2`, and `einaf analysis show --dependencies` |
+| `the_rules_step_1_completed_by_a_theory_written_after_it` | the six texts under SPRING and the dependency parse, each step-1 program completed by its theory: the whole program starts with the step-1 program byte for byte, the theory quotes no sentence and asks nothing, the whole is monotone, and its outcome, its states, the answer query's classes and what the theory brings by section are pinned |
+| `what_the_zebra_puzzles_answer_rests_on` | `zebra4.ein`'s partition read through the step-1 program's `instance` kills root over both parses, its core a membership the rules wrote of a house named by its place or twice; over SPRING, without the theory's reading of `smoke-02`'s `location` as the same house, R has two states |
+| `einaf_rules_run_and_check_end_to_end` | the command's two subcommands, `--rules v1` and `v2`, `--theory`, and `einaf analysis show --dependencies` |
 | `the_reading_program_is_judged_at_root_alone` | the rules' program, of both versions, *not decided* at root and *one* under `--single` |
 
 In `einaf::by_rules`' own tests, `a_description_is_written_as_a_nested_term`: a description nested three deep, a bare
 noun, a description that holds itself cut to its head, the declarations of `the` and of a clause's relation, and the
-activators of the program again.
+activators of the program again. In `einaf::by_rules::theory`'s: a theory's forms counted by section, a `:source` and
+a query an offence, and the whole program the step-1 program then the theory.

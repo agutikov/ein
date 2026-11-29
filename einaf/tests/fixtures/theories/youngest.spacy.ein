@@ -1,0 +1,21 @@
+;;; *Ann is older than Bob. Bob is older than Cy. Who is the youngest?* The
+;;; theory over the names the rules write from spaCy's parse, written once,
+;;; after the step-1 program: the theory of the steps by hand
+;;; (einaf/contract/youngest/step3.ein), restated. The rules' kinds serve as
+;;; they stand, `(instance Ann PERSON)`.
+
+
+;; ──── Theory: what the library and the hand bring ─────────────────
+
+(import std.algebra :symbols (transitive))
+(transitive be_older_than)
+
+;; The library has no rule for a least element: the youngest is the one older
+;; than nobody.
+(rule the-youngest-is-older-than-nobody ()
+  :match  (and (instance ?p PERSON) (absent (be_older_than ?p ?q)))
+  :assert (be_youngest ?p)
+  :why    "{?p} is older than nobody, so {?p} is the youngest")
+
+;; The text states every fact there is.
+(solve :no-search)

@@ -1,0 +1,118 @@
+;;; The Zebra puzzle's theory over the names the rules write from SPRING's
+;;; AMR graphs: written once, after zebra.ein, which it reads in. What kind of
+;;; thing each name is, one house the parse names twice, what a name built of
+;;; other words says of its thing, each relation of the rules as a verb of the
+;;; theory, and each clause of a description read to the thing it describes.
+
+
+;; ──── Kinds: what kind of thing each name is, as the hand groups them ────
+
+;; The rules call a named thing by its name and its concept
+;; (`England_man`, `Spain_person`), a modified noun by its words with its
+;; concept's kind, and a bare concept no kind: `(the dog)` is a description.
+;; SPRING read *Chesterfields* as a road and *Parliaments* as the
+;; legislature, `(the parliament)`: the rules' kinds of them (`road`) are not
+;; read here, and each is one of the five brands. The smokers are
+;; descriptions, `(the person (smoke-02_ARG1 old_gold))`, of no kind.
+(is-a red-02_house house) (is-a green_house house) (is-a ivory_house house)
+(is-a yellow_house house) (is-a blue_house  house)
+(is-a 1_house house-by-place) (is-a middle_house house-by-place)
+(is-a England_man man) (is-a Spain_person  man)
+(is-a Ukraine_person man) (is-a Norway_person man)
+(is-a Japan_person man)
+(is-a (the coffee) drink) (is-a (the tea) drink) (is-a (the milk) drink)
+(is-a (the juice (source (the orange))) drink) (is-a (the water) drink)
+(is-a old_gold      cigarette) (is-a Kools        cigarette)
+(is-a Chesterfields cigarette) (is-a Lucky_Strike cigarette)
+(is-a (the parliament) cigarette)
+(is-a (the dog)   pet) (is-a (the snail) pet) (is-a (the fox) pet)
+(is-a (the horse) pet) (is-a (the zebra) pet)
+
+
+;; ──── Coreference: one thing the parse names twice ──────────────────
+
+;; SPRING's sense `green-03` in sentence 6 parts *the green house* from
+;; sentence 4's.
+(same-house green-03_house green_house)
+
+
+;; ──── Names: what a name built of other words says of its thing ──────
+
+(stands-at 1_house      first)
+(stands-at middle_house third)
+
+
+;; ──── Verbs: each relation of the rules a verb of the theory ─────────
+
+;; A frame and its roles, in the order the rules write them: `live-01`'s
+;; ARG0 at its `location` lives there; `drink-01`'s ARG1 at a `location` is
+;; drunk there, its ARG0 drinks its ARG1.
+(includes live-01_ARG0_location            lives-in)
+(includes own-01_ARG0_ARG1                 owns)
+(includes drink-01_ARG1_location           is-drunk-in)
+(includes drink-01_ARG0_ARG1               drinks)
+(includes smoke-02_ARG1_location           are-smoked-in)
+(includes smoke-02_ARG0_ARG1               smokes)
+(includes live-01_ARG0_location_next-to    lives-next-to)
+(includes right-04_ARG1_ARG2_time_immediate is-immediately-to-the-right-of)
+
+;; The questions are asked in the rules' relations, which the theory derives
+;; from its own.
+(includes drinks drink-01_ARG0_ARG1)
+(includes owns   own-01_ARG0_ARG1)
+
+
+;; ──── Descriptions: each clause read to the thing it describes ────────
+
+;; Every thing a statement of a relation the theory does not derive names,
+;; and every thing a clause of a mentioned description names: a reading of a
+;; derived relation would make what the row's rules read under an `absent`
+;; depend on what a state guesses.
+(relation mentioned Thing :why "{?3} is named")
+(rule mention-2 (?R)
+  :match  (?R ?a ?b)
+  :assert (and (mentioned ?a) (mentioned ?b))
+  :why    "a fact of {?R} names {?a} and {?b}")
+(rule mention-in-1 (?C)
+  :match  (mentioned (the ?h (?C ?x)))
+  :assert (mentioned ?x)
+  :why    "the {?h} that {?C} {?x} names {?x}")
+(mention-2 live-01_ARG0_location) (mention-2 drink-01_ARG1_location)
+(mention-2 smoke-02_ARG1_location) (mention-2 smoke-02_ARG0_ARG1)
+(mention-2 live-01_ARG0_location_next-to)
+(mention-2 right-04_ARG1_ARG2_time_immediate)
+(mention-in-1 smoke-02_location) (mention-in-1 location_next-to)
+(mention-in-1 have-03_ARG1) (mention-in-1 keep-01_ARG1) (mention-in-1 source)
+
+;; A clause leaves out the place of the thing it describes, which is its
+;; inverse role in the graph: the theory knows it, one rule a clause relation.
+;; The thing that smokes at a `location` is where that location is, as
+;; whatever is smoked at a location is (`smoke-02_ARG1_location`); the house
+;; at a `location` next to a thing is next to it; the man who has (ARG0 of
+;; `have-03`) a thing is where it is; the house where (the `location` of
+;; `keep-01`) a thing is kept is where it is.
+(rule the-one-who-smokes-at ()
+  :match  (mentioned (the ?h (smoke-02_location ?x)))
+  :assert (same-house (the ?h (smoke-02_location ?x)) ?x)
+  :why    "the {?h} who smokes at {?x} is where {?x} is")
+(rule the-one-next-to ()
+  :match  (mentioned (the ?h (location_next-to ?x)))
+  :assert (next-to (the ?h (location_next-to ?x)) ?x)
+  :why    "the {?h} next to {?x} is next to {?x}")
+(rule the-one-who-has ()
+  :match  (mentioned (the ?h (have-03_ARG1 ?x)))
+  :assert (same-house (the ?h (have-03_ARG1 ?x)) ?x)
+  :why    "the {?h} who has {?x} is where {?x} is")
+(rule the-one-where-kept ()
+  :match  (mentioned (the ?h (keep-01_ARG1 ?x)))
+  :assert (same-house (the ?h (keep-01_ARG1 ?x)) ?x)
+  :why    "the {?h} where {?x} is kept is where {?x} is")
+
+;; The smokers stand first in a fact of a relation the questions are asked
+;; in, so they are read where they stand: the ARG0 of `smoke-02` smokes its
+;; ARG1.
+(rule the-one-who-smokes (?R)
+  :match  (?R (the ?h (smoke-02_ARG1 ?x)) ?y)
+  :assert (smokes (the ?h (smoke-02_ARG1 ?x)) ?x)
+  :why    "the {?h} who smokes {?x} smokes {?x}")
+(the-one-who-smokes own-01_ARG0_ARG1) (the-one-who-smokes drink-01_ARG0_ARG1)

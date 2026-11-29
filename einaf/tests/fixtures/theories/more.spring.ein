@@ -1,0 +1,34 @@
+;;; *Bob has 5 apples. Alice has 12 apples. Who has more apples, and by how
+;;; many?* The theory over the names the rules write from SPRING's AMR graphs,
+;;; written once, after the step-1 program: the theory of the steps by hand
+;;; (einaf/contract/more/step3.ein), restated. SPRING's graph of the question
+;;; asks who has *more* apples and not by how many: the question is
+;;; `(have-03_ARG0_ARG1 ?x3 more apple)`, `more` standing where a count does,
+;;; and the rules state its `have-quant-91` as a fact of its own, which the
+;;; theory reads nothing of.
+
+
+;; ──── Theory: what the library and the hand bring ─────────────────
+
+(import std.math.decimal-arith :symbols (sub diff-of))
+(import std.math.decimal :symbols (n))
+(import std.math.arith :symbols (z))
+
+;; Of two who have the same kind, the one who has more is the one whose count
+;; less the other's is more than nothing. A count is a numeral, so that the
+;; fact the theory derives, whose count is `more`, asks the calculator
+;; nothing.
+(rule two-counts-ask-the-difference ()
+  :match  (and (have-03_ARG0_ARG1 ?a (n ?x1 ?x0) ?kind)
+               (have-03_ARG0_ARG1 ?b (n ?y1 ?y0) ?kind) (neq ?a ?b))
+  :assert (sub (n ?x1 ?x0) (n ?y1 ?y0))
+  :why    "{?a} has {?x1}{?x0} {?kind}s and {?b} has {?y1}{?y0}: ask the one less the other")
+(rule more-is-a-difference-past-nothing ()
+  :match  (and (have-03_ARG0_ARG1 ?a (n ?x1 ?x0) ?kind)
+               (have-03_ARG0_ARG1 ?b (n ?y1 ?y0) ?kind) (neq ?a ?b)
+               (diff-of (n ?x1 ?x0) (n ?y1 ?y0) ?d z) (neq ?d z))
+  :assert (have-03_ARG0_ARG1 ?a more ?kind)
+  :why    "{?a} has {?d} {?kind}s more than {?b}")
+
+;; The text states every fact there is.
+(solve :no-search)
