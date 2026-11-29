@@ -94,6 +94,10 @@ fn reached(a: &explore::Answer) -> Vec<Vec<FactId>> {
 ///   corpus programs whose H the seed moves (regressions of a name written
 ///   outside a top-level fact or an `:assert`; `arg-kinds`' `a`
 ///   and `b` inside `(r (nested a b) c)`, its solve scoped, R {∅}).
+/// - `stdlib/described/std.algebra.functional.ein`'s `Back` and
+///   `std.algebra.injective.ein`'s `Bob`, each written only inside the
+///   hypothesis the program writes, `(open (sits-in Ann Back))` and
+///   `(open (sits-in Bob Front))`.
 /// - a run of digits is a name: `stdlib/elim.ein`'s `0` and `1`, `:match`
 ///   constants of `domain-elimination`; `syntax/relation-decls`' `7`, inside
 ///   its `ontology` fact; and `wrong-answers/range-in-match.ein`'s `1..3`, a
@@ -166,7 +170,7 @@ fn reached(a: &explore::Answer) -> Vec<Vec<FactId>> {
 /// another arity) and the loader's refusals (a premise that is no form, a
 /// relation variable no parameter binds, a relation parameter bound to a
 /// fact).
-const SEEDED: [(&str, &[&str]); 156] = [
+const SEEDED: [(&str, &[&str]); 158] = [
     (
         "examples/arith/int.ein",
         &[
@@ -491,6 +495,14 @@ const SEEDED: [(&str, &[&str]); 156] = [
             "`owned`, in (same Spaniard (the Dog (is owned by) Man))",
             "`smoked`, in (same (the Kools (are smoked in) House) (the Yellow House))",
         ],
+    ),
+    (
+        "stdlib/described/std.algebra.functional.ein",
+        &["`Back`, in (open (sits-in Ann Back))"],
+    ),
+    (
+        "stdlib/described/std.algebra.injective.ein",
+        &["`Bob`, in (open (sits-in Bob Front))"],
     ),
     (
         "stdlib/elim.ein",
