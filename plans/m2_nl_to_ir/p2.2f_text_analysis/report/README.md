@@ -415,6 +415,11 @@ stage, not a requirement:
   pointed there as `tools/env.sh` sets it, and nothing under `~` changed but the desktop's caches.
 - **The GPU**: the model and a parser never ran together (the model takes 5.3 GB with its context of 65 536 tokens,
   IBM's parser 3.8 GB); the card held 72 MiB, the desktop's, before every run (`arms/runs/log.tsv`).
+- **One run took the host's memory**: the one shot `rules-start` on `unused` reached 26.3 GB of resident memory with
+  0.5 GB of the host's 32 left, and the stage killed it (exit 143, no record); every later line ran under a watchdog
+  that kills an `einaf` past 12 GB, which killed none. To find where, the stage made that one shot again call by call
+  outside the plan (three generations, kept in the session's scratchpad, not under `arms/runs/`), and measured its
+  program's description with a memory cap (E-134).
 - **No wrong answer of Ein was found**; nothing of Ein changed. EinAf changed in one commit (`dbfa9d50`).
-- **Ids taken**: L-M2.35 to L-M2.39, Q-M2.47, E-133, from the blocks the coordinator gave; the milestone's three
-  ledgers' *next free* lines moved (L-M2.90, Q-M2.48, E-134).
+- **Ids taken**: L-M2.35 to L-M2.39, Q-M2.47, E-133 and E-134, from the blocks the coordinator gave; the milestone's three
+  ledgers' *next free* lines moved (L-M2.90, Q-M2.48, E-135).
