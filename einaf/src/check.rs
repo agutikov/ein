@@ -327,7 +327,7 @@ fn selections(forms: &Forms, input: &Input<'_>, out: &mut Vec<Finding>) {
         let short = head.rsplit('.').next().unwrap_or(head);
         let is_rule = forms.library.rules.contains(head);
         // A relation the library's rules read that no module declares, or one
-        // a module declares and closes to be selected by (Ein's Q-M2.82).
+        // a module declares to be selected by (Ein's Q-M2.82).
         let selecting = library
             .modules
             .iter()
@@ -546,7 +546,24 @@ fn mechanism_findings(m: &Mechanism, out: &mut Vec<Finding>) {
 const WORDS: [&str; 8] = ["and", "or", "not", "absent", "open", "eq", "neq", "false"];
 
 fn declarations(forms: &Forms, out: &mut Vec<Finding>) {
-    let declared = &forms.library.declared;
+    // A word a library module declares with no label to be selected by is
+    // written at the counts the module writes it at (Ein's Q-M2.82), which
+    // the library's catalogue reads off the module's text; a relation the
+    // program declares itself keeps its own declaration's.
+    let library = gsteps::Catalogue::library();
+    let own = forms.declared();
+    let declared: BTreeMap<&str, BTreeSet<usize>> = forms
+        .library
+        .declared
+        .iter()
+        .map(|(r, counts)| {
+            let short = r.rsplit('.').next().unwrap_or(r);
+            let selecting = (!own.contains(r.as_str()) && counts.iter().all(|&k| k == 0))
+                .then(|| library.modules.iter().find_map(|m| m.selecting.get(short)))
+                .flatten();
+            (r.as_str(), selecting.unwrap_or(counts).clone())
+        })
+        .collect();
     let exempt = |r: &str| {
         WORDS.contains(&r)
             || r == "__closed__"
@@ -570,7 +587,7 @@ fn declarations(forms: &Forms, out: &mut Vec<Finding>) {
             if exempt(&relation) {
                 continue;
             }
-            match declared.get(&relation) {
+            match declared.get(relation.as_str()) {
                 None => out.push(Finding {
                     kind: Kind::Undeclared,
                     from_step: step,

@@ -108,12 +108,17 @@ writes, in the order it writes them ([the contract § 3.1](04-contract.md#31-eac
 
 **The catalogue** a grammar is rendered on, `einaf::grammar::steps::Catalogue`, is either of two. **A run of the
 steps renders its grammars on the catalogue's entries** ([the steps § 1](07-steps.md#1-the-catalogue)): the modules
-the entries import, the names they list, among them the relations a module declares and closes to be selected by
+the entries import, the names they list, among them the relations a module declares to be selected by
 (`slot-partition`), the facts they select with at their counts, and the names a program writes as values (the
 calculator's orders, the digits); `einaf catalogue --grammar` lists it. **The library's**, `Catalogue::library`, read
-off its texts, is every module of `std` but `std.core`, the names it declares (which `:symbols` may list), the
-relations among them it closes, its selecting words, its rules of one parameter or more with their counts (a fact of
-whose name activates them), and the relations its rules read that no module declares;
+off its texts, is every module of `std` but `std.core`, the names it declares (which `:symbols` may list), its
+selecting words, its rules of one parameter or more with their counts (a fact of whose name activates them), and the
+relations its rules read that no module declares. **A module's selecting words** are the relations it declares with
+no label and writes as a fact or a pattern, at the counts it writes them at, since a library module declares the
+words a theory is selected by with no label (Ein's
+[Q-M2.82](../decisions/stdlib/Q-M2.82-a-theory-of-the-library-is-selected-by-the-names.md)), and the relations it
+declares and closes, at the counts of their labels, the calculator's tables (`Vocabulary::selecting`); a selecting
+word's pattern is written at the same counts (`Vocabulary::places`), and the check holds a fact of one to them;
 `einaf grammar catalogue` lists it, and the grammars' own tests render on it.
 
 **What a step's vocabulary closes.** Step 1 writes its facts before their declarations, so it closes none of them. Step
