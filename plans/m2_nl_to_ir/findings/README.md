@@ -9,7 +9,7 @@ host, which the work has to know and nothing else holds.
 
 - **An id `L-M2.<n>`**, kept and never reused (M1f's findings were `L-n`, and are the followups' now). **One sequence
   for the milestone and its phases**: a phase takes the next free id, whichever folder it files in. **The next free id
-  is L-M2.34.** (L-M2.40 to L-M2.49 are reserved for P2.2f while it runs in a worktree; S2.2f.1 took L-M2.40 to
+  is L-M2.35.** (S2.2e.8 took L-M2.34, in P2.2e's folder. L-M2.40 to L-M2.49 are reserved for P2.2f while it runs in a worktree; S2.2f.1 took L-M2.40 to
   L-M2.44, in the phase's folder. **While the four tracks of 2026-11-27 run side by side**, each takes ids from a block
   of its own, so that no two branches take one id: P2.2c (track A) L-M2.50 to L-M2.59, S2.5.1 and S2.5.3 (track B)
   L-M2.60 to L-M2.69, P2.2g (track C) L-M2.70 to L-M2.79, S2.2f.2a (track D) what is left of P2.2f's block; the
@@ -74,5 +74,6 @@ One line a phase whose `findings/` holds entries, so that every id is found from
   digest (closed in the phase by S2.2e.5), L-M2.32 by S2.2e.4 on the guarantee of Q-M2.24 and the register's
   `W8/fifo-gap-root`, L-M2.33 by S2.2e.5 on a slim record written again. At the phase's close, 2026-11-27, the two
   open moved [here](#index); L-M2.31 stays in [the phase's folder](../p2.2e_kernel_fixes/findings/README.md), which
-  M2 keeps.
+  M2 keeps. **L-M2.34** was filed there by S2.2e.8, the phase reopened for it on 2026-11-29: EinAf's reading binds a
+  sentence's name first for a reason Ein no longer has; open.
 - P2.3 to P2.10: none yet.
