@@ -305,7 +305,7 @@ The view draws no SVG, as no `ein render` view does: a graph is DOT for Graphviz
 h-space      examples/zebra2.ein
 H            56 candidates · 21 dead alone · 0 at root · from `union`
 pairs        1 540 · 408 saturated · 327 excluded at root · 66 interacting · 234 implications · 9 equivalence classes
-theory       128 pairs excluded by the theory alone · of root's 327, 45 the theory's and 282 the puzzle's · the small KB drops 18 of 71 stated facts and kills 0 candidates alone
+theory       128 pairs excluded by the theory alone · of root's 327, 45 the theory's and 282 the puzzle's · the small KB drops 18 of 75 stated facts and kills 0 candidates alone
 supports     not asked: --supports names the statements each pair of the puzzle rests on
 cover        36 groups · 0 candidates in no group · 5 components of the theory's graph
 exactly one  36 owed groups · 0 groups nothing owes (0 an unlicensed instance is about) · 0 owed sets that are no group · 0 instances L5 does not license, of the 36 root owes
