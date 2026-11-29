@@ -1,6 +1,7 @@
 # P2.2c — A generation that ends, and the model alone
 
-**Status:** **planned 2026-11-27** on the user's word, *"Ok I agree, do it"*, to the routing of P2.2's results at
+**Status:** **closed 2026-11-29** on the user's word, *"Close it now"* ([the close](#the-close-2026-11-29)); its
+folder is kept, as M2 keeps a closed phase's. **Planned 2026-11-27** on the user's word, *"Ok I agree, do it"*, to the routing of P2.2's results at
 its close (a new phase before P2.3 for what has no owner: a generation that stops when it loops, and the model
 alone measured). **Started 2026-11-27** on the user's word, *"track C p2.2g - start with proposal of complete import design and pause for review; track A p2.2c - run to the end, finish with report; track B - run complete track; track D - run one stage; track E - postpone, p2.2d will be run completely in the end before p2.3 after we finish all other p2.2* phases"*: this phase is track A, **run to its end and finished with a report**, in the main checkout, its stages one by one in subagents; it stops there for the user's review and is not closed. It holds the GPU while it runs: the other tracks (S2.5.1 and S2.5.3's first part, P2.2g, S2.2f.2a) run no model and no parser on the card.
 **S2.2c.1 done** 2026-11-27 ([its record](s2.2c.1_a_generation_that_ends.md#record)): the stop on a loop
@@ -32,6 +33,34 @@ and [Q-M2.40](../open_questions/einaf/Q-M2.40-is-the-model-reasons-and-ein-check
 [S2.5.2](../p2.5_harness/s2.5.2_baselines.md), whose B1 this takes early on a few texts;
 [S2.4.6](../p2.4_loop/s2.4.6_ein_as_a_tool.md), the tool.
 **Carries:** proposals 9, 12, 18 and 22 of [the analysis of P2.2](../p2.2_formalizer/report/ANALYSIS.md#9-proposals-for-the-other-issues).
+
+## The close (2026-11-29)
+
+**The user's words.** Asked whether to close the phase, its three stages done and its report written: *"Close it
+now"*; with the order after it, *"after p2.2c,p2.2g,p2.2f complete - execute p2.2b and then p2.2d"*.
+
+**What the phase did.** Its three stages ran to their end, each in a subagent that committed its work, and
+[the phase report](report/README.md) holds every table again from the records:
+
+| stage | what it did |
+|---|---|
+| [S2.2c.1](s2.2c.1_a_generation_that_ends.md) | a stop of its own on a loop (`3f224bca`), held with no model on every recorded generation of P2.2: it ends 56 of 56 loops and none of 155 generations that ended by themselves; the calls that looped made again under the stop, under a bound on comment lines, and under DRY ahead of greedy |
+| [S2.2c.2](s2.2c.2_the_model_alone.md) | the model alone on five texts, 35 runs: under its own chain it solves the Zebra text 5 of 5, naming it first, and the unseen puzzle 4 of 5, and fails the renamed puzzle and the two edits in every run ([its report](alone/README.md)) |
+| [S2.2c.3](s2.2c.3_the_tool_probed.md) | Ein offered as a function, `ein_solve` (`d6212d6a`): the model calls at once and stops reasoning, none of its 72 programs prints an answer, 0 of 9 episodes answer; the tool is not where P2.4 starts ([its report](tool/README.md)) |
+
+**What the close moved**, by the ledgers' rule (what is open to the milestone, what is closed kept here):
+
+- the fourteen open findings, L-M2.50 to L-M2.52, L-M2.54 to L-M2.59 and L-M2.85 to L-M2.89, to
+  [the milestone's findings](../findings/README.md); L-M2.53, closed by `fa3122b5`, stays in
+  [`findings/`](findings/README.md);
+- its two questions, Q-M2.60 and Q-M2.61, each with its default, to [the milestone's ledger](../open_questions/README.md#open);
+- its four entries, the strengths E-150 and E-153 and the weaknesses E-151 and E-152, to
+  [the milestone's evaluation](../evaluation/README.md);
+- the milestone's questions the phase measured and did not rule, Q-M2.27, Q-M2.31, Q-M2.39 and Q-M2.40, keep the
+  measurements beside them, with their defaults.
+
+**What the phase unblocks**: [P2.2b](../p2.2b_guided_thinking/README.md), whose *budgeted* way can now end a thinking
+that loops, and every later run with the model, which asks for the stop where it says so.
 
 ## Goal
 

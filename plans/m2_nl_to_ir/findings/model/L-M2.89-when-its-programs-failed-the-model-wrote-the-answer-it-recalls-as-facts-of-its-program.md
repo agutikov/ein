@@ -1,13 +1,13 @@
 # L-M2.89 — When its programs failed, the model wrote the answer it recalls as facts of its program
 
 **Status:** open, a measurement (two episodes)
-**Found:** by [S2.2c.3](../../s2.2c.3_the_tool_probed.md), 2026-11-27, `zebra-contradiction.s2` and `zebra-minus-15.s3`
-**Owner:** [Q-M2.40](../../../open_questions/einaf/Q-M2.40-is-the-model-reasons-and-ein-checks-its-answer-an-arm.md)'s guard;
-[S2.4.4](../../../p2.4_loop/s2.4.4_faithfulness.md), the judges
+**Found:** by [S2.2c.3](../../p2.2c_decoding_and_model_alone/s2.2c.3_the_tool_probed.md), 2026-11-27, `zebra-contradiction.s2` and `zebra-minus-15.s3`
+**Owner:** [Q-M2.40](../../open_questions/einaf/Q-M2.40-is-the-model-reasons-and-ein-checks-its-answer-an-arm.md)'s guard;
+[S2.4.4](../../p2.4_loop/s2.4.4_faithfulness.md), the judges
 
 ## What
 
-[The report § 6](../../tool/README.md#6-what-ein-told-it-and-what-it-did). After two refusals on the edit whose
+[The report § 6](../../p2.2c_decoding_and_model_alone/tool/README.md#6-what-ein-told-it-and-what-it-did). After two refusals on the edit whose
 statements contradict each other, the model's thinking turns to the puzzle it knows: *Let me simplify this puzzle by
 encoding the known solution directly as facts, since this is a well-known logic puzzle with a fixed answer: The answer
 to Einstein's Riddle / Zebra Puzzle is: - Norwegian drinks water (in house 1, blue) - Norwegian owns the zebra* (turn

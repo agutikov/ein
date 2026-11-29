@@ -2,10 +2,10 @@
 
 **Kind:** weakness
 **Status:** open, a measurement
-**Filed:** by [S2.2c.3](../../s2.2c.3_the_tool_probed.md), 2026-11-27, on `d6212d6a`'s engine
-**Owner:** [E-116](../../../evaluation/answer/E-116-a-query-with-no-row-does-not-say-which-of-its-premises-matched.md) and
-[E-123](../../../evaluation/diagnostics/E-123-no-value-says-whether-a-selecting-fact-was-taken-up.md), which it measures with a model reading;
-[E-14](../../../evaluation/answer/E-14-the-kernels-word-is-not-the-problems-class.md)
+**Filed:** by [S2.2c.3](../../p2.2c_decoding_and_model_alone/s2.2c.3_the_tool_probed.md), 2026-11-27, on `d6212d6a`'s engine
+**Owner:** [E-116](E-116-a-query-with-no-row-does-not-say-which-of-its-premises-matched.md) and
+[E-123](../diagnostics/E-123-no-value-says-whether-a-selecting-fact-was-taken-up.md), which it measures with a model reading;
+[E-14](E-14-the-kernels-word-is-not-the-problems-class.md)
 
 ## What
 

@@ -13,8 +13,8 @@ under the same topic; what is ruled stays in the phase's folder.
 
 | Q | title | decided |
 |---|---|---|
-| [Q-M2.60](model/Q-M2.60-does-every-run-of-einaf-ask-for-the-stop-on-a-loop.md) | Does every run of EinAf ask for the stop on a loop? | open; the default, off unless a run asks (S2.2c.1) |
-| [Q-M2.61](einaf/Q-M2.61-does-the-tool-s-argument-stay-free-of-a-grammar.md) | Does the tool's argument stay free of a grammar? | open; the default, free, as ruled (S2.2c.3) |
+| [Q-M2.60](../../open_questions/model/Q-M2.60-does-every-run-of-einaf-ask-for-the-stop-on-a-loop.md) | Does every run of EinAf ask for the stop on a loop? | open; the default, off unless a run asks (S2.2c.1); **moved to the milestone's at the phase's close** (2026-11-29) |
+| [Q-M2.61](../../open_questions/einaf/Q-M2.61-does-the-tool-s-argument-stay-free-of-a-grammar.md) | Does the tool's argument stay free of a grammar? | open; the default, free, as ruled (S2.2c.3); **moved to the milestone's at the phase's close** (2026-11-29) |
 
 The questions the phase measures and does not rule, the milestone's:
 [Q-M2.27](../../open_questions/model/Q-M2.27-do-the-phase-s-thinking-runs-stay-greedy-when-greedy-thinking-loops.md) and

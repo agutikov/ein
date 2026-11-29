@@ -1,9 +1,9 @@
 # L-M2.54 — A bound of three comment lines turns half the comment loops into a program, most of them refused at the load, and the rest into a loop of forms
 
 **Status:** open, a measurement
-**Found:** by [S2.2c.1](../../s2.2c.1_a_generation_that_ends.md), 2026-11-27, making again the 11 calls that looped
+**Found:** by [S2.2c.1](../../p2.2c_decoding_and_model_alone/s2.2c.1_a_generation_that_ends.md), 2026-11-27, making again the 11 calls that looped
 under a step's grammar, each with the stop on a loop and its grammar bounded to 3 comment lines in a row
-**Owner:** [Q-M2.31](../../../open_questions/model/Q-M2.31-does-a-step-s-grammar-bound-the-comment-lines-the-model-writes.md),
+**Owner:** [Q-M2.31](../../open_questions/model/Q-M2.31-does-a-step-s-grammar-bound-the-comment-lines-the-model-writes.md),
 for the user
 
 ## What
@@ -14,7 +14,7 @@ grammar sampler, every loop in comment lines is refused early, at its 41st to 43
 steps' grammars that ended by themselves, **4 would have been refused too** (`boxes12` and `boxes13`'s step 2,
 `youngest` and the Zebra puzzle's step 3, which write four comment lines or more in a row).
 
-**With the model, the bound and the stop** ([the again tables](../../again/tables.md), condition `stop-bound`): of the
+**With the model, the bound and the stop** ([the again tables](../../p2.2c_decoding_and_model_alone/again/tables.md), condition `stop-bound`): of the
 11 calls,
 
 - **5 end their turn with a program** (`unused`'s step 3, `boxes13`'s 2b, `pencils`' 3; the module-dir `boxes12`'s 2

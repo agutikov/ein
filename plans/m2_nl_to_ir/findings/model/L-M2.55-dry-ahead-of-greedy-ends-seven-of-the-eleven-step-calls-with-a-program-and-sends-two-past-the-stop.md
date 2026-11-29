@@ -1,15 +1,15 @@
 # L-M2.55 — DRY ahead of greedy ends 7 of the 11 step calls that looped with a program that loads, and sends 2 to the budget where no cycle is left for the stop
 
 **Status:** open, a measurement
-**Found:** by [S2.2c.1](../../s2.2c.1_a_generation_that_ends.md), 2026-11-27, making again the calls that looped with
+**Found:** by [S2.2c.1](../../p2.2c_decoding_and_model_alone/s2.2c.1_a_generation_that_ends.md), 2026-11-27, making again the calls that looped with
 the stop and DRY ahead of greedy (multiplier 0.8, base 1.75, allowed length 2, the whole context, the breakers
-`\n : " *`), on `fa3122b5`'s binding ([L-M2.53](../einaf/L-M2.53-llama-cpp-reads-a-samplers-window-of-minus-one-as-zero.md))
-**Owner:** [Q-M2.27](../../../open_questions/model/Q-M2.27-do-the-phase-s-thinking-runs-stay-greedy-when-greedy-thinking-loops.md)'s
-fourth alternative; [S2.5.2](../../../p2.5_harness/s2.5.2_baselines.md), the arms' chain
+`\n : " *`), on `fa3122b5`'s binding ([L-M2.53](../../p2.2c_decoding_and_model_alone/findings/einaf/L-M2.53-llama-cpp-reads-a-samplers-window-of-minus-one-as-zero.md))
+**Owner:** [Q-M2.27](../../open_questions/model/Q-M2.27-do-the-phase-s-thinking-runs-stay-greedy-when-greedy-thinking-loops.md)'s
+fourth alternative; [S2.5.2](../../p2.5_harness/s2.5.2_baselines.md), the arms' chain
 
 ## What
 
-[The again tables](../../again/tables.md), condition `stop-dry`. Of the 11 calls under a step's grammar:
+[The again tables](../../p2.2c_decoding_and_model_alone/again/tables.md), condition `stop-dry`. Of the 11 calls under a step's grammar:
 
 - **7 end their turn with a program, and every one loads at its step** (`--no-search`, root alive): `youngest`'s and
   `unused`'s step 2 (13 and 21 forms), `boxes12`'s and `pencils`' step 3, the module-dir `boxes12`'s step 2 (16 forms,
@@ -34,4 +34,4 @@ call under DRY is another call, and its program is another program.
 
 A sampler against repetition ends more of these calls with a loadable program than the bound does, at the price of a
 generation that is no longer the greedy one, and of loops it cannot end and the stop cannot see. Neither is a
-default ([the phase's default 2](../../README.md#defaults-taken-at-the-plan)).
+default ([the phase's default 2](../../p2.2c_decoding_and_model_alone/README.md#defaults-taken-at-the-plan)).

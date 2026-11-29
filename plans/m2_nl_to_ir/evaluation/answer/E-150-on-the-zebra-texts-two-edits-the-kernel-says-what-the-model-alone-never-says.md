@@ -2,7 +2,7 @@
 
 **Kind:** strength
 **Status:** standing (a strength)
-**Filed:** by [S2.2c.2](../../s2.2c.2_the_model_alone.md), 2026-11-27, on `d73029af`'s engine
+**Filed:** by [S2.2c.2](../../p2.2c_decoding_and_model_alone/s2.2c.2_the_model_alone.md), 2026-11-27, on `d73029af`'s engine
 **Owner:** —
 
 ## What
@@ -40,10 +40,10 @@ $ ein.rs/target/release/ein solve $TMPDIR/contra.ein | grep -E '^  (source|refut
 ```
 
 The description of the first stops at the default budget in the classes once its 32 states are found
-([E-30](../../../evaluation/bounds/E-30-a-description-stops-at-the-default-budget-of-2-20-facts.md)), and `--single`
+([E-30](../bounds/E-30-a-description-stops-at-the-default-budget-of-2-20-facts.md)), and `--single`
 answers the question the one shot reads.
 
 ## What it costs the application
 
 Nothing; it is the other side of the minimal goal on the two texts where the model alone fails, and what a tool or
-a check of the model's answer would add there ([S2.2c.3](../../s2.2c.3_the_tool_probed.md)).
+a check of the model's answer would add there ([S2.2c.3](../../p2.2c_decoding_and_model_alone/s2.2c.3_the_tool_probed.md)).

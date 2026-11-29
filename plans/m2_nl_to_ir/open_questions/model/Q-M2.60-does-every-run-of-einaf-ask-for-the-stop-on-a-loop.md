@@ -2,7 +2,7 @@
 
 **Status:** open
 
-**Raised 2026-11-27 by [S2.2c.1](../../s2.2c.1_a_generation_that_ends.md)**, from its measurement of the stop
+**Raised 2026-11-27 by [S2.2c.1](../../p2.2c_decoding_and_model_alone/s2.2c.1_a_generation_that_ends.md)**, from its measurement of the stop
 ([L-M2.50](../../findings/einaf/L-M2.50-a-stop-on-a-loop-ends-every-recorded-loop-and-no-generation-that-ended-by-itself.md)).
 
 **The question.** The stop on a loop is a field of a request, off where a request names none, so that P2.2's records
@@ -10,7 +10,7 @@ replay as made (the phase's default 1); `einaf steps run` and `einaf from-text` 
 phase's own greedy runs set it. Do EinAf's runs ask for it by default, the arms' included?
 
 **The default taken: no.** A request asks for it only where its run says so; the arms' requests are
-[S2.5.2](../../../p2.5_harness/s2.5.2_baselines.md)'s to fix, with their chain.
+[S2.5.2](../../p2.5_harness/s2.5.2_baselines.md)'s to fix, with their chain.
 
 **What the measurement says.** Under greedy decoding the stop changes no token before it (the 13 calls that looped,
 made again, wrote their recorded tokens up to the stop, every one), the forms the one shot keeps of an output it
@@ -27,8 +27,8 @@ in place of 2 891 s. Under a sampler that draws, a cycle is rarer and the stop c
 3. **On for greedy decoding alone**, where a cycle once entered was left once in 56, and for another cycle; off
    under a chain that draws.
 
-**What bears on it.** [S2.5.2](../../../p2.5_harness/s2.5.2_baselines.md), the arms' chain and budget;
-[Q-M2.27](../../../open_questions/model/Q-M2.27-do-the-phase-s-thinking-runs-stay-greedy-when-greedy-thinking-loops.md),
+**What bears on it.** [S2.5.2](../../p2.5_harness/s2.5.2_baselines.md), the arms' chain and budget;
+[Q-M2.27](Q-M2.27-do-the-phase-s-thinking-runs-stay-greedy-when-greedy-thinking-loops.md),
 whose third alternative is the stop.
 
 **What S2.2c.2 adds** (2026-11-27; the default stands): its 35 runs of the model alone all asked for the stop, under

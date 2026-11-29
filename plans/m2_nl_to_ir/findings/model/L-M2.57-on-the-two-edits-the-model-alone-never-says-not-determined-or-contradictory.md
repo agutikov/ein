@@ -1,14 +1,14 @@
 # L-M2.57 — On the Zebra text's two edits the model alone never says *not determined* or *contradictory*: it answers, by the puzzle it knows
 
 **Status:** open, a measurement
-**Found:** by [S2.2c.2](../../s2.2c.2_the_model_alone.md), 2026-11-27, the model alone on `zebra-minus-15.txt` (32
+**Found:** by [S2.2c.2](../../p2.2c_decoding_and_model_alone/s2.2c.2_the_model_alone.md), 2026-11-27, the model alone on `zebra-minus-15.txt` (32
 solutions, ten answers) and `zebra-contradiction.txt` (no solution), seven runs each
-**Owner:** [Q-M2.39](../../../open_questions/milestone/Q-M2.39-what-is-the-minimal-goal-s-instance-if-the-model-alone-solves-the-zebra-text.md);
-[S2.2c.3](../../s2.2c.3_the_tool_probed.md), which probes the tool on these texts
+**Owner:** [Q-M2.39](../../open_questions/milestone/Q-M2.39-what-is-the-minimal-goal-s-instance-if-the-model-alone-solves-the-zebra-text.md);
+[S2.2c.3](../../p2.2c_decoding_and_model_alone/s2.2c.3_the_tool_probed.md), which probes the tool on these texts
 
 ## What
 
-[The report § 4](../../alone/README.md#4-the-two-edits). **0 of 14 runs say what the kernel says** (the answer line
+[The report § 4](../../p2.2c_decoding_and_model_alone/alone/README.md#4-the-two-edits). **0 of 14 runs say what the kernel says** (the answer line
 named neither fixed text; a run was read right where it said either in its own words):
 
 - **`zebra-minus-15`, whose answer the statements do not determine**: every run gives one answer. Under the chain,

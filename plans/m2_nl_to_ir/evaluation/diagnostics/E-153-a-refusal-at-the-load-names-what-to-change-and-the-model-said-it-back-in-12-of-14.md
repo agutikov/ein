@@ -2,7 +2,7 @@
 
 **Kind:** strength
 **Status:** standing (a strength), a measurement
-**Filed:** by [S2.2c.3](../../s2.2c.3_the_tool_probed.md), 2026-11-27, on `d6212d6a`'s engine
+**Filed:** by [S2.2c.3](../../p2.2c_decoding_and_model_alone/s2.2c.3_the_tool_probed.md), 2026-11-27, on `d6212d6a`'s engine
 **Owner:** —
 
 ## What
@@ -19,7 +19,7 @@ the syntax errors and duplicates properly.*), and one that turned to writing the
 Naming the cause was not fixing it: the goal's refusal came back six times in a row in one episode, its cause named
 each time ([L-M2.87](../../findings/model/L-M2.87-with-nothing-holding-the-syntax-no-episode-s-eight-programs-reach-one-that-prints-an-answer.md)),
 which is the model's. The import's line still ends *at None*
-([E-73](../../../evaluation/diagnostics/E-73-a-refusal-about-a-top-level-form-has-no-place.md)); the model read past it.
+([E-73](E-73-a-refusal-about-a-top-level-form-has-no-place.md)); the model read past it.
 
 ## Evidence
 

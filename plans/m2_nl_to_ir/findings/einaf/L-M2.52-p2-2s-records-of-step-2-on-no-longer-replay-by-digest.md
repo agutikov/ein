@@ -1,15 +1,15 @@
 # L-M2.52 — P2.2's records of step 2 on no longer replay by digest, and a slim call's request only its own commit renders
 
 **Status:** open
-**Found:** by [S2.2c.1](../../s2.2c.1_a_generation_that_ends.md), 2026-11-27, setting out to make P2.2's looped calls
+**Found:** by [S2.2c.1](../../p2.2c_decoding_and_model_alone/s2.2c.1_a_generation_that_ends.md), 2026-11-27, setting out to make P2.2's looped calls
 again
-**Owner:** none in the phase; it bears on [S2.5.1](../../../p2.5_harness/s2.5.1_experiment_record.md), the record
+**Owner:** none in the phase; it bears on [S2.5.1](../../p2.5_harness/s2.5.1_experiment_record.md), the record
 
 ## What
 
 **Today's EinAf renders no request of P2.2's step 2 or later as P2.2 made it.** The prompt of step 2 shows the
 catalogue, whose text began with the library's digest until S2.2e.5 took it out
-([L-M2.31](../../../p2.2e_kernel_fixes/findings/einaf/L-M2.31-einafs-recorded-model-runs-carry-the-librarys-digest.md));
+([L-M2.31](../../p2.2e_kernel_fixes/findings/einaf/L-M2.31-einafs-recorded-model-runs-carry-the-librarys-digest.md));
 so `einaf steps run --replay` on S2.2.4's records and `einaf from-text --replay` on S2.2.5's answer step 1 and then
 `not-recorded` (S2.2.4's `youngest`, S2.2.5's `module-dir/bystander`, tried). The records are as they were; what
 reads them moved.

@@ -2,8 +2,8 @@
 
 **Kind:** weakness
 **Status:** open, a measurement
-**Filed:** by [S2.2c.3](../../s2.2c.3_the_tool_probed.md), 2026-11-27, on `d6212d6a`'s engine
-**Owner:** [E-52](../../../evaluation/diagnostics/E-52-a-parse-errors-repairs-are-in-the-parsers-words.md), whose first measurement this is; [S2.4.3](../../../p2.4_loop/s2.4.3_feedback_ladder.md)
+**Filed:** by [S2.2c.3](../../p2.2c_decoding_and_model_alone/s2.2c.3_the_tool_probed.md), 2026-11-27, on `d6212d6a`'s engine
+**Owner:** [E-52](E-52-a-parse-errors-repairs-are-in-the-parsers-words.md), whose first measurement this is; [S2.4.3](../../p2.4_loop/s2.4.3_feedback_ladder.md)
 
 ## What
 

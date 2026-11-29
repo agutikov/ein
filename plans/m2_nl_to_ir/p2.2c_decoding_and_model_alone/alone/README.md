@@ -17,20 +17,20 @@ generation with its token ids, the envelope), which git ignores; [`tables.md`](t
   63 tokens every time; one run writes the answer at its 117th token, before any deduction. Greedy, it reaches the
   answer in its thinking and loops weighing its wording; thinking off, it answers in 14 tokens, wrong (*the
   Englishman owns the zebra*). **The minimal goal's premise does not hold of the Zebra text under the decoding the
-  model's card asks for** ([L-M2.56](../findings/model/L-M2.56-the-model-alone-solves-the-zebra-text-under-its-own-chain-and-names-it-first.md)).
+  model's card asks for** ([L-M2.56](../../findings/model/L-M2.56-the-model-alone-solves-the-zebra-text-under-its-own-chain-and-names-it-first.md)).
 - **On the two edits it never says *not determined* or *contradictory*: 0 of 14.** It answers by the puzzle it knows:
   the original's answer on six runs, another on the rest; one run found two solutions and chose *the standard
   solution*, one derived the contradiction and called it *an error*; every run with thinking on brings nouns of the
-  puzzle's other version, which neither text holds ([L-M2.57](../findings/model/L-M2.57-on-the-two-edits-the-model-alone-never-says-not-determined-or-contradictory.md)).
+  puzzle's other version, which neither text holds ([L-M2.57](../../findings/model/L-M2.57-on-the-two-edits-the-model-alone-never-says-not-determined-or-contradictory.md)).
 - **The Zebra puzzle renamed defeats it, 0 of 7**, and **a puzzle of its size it cannot have seen does not, 4 of 5
   under its chain and 1 of 1 thinking off**, though by the kernel and by a solver that propagates it asks as much
-  search ([L-M2.58](../findings/model/L-M2.58-the-renamed-zebra-puzzle-defeats-the-model-alone-and-an-unseen-puzzle-of-its-size-does-not.md)).
+  search ([L-M2.58](../../findings/model/L-M2.58-the-renamed-zebra-puzzle-defeats-the-model-alone-and-an-unseen-puzzle-of-its-size-does-not.md)).
 - **Greedy thinking gives no answer on any text** (5 loops, the stop ending each at 5 422 to 11 772 tokens), and the
   model's own chain ends every thinking by itself (25 of 25, 8 238 to 22 529 tokens): Q-M2.27's measurement
-  ([L-M2.59](../findings/model/L-M2.59-greedy-thinking-loops-before-an-answer-on-every-text-and-the-model-s-own-chain-ends-every-thinking.md)).
+  ([L-M2.59](../../findings/model/L-M2.59-greedy-thinking-loops-before-an-answer-on-every-text-and-the-model-s-own-chain-ends-every-thinking.md)).
 - **The texts the model fails alone on**: the renamed puzzle and the two edits, where S2.2c.3 probes the tool; on
   the edits the kernel says at once what the model never does
-  ([E-150](../evaluation/answer/E-150-on-the-zebra-texts-two-edits-the-kernel-says-what-the-model-alone-never-says.md)).
+  ([E-150](../../evaluation/answer/E-150-on-the-zebra-texts-two-edits-the-kernel-says-what-the-model-alone-never-says.md)).
 
 | section | what |
 |---|---|
@@ -161,7 +161,7 @@ $ for p in ../../../../examples/zebra3.1.ein programs/renamed.ein programs/unsee
   nouns on the texts that have none, the nouns of the puzzle's other version (*German*, *Dane*, *Pall Mall*, …), the
   kinds no sentence states. **Two amendments after the runs, before any tally**: a column for the other version's
   nouns, and a `</think>` the model wrote itself inside its answer, after which the answer is read (3 runs,
-  [L-M2.85](../findings/einaf/L-M2.85-an-answer-can-hold-a-thinking-the-model-closed-itself.md)).
+  [L-M2.85](../../findings/einaf/L-M2.85-an-answer-can-hold-a-thinking-the-model-closed-itself.md)).
 
 ## 3. The Zebra text
 
@@ -266,10 +266,10 @@ words*: an answer was in its thinking on the Zebra text and the unseen puzzle. S
 **The model's own chain looped in no run**, so the stop changed none of its 25, and no thinking came near the budget:
 the longest is 22 529 tokens, the median 14 300. **Thinking off** the model answers what it knows at once (the Zebra
 text and its first edit, 14 tokens, wrong) and otherwise reasons in its answer, twice closing a thinking of its own
-([L-M2.85](../findings/einaf/L-M2.85-an-answer-can-hold-a-thinking-the-model-closed-itself.md)).
+([L-M2.85](../../findings/einaf/L-M2.85-an-answer-can-hold-a-thinking-the-model-closed-itself.md)).
 
 **For [Q-M2.27](../../open_questions/model/Q-M2.27-do-the-phase-s-thinking-runs-stay-greedy-when-greedy-thinking-loops.md)**,
-not ruled ([L-M2.59](../findings/model/L-M2.59-greedy-thinking-loops-before-an-answer-on-every-text-and-the-model-s-own-chain-ends-every-thinking.md)):
+not ruled ([L-M2.59](../../findings/model/L-M2.59-greedy-thinking-loops-before-an-answer-on-every-text-and-the-model-s-own-chain-ends-every-thinking.md)):
 greedy thinking with the stop measures where the model loops and costs a few minutes; the model's own chain, seeded,
 measures what it answers, five runs a text at about 4 minutes each on this card.
 
@@ -283,7 +283,7 @@ puzzle** (0 of 7), **`zebra-minus-15`** and **`zebra-contradiction`** (0 of 7 ea
 puzzle (4 of 5, and 1 of 1 thinking off), though that asks as much search. The question's proposal, a puzzle the
 model does not solve alone with the Zebra text beside it, would read the goal on the renamed puzzle, whose program by
 hand the kernel answers *one*; the two edits are where the kernel says what the model never says
-([E-150](../evaluation/answer/E-150-on-the-zebra-texts-two-edits-the-kernel-says-what-the-model-alone-never-says.md)).
+([E-150](../../evaluation/answer/E-150-on-the-zebra-texts-two-edits-the-kernel-says-what-the-model-alone-never-says.md)).
 **What these runs are not**: five texts by hand, in no split, at no matched budget, a draw of five a text; the
 renamed puzzle is one renaming, and what in it defeats the model (the frame of trades and players, or a recall with
 nothing to map to) is not separated here.
@@ -302,7 +302,7 @@ What B1's default, *the model's own chain, thinking on*, would have to say, whic
   with no line) into a sentence of 14 tokens. The line here names neither fixed text, and no run on the edits said
   either in its own words; S2.5.2's line, which offers both, has not met the model yet.
 - **Which text is the answer**: three answers held a `</think>` of the model's own, two answers on either side of it
-  in one of them ([L-M2.85](../findings/einaf/L-M2.85-an-answer-can-hold-a-thinking-the-model-closed-itself.md)).
+  in one of them ([L-M2.85](../../findings/einaf/L-M2.85-an-answer-can-hold-a-thinking-the-model-closed-itself.md)).
 - **On a text the model knows, B1 measures recall**: the Zebra text and its edits are named in every thinking; the
   renamed puzzle is not mapped to it by any run.
 

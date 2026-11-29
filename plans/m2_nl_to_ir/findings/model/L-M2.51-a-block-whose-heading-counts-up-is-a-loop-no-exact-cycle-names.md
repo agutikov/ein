@@ -1,9 +1,9 @@
 # L-M2.51 — A block whose heading counts up is a loop no exact cycle names
 
 **Status:** open
-**Found:** by [S2.2c.1](../../s2.2c.1_a_generation_that_ends.md), 2026-11-27, scanning P2.2's records with the stop on
+**Found:** by [S2.2c.1](../../p2.2c_decoding_and_model_alone/s2.2c.1_a_generation_that_ends.md), 2026-11-27, scanning P2.2's records with the stop on
 a loop
-**Owner:** [P2.2b](../../../p2.2b_guided_thinking/README.md), whose thinking runs meet it; none in this phase
+**Owner:** [P2.2b](../../p2.2b_guided_thinking/README.md), whose thinking runs meet it; none in this phase
 
 ## What
 
@@ -18,5 +18,5 @@ stage kept the rule exact.
 
 ## Evidence
 
-[The loop tables](../../loops/tables.md), the generations the budget cut not in a loop; S2.2.2's
+[The loop tables](../../p2.2c_decoding_and_model_alone/loops/tables.md), the generations the budget cut not in a loop; S2.2.2's
 `model_runtime/probe.jsonl.gz`, line 32.

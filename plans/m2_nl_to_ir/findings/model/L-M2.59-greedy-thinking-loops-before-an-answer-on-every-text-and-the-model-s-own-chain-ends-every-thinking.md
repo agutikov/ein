@@ -1,15 +1,15 @@
 # L-M2.59 — Greedy thinking loops before an answer on every text, three times over the answer line's wording, and the model's own chain ends every thinking by itself
 
 **Status:** open, a measurement
-**Found:** by [S2.2c.2](../../s2.2c.2_the_model_alone.md), 2026-11-27, 30 runs with thinking on (5 greedy with the
+**Found:** by [S2.2c.2](../../p2.2c_decoding_and_model_alone/s2.2c.2_the_model_alone.md), 2026-11-27, 30 runs with thinking on (5 greedy with the
 stop on a loop, 25 under `Sampler::model_default()`), a budget of 65 000 tokens each
-**Owner:** [Q-M2.27](../../../open_questions/model/Q-M2.27-do-the-phase-s-thinking-runs-stay-greedy-when-greedy-thinking-loops.md);
+**Owner:** [Q-M2.27](../../open_questions/model/Q-M2.27-do-the-phase-s-thinking-runs-stay-greedy-when-greedy-thinking-loops.md);
 [Q-M2.60](../../open_questions/model/Q-M2.60-does-every-run-of-einaf-ask-for-the-stop-on-a-loop.md);
-[S2.5.2](../../../p2.5_harness/s2.5.2_baselines.md), B1's chain and budget
+[S2.5.2](../../p2.5_harness/s2.5.2_baselines.md), B1's chain and budget
 
 ## What
 
-[The tables](../../alone/tables.md):
+[The tables](../../p2.2c_decoding_and_model_alone/alone/tables.md):
 
 | decoding | runs | an answer | the stop | tokens | generation |
 |---|---:|---:|---|---|---:|

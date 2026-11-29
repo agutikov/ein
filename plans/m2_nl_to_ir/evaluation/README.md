@@ -92,6 +92,8 @@ module path its fix left the binary's. E-104 to E-127 are P2.2's, filed stage by
 | [E-122](language/E-122-ein-s-syntax-is-context-free-but-for-two-refusals.md) | Ein's syntax, its lexer included, is a context-free language but for two refusals, and a second reader takes it exactly | `language` | standing (a strength) | — |
 | [E-125](diagnostics/E-125-a-dead-root-s-core-names-the-sentence-the-model-misread.md) | A dead root's core names the sentence the model misread, and the rule that found it | `diagnostics` | standing (a strength) | — ; where root dies of several faults the core names one ([L-M2.24](../findings/model/L-M2.24-the-model-s-zebra-program-has-seven-defects-and-three-repairs-leave-r-empty.md)) |
 | [E-127](natural-language/E-127-the-kernel-s-line-is-a-template-filled-by-a-rule-a-caller-writes-again.md) | The kernel's line is a template filled by a rule a caller writes again, byte for byte | `natural-language` | standing (a strength) | — ; [M1p](../../m1p_ein_to_natural_language/README.md) starts from it |
+| [E-150](answer/E-150-on-the-zebra-texts-two-edits-the-kernel-says-what-the-model-alone-never-says.md) | On the Zebra text's two edits the kernel says what the model alone never says | `answer` | standing (a strength); filed by [S2.2c.2](../p2.2c_decoding_and_model_alone/s2.2c.2_the_model_alone.md), moved here at P2.2c's close, 2026-11-29 | — |
+| [E-153](diagnostics/E-153-a-refusal-at-the-load-names-what-to-change-and-the-model-said-it-back-in-12-of-14.md) | A refusal at the load names what to change, and the model said it back in 12 of 14 | `diagnostics` | standing (a strength); filed by [S2.2c.3](../p2.2c_decoding_and_model_alone/s2.2c.3_the_tool_probed.md), moved here at P2.2c's close, 2026-11-29 | — |
 
 ## Weaknesses
 
@@ -135,6 +137,8 @@ module path its fix left the binary's. E-104 to E-127 are P2.2's, filed stage by
 | [E-118](stdlib/E-118-a-numeral-written-with-two-digits-in-one-place-is-refuted-as-a-contradiction.md) | A numeral written with two digits in one place makes root dead, and the outcome reads as a contradiction | `stdlib` | open | none; [S2.4.3](../p2.4_loop/s2.4.3_feedback_ladder.md) reads the rule that refuted, and [S2.5.3](../p2.5_harness/s2.5.3_metrics.md) which text such a root prints |
 | [E-119](natural-language/E-119-a-relation-s-why-that-names-an-arrow-its-declaration-lacks-loads.md) | A relation's `:why` that names an arrow its declaration does not have loads, and prints the reference as text | `natural-language` | open | the design (§ 2.11 of the diagnostics); EinAf's check meanwhile ([S2.2d.4](../p2.2d_formalizer_corrected/s2.2d.4_check_findings.md)) |
 | [E-120](language/E-120-a-string-glued-to-a-block-comment-is-refused-where-a-name-glued-to-one-is-not.md) | A string glued to a block comment is refused, where a name glued to one is a name and a comment | `language` | open | none; the lexer's, for the iteration of Ein |
+| [E-151](diagnostics/E-151-a-model-takes-a-parse-error-s-repair-where-it-names-the-token-and-misreads-it-where-the-cause-is-elsewhere.md) | A model takes a parse error's repair where it names the token to write, and misreads it where the cause is elsewhere | `diagnostics` | open; filed by [S2.2c.3](../p2.2c_decoding_and_model_alone/s2.2c.3_the_tool_probed.md), moved here at P2.2c's close, 2026-11-29 | [E-52](diagnostics/E-52-a-parse-errors-repairs-are-in-the-parsers-words.md); [S2.4.3](../p2.4_loop/s2.4.3_feedback_ladder.md) |
+| [E-152](answer/E-152-every-program-the-model-got-to-load-was-answered-one-with-no-row-and-nothing-said-why.md) | Every program the model got to load was answered *one* with no row, and nothing said why | `answer` | open; filed by [S2.2c.3](../p2.2c_decoding_and_model_alone/s2.2c.3_the_tool_probed.md), moved here at P2.2c's close, 2026-11-29 | [E-116](answer/E-116-a-query-with-no-row-does-not-say-which-of-its-premises-matched.md), [E-123](diagnostics/E-123-no-value-says-whether-a-selecting-fact-was-taken-up.md) |
 
 ## Gaps
 
@@ -235,8 +239,11 @@ One line a phase whose `evaluation/` holds entries, so that every id is found fr
   and E-126), each with the stage or the question that owns it since; [the phase's index](../p2.2_formalizer/evaluation/README.md)
   is kept with its folder. **E-128 was filed here at the same close**, from
   [the analysis of the phase](../p2.2_formalizer/report/ANALYSIS.md#12-what-a-library-says-of-its-rules-to-whoever-selects-them).
-- [P2.2b](../p2.2b_guided_thinking/evaluation/README.md), [P2.2c](../p2.2c_decoding_and_model_alone/evaluation/README.md),
-  [P2.2d](../p2.2d_formalizer_corrected/evaluation/README.md): none yet, each planned and not started.
+- [P2.2b](../p2.2b_guided_thinking/evaluation/README.md), [P2.2d](../p2.2d_formalizer_corrected/evaluation/README.md):
+  none yet, each planned and not started.
+- **E-150 to E-153 were [P2.2c](../p2.2c_decoding_and_model_alone/evaluation/README.md)'s**, filed by S2.2c.2 and
+  S2.2c.3: the two strengths, E-150 and E-153, and the two weaknesses, E-151 and E-152, moved [here](#strengths) at
+  its close, 2026-11-29.
 - **E-129 to E-132 were P2.2e's**, filed by S2.2e.1 on what the imports pass does to a program's own forms, by
   S2.2e.3 on a question that prints no core taking a dead root's (closed by S2.2e.6), by S2.2e.6 on two more cores
   taken where nothing prints them (closed by S2.2e.7), and by S2.2e.7 on the whole node's core search, which reads no

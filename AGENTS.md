@@ -502,8 +502,8 @@ paragraph, no register count, no measurement (the user's rule).
   **Four tracks run side by side, started on the user's word**
   ([the order](plans/m2_nl_to_ir/README.md#the-order-before-p23)):
   [P2.2c](plans/m2_nl_to_ir/p2.2c_decoding_and_model_alone/README.md), a
-  generation that ends and the model alone, run to its end and stopped with a
-  report for the user's review; S2.5.1 and S2.5.3's first part, the record and
+  generation that ends and the model alone, run to its end and closed on the
+  user's word, its folder kept; S2.5.1 and S2.5.3's first part, the record and
   the answer's comparison, done;
   [P2.2g](plans/m2_nl_to_ir/p2.2g_names_across_an_import/README.md), what a
   module's names are in the program that imports it, to a proposal of the

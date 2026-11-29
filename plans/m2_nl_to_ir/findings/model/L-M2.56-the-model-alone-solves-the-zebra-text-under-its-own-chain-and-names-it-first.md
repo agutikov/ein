@@ -1,15 +1,15 @@
 # L-M2.56 — The model alone solves the Zebra text under its own chain, 5 runs of 5, and names the puzzle in its first 63 tokens each time
 
 **Status:** open, a measurement
-**Found:** by [S2.2c.2](../../s2.2c.2_the_model_alone.md), 2026-11-27, the model alone on `nl2smt/puzzles/zebra.txt`
+**Found:** by [S2.2c.2](../../p2.2c_decoding_and_model_alone/s2.2c.2_the_model_alone.md), 2026-11-27, the model alone on `nl2smt/puzzles/zebra.txt`
 with S2.2.5's answer line, thinking on, under the model's own chain (`Sampler::model_default()`, seeds 1 to 5), greedy
 with the stop on a loop, and thinking off
-**Owner:** [Q-M2.39](../../../open_questions/milestone/Q-M2.39-what-is-the-minimal-goal-s-instance-if-the-model-alone-solves-the-zebra-text.md),
+**Owner:** [Q-M2.39](../../open_questions/milestone/Q-M2.39-what-is-the-minimal-goal-s-instance-if-the-model-alone-solves-the-zebra-text.md),
 the user's
 
 ## What
 
-[The report § 3](../../alone/README.md#3-the-zebra-text) and [the tables](../../alone/tables.md):
+[The report § 3](../../p2.2c_decoding_and_model_alone/alone/README.md#3-the-zebra-text) and [the tables](../../p2.2c_decoding_and_model_alone/alone/tables.md):
 
 - **Under the model's own chain the model alone prints the right answer five times of five**, *The Norwegian drinks
   water. The Japanese owns the zebra.*, its thinking ending by itself at 8 238 to 13 675 tokens (133 to 225 s).

@@ -43,15 +43,15 @@ stop on a loop, and thinking off ([the report](../../p2.2c_decoding_and_model_al
 
 **The premise does not hold of the Zebra text under the model's own chain**: the model solves it every time, and
 names it in its first 63 tokens every time
-([L-M2.56](../../p2.2c_decoding_and_model_alone/findings/model/L-M2.56-the-model-alone-solves-the-zebra-text-under-its-own-chain-and-names-it-first.md)).
+([L-M2.56](../../findings/model/L-M2.56-the-model-alone-solves-the-zebra-text-under-its-own-chain-and-names-it-first.md)).
 It holds of greedy decoding and of thinking off. **The model fails alone on three texts**: the two edits, where it
 never says *not determined* or *contradictory* and answers by the puzzle it knows
-([L-M2.57](../../p2.2c_decoding_and_model_alone/findings/model/L-M2.57-on-the-two-edits-the-model-alone-never-says-not-determined-or-contradictory.md)),
+([L-M2.57](../../findings/model/L-M2.57-on-the-two-edits-the-model-alone-never-says-not-determined-or-contradictory.md)),
 and the renamed puzzle, where no run is right and the llama is never the weaver's; it solves a new puzzle of the same
 size and sorts, which asks as much search, four times of five
-([L-M2.58](../../p2.2c_decoding_and_model_alone/findings/model/L-M2.58-the-renamed-zebra-puzzle-defeats-the-model-alone-and-an-unseen-puzzle-of-its-size-does-not.md)).
+([L-M2.58](../../findings/model/L-M2.58-the-renamed-zebra-puzzle-defeats-the-model-alone-and-an-unseen-puzzle-of-its-size-does-not.md)).
 Under the proposal above, the goal would be read on the renamed puzzle (its program by hand,
 [`renamed.ein`](../../p2.2c_decoding_and_model_alone/alone/programs/renamed.ein), answers *one*), with the two
 edits beside it and the Zebra text kept for comparison; the unseen puzzle would not serve, the model solving it
 alone. The kernel says what the model never says on the edits
-([E-150](../../p2.2c_decoding_and_model_alone/evaluation/answer/E-150-on-the-zebra-texts-two-edits-the-kernel-says-what-the-model-alone-never-says.md)).
+([E-150](../../evaluation/answer/E-150-on-the-zebra-texts-two-edits-the-kernel-says-what-the-model-alone-never-says.md)).
