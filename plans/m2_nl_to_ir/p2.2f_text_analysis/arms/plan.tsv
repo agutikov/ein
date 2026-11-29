@@ -1,0 +1,107 @@
+# S2.2f.3's plan of generations, fixed and committed before its first generation: a line a run, in the order run.
+# kind, arm, text (einaf/contract/TEXT/text.txt), answer line, gold short answer (the one shot's stand-in reader:
+# @undetermined, or claims separated by |; `-` where the run asks no answer), and the options beside the ones
+# run.sh gives every run of its kind. Placeholders: @ANALYSIS@ the text's recorded analysis
+# (einaf/tests/fixtures/analysis/TEXT.json); @MODEL_AMR@ the model's own analysis of the text, runs/model-amr/TEXT.json,
+# which the line of kind `amr` writes first; @START@ and @STEP1@ the rules' step-1 program of the text over spaCy's
+# parse, runs/rules/TEXT/start.ein (its `;;;` header lines dropped) and runs/rules/TEXT/step1.ein (as `einaf rules
+# run --parse spacy` writes it, the default rules v2, no model).
+#
+# Every call: qwen3.5:4b (the GGUF sha256:a9d0a3e1…), thinking off, greedy, seed 1, a context of 65 536 tokens,
+# **the stop on a loop** (--loop-stop: a tail repeating one cycle four times over 64 tokens or more; S2.2c.1), each
+# step under its step's grammar inside the fence, the chain's choice checked first, the whole catalogue, each kernel
+# call under a clock of 60 s, an output the budget or the stop cut read as the forms written before the cut
+# (--cut keep-forms, the one shot's reading, for the step-1 runs too); 12 288 generated tokens a step's call at most,
+# 2 048 a graph of the model's own analysis. The formalizer is EinAf at this file's commit, built with
+# `--features cuda`; the baseline (`none`) is taken the same day on the same build.
+#
+# kinds: amr: `einaf analysis model @ANALYSIS@ --out runs/model-amr/TEXT.json` (a call a sentence, under the
+# grammar of PENMAN). step1: `einaf steps run TEXT --through 1 --out runs/step1/ARM/TEXT`, step 1 alone, judged at
+# root and by the contract's check. oneshot: `einaf from-text TEXT --record runs/oneshot/ARM/TEXT --gold-answer GOLD`.
+#
+# The arms (the stage's plan, its arm 5 as S2.2f.2a's table allows, the rules being the v2 ones):
+#   none            0  no analysis: the baseline
+#   amr-text        1  SPRING's AMR as text (PENMAN), the default parser and form
+#   amr-facts       2  SPRING's AMR as Ein facts
+#   amr-entities    3  the best analysis beside AMR, as text: SPRING's PENMAN with spaCy's named entities
+#   amr-ibm         1' IBM's AMR as text: the parser that misreads most (12 wrong cells), to see whether step 1
+#                      follows a misreading; judged on the cells where IBM's parse is wrong and SPRING's is not
+#   model-amr       4  the model's own AMR as text (PENMAN), written first under a grammar of PENMAN, a call a
+#                      sentence: the user's first question, can the model do the analysis instead
+#   rules-start     5a the rules' step-1 program over spaCy's parse shown after the text as step 1's start
+#   rules-step1     5b the rules' step-1 program over spaCy's parse taken as step 1 (no step-1 call); its step 1
+#                      is S2.2f.2b's program, judged on the cells there (check/rules_v2_cells.tsv); one shot only
+#
+# The table: each step1 run's program read against the hand's step 1 on S2.2f.1's 68 cells (check/cells.tsv), by
+# S2.2f.1's rules of judgement (check/README.md § 2), right / wrong / not carried; whether it loads and its outcome
+# at root; the contract's check's findings at step 1. An arm **does better** than `none` where it is right on more of
+# the 68 cells and wrong on no more. **The best arm** for the Zebra one shot is the arm right on the most cells, a tie
+# broken by the fewest wrong, then by the most right on the Zebra puzzle's 34; it is written into the line `oneshot
+# best` below, in a commit of its own, before that line runs. Where a step-1 arm does better than `none`, S2.2.4's
+# sixteen texts are run under it and under `none`, one shot each, scored by S2.2.5's gold answers (an amendment
+# names them, with the parses of the eleven texts no recorded analysis holds, made by the phase's tools).
+#
+# The model's own analysis, first: a call a sentence.
+amr	model-amr	apples	-	-
+amr	model-amr	more	-	-
+amr	model-amr	seating	-	-
+amr	model-amr	together	-	-
+amr	model-amr	youngest	-	-
+amr	model-amr	zebra	-	-
+# Step 1 under each arm, the six texts.
+step1	none	apples	word	-
+step1	none	more	word	-
+step1	none	seating	generic	-
+step1	none	together	word	-
+step1	none	youngest	generic	-
+step1	none	zebra	zebra	-
+step1	amr-text	apples	word	-	--analysis @ANALYSIS@
+step1	amr-text	more	word	-	--analysis @ANALYSIS@
+step1	amr-text	seating	generic	-	--analysis @ANALYSIS@
+step1	amr-text	together	word	-	--analysis @ANALYSIS@
+step1	amr-text	youngest	generic	-	--analysis @ANALYSIS@
+step1	amr-text	zebra	zebra	-	--analysis @ANALYSIS@
+step1	amr-facts	apples	word	-	--analysis @ANALYSIS@ --analysis-form facts
+step1	amr-facts	more	word	-	--analysis @ANALYSIS@ --analysis-form facts
+step1	amr-facts	seating	generic	-	--analysis @ANALYSIS@ --analysis-form facts
+step1	amr-facts	together	word	-	--analysis @ANALYSIS@ --analysis-form facts
+step1	amr-facts	youngest	generic	-	--analysis @ANALYSIS@ --analysis-form facts
+step1	amr-facts	zebra	zebra	-	--analysis @ANALYSIS@ --analysis-form facts
+step1	amr-entities	apples	word	-	--analysis @ANALYSIS@ --analysis-entities
+step1	amr-entities	more	word	-	--analysis @ANALYSIS@ --analysis-entities
+step1	amr-entities	seating	generic	-	--analysis @ANALYSIS@ --analysis-entities
+step1	amr-entities	together	word	-	--analysis @ANALYSIS@ --analysis-entities
+step1	amr-entities	youngest	generic	-	--analysis @ANALYSIS@ --analysis-entities
+step1	amr-entities	zebra	zebra	-	--analysis @ANALYSIS@ --analysis-entities
+step1	amr-ibm	apples	word	-	--analysis @ANALYSIS@ --analysis-parser ibm
+step1	amr-ibm	more	word	-	--analysis @ANALYSIS@ --analysis-parser ibm
+step1	amr-ibm	seating	generic	-	--analysis @ANALYSIS@ --analysis-parser ibm
+step1	amr-ibm	together	word	-	--analysis @ANALYSIS@ --analysis-parser ibm
+step1	amr-ibm	youngest	generic	-	--analysis @ANALYSIS@ --analysis-parser ibm
+step1	amr-ibm	zebra	zebra	-	--analysis @ANALYSIS@ --analysis-parser ibm
+step1	model-amr	apples	word	-	--analysis @MODEL_AMR@ --analysis-parser model
+step1	model-amr	more	word	-	--analysis @MODEL_AMR@ --analysis-parser model
+step1	model-amr	seating	generic	-	--analysis @MODEL_AMR@ --analysis-parser model
+step1	model-amr	together	word	-	--analysis @MODEL_AMR@ --analysis-parser model
+step1	model-amr	youngest	generic	-	--analysis @MODEL_AMR@ --analysis-parser model
+step1	model-amr	zebra	zebra	-	--analysis @MODEL_AMR@ --analysis-parser model
+step1	rules-start	apples	word	-	--start @START@
+step1	rules-start	more	word	-	--start @START@
+step1	rules-start	seating	generic	-	--start @START@
+step1	rules-start	together	word	-	--start @START@
+step1	rules-start	youngest	generic	-	--start @START@
+step1	rules-start	zebra	zebra	-	--start @START@
+# The one shot: the same-day baseline and the rules' step 1 taken as step 1, the six texts; the Zebra puzzle under
+# the best arm, written in when the table chooses it.
+oneshot	none	apples	word	3
+oneshot	none	more	word	Alice 7
+oneshot	none	seating	generic	Bob
+oneshot	none	together	word	@undetermined
+oneshot	none	youngest	generic	Cy
+oneshot	none	zebra	zebra	Norwegian water|Japanese zebra
+oneshot	rules-step1	apples	word	3	--step1 @STEP1@
+oneshot	rules-step1	more	word	Alice 7	--step1 @STEP1@
+oneshot	rules-step1	seating	generic	Bob	--step1 @STEP1@
+oneshot	rules-step1	together	word	@undetermined	--step1 @STEP1@
+oneshot	rules-step1	youngest	generic	Cy	--step1 @STEP1@
+oneshot	rules-step1	zebra	zebra	Norwegian water|Japanese zebra	--step1 @STEP1@
