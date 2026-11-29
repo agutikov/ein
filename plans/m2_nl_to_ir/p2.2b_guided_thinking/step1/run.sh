@@ -3,7 +3,8 @@
 # under runs/COND/ITEM/ (which git ignores, the user's rule: what a model run writes again is not committed). A run
 # already recorded is not made again. ONLY=COND runs one condition. Each run's line in runs/log.tsv: the time, the
 # condition, the item, the exit code, the card's memory in use before it (nvidia-smi), whether the host is on AC
-# power. The watchdog (../tools/watchdog.sh) runs beside: an einaf of this worktree past 12 GB is killed, and
+# power after it. A run starts on AC power only, and waits for it and for no gate of the coordinator's running.
+# The watchdog (../tools/watchdog.sh) runs beside: an einaf of this worktree past 12 GB is killed, and
 # runs/watchdog.log says so.
 #
 #   EINAF_MODEL=/var/lib/ollama/blobs/sha256-a9d0a3e1… sh plans/m2_nl_to_ir/p2.2b_guided_thinking/step1/run.sh
@@ -30,6 +31,9 @@ grep -v '^#' "$HERE/plan.tsv" | while IFS='	' read -r cond item line flags; do
     out=$RUNS/$cond/$item
     [ -f "$out/done" ] && continue
     mkdir -p "$out"
+    # The host's battery, kept: a run starts on AC power only, and waits for it (and for no gate of the
+    # coordinator's running beside), so that hours of the GPU never drain the laptop's battery.
+    while [ "$(power)" != 1 ] || pgrep -f '[r]un_tests.sh' > /dev/null; do sleep 30; done
     before=$(gpu)
     echo "$(date +%H:%M:%S) $cond $item (card ${before:-?} MiB in use)" >&2
     set +e
