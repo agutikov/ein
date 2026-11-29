@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Writes S2.2b.3's plan of generations, plan.tsv beside this file: `python3 mkplan.py MODE [BUDGET]`, MODE the way
-of guiding S2.2b.2 found best on step 1 (a request mode of `einaf steps run`), BUDGET its thinking budget where it
-has one. Run once, before the plan's first generation, and committed with the plan it writes."""
+"""Writes S2.2b.3's plan of generations, plan.tsv beside this file: `python3 mkplan.py MODE GUIDE [BUDGET]`, MODE
+the way of guiding S2.2b.2 found best on step 1 (a request mode of `einaf steps run`), GUIDE its guide's version,
+BUDGET its thinking budget where it has one. Run once, before the plan's first generation, and committed with the
+plan it writes."""
 
 import sys
 
@@ -13,8 +14,9 @@ ITEMS = [("zebra", "zebra", "Norwegian water|Japanese zebra"), ("youngest", "gen
          ("pencils", "word", "47|21")]
 
 mode = sys.argv[1]
-budget = sys.argv[2] if len(sys.argv) > 2 else None
-guided = f"--request-mode {mode} --max-tokens 16384" + (f" --think-budget {budget}" if budget else "")
+guide = sys.argv[2]
+budget = sys.argv[3] if len(sys.argv) > 3 else None
+guided = f"--request-mode {mode} --guide {guide} --max-tokens 16384" + (f" --think-budget {budget}" if budget else "")
 CONDS = [
     ("steps-off", "--request-mode thinking-off"),
     ("steps-guided", guided),
@@ -37,8 +39,9 @@ HEAD = f"""# S2.2b.3's plan of generations, fixed and committed before its first
 # The conditions:
 #   steps-off     the three steps, thinking off: S2.2.4's and S2.2.5's one shot, taken again today;
 #   steps-guided  the three steps, each step's thinking guided by its questions (step 2's second call by step 3's),
-#                 the way S2.2b.2 found best on step 1: {mode}{', a budget of ' + budget + ' thinking tokens' if budget else ''};
-#                 16 384 generated tokens a call at most, the thinking included;
+#                 the way S2.2b.2 found best on step 1: {mode}, the guide's version {guide}{', a budget of ' + budget + ' thinking tokens' if budget else ''}
+#                 (step1/README.md says why: of the guided ways, the one whose step 1 ended and parsed on the most
+#                 items, its thinking an analysis of the questions' shape); 16 384 generated tokens a call at most;
 #   whole-off     the program in one call, thinking off (S2.2.4's T2.2.4.9);
 #   whole-guided  the program in one call, its thinking asked every question of the three steps, the same way.
 """

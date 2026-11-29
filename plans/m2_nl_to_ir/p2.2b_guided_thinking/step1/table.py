@@ -58,7 +58,9 @@ def sentences(text):
     return [s.strip() for s in re.split(r"(?<=[.?!])\s+", text.strip()) if s.strip()]
 
 
-def solved(item, thinking, patterns):
+def solved(item, thinking, patterns, examples=False):
+    """The plan's reading; with `examples`, the second reading, made after the runs were read: a mention of the
+    prompt's examples (`Example 3`) taken out too, which the first reading counts as a number."""
     gold, pat = patterns[item]
     if pat is None or not thinking.strip():
         return None
@@ -67,6 +69,8 @@ def solved(item, thinking, patterns):
         t = t.replace(s, " ")
     t = re.sub(r"\bsteps? [123](( and| or|,) [123])*\b", " ", t, flags=re.I)
     t = re.sub(r"\{\?\w+\}", " ", t)
+    if examples:
+        t = re.sub(r"\bexamples? [123](( and| or|,) [123])*\b", " ", t, flags=re.I)
     m = pat.search(t)
     return m.group(0) if m else False
 
@@ -129,6 +133,7 @@ def read_run(cond, item, patterns):
         r["outcome"] = None
         r["findings"] = []
     r["solved"] = solved(item, r["thinking"], patterns) if t else None
+    r["solved2"] = solved(item, r["thinking"], patterns, examples=True) if t else None
     reading = thinking_read(d, item) if t else None
     r["reading"] = reading
     if reading:
@@ -162,11 +167,11 @@ def summary(rows):
     for r in rows:
         by.setdefault(r["cond"], []).append(r)
     head = ["condition", "runs", "ended / loop / budget", "thinking closed", "thinking tokens (median; max)",
-            "generated tokens", "wall s", "solved (of readable)", "step 1 parses", "loads", "findings",
+            "generated tokens", "wall s", "solved (of readable; examples' numbers aside)", "step 1 parses", "loads", "findings",
             "in order", "six texts: facts as the hand's", "six texts: sentences as the hand's"]
     print("| " + " | ".join(head) + " |")
     print("|" + "---|" * len(head))
-    for cond in [c for c in ORDER + sorted(by) if c in by]:
+    for cond in [c for c in ORDER if c in by] + sorted(set(by) - set(ORDER)):
         rs = [r for r in by[cond] if not r.get("missing")]
         if not rs:
             continue
@@ -179,7 +184,8 @@ def summary(rows):
         closed_cell = "-" if cond == "off" else f"{closed} of {len(rs)}"
         readable = [r for r in rs if r["solved"] is not None]
         solved_n = sum(bool(r["solved"]) for r in readable)
-        solved_cell = "-" if cond == "off" else f"{solved_n} of {len(readable)}"
+        solved2 = sum(bool(r["solved2"]) for r in readable)
+        solved_cell = "-" if cond == "off" else f"{solved_n} of {len(readable)}; {solved2}"
         parses = sum(r["parses"] for r in rs)
         loads = sum(r["outcome"] not in (None, "invalid") for r in rs)
         findings = sum(len(r["findings"]) for r in rs)
@@ -237,6 +243,29 @@ def by_item(rows):
         print(f"| {item} | " + " | ".join(out) + " |")
 
 
+PARTS = ["states", "denies", "things", "memberships", "relations", "numbers", "goal"]
+
+
+def agreement(rows):
+    """The analysis held to its own step 1, and to the hand's analysis (the six texts): each part, both / the
+    analysis alone / the other alone, summed over the runs whose thinking was read and whose step 1 parsed."""
+    print("| condition | against | runs | " + " | ".join(PARTS) + " |")
+    print("|---|---|---:|" + "---|" * len(PARTS))
+    for cond in [c for c in ORDER if c not in ("off",)]:
+        for key, label, parts in [("self_parts", "its own step 1", PARTS),
+                                  ("hand_analysis", "the hand's analysis", PARTS)]:
+            rs = [r for r in rows if r["cond"] == cond and r.get(key)]
+            if not rs:
+                continue
+            cells = []
+            for part in parts:
+                ps = [r[key].get("things" if part == "things" and key == "hand_analysis" else part) for r in rs]
+                ps = [x for x in ps if x]
+                cells.append(f"{sum(x['both'] for x in ps)} / {sum(len(x['analysis_only']) for x in ps)} / "
+                             f"{sum(len(x['program_only']) for x in ps)}")
+            print(f"| {cond} | {label} | {len(rs)} | " + " | ".join(cells) + " |")
+
+
 def sample(rows):
     pool = [r for r in rows if r["cond"] != "off" and not r.get("missing") and r["thinking"].strip()]
     return random.Random(1).sample(pool, min(12, len(pool)))
@@ -272,12 +301,14 @@ def main():
             cyc = r["cycle"]
             print(f"{r['cond']}\t{r['item']}\t{r['stop']}\tthinking {r['thinking_tokens']} closed {r['closed']} "
                   f"at {r['closed_at']}\tgenerated {r['generated']}\t{r['ms'] / 1000:.1f} s\t"
-                  f"cycle {cyc and (cyc['began_at'], cyc['period'])}\tsolved {r['solved']!r}\t"
+                  f"cycle {cyc and (cyc['began_at'], cyc['period'])}\tsolved {r['solved']!r} / {r['solved2']!r}\t"
                   f"forms {r['forms']}\t{r['outcome']}\t{','.join(r['findings'])}")
         return
     summary(rows)
     print()
     by_item(rows)
+    print()
+    agreement(rows)
 
 
 if __name__ == "__main__":

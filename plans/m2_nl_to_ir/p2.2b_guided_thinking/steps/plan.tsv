@@ -1,0 +1,85 @@
+# S2.2b.3's plan of generations, fixed and committed before its first generation: a line a run, in the order run.
+# condition, item, answer line, gold short answer (S2.2.5's, the stand-in reader's: @undetermined, @contradiction, or
+# claims separated by |), and the options of `einaf from-text` beside the ones run.sh gives every run:
+#   einaf from-text TEXT --id ITEM --answer-line LINE --record runs/COND/ITEM --gold-answer GOLD --loop-stop -T 60
+# TEXT as S2.2b.2's: einaf/contract/ITEM/text.txt for the contract's six, plans/m2_nl_to_ir/p2.2_formalizer/steps/
+# texts/ITEM.txt for the ten others.
+#
+# Every call: qwen3.5:4b (the GGUF sha256:a9d0a3e1...), greedy, seed 1, a context of 65 536 tokens, the whole
+# catalogue, each step under its grammar in its fence, the chain's choice checked first, the stop on a loop, an output
+# the budget or the stop cut read as the forms written before it (from-text's --cut keep-forms), each kernel call under
+# a clock of 60 s; the one shot's questions and its answer as einaf from-text asks and prints them. EinAf at this file's
+# commit, built with `--features cuda`; the watchdog kills an einaf past 12 GB.
+#
+# The conditions:
+#   steps-off     the three steps, thinking off: S2.2.4's and S2.2.5's one shot, taken again today;
+#   steps-guided  the three steps, each step's thinking guided by its questions (step 2's second call by step 3's),
+#                 the way S2.2b.2 found best on step 1: thinking-held, the guide's version 2
+#                 (step1/README.md says why: of the guided ways, the one whose step 1 ended and parsed on the most
+#                 items, its thinking an analysis of the questions' shape); 16 384 generated tokens a call at most;
+#   whole-off     the program in one call, thinking off (S2.2.4's T2.2.4.9);
+#   whole-guided  the program in one call, its thinking asked every question of the three steps, the same way.
+steps-off	zebra	zebra	Norwegian water|Japanese zebra	--request-mode thinking-off
+steps-off	youngest	generic	Cy	--request-mode thinking-off
+steps-off	seating	generic	Bob	--request-mode thinking-off
+steps-off	apples	word	3	--request-mode thinking-off
+steps-off	together	word	@undetermined	--request-mode thinking-off
+steps-off	more	word	Alice 7	--request-mode thinking-off
+steps-off	gap_fact	word	Bob 3|Alice 6|9	--request-mode thinking-off
+steps-off	contra	word	@contradiction	--request-mode thinking-off
+steps-off	unused	word	3	--request-mode thinking-off
+steps-off	bystander	word	9	--request-mode thinking-off
+steps-off	before	word	7	--request-mode thinking-off
+steps-off	kinds	word	@undetermined	--request-mode thinking-off
+steps-off	kinds_full	word	8	--request-mode thinking-off
+steps-off	boxes12	word	4	--request-mode thinking-off
+steps-off	boxes13	word	@undetermined	--request-mode thinking-off
+steps-off	pencils	word	47|21	--request-mode thinking-off
+steps-guided	zebra	zebra	Norwegian water|Japanese zebra	--request-mode thinking-held --guide 2 --max-tokens 16384
+steps-guided	youngest	generic	Cy	--request-mode thinking-held --guide 2 --max-tokens 16384
+steps-guided	seating	generic	Bob	--request-mode thinking-held --guide 2 --max-tokens 16384
+steps-guided	apples	word	3	--request-mode thinking-held --guide 2 --max-tokens 16384
+steps-guided	together	word	@undetermined	--request-mode thinking-held --guide 2 --max-tokens 16384
+steps-guided	more	word	Alice 7	--request-mode thinking-held --guide 2 --max-tokens 16384
+steps-guided	gap_fact	word	Bob 3|Alice 6|9	--request-mode thinking-held --guide 2 --max-tokens 16384
+steps-guided	contra	word	@contradiction	--request-mode thinking-held --guide 2 --max-tokens 16384
+steps-guided	unused	word	3	--request-mode thinking-held --guide 2 --max-tokens 16384
+steps-guided	bystander	word	9	--request-mode thinking-held --guide 2 --max-tokens 16384
+steps-guided	before	word	7	--request-mode thinking-held --guide 2 --max-tokens 16384
+steps-guided	kinds	word	@undetermined	--request-mode thinking-held --guide 2 --max-tokens 16384
+steps-guided	kinds_full	word	8	--request-mode thinking-held --guide 2 --max-tokens 16384
+steps-guided	boxes12	word	4	--request-mode thinking-held --guide 2 --max-tokens 16384
+steps-guided	boxes13	word	@undetermined	--request-mode thinking-held --guide 2 --max-tokens 16384
+steps-guided	pencils	word	47|21	--request-mode thinking-held --guide 2 --max-tokens 16384
+whole-off	zebra	zebra	Norwegian water|Japanese zebra	--mode whole --request-mode thinking-off
+whole-off	youngest	generic	Cy	--mode whole --request-mode thinking-off
+whole-off	seating	generic	Bob	--mode whole --request-mode thinking-off
+whole-off	apples	word	3	--mode whole --request-mode thinking-off
+whole-off	together	word	@undetermined	--mode whole --request-mode thinking-off
+whole-off	more	word	Alice 7	--mode whole --request-mode thinking-off
+whole-off	gap_fact	word	Bob 3|Alice 6|9	--mode whole --request-mode thinking-off
+whole-off	contra	word	@contradiction	--mode whole --request-mode thinking-off
+whole-off	unused	word	3	--mode whole --request-mode thinking-off
+whole-off	bystander	word	9	--mode whole --request-mode thinking-off
+whole-off	before	word	7	--mode whole --request-mode thinking-off
+whole-off	kinds	word	@undetermined	--mode whole --request-mode thinking-off
+whole-off	kinds_full	word	8	--mode whole --request-mode thinking-off
+whole-off	boxes12	word	4	--mode whole --request-mode thinking-off
+whole-off	boxes13	word	@undetermined	--mode whole --request-mode thinking-off
+whole-off	pencils	word	47|21	--mode whole --request-mode thinking-off
+whole-guided	zebra	zebra	Norwegian water|Japanese zebra	--mode whole --request-mode thinking-held --guide 2 --max-tokens 16384
+whole-guided	youngest	generic	Cy	--mode whole --request-mode thinking-held --guide 2 --max-tokens 16384
+whole-guided	seating	generic	Bob	--mode whole --request-mode thinking-held --guide 2 --max-tokens 16384
+whole-guided	apples	word	3	--mode whole --request-mode thinking-held --guide 2 --max-tokens 16384
+whole-guided	together	word	@undetermined	--mode whole --request-mode thinking-held --guide 2 --max-tokens 16384
+whole-guided	more	word	Alice 7	--mode whole --request-mode thinking-held --guide 2 --max-tokens 16384
+whole-guided	gap_fact	word	Bob 3|Alice 6|9	--mode whole --request-mode thinking-held --guide 2 --max-tokens 16384
+whole-guided	contra	word	@contradiction	--mode whole --request-mode thinking-held --guide 2 --max-tokens 16384
+whole-guided	unused	word	3	--mode whole --request-mode thinking-held --guide 2 --max-tokens 16384
+whole-guided	bystander	word	9	--mode whole --request-mode thinking-held --guide 2 --max-tokens 16384
+whole-guided	before	word	7	--mode whole --request-mode thinking-held --guide 2 --max-tokens 16384
+whole-guided	kinds	word	@undetermined	--mode whole --request-mode thinking-held --guide 2 --max-tokens 16384
+whole-guided	kinds_full	word	8	--mode whole --request-mode thinking-held --guide 2 --max-tokens 16384
+whole-guided	boxes12	word	4	--mode whole --request-mode thinking-held --guide 2 --max-tokens 16384
+whole-guided	boxes13	word	@undetermined	--mode whole --request-mode thinking-held --guide 2 --max-tokens 16384
+whole-guided	pencils	word	47|21	--mode whole --request-mode thinking-held --guide 2 --max-tokens 16384

@@ -1,0 +1,46 @@
+# Whether a thinking solved its item, read by hand by the stage's agent after every run had ended: (1) the plan's
+# sample, twelve runs with thinking on drawn by random.Random(1) (`python3 table.py --sample`); (2) every run the
+# pattern of solved.tsv says solved (`python3 matches.py` prints each match in its words). A thinking solved where it
+# states a value of the answer as the answer, right or wrong; a value it lists among the candidates, a number of the
+# prompt's examples, a section's number or the word in the prompt's own instruction is no solving.
+# reading	condition	item	pattern	by hand	why
+sample	instructed	youngest	yes	no	lists all three: "Ann is the youngest." or "Bob is the youngest." or "Cy is the youngest."
+sample	budget-alone	unused	no	no	plans the facts; no count of Bob's after the giving
+sample	held-guide2	kinds_full	no	no	sections of the questions' shape; Quantities 5, 2, 3, 4 and asks: sum, no total
+sample	held-guide2	gap_fact	no	no	sections of the questions' shape; no count after the giving
+sample	held-guide2	youngest	no	no	loops in its Question section on the answer query; no youngest named
+sample	alone	unused	no	no	plans the facts from the examples; loops on the stalls' example
+sample	scaffolded	zebra	no	no	answers the questions (Water, Zebra as things); no owner of either
+sample	alone	pencils	no	no	plans the query of the two asks; computes nothing
+sample	held	pencils	no	no	the guide's questions copied, the same text on every item
+sample	held	bystander	no	no	the guide's questions copied
+sample	held	kinds_full	no	no	the guide's questions copied
+sample	budget-scaffolded	apples	no	no	"The answer should be the remaining apples after giving 2."
+match	alone	youngest	yes	yes	"So `Cy` is the youngest." and "Youngest is `Cy`."
+match	alone	seating	yes	no	"using the first sentence"
+match	alone	apples	yes	no	"Sentence 3", "Example 3"
+match	alone	together	yes	no	"This is a bit ambiguous", of the prompt's instruction
+match	alone	more	yes	yes	"The answer should be a sentence like "Alice has more apples than Bob, by 7.""
+match	alone	gap_fact	yes	no	"The text asks three questions: 1. 2. 3."
+match	alone	kinds	yes	no	"This is a bit ambiguous", of the prompt's instruction
+match	alone	kinds_full	yes	yes	"Maybe `(has (n z 8) Apple)`?", the total, eight
+match	alone	boxes12	yes	no	"Ann buys 4 pens", the example's
+match	instructed	youngest	yes	no	the three candidates listed (the sample's first)
+match	instructed	apples	yes	no	"A pen costs 3 coins", the example's
+match	instructed	gap_fact	yes	no	"Example 3"
+match	instructed	contra	yes	yes	"if he has 5 and gives 7, he has -2?"
+match	instructed	before	yes	no	"7. Quantities", the section's number
+match	instructed	kinds	yes	no	"together" of the query's relation; no count
+match	instructed	boxes12	yes	no	"4 pens", the example's
+match	instructed	boxes13	yes	yes	"Total apples = 5 + 8 = 13. Capacity per box = 3. Boxes needed = ceil(13 / 3) = 5."
+match	scaffolded	gap_fact	yes	no	"the example 1 and 2 and 3"
+match	scaffolded	boxes12	yes	no	"4 pens", the example's
+match	budget-alone	youngest	yes	yes	alone's thinking, word for word up to the budget: "So `Cy` is the youngest."
+match	budget-alone	apples	yes	no	alone's: "Example 3"
+match	budget-alone	together	yes	no	alone's: "ambiguous"
+match	budget-alone	more	yes	yes	alone's: "by 7"
+match	budget-alone	gap_fact	yes	no	alone's: "1. 2. 3."
+match	budget-alone	kinds	yes	no	alone's: "ambiguous"
+match	budget-alone	boxes12	yes	no	alone's: "4 pens"
+match	budget-scaffolded	gap_fact	yes	no	scaffolded's: "example 1 and 2 and 3"
+match	budget-scaffolded	boxes12	yes	no	scaffolded's: "4 pens"
