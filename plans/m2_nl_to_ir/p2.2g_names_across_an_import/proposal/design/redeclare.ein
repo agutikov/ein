@@ -1,0 +1,10 @@
+;;; A program that declares again a relation it lists from drinks, with a text
+;;; of its own: one more declaration of drinks.likes. Its answer is computed on
+;;; twin/redeclare.ein, the same program with drinks written in place.
+(import drinks :symbols (likes fan))
+(relation likes Person Drink :why "{?3} is fond of {?4}")
+(likes Ann Tea)
+(rule declared () :match (relation ?R ?A ?B) :assert (declared ?R ?A ?B) :why "{?R} is declared over {?A} and {?B}")
+(query :goal (fan ?a))
+(query :goal (declared ?R ?A ?B))
+(solve :no-search)

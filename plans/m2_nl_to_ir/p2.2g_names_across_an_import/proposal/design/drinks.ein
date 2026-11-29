@@ -1,0 +1,6 @@
+;;; drinks: a module of two declared relations, a rule over them, and a fact.
+(relation likes Person Drink :why "{?3} likes {?4}")
+(relation fan Person :why "{?3} is a fan")
+(rule fans () :match (likes ?a ?b) :assert (fan ?a) :why "{?a} likes {?b}")
+(rule tea () :match (likes ?a Tea) :assert (tea-drinker ?a) :why "{?a} likes Tea")
+(likes Cy Milk)

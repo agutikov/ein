@@ -1,0 +1,7 @@
+;;; `likes` declared by the program, not listed from drinks: the program's own relation.
+(import drinks :symbols (fan))
+(relation likes Person Drink :why "{?3} likes {?4}, here")
+(likes Ann Tea)
+(query :goal (fan ?a))
+(query :goal (likes ?a ?b))
+(solve :no-search)

@@ -1,0 +1,2 @@
+;;; guard: a module whose rule reads two relations it does not declare.
+(rule no-both () :match (and (p ?x) (q ?x)) :assert (false) :why "{?x} is both p and q")

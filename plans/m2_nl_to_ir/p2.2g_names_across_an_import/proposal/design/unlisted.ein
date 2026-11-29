@@ -1,0 +1,5 @@
+;;; `likes`, a name drinks declares, written short, neither listed nor declared: refused.
+(import drinks :symbols (fan))
+(likes Ann Tea)
+(query :goal (fan ?a))
+(solve :no-search)

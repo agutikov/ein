@@ -1,0 +1,14 @@
+;;; std.algebra · symmetric
+;;;
+;;; For:     a relation of two places that holds both ways round.
+;;; Write:   (symmetric R), R a relation of two places the program declares,
+;;;          with `symmetric` listed from std.algebra.
+;;; Gives:   for every held (R a b), the fact (R b a).
+;;; Gives H: nothing.
+;;; Needs:   nothing else; with no held fact of R the rule fires on none.
+(import std.algebra :symbols (symmetric))
+(relation next-to House House :why "{?3} is next to {?4}")
+(symmetric next-to)
+(next-to h1 h2)
+(solve :no-search)
+(query :goal (next-to ?a ?b) :expect (model (next-to h1 h2) (next-to h2 h1)))

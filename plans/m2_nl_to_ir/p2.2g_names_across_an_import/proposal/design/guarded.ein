@@ -1,0 +1,7 @@
+;;; guard's rule reads the program's p and q, and its (false) ends root.
+(import guard)
+(relation p T :why "{?3} is p")
+(relation q T :why "{?3} is q")
+(p a)
+(q a)
+(solve :no-search)

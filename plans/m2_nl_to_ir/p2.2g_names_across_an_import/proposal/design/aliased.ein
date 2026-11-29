@@ -1,0 +1,6 @@
+;;; drinks' names written under the alias d.
+(import drinks :as d)
+(d.likes Ann Tea)
+(query :goal (d.fan ?a))
+(query :goal (tea-drinker ?a))
+(solve :no-search)

@@ -22,8 +22,10 @@ ruling.
 
 ## Waiting for the user
 
-- **P2.2g's proposal** ([§ 10](p2.2g_names_across_an_import/proposal/README.md#10-the-questions-for-the-user)):
-  Q-M2.43, Q-M2.45, Q-M2.37 and Q-M2.80 to Q-M2.84. Under its recommendation P2.3 waits for S2.2g.3 (Q-M2.84).
+- **P2.2g's design**, for the user's review: [the recommended design written as its final state](p2.2g_names_across_an_import/proposal/DESIGN.md),
+  on the user's word 2026-11-29 (*"Write down the recommended final design as a document descibing it … I will review
+  it then."*); it answers [the proposal](p2.2g_names_across_an_import/proposal/README.md#10-the-questions-for-the-user)'s
+  Q-M2.43, Q-M2.45, Q-M2.37 and Q-M2.80 to Q-M2.84 once ruled. Under it P2.3 waits for S2.2g.3 (Q-M2.84).
 - **Filed by the tracks, each with its default**: Q-M2.61 (does the tool's argument stay free of a grammar; free, as
   ruled), Q-M2.60 (the stop on a loop by default), Q-M2.52 (rules over a
   parse's labels within Q11), Q-M2.70 (how a record is released), Q-M2.71 (`stated/1` as every arm's rule); and

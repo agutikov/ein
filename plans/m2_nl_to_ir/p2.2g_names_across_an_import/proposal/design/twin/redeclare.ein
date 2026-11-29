@@ -1,0 +1,13 @@
+;; drinks, written in place: every name it declares in full
+(relation drinks.likes Person Drink :why "{?3} likes {?4}")
+(relation drinks.fan Person :why "{?3} is a fan")
+(rule drinks.fans () :match (drinks.likes ?a ?b) :assert (drinks.fan ?a) :why "{?a} likes {?b}")
+(rule drinks.tea () :match (drinks.likes ?a Tea) :assert (tea-drinker ?a) :why "{?a} likes Tea")
+(drinks.likes Cy Milk)
+;; the program
+(relation drinks.likes Person Drink :why "{?3} is fond of {?4}")
+(drinks.likes Ann Tea)
+(rule declared () :match (relation ?R ?A ?B) :assert (declared ?R ?A ?B) :why "{?R} is declared over {?A} and {?B}")
+(query :goal (drinks.fan ?a))
+(query :goal (declared ?R ?A ?B))
+(solve :no-search)

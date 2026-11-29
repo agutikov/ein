@@ -1,0 +1,3 @@
+;;; drinks has no `relation` of its own: the declarator is below every module.
+(import drinks)
+(drinks.relation drinks.likes Person Drink)

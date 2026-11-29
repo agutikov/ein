@@ -1,0 +1,3 @@
+;;; A rule declared under a name the file lists from drinks: refused.
+(import drinks :symbols (likes))
+(rule likes () :match (fan ?a) :assert (fan ?a) :why "{?a}")

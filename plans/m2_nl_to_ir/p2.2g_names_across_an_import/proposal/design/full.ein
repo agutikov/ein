@@ -1,0 +1,6 @@
+;;; drinks' names written in full, beside a bare import.
+(import drinks)
+(drinks.likes Ann Tea)
+(query :goal (drinks.fan ?a))
+(query :goal (tea-drinker ?a))
+(solve :no-search)

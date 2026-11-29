@@ -1,0 +1,3 @@
+;;; A declaration under drinks' prefix of a name drinks does not declare: refused.
+(import drinks)
+(relation drinks.hates Person Drink :why "{?3} hates {?4}")

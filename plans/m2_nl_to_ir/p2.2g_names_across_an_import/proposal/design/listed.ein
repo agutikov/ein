@@ -1,0 +1,6 @@
+;;; drinks' names written short, each listed.
+(import drinks :symbols (likes fan))
+(likes Ann Tea)
+(query :goal (fan ?a))
+(query :goal (tea-drinker ?a))
+(solve :no-search)
