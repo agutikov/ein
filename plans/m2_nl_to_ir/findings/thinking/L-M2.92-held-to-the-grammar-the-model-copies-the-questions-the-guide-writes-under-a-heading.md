@@ -1,8 +1,8 @@
 # L-M2.92 — Held to the grammar, the model copies the question the guide writes under a heading
 
 **Status:** open; the guide's second version is the repair the stage measured
-**Found:** by [S2.2b.2](../../s2.2b.2_step1_guided.md), 2026-11-29, in its condition `held`
-**Owner:** [P2.2b](../../README.md); [Q-M2.48](../../open_questions/model/Q-M2.48-where-does-guided-thinking-enter-the-formalizer-and-the-arms.md)
+**Found:** by [S2.2b.2](../../p2.2b_guided_thinking/s2.2b.2_step1_guided.md), 2026-11-29, in its condition `held`
+**Owner:** [P2.2b](../../p2.2b_guided_thinking/README.md); [Q-M2.48](../../open_questions/model/Q-M2.48-where-does-guided-thinking-enter-the-formalizer-and-the-arms.md)
 
 ## What
 

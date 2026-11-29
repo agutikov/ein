@@ -1,10 +1,10 @@
 # L-M2.97 — A better step 1 does not reach a better answer
 
 **Status:** open
-**Found:** by [S2.2b.3](../../s2.2b.3_steps_and_verdict.md), 2026-11-30, in its condition `step1-budget` (the plan's
+**Found:** by [S2.2b.3](../../p2.2b_guided_thinking/s2.2b.3_steps_and_verdict.md), 2026-11-30, in its condition `step1-budget` (the plan's
 amendment 2)
-**Owner:** [P2.2d](../../../p2.2d_formalizer_corrected/README.md), beside P2.2f's
-[L-M2.38](../../../findings/text-analysis/L-M2.38-the-one-shot-under-each-arm.md);
+**Owner:** [P2.2d](../../p2.2d_formalizer_corrected/README.md), beside P2.2f's
+[L-M2.38](../text-analysis/L-M2.38-the-one-shot-under-each-arm.md);
 [Q-M2.48](../../open_questions/model/Q-M2.48-where-does-guided-thinking-enter-the-formalizer-and-the-arms.md)
 
 ## What

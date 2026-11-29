@@ -57,7 +57,7 @@ skipped on a host without them, and `out/SKIPPED.txt` says which.
 | **in one call the program follows its held thinking** (S2.2b.3) | it closes on 15 of 16, 46 of the forms it names are written, the mechanism it says is the kernel's on 15 of 15; its plans are the examples' shape and its answers no better (L-M2.96) |
 | **the thinking seldom solves** | read by hand: left alone 3 of 15 readable items, instructed 2, scaffolded and held none: on step 1's prompt the thinking plans the program |
 
-**The verdict is the user's**: [Q-M2.48](../open_questions/model/Q-M2.48-where-does-guided-thinking-enter-the-formalizer-and-the-arms.md),
+**The verdict is the user's**: [Q-M2.48](../../open_questions/model/Q-M2.48-where-does-guided-thinking-enter-the-formalizer-and-the-arms.md),
 *where does guided thinking enter the formalizer and the arms?* Its default: **thinking off stays the formalizer's and
 the arms', no arm of guided thinking is added; P2.6's *thinking before the program* measures the budget on step 1 and
 held thinking in one call beside unguided thinking; P2.2d reads that steps 2 and 3, not step 1, are where the answer is
@@ -74,7 +74,7 @@ From [the phase's README](../README.md#acceptance); each stage's own is in its r
 | The questions, the scaffold and the thinking's grammar exist, versioned, each step's part held by EinAf's tests with no model, and the analysis by hand of each of S2.2.1's texts accepted by them | **met**: the question files by their digests; 27 analyses by hand (the six texts' and the three examples', before each step), each determining its step in both directions and accepted by the joined grammar, from the heading and after the scaffold; llama.cpp's sampler reading 54 texts of 54 as EinAf does | `einaf/tests/thinking.rs`; [S2.2b.1's record](../s2.2b.1_questions_by_hand.md#record) |
 | For step 1, on the Zebra text and the word problems, under each condition: ended or looped, its thinking's tokens, whether it solved, the analysis against the hand's, step 1's program against off; every run a record | **met**: 16 texts under 8 conditions, 128 runs; solved by the plan's pattern and by hand; the analysis against the hand's and against its own step 1; step 1 on S2.2f.1's 68 cells | [S2.2b.2's report](../step1/README.md) |
 | For steps 2 and 3 and the one call, the same on the assembled program, its outcome among the seven and its answer, against S2.2.4's and S2.2.5's | **met**: 107 one shots, steps and one call, thinking off, held and budgeted, and the budgeted step 1 given; the structure the thinking named against the selection made | [S2.2b.3's report](../steps/README.md) |
-| The verdict is the user's: a question in the phase's ledger, with its default and the runs it rests on | **met**: Q-M2.48 | [the question](../open_questions/model/Q-M2.48-where-does-guided-thinking-enter-the-formalizer-and-the-arms.md) |
+| The verdict is the user's: a question in the phase's ledger, with its default and the runs it rests on | **met**: Q-M2.48 | [the question](../../open_questions/model/Q-M2.48-where-does-guided-thinking-enter-the-formalizer-and-the-arms.md) |
 | What the phase finds of Ein is in the evaluation; of EinAf and the process, in its findings | **met**: E-135 to E-137; L-M2.90 to L-M2.97 | [§ 8](#8-what-the-phase-found) |
 | EinAf's checks: its tests (no model, every committed record replayed), fmt, clippy; the link check and the release voice | **met** on the phase's last commit (§ 10) | |
 
@@ -354,7 +354,7 @@ is read here:
 
 ## 7. Questions for the user
 
-- **New: [Q-M2.48](../open_questions/model/Q-M2.48-where-does-guided-thinking-enter-the-formalizer-and-the-arms.md),
+- **New: [Q-M2.48](../../open_questions/model/Q-M2.48-where-does-guided-thinking-enter-the-formalizer-and-the-arms.md),
   the phase's verdict**: is guided thinking the formalizer's default, does it enter the arms, does P2.6 measure it?
   Default: thinking off stays the formalizer's and the arms'; P2.6's *thinking before the program* measures the budget
   on step 1 and held thinking in one call beside unguided thinking; P2.2d reads L-M2.93, L-M2.95 and L-M2.97.
@@ -377,18 +377,18 @@ The ledgers: [findings](../findings/README.md), [open questions](../open_questio
 
 | id | what | owner |
 |---|---|---|
-| [L-M2.90](../findings/thinking/L-M2.90-the-questions-written-to-the-table-missed-two-decisions-of-step-1.md) | the questions written to the table missed denials and moments, and two ask nothing step 1 writes | P2.2b; P2.2d |
-| [L-M2.91](../findings/thinking/L-M2.91-greedy-thinking-on-step-1-loops-before-it-closes-guided-or-not.md) | greedy thinking on step 1 loops before it closes, guided or not: 48 of 48 | Q-M2.27, Q-M2.48 |
-| [L-M2.92](../findings/thinking/L-M2.92-held-to-the-grammar-the-model-copies-the-questions-the-guide-writes-under-a-heading.md) | held to the grammar, the model copies the question the guide writes under a heading | P2.2b, Q-M2.48 |
-| [L-M2.93](../findings/thinking/L-M2.93-a-thinking-closed-at-its-budget-writes-the-best-step-1-of-the-conditions.md) | a thinking closed at its budget writes the best step 1, and derails where the close cuts a sentence | Q-M2.48, S2.2b.3 |
-| [L-M2.94](../findings/thinking/L-M2.94-the-guided-analysis-and-the-step-1-written-after-it-part.md) | the guided analysis and the step 1 written after it part | Q-M2.48 |
-| [L-M2.95](../findings/thinking/L-M2.95-a-bounded-section-has-room-to-loop-and-steps-2-and-3-loop-there.md) | a bounded section has room to loop, and steps 2 and 3 loop there | Q-M2.48 |
-| [L-M2.96](../findings/thinking/L-M2.96-the-one-calls-held-thinking-plans-its-program-in-the-examples-shape.md) | the one call's held thinking plans its program, in the examples' shape, and answers no better | Q-M2.48 |
-| [L-M2.97](../findings/thinking/L-M2.97-a-better-step-1-does-not-reach-a-better-answer.md) | a better step 1 does not reach a better answer | P2.2d, Q-M2.48 |
-| [E-135](../evaluation/natural-language/E-135-a-name-holds-no-words-of-the-text-that-name-its-thing.md) | a name holds no words of the text that name its thing (gap) | the next iteration |
-| [E-136](../evaluation/answer/E-136-at-step-1-root-is-not-decided-whatever-the-step-1-reads.md) | at step 1, root is *not decided* whatever the step 1 reads (weakness) | the next iteration |
-| [E-137](../evaluation/library/E-137-the-library-has-no-theory-of-a-least-or-a-greatest-element.md) | the library has no theory of a least or a greatest element (gap) | the next iteration |
-| [Q-M2.48](../open_questions/model/Q-M2.48-where-does-guided-thinking-enter-the-formalizer-and-the-arms.md) | where does guided thinking enter the formalizer and the arms? the verdict | the user |
+| [L-M2.90](../../findings/thinking/L-M2.90-the-questions-written-to-the-table-missed-two-decisions-of-step-1.md) | the questions written to the table missed denials and moments, and two ask nothing step 1 writes | P2.2b; P2.2d |
+| [L-M2.91](../../findings/thinking/L-M2.91-greedy-thinking-on-step-1-loops-before-it-closes-guided-or-not.md) | greedy thinking on step 1 loops before it closes, guided or not: 48 of 48 | Q-M2.27, Q-M2.48 |
+| [L-M2.92](../../findings/thinking/L-M2.92-held-to-the-grammar-the-model-copies-the-questions-the-guide-writes-under-a-heading.md) | held to the grammar, the model copies the question the guide writes under a heading | P2.2b, Q-M2.48 |
+| [L-M2.93](../../findings/thinking/L-M2.93-a-thinking-closed-at-its-budget-writes-the-best-step-1-of-the-conditions.md) | a thinking closed at its budget writes the best step 1, and derails where the close cuts a sentence | Q-M2.48, S2.2b.3 |
+| [L-M2.94](../../findings/thinking/L-M2.94-the-guided-analysis-and-the-step-1-written-after-it-part.md) | the guided analysis and the step 1 written after it part | Q-M2.48 |
+| [L-M2.95](../../findings/thinking/L-M2.95-a-bounded-section-has-room-to-loop-and-steps-2-and-3-loop-there.md) | a bounded section has room to loop, and steps 2 and 3 loop there | Q-M2.48 |
+| [L-M2.96](../../findings/thinking/L-M2.96-the-one-calls-held-thinking-plans-its-program-in-the-examples-shape.md) | the one call's held thinking plans its program, in the examples' shape, and answers no better | Q-M2.48 |
+| [L-M2.97](../../findings/thinking/L-M2.97-a-better-step-1-does-not-reach-a-better-answer.md) | a better step 1 does not reach a better answer | P2.2d, Q-M2.48 |
+| [E-135](../../evaluation/natural-language/E-135-a-name-holds-no-words-of-the-text-that-name-its-thing.md) | a name holds no words of the text that name its thing (gap) | the next iteration |
+| [E-136](../../evaluation/answer/E-136-at-step-1-root-is-not-decided-whatever-the-step-1-reads.md) | at step 1, root is *not decided* whatever the step 1 reads (weakness) | the next iteration |
+| [E-137](../../evaluation/library/E-137-the-library-has-no-theory-of-a-least-or-a-greatest-element.md) | the library has no theory of a least or a greatest element (gap) | the next iteration |
+| [Q-M2.48](../../open_questions/model/Q-M2.48-where-does-guided-thinking-enter-the-formalizer-and-the-arms.md) | where does guided thinking enter the formalizer and the arms? the verdict | the user |
 
 **Met again, and filed before**: a dead root's core costs the Zebra puzzle's one shot its `--no-search` (72 s against
 `--single`'s 0.08 s, the clock 60 s; E-113, E-126); a root with no fixpoint stopped by `--max-steps` (E-45). **No wrong

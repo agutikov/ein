@@ -146,6 +146,7 @@ module path its fix left the binary's. E-104 to E-127 are P2.2's, filed stage by
 | [E-141](bounds/E-141-ein-render-kb-draws-every-candidate-root-holds.md) | `ein render kb` draws every candidate root holds | `bounds` | open, the proposal only (weakness as filed; expected, the user's ruling, with a warning, a limit and a flag proposed (*maybe*)); moved here at P2.2f's close, 2026-11-29 | the iteration of Ein, with the user |
 | [E-144](language/E-144-rules-over-a-parse-meet-the-fifo-gap-and-the-read-out-says-stratified.md) | Rules over a parse meet the FIFO gap: a guard over a relation a guarded rule's conclusion leads to is judged before its producer, and the read-out says stratified and monotone | `language` | open (weakness as the application met it; documented, and the register's `W8/fifo-gap-root`); moved here at P2.2f's close, 2026-11-29 | the register's `W8/fifo-gap-root` (S1n.2.1) |
 | [E-134](bounds/E-134-a-one-shot-grew-past-the-hosts-memory.md) | The facts budget does not bound a description's memory, and EinAf's clock does not end it past a point: a program whose blind H is 1 377 candidates grows by 100 to 200 MB a second, and a one shot reached 26 GB of the host's 32 | `bounds` | open, for the user (weakness as the application met it (a resource bound)); moved here at P2.2f's close, 2026-11-29 | the iteration of Ein, with the user; EinAf's own bound |
+| [E-136](answer/E-136-at-step-1-root-is-not-decided-whatever-the-step-1-reads.md) | At step 1, root is *not decided* whatever the step 1 reads | `answer` | open; moved here at P2.2b's close, 2026-11-30 | none |
 
 ## Gaps
 
@@ -184,6 +185,8 @@ module path its fix left the binary's. E-104 to E-127 are P2.2's, filed stage by
 | [E-128](stdlib/E-128-a-library-cannot-say-what-a-selecting-fact-is-for-or-what-it-needs.md) | A library cannot say, in the library, what a selecting fact is for or what its arguments need | `stdlib` | open | the user, [Q-M2.37](../p2.2g_names_across_an_import/open_questions/kernel/Q-M2.37-where-do-a-library-s-descriptions-of-its-rules-live.md); [S2.2d.3](../p2.2d_formalizer_corrected/s2.2d.3_entries_described.md) meanwhile |
 | [E-178](language/E-178-a-closure-anywhere-turns-off-the-negated-name-checks-reading-of-commitments.md) | A closure anywhere turns off the negated-name check's reading of commitments, and the library now writes closures | `language` | open, narrowed by [S2.2g.4](../p2.2g_names_across_an_import/s2.2g.4_selecting_words_without_labels.md): the library writes no closure; the general case, a closure the program writes, met by no corpus program and banked as a probe; moved here at P2.2g's close, 2026-11-30 | none yet |
 | [E-179](stdlib/E-179-fourteen-of-the-librarys-eighteen-declared-selecting-words-have-no-described-program.md) | Fourteen of the library's eighteen declared selecting words have no described program | `stdlib` | open; moved here at P2.2g's close, 2026-11-30 | none yet; the user's view |
+| [E-135](natural-language/E-135-a-name-holds-no-words-of-the-text-that-name-its-thing.md) | A name holds no words of the text that name its thing | `natural-language` | open; moved here at P2.2b's close, 2026-11-30 | none |
+| [E-137](library/E-137-the-library-has-no-theory-of-a-least-or-a-greatest-element.md) | The library has no theory of a least or a greatest element | `library` | open; moved here at P2.2b's close, 2026-11-30 | none |
 
 ## Bugs
 
@@ -250,8 +253,8 @@ One line a phase whose `evaluation/` holds entries, so that every id is found fr
   and E-126), each with the stage or the question that owns it since; [the phase's index](../p2.2_formalizer/evaluation/README.md)
   is kept with its folder. **E-128 was filed here at the same close**, from
   [the analysis of the phase](../p2.2_formalizer/report/ANALYSIS.md#12-what-a-library-says-of-its-rules-to-whoever-selects-them).
-- **E-135 to E-137 are [P2.2b](../p2.2b_guided_thinking/evaluation/README.md)'s**, filed by its three stages, all open,
-  in the phase's folder: the phase stopped at its report for the user's review and is not closed.
+- **E-135 to E-137 were [P2.2b](../p2.2b_guided_thinking/evaluation/README.md)'s**, filed by its three stages, all
+  open; at its close, 2026-11-30, the gaps E-135 and E-137 and the weakness E-136 moved here.
 - [P2.2d](../p2.2d_formalizer_corrected/evaluation/README.md): none yet, planned and not started.
 - **E-140 to E-149, E-133 and E-134 were [P2.2f](../p2.2f_text_analysis/evaluation/README.md)'s**: at its close,
   2026-11-29, the strengths E-142, E-145, E-147 and E-149, the weaknesses E-134, E-141 and E-144, and the costs E-133

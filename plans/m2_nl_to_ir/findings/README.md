@@ -89,6 +89,14 @@ moved here at its close, 2026-11-29, and P2.2f's eighteen open, L-M2.35 to L-M2.
 | [L-M2.81](text-analysis/L-M2.81-one-fact-a-sentence-carries-every-sentence-the-parse-read-right.md) | One fact a sentence carries every sentence the parse read right (34 of 34 over spaCy, 30 over SPRING), and the check's cells do not see the difference | `text-analysis` | open; moved here at P2.2f's close, 2026-11-29 | [S2.2f.2c](../p2.2f_text_analysis/s2.2f.2c_the_rules_step_1_to_the_answer.md), [S2.2f.4](../p2.2f_text_analysis/s2.2f.4_verdict.md) |
 | [L-M2.83](text-analysis/L-M2.83-the-rules-step-1-completed-by-a-theory-reaches-the-zebra-puzzles-answer.md) | The rules' step 1, completed by a theory written once after it with no fact edited, reaches the Zebra puzzle's answer as R's one state over both parses; what keeps the other texts from theirs is the parse's or a moment | `text-analysis` | open; moved here at P2.2f's close, 2026-11-29 | [S2.2f.3](../p2.2f_text_analysis/s2.2f.3_step1_with_the_analysis.md), [S2.2f.4](../p2.2f_text_analysis/s2.2f.4_verdict.md) |
 | [L-M2.84](text-analysis/L-M2.84-what-a-step-2-must-bring-after-the-rules-step-1-counted.md) | What a step 2 must bring after the rules' step 1, counted: 79 forms over spaCy and 78 over SPRING on the Zebra puzzle, mostly kinds and the descriptions' readers; on the word problems a coreference and a moment | `text-analysis` | open; moved here at P2.2f's close, 2026-11-29 | [S2.2f.3](../p2.2f_text_analysis/s2.2f.3_step1_with_the_analysis.md), [S2.2f.4](../p2.2f_text_analysis/s2.2f.4_verdict.md), [P2.2d](../p2.2d_formalizer_corrected/README.md); Q-M2.58, Q-M2.59 |
+| [L-M2.90](thinking/L-M2.90-the-questions-written-to-the-table-missed-two-decisions-of-step-1.md) | The questions written to the table missed two decisions of step 1, and two ask nothing step 1 writes | `thinking` | open; moved here at P2.2b's close, 2026-11-30 | none |
+| [L-M2.91](thinking/L-M2.91-greedy-thinking-on-step-1-loops-before-it-closes-guided-or-not.md) | Greedy thinking on step 1 loops before it closes, guided or not | `thinking` | open; moved here at P2.2b's close, 2026-11-30 | none |
+| [L-M2.92](thinking/L-M2.92-held-to-the-grammar-the-model-copies-the-questions-the-guide-writes-under-a-heading.md) | Held to the grammar, the model copies the question the guide writes under a heading | `thinking` | open; the guide's second version is the repair the stage measured; moved here at P2.2b's close, 2026-11-30 | none |
+| [L-M2.93](thinking/L-M2.93-a-thinking-closed-at-its-budget-writes-the-best-step-1-of-the-conditions.md) | A thinking closed at its budget writes the best step 1 of the conditions, and derails where the close cuts a sentence | `thinking` | open; moved here at P2.2b's close, 2026-11-30 | none |
+| [L-M2.94](thinking/L-M2.94-the-guided-analysis-and-the-step-1-written-after-it-part.md) | The guided analysis and the step 1 written after it part | `thinking` | open; moved here at P2.2b's close, 2026-11-30 | none |
+| [L-M2.95](thinking/L-M2.95-a-bounded-section-has-room-to-loop-and-steps-2-and-3-loop-there.md) | A bounded section has room to loop, and steps 2 and 3 loop there | `thinking` | open; moved here at P2.2b's close, 2026-11-30 | none |
+| [L-M2.96](thinking/L-M2.96-the-one-calls-held-thinking-plans-its-program-in-the-examples-shape.md) | The one call's held thinking plans its program, in the examples' shape, and answers no better | `thinking` | open; moved here at P2.2b's close, 2026-11-30 | none |
+| [L-M2.97](thinking/L-M2.97-a-better-step-1-does-not-reach-a-better-answer.md) | A better step 1 does not reach a better answer | `thinking` | open; moved here at P2.2b's close, 2026-11-30 | none |
 
 ## In a phase's folder
 
@@ -104,9 +112,8 @@ One line a phase whose `findings/` holds entries, so that every id is found from
   the phase's folder, which M2 keeps (L-M2.5, L-M2.6, L-M2.9, L-M2.11 to L-M2.15, L-M2.17, L-M2.20 and L-M2.23).
   **L-M2.24 to L-M2.30 were held by [the analysis of the phase](../p2.2_formalizer/report/ANALYSIS.md) and no
   ledger**, and are filed here at the same close.
-- **L-M2.90 to L-M2.97 are [P2.2b](../p2.2b_guided_thinking/findings/README.md)'s**, filed by its three stages
-  (2026-11-29 and 30), all open, in the phase's folder: the phase stopped at its report for the user's review and is
-  not closed.
+- **L-M2.90 to L-M2.97 were [P2.2b](../p2.2b_guided_thinking/findings/README.md)'s**, filed by its three stages
+  (2026-11-29 and 30), all open; at its close, 2026-11-30, the eight moved [here](#index).
 - [P2.2d](../p2.2d_formalizer_corrected/findings/README.md): none yet, planned and not started.
 - **L-M2.50 to L-M2.59 and L-M2.85 to L-M2.89 were [P2.2c](../p2.2c_decoding_and_model_alone/findings/README.md)'s**,
   filed by its three stages; at its close, 2026-11-29, the fourteen open moved [here](#index), and L-M2.53, closed,

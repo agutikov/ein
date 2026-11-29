@@ -1,13 +1,14 @@
 # P2.2b — Guided thinking: the model decomposes, Ein solves
 
-**Status:** **planned 2026-11-26** on the user's word, *"add new phase p2.2b for guided thinking"*. **Started
+**Status:** **closed 2026-11-30** on the user's word ([the close](#the-close-2026-11-30)); its folder is kept, as M2
+keeps a closed phase's. **Planned 2026-11-26** on the user's word, *"add new phase p2.2b for guided thinking"*. **Started
 2026-11-29** on the user's order, *"after p2.2c,p2.2g,p2.2f complete - execute p2.2b and then p2.2d"*, in a worktree of
 its own; **run to its end and stopped 2026-11-30 at [its report](report/README.md) for the user's review** (*"stop at
 p2.2b report for review before starting p2.2d"*); **not closed**, which is the user's word, as starting P2.2d is.
 [S2.2b.1](s2.2b.1_questions_by_hand.md) done (the questions, the analyses by hand, the thinking's grammar, the four
 ways as request modes); [S2.2b.2](s2.2b.2_step1_guided.md) done (step 1 under eight conditions, [its
 report](step1/README.md)); [S2.2b.3](s2.2b.3_steps_and_verdict.md) done (the one shot in steps and in one call, [its
-report](steps/README.md); the verdict, [Q-M2.48](open_questions/model/Q-M2.48-where-does-guided-thinking-enter-the-formalizer-and-the-arms.md),
+report](steps/README.md); the verdict, [Q-M2.48](../open_questions/model/Q-M2.48-where-does-guided-thinking-enter-the-formalizer-and-the-arms.md),
 the user's). **The order changed 2026-11-27** on the user's word, *"p2.2d will be run completely in the end before p2.3
 after we finish all other p2.2* phases"*: this phase's runs came **before** [P2.2d](../p2.2d_formalizer_corrected/README.md),
 on the formalizer as it stood and the cut that stands, so the dependency on P2.2d written below is the order that was
@@ -29,6 +30,29 @@ this phase's baseline is taken on that formalizer, and its questions are dealt t
 greedy thinking that loops.
 **Research:** Ye et al., *SatLM* (2023), a declarative specification handed to a solver instead of a chain of
 thought ([the reading list](../reading.md)).
+
+## The close (2026-11-30)
+
+**The user's words.** *"stop at p2.2b report for review before starting p2.2d"*, then *"close p2.2b and p2.2g when
+complete"*. The phase ran to [its report](report/README.md), merged into `master` (`11293f26`), Ein's gate green on
+the merge (`./run_tests.sh` exited 0, 30 steps, 1 627 tests passed, none failed); EinAf changed, Ein did not.
+
+**What the phase did**, its three stages in a subagent's worktree, 235 runs of the model, all greedy:
+
+| stage | what it found |
+|---|---|
+| [S2.2b.1](s2.2b.1_questions_by_hand.md) | the questions by step as versioned files (nine for step 1, five for step 2, four for step 3, eighteen in one call), a guide and a scaffold; 27 analyses by hand, each determining its step both ways; the thinking's grammar, read alike by llama.cpp on 54 of 54 texts |
+| [S2.2b.2](s2.2b.2_step1_guided.md) | step 1 on sixteen texts under eight conditions (128 runs): unguided thinking loops before it closes on 48 of 48; held to the grammar it closes, and under the second guide writes real analyses, but its step 1 is no better (29 of 68 cells against off's 31); the budget alone writes the best step 1, 43 right and 14 wrong against off's 31 and 24, on 11 of 16 texts ([its report](step1/README.md)) |
+| [S2.2b.3](s2.2b.3_steps_and_verdict.md) | the one shot under each condition (107 runs): thinking off right on 4 of 16, every guided condition on 1 or 0; no condition answers the Zebra puzzle; held thinking loops inside a section on 15 of 20 calls of steps 2 and 3 ([its report](steps/README.md)) |
+
+**The verdict** is the user's, Q-M2.48, with its default: thinking off stays the default of `einaf from-text` and of
+the arms B2 to B5; steps 2 and 3, not step 1, are where the answer is lost.
+
+**What the close moved**, by the ledgers' rule: every item was open, and each moved to the milestone's folder of its
+name: the findings L-M2.90 to L-M2.97 to [the milestone's findings](../findings/README.md), Q-M2.48 to
+[the milestone's ledger](../open_questions/README.md#open), and E-135, E-136 and E-137 to
+[the milestone's evaluation](../evaluation/README.md). The phase's design questions, each with its default, stay in
+this README.
 
 ## Goal
 

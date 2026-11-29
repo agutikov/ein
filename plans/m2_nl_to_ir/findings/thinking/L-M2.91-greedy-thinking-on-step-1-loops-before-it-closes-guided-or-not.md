@@ -1,9 +1,9 @@
 # L-M2.91 — Greedy thinking on step 1 loops before it closes, guided or not
 
 **Status:** open
-**Found:** by [S2.2b.2](../../s2.2b.2_step1_guided.md), 2026-11-29, in its runs of step 1 on S2.2.4's sixteen texts
-([`step1/README.md`](../../step1/README.md))
-**Owner:** [Q-M2.27](../../../open_questions/model/Q-M2.27-do-the-phase-s-thinking-runs-stay-greedy-when-greedy-thinking-loops.md),
+**Found:** by [S2.2b.2](../../p2.2b_guided_thinking/s2.2b.2_step1_guided.md), 2026-11-29, in its runs of step 1 on S2.2.4's sixteen texts
+([`step1/README.md`](../../p2.2b_guided_thinking/step1/README.md))
+**Owner:** [Q-M2.27](../../open_questions/model/Q-M2.27-do-the-phase-s-thinking-runs-stay-greedy-when-greedy-thinking-loops.md),
 greedy decoding with thinking on; [Q-M2.48](../../open_questions/model/Q-M2.48-where-does-guided-thinking-enter-the-formalizer-and-the-arms.md),
 the phase's verdict
 

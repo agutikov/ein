@@ -12,6 +12,6 @@ phase's folder.
 
 | id | entry | kind | topic | status |
 |---|---|---|---|---|
-| [E-135](natural-language/E-135-a-name-holds-no-words-of-the-text-that-name-its-thing.md) | A name holds no words of the text that name its thing | gap | `natural-language` | open |
-| [E-136](answer/E-136-at-step-1-root-is-not-decided-whatever-the-step-1-reads.md) | At step 1, root is *not decided* whatever the step 1 reads | weakness | `answer` | open |
-| [E-137](library/E-137-the-library-has-no-theory-of-a-least-or-a-greatest-element.md) | The library has no theory of a least or a greatest element | gap | `library` | open |
+| [E-135](../../evaluation/natural-language/E-135-a-name-holds-no-words-of-the-text-that-name-its-thing.md) | A name holds no words of the text that name its thing | gap | `natural-language` | open; **moved to the milestone's at the phase's close** (2026-11-30) |
+| [E-136](../../evaluation/answer/E-136-at-step-1-root-is-not-decided-whatever-the-step-1-reads.md) | At step 1, root is *not decided* whatever the step 1 reads | weakness | `answer` | open; **moved to the milestone's at the phase's close** (2026-11-30) |
+| [E-137](../../evaluation/library/E-137-the-library-has-no-theory-of-a-least-or-a-greatest-element.md) | The library has no theory of a least or a greatest element | gap | `library` | open; **moved to the milestone's at the phase's close** (2026-11-30) |

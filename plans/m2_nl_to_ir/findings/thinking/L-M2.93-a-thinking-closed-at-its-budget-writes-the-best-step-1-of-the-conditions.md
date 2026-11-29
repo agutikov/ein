@@ -1,9 +1,9 @@
 # L-M2.93 — A thinking closed at its budget writes the best step 1 of the conditions, and derails where the close cuts a sentence
 
 **Status:** open
-**Found:** by [S2.2b.2](../../s2.2b.2_step1_guided.md), 2026-11-29, in its condition `budget-alone`
+**Found:** by [S2.2b.2](../../p2.2b_guided_thinking/s2.2b.2_step1_guided.md), 2026-11-29, in its condition `budget-alone`
 **Owner:** [Q-M2.48](../../open_questions/model/Q-M2.48-where-does-guided-thinking-enter-the-formalizer-and-the-arms.md);
-[S2.2b.3](../../s2.2b.3_steps_and_verdict.md), which runs it on steps 2 and 3
+[S2.2b.3](../../p2.2b_guided_thinking/s2.2b.3_steps_and_verdict.md), which runs it on steps 2 and 3
 
 ## What
 

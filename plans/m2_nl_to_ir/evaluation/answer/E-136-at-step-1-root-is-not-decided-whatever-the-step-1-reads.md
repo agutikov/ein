@@ -2,8 +2,8 @@
 
 **Kind:** weakness
 **Status:** open
-**Filed:** by [S2.2b.2](../../s2.2b.2_step1_guided.md), 2026-11-29, on `ad7742e6`
-**Owner:** none; the contract's check is what reads a step 1 today ([`docs/einaf/07-steps.md` § 4](../../../../../docs/einaf/07-steps.md#4-the-contracts-check))
+**Filed:** by [S2.2b.2](../../p2.2b_guided_thinking/s2.2b.2_step1_guided.md), 2026-11-29, on `ad7742e6`
+**Owner:** none; the contract's check is what reads a step 1 today ([`docs/einaf/07-steps.md` § 4](../../../../docs/einaf/07-steps.md#4-the-contracts-check))
 
 ## What
 

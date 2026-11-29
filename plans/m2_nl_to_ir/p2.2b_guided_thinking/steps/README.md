@@ -19,16 +19,16 @@ a line a call, `--thinking COND ITEM STEP` a step's thinking).
   (one with a value, *Carol has 9 apples*); held to the grammar, 1; closed by the budget, 1; the budgeted step 1 given
   to steps 2 and 3 off, 1. The one call: off 1, held 1, budget 0. No condition answers the Zebra puzzle.
 - **Held to the grammar, steps 2 and 3 loop inside their sections**: their thinking closes on 5 of 20 calls, and the
-  one shot stops at step 2 on 10 of 16 items ([L-M2.95](../findings/thinking/L-M2.95-a-bounded-section-has-room-to-loop-and-steps-2-and-3-loop-there.md)).
+  one shot stops at step 2 on 10 of 16 items ([L-M2.95](../../findings/thinking/L-M2.95-a-bounded-section-has-room-to-loop-and-steps-2-and-3-loop-there.md)).
   Where step 2's thinking closes, it names the structure and the program selects it: the Zebra puzzle's houses as a
   partition, the row, the one-to-one, `slot-partition`, `slot-spatial`, `includes` and `symmetric` as the hand's step
   2 selects them, which thinking off selects too, the prompt's first example being that theory.
 - **In one call, the held thinking plans the program and the program follows it**: the thinking closes on 15 of 16;
   46 of the forms it names are written, 41 not, 6 written unnamed; the mechanism it says is the kernel's on 15 of 15.
-  Its plans are the examples' shape, and its answers no better ([L-M2.96](../findings/thinking/L-M2.96-the-one-calls-held-thinking-plans-its-program-in-the-examples-shape.md)).
+  Its plans are the examples' shape, and its answers no better ([L-M2.96](../../findings/thinking/L-M2.96-the-one-calls-held-thinking-plans-its-program-in-the-examples-shape.md)).
 - **A better step 1 does not reach a better answer**: S2.2b.2's budgeted step 1 (43 of the 68 cells, off's 31) given as
   step 1, steps 2 and 3 thinking off, answers 1 of the 11 it covers, where off's own step 1 answers 4 of 16; the gap is
-  steps 2 and 3, the theory ([L-M2.97](../findings/thinking/L-M2.97-a-better-step-1-does-not-reach-a-better-answer.md)).
+  steps 2 and 3, the theory ([L-M2.97](../../findings/thinking/L-M2.97-a-better-step-1-does-not-reach-a-better-answer.md)).
 - **The cost**: guided steps, 11 124 thinking tokens over 16 one shots; the budget, 73 038 (and 1 486 s against off's
   300); the guided one call 6 621.
 
@@ -145,7 +145,7 @@ a handed analysis does not reach.
 ## What Ein showed
 
 - **A structure the thinking named and the library has no theory of**: the least element of an order, *the youngest*
-  ([E-137](../evaluation/library/E-137-the-library-has-no-theory-of-a-least-or-a-greatest-element.md)); the other, a
+  ([E-137](../../evaluation/library/E-137-the-library-has-no-theory-of-a-least-or-a-greatest-element.md)); the other, a
   change over time (*he gave 2*), is Q-M2.23's.
 - **The bounded call ended every one shot**: no watchdog kill in 107 (`runs/watchdog.log` empty), two one shots
   *not decided* by `--max-steps` on a root with no fixpoint (`whole-guided` kinds, kinds_full), as designed.

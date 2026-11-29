@@ -18,18 +18,18 @@ sentence), [`solved.tsv`](solved.tsv) (what says a thinking solved, fixed with t
 - **Thinking left alone, instructed or scaffolded loops in every run, and writes no step 1**: 48 of 48, the thinking
   never closed, the stop on a loop ending it between its 391st and 4 738th token, cycles of 10 to 1 460 tokens. A thinking
   with a shape (the guide's questions, the scaffold's heading) loops as an unguided one does under greedy decoding
-  ([L-M2.91](../findings/thinking/L-M2.91-greedy-thinking-on-step-1-loops-before-it-closes-guided-or-not.md)).
+  ([L-M2.91](../../findings/thinking/L-M2.91-greedy-thinking-on-step-1-loops-before-it-closes-guided-or-not.md)).
 - **Held to the grammar, the thinking closes on 31 of 32, and step 1 parses on 31.** Under the first guide the model
   copies the questions under the headings and answers none (569 tokens, the same text on all 16 items); under the
   second guide, whose questions are a numbered list, it writes an analysis of the questions' shape, 172 to 1 095
-  tokens ([L-M2.92](../findings/thinking/L-M2.92-held-to-the-grammar-the-model-copies-the-questions-the-guide-writes-under-a-heading.md)).
+  tokens ([L-M2.92](../../findings/thinking/L-M2.92-held-to-the-grammar-the-model-copies-the-questions-the-guide-writes-under-a-heading.md)).
 - **The budget alone writes the best step 1**: the thinking left alone and closed by the runtime at 2 048 tokens, 43
   of S2.2f.1's 68 cells right and 14 wrong, against thinking off's 31 and 24; most of the gain in the kinds (19 against
   8), the two denials and the order cells. It writes a step 1 on 11 of 16: two thinkings looped before the budget,
-  and three step 1s derailed after a close in mid-sentence ([L-M2.93](../findings/thinking/L-M2.93-a-thinking-closed-at-its-budget-writes-the-best-step-1-of-the-conditions.md)).
+  and three step 1s derailed after a close in mid-sentence ([L-M2.93](../../findings/thinking/L-M2.93-a-thinking-closed-at-its-budget-writes-the-best-step-1-of-the-conditions.md)).
 - **The guided analysis and its program part**: held to the grammar under the second guide, the step 1 holds 45 of the
   analysis's things and 50 the analysis never named, writes denials the analysis calls statements, and is right on 29
-  cells, off's 31 ([L-M2.94](../findings/thinking/L-M2.94-the-guided-analysis-and-the-step-1-written-after-it-part.md)).
+  cells, off's 31 ([L-M2.94](../../findings/thinking/L-M2.94-the-guided-analysis-and-the-step-1-written-after-it-part.md)).
 - **A thinking on step 1's prompt plans the program; it seldom solves**: by hand, alone states the answer on 3 of 15
   readable items, instructed on 2, scaffolded and held on none; the pattern fixed with the plan over-reads (9, 8, 2) on
   the prompt's examples' numbers.
@@ -166,7 +166,7 @@ a thing of its own in the analysis and Bob in the program; no moment in either (
 
 Every step 1 that loaded is **not decided** at root under `--no-search`, guided or not, from off's 31 right cells to
 budget-alone's 43: a step 1 holds no theory, so root's judgement tells nothing of how well it reads its text
-([E-136](../evaluation/answer/E-136-at-step-1-root-is-not-decided-whatever-the-step-1-reads.md)). The eight step 1s
+([E-136](../../evaluation/answer/E-136-at-step-1-root-is-not-decided-whatever-the-step-1-reads.md)). The eight step 1s
 refused (off: more, boxes13; held: more, before, boxes12; held-guide2: more, boxes12, boxes13) are refused for one
 reason: the answer query's goal names a relation step 1 does not declare, `gt`, `cmp-of`, `sum-of`, `need`, a
 calculator's word it has not imported, or one it forgot.

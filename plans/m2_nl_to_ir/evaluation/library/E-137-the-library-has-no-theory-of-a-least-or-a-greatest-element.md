@@ -2,8 +2,8 @@
 
 **Kind:** gap
 **Status:** open
-**Filed:** by [S2.2b.3](../../s2.2b.3_steps_and_verdict.md), 2026-11-30, on `34233f4c`
-**Owner:** none; the next iteration's, beside [Q-M2.23](../../../open_questions/kernel/Q-M2.23-does-the-library-grow-a-reading-of-a-literal-vocabulary.md)'s
+**Filed:** by [S2.2b.3](../../p2.2b_guided_thinking/s2.2b.3_steps_and_verdict.md), 2026-11-30, on `34233f4c`
+**Owner:** none; the next iteration's, beside [Q-M2.23](../../open_questions/kernel/Q-M2.23-does-the-library-grow-a-reading-of-a-literal-vocabulary.md)'s
 change over time, the other structure the thinking names and the library has no theory of
 
 ## What is missing

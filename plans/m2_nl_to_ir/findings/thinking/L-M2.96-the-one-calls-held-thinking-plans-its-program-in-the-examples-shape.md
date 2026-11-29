@@ -1,7 +1,7 @@
 # L-M2.96 — The one call's held thinking plans its program, in the examples' shape, and answers no better
 
 **Status:** open
-**Found:** by [S2.2b.3](../../s2.2b.3_steps_and_verdict.md), 2026-11-30, in its condition `whole-guided`
+**Found:** by [S2.2b.3](../../p2.2b_guided_thinking/s2.2b.3_steps_and_verdict.md), 2026-11-30, in its condition `whole-guided`
 **Owner:** [Q-M2.48](../../open_questions/model/Q-M2.48-where-does-guided-thinking-enter-the-formalizer-and-the-arms.md)
 
 ## What

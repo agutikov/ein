@@ -1,19 +1,19 @@
 # L-M2.90 — The questions written to the table missed two decisions of step 1, and two ask nothing step 1 writes
 
 **Status:** open
-**Found:** by [S2.2b.1](../../s2.2b.1_questions_by_hand.md), 2026-11-29, writing the analyses by hand before the steps
+**Found:** by [S2.2b.1](../../p2.2b_guided_thinking/s2.2b.1_questions_by_hand.md), 2026-11-29, writing the analyses by hand before the steps
 by hand of the contract's six texts and the prompts' three examples
-**Owner:** [P2.2b](../../README.md), whose questions now ask the two; [P2.2d](../../../p2.2d_formalizer_corrected/README.md),
-whose cut of the steps ([Q-M2.36](../../../open_questions/formalizer/Q-M2.36-how-are-the-three-steps-cut.md)) deals
+**Owner:** [P2.2b](../../p2.2b_guided_thinking/README.md), whose questions now ask the two; [P2.2d](../../p2.2d_formalizer_corrected/README.md),
+whose cut of the steps ([Q-M2.36](../../open_questions/formalizer/Q-M2.36-how-are-the-three-steps-cut.md)) deals
 them again
 
 ## What
 
-The phase's table of [the questions](../../README.md#the-questions) was written from the user's list before any
+The phase's table of [the questions](../../p2.2b_guided_thinking/README.md#the-questions) was written from the user's list before any
 analysis by hand. Written to it, an analysis by hand could not determine its step 1 on four texts of the nine:
 
 - **A sentence that denies.** The seating's *Cy does not sit in the first chair* is a stored negation in the hand's
-  step 1; no row of the table asks a sentence's polarity, the decision [L-M2.18](../../../findings/model/L-M2.18-a-sentence-s-polarity-and-a-thing-s-kind-go-wrong-in-silence.md)
+  step 1; no row of the table asks a sentence's polarity, the decision [L-M2.18](../model/L-M2.18-a-sentence-s-polarity-and-a-thing-s-kind-go-wrong-in-silence.md)
   found going wrong in silence. `## Sentences` now asks `states:`, `denies:` or `asks:`.
 - **The moments.** The hand's step 1 of `apples`, `together` and `more` writes `Start`, `After` and `Now` as arguments
   of its statements: *the sentences' order is their time*. The table deals *processes* to steps 2b and 3, as the rules

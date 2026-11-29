@@ -13,4 +13,4 @@ under the same topic; what is ruled goes with the phase's folder.
 
 | id | question | topic | status |
 |---|---|---|---|
-| [Q-M2.48](model/Q-M2.48-where-does-guided-thinking-enter-the-formalizer-and-the-arms.md) | Where does guided thinking enter the formalizer and the arms? | `model` | open, for the user: **the phase's verdict** |
+| [Q-M2.48](../../open_questions/model/Q-M2.48-where-does-guided-thinking-enter-the-formalizer-and-the-arms.md) | Where does guided thinking enter the formalizer and the arms? | `model` | open, for the user: **the phase's verdict**; **moved to the milestone's at the phase's close** (2026-11-30) |

@@ -1,7 +1,7 @@
 # L-M2.94 — The guided analysis and the step 1 written after it part
 
 **Status:** open
-**Found:** by [S2.2b.2](../../s2.2b.2_step1_guided.md), 2026-11-29, in its condition `held-guide2`
+**Found:** by [S2.2b.2](../../p2.2b_guided_thinking/s2.2b.2_step1_guided.md), 2026-11-29, in its condition `held-guide2`
 **Owner:** [Q-M2.48](../../open_questions/model/Q-M2.48-where-does-guided-thinking-enter-the-formalizer-and-the-arms.md);
 the phase's risk *better step 1, same program*, read the other way
 

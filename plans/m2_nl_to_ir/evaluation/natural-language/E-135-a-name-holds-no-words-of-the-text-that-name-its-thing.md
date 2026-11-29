@@ -2,9 +2,9 @@
 
 **Kind:** gap
 **Status:** open
-**Filed:** by [S2.2b.1](../../s2.2b.1_questions_by_hand.md), 2026-11-29, on `f8f5ac21`
-**Owner:** none; [E-23](../../../evaluation/natural-language/E-23-a-value-has-no-text-of-its-own.md) is its other side,
-and [Q-M2.25](../../../open_questions/answer/Q-M2.25-is-a-clause-of-a-sentence-a-source-or-only-the-whole.md) its
+**Filed:** by [S2.2b.1](../../p2.2b_guided_thinking/s2.2b.1_questions_by_hand.md), 2026-11-29, on `f8f5ac21`
+**Owner:** none; [E-23](E-23-a-value-has-no-text-of-its-own.md) is its other side,
+and [Q-M2.25](../../open_questions/answer/Q-M2.25-is-a-clause-of-a-sentence-a-source-or-only-the-whole.md) its
 nearest question
 
 ## What is missing

@@ -517,10 +517,10 @@ paragraph, no register count, no measurement (the user's rule).
   closed on the user's word, its folder kept. Each track took ids from a block of its own, which the
   milestone's three ledgers name.
   [P2.2b](plans/m2_nl_to_ir/p2.2b_guided_thinking/README.md), guided
-  thinking, is planned and not started;
+  thinking, run to its report and closed on the user's word, its folder kept;
   [P2.2d](plans/m2_nl_to_ir/p2.2d_formalizer_corrected/README.md), the
-  formalizer corrected, is postponed by the user to run whole after every
-  other `P2.2x` phase and before P2.3. **No phase or stage
+  formalizer corrected, the last `P2.2x` phase before P2.3, waits for the
+  user's word. **No phase or stage
   of M2 starts until the user says so.** M1f, the structure of the hypothesis
   set and the documentation, is closed on the user's word and its plans deleted
   (`git log --diff-filter=D -- plans/m1f_hypothesis_and_documentation`): its
