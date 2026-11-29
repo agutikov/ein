@@ -42,5 +42,6 @@ ruling.
    (S2.2f.2b done 2026-11-29; `examples/zebra4.ein` landed beside it, ba4baa2e; S2.2f.2c done after S2.2e.8's merge,
    42b1a045).
 4. **The user's order, 2026-11-29**: *"after p2.2c,p2.2g,p2.2f complete - execute p2.2b and then p2.2d"*: when
-   S2.2g.3 and P2.2f's stages are done, **P2.2b** runs, then **P2.2d**, which stops after S2.2d.2 for the user's
-   ruling of Q-M2.36 (the user's choice, *"Stop for my ruling"*); then **P2.3**, the benchmark, and the Level B gate.
+   S2.2g.3 and P2.2f's stages are done, **P2.2b** runs to its report and **stops for the user's review** (*"stop at
+   p2.2b report for review before starting p2.2d"*); then, on the user's word, **P2.2d**, which stops after S2.2d.2
+   for the user's ruling of Q-M2.36 (the user's choice, *"Stop for my ruling"*); then **P2.3**, the benchmark, and the Level B gate.
