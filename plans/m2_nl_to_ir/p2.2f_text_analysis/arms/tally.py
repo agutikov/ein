@@ -18,7 +18,8 @@ sys.dont_write_bytecode = True
 import tally as check  # noqa: E402
 
 ARMS = ["none", "amr-text", "amr-facts", "amr-entities", "amr-ibm", "model-amr", "rules-start"]
-BESIDE = ["M1", "M2", "spring", "spacy", "rules-step1"]
+BESIDE = ["M1", "M2", "spring", "spacy", "model-graph", "rules-step1"]
+OURS = ARMS + ["model-graph"]
 CLASSES = check.CLASSES
 
 
@@ -31,11 +32,11 @@ def rows():
     for r in ours:
         if r["id"] not in base:
             raise SystemExit(f"cells.tsv: {r['id']} is no cell of check/cells.tsv")
-        for a in ARMS:
+        for a in OURS:
             v = r.get(a, "")
             if check.verdict(v) not in ("R", "W", "N") or v.count("|") > 1:
                 raise SystemExit(f"cells.tsv: {r['id']} {a} is {v!r}")
-        base[r["id"]].update({a: r[a] for a in ARMS})
+        base[r["id"]].update({a: r[a] for a in OURS})
         base[r["id"]]["arm-note"] = r.get("note", "")
         seen.add(r["id"])
     missing = [i for i in base if i not in seen]
@@ -45,7 +46,8 @@ def rows():
 
 
 def table(rs):
-    cols = BESIDE[:2] + ["M1 reading"] + ARMS + [f"{a} reading" for a in ARMS if any("|" in r[a] for r in rs)] + BESIDE[2:]
+    reading = [f"{a} reading" for a in ARMS + ["rules-step1"] if any("|" in r[a] for r in rs)]
+    cols = BESIDE[:2] + ["M1 reading"] + ARMS + BESIDE[2:] + reading
     print("| class | cells | " + " | ".join(cols) + " |")
     print("|---|---:|" + "---|" * len(cols))
     for cls in CLASSES + ["all"]:

@@ -105,3 +105,93 @@ oneshot	rules-step1	seating	generic	Bob	--step1 @STEP1@
 oneshot	rules-step1	together	word	@undetermined	--step1 @STEP1@
 oneshot	rules-step1	youngest	generic	Cy	--step1 @STEP1@
 oneshot	rules-step1	zebra	zebra	Norwegian water|Japanese zebra	--step1 @STEP1@
+#
+# Amendment, committed before any line below it runs and after step 1's table (cells.tsv, `python3 tally.py`) was
+# judged, every step1 and amr line above having run:
+# - The best arm, by the rule above, is rules-start: right on 54 of the 68 cells, wrong on 5 (none: 31 / 24). The
+#   Zebra one shot under it is the line `oneshot rules-start zebra` below.
+# - The arms that do better than `none` by the rule: amr-ibm (34 / 23), model-amr (34 / 21), rules-start (54 / 5).
+#   So S2.2.4's sixteen texts run under each of the three and under `none`, one shot each, scored by S2.2.5's gold
+#   answers (seating's and youngest's, which S2.2.5 did not run, the steps by hand's); and under rules-step1, the
+#   rules' step 1 taken as step 1, beside. Six of the sixteen are this plan's texts, by other names (bob1 is apples'
+#   text, gap together's); the other ten have no recorded analysis, and are parsed first, with no model, by the
+#   phase's tools (tools/more_texts.sh: SPRING's and IBM's AMR, spaCy's parse and entities, as S2.2f.1 ran them), and
+#   read by the model for its own analysis (kind amr), as the six were.
+oneshot	rules-start	zebra	zebra	Norwegian water|Japanese zebra	--start @START@
+amr	model-amr	gap_fact	-	-	
+amr	model-amr	contra	-	-	
+amr	model-amr	unused	-	-	
+amr	model-amr	bystander	-	-	
+amr	model-amr	before	-	-	
+amr	model-amr	kinds	-	-	
+amr	model-amr	kinds_full	-	-	
+amr	model-amr	boxes12	-	-	
+amr	model-amr	boxes13	-	-	
+amr	model-amr	pencils	-	-	
+oneshot	none	gap_fact	word	Bob 3|Alice 6|9	
+oneshot	none	contra	word	@contradiction	
+oneshot	none	unused	word	3	
+oneshot	none	bystander	word	9	
+oneshot	none	before	word	7	
+oneshot	none	kinds	word	@undetermined	
+oneshot	none	kinds_full	word	8	
+oneshot	none	boxes12	word	4	
+oneshot	none	boxes13	word	@undetermined	
+oneshot	none	pencils	word	47|21	
+oneshot	amr-ibm	apples	word	3	--analysis @ANALYSIS@ --analysis-parser ibm
+oneshot	amr-ibm	more	word	Alice 7	--analysis @ANALYSIS@ --analysis-parser ibm
+oneshot	amr-ibm	seating	generic	Bob	--analysis @ANALYSIS@ --analysis-parser ibm
+oneshot	amr-ibm	together	word	@undetermined	--analysis @ANALYSIS@ --analysis-parser ibm
+oneshot	amr-ibm	youngest	generic	Cy	--analysis @ANALYSIS@ --analysis-parser ibm
+oneshot	amr-ibm	zebra	zebra	Norwegian water|Japanese zebra	--analysis @ANALYSIS@ --analysis-parser ibm
+oneshot	amr-ibm	gap_fact	word	Bob 3|Alice 6|9	--analysis @ANALYSIS@ --analysis-parser ibm
+oneshot	amr-ibm	contra	word	@contradiction	--analysis @ANALYSIS@ --analysis-parser ibm
+oneshot	amr-ibm	unused	word	3	--analysis @ANALYSIS@ --analysis-parser ibm
+oneshot	amr-ibm	bystander	word	9	--analysis @ANALYSIS@ --analysis-parser ibm
+oneshot	amr-ibm	before	word	7	--analysis @ANALYSIS@ --analysis-parser ibm
+oneshot	amr-ibm	kinds	word	@undetermined	--analysis @ANALYSIS@ --analysis-parser ibm
+oneshot	amr-ibm	kinds_full	word	8	--analysis @ANALYSIS@ --analysis-parser ibm
+oneshot	amr-ibm	boxes12	word	4	--analysis @ANALYSIS@ --analysis-parser ibm
+oneshot	amr-ibm	boxes13	word	@undetermined	--analysis @ANALYSIS@ --analysis-parser ibm
+oneshot	amr-ibm	pencils	word	47|21	--analysis @ANALYSIS@ --analysis-parser ibm
+oneshot	model-amr	apples	word	3	--analysis @MODEL_AMR@ --analysis-parser model
+oneshot	model-amr	more	word	Alice 7	--analysis @MODEL_AMR@ --analysis-parser model
+oneshot	model-amr	seating	generic	Bob	--analysis @MODEL_AMR@ --analysis-parser model
+oneshot	model-amr	together	word	@undetermined	--analysis @MODEL_AMR@ --analysis-parser model
+oneshot	model-amr	youngest	generic	Cy	--analysis @MODEL_AMR@ --analysis-parser model
+oneshot	model-amr	zebra	zebra	Norwegian water|Japanese zebra	--analysis @MODEL_AMR@ --analysis-parser model
+oneshot	model-amr	gap_fact	word	Bob 3|Alice 6|9	--analysis @MODEL_AMR@ --analysis-parser model
+oneshot	model-amr	contra	word	@contradiction	--analysis @MODEL_AMR@ --analysis-parser model
+oneshot	model-amr	unused	word	3	--analysis @MODEL_AMR@ --analysis-parser model
+oneshot	model-amr	bystander	word	9	--analysis @MODEL_AMR@ --analysis-parser model
+oneshot	model-amr	before	word	7	--analysis @MODEL_AMR@ --analysis-parser model
+oneshot	model-amr	kinds	word	@undetermined	--analysis @MODEL_AMR@ --analysis-parser model
+oneshot	model-amr	kinds_full	word	8	--analysis @MODEL_AMR@ --analysis-parser model
+oneshot	model-amr	boxes12	word	4	--analysis @MODEL_AMR@ --analysis-parser model
+oneshot	model-amr	boxes13	word	@undetermined	--analysis @MODEL_AMR@ --analysis-parser model
+oneshot	model-amr	pencils	word	47|21	--analysis @MODEL_AMR@ --analysis-parser model
+oneshot	rules-start	apples	word	3	--start @START@
+oneshot	rules-start	more	word	Alice 7	--start @START@
+oneshot	rules-start	seating	generic	Bob	--start @START@
+oneshot	rules-start	together	word	@undetermined	--start @START@
+oneshot	rules-start	youngest	generic	Cy	--start @START@
+oneshot	rules-start	gap_fact	word	Bob 3|Alice 6|9	--start @START@
+oneshot	rules-start	contra	word	@contradiction	--start @START@
+oneshot	rules-start	unused	word	3	--start @START@
+oneshot	rules-start	bystander	word	9	--start @START@
+oneshot	rules-start	before	word	7	--start @START@
+oneshot	rules-start	kinds	word	@undetermined	--start @START@
+oneshot	rules-start	kinds_full	word	8	--start @START@
+oneshot	rules-start	boxes12	word	4	--start @START@
+oneshot	rules-start	boxes13	word	@undetermined	--start @START@
+oneshot	rules-start	pencils	word	47|21	--start @START@
+oneshot	rules-step1	gap_fact	word	Bob 3|Alice 6|9	--step1 @STEP1@
+oneshot	rules-step1	contra	word	@contradiction	--step1 @STEP1@
+oneshot	rules-step1	unused	word	3	--step1 @STEP1@
+oneshot	rules-step1	bystander	word	9	--step1 @STEP1@
+oneshot	rules-step1	before	word	7	--step1 @STEP1@
+oneshot	rules-step1	kinds	word	@undetermined	--step1 @STEP1@
+oneshot	rules-step1	kinds_full	word	8	--step1 @STEP1@
+oneshot	rules-step1	boxes12	word	4	--step1 @STEP1@
+oneshot	rules-step1	boxes13	word	@undetermined	--step1 @STEP1@
+oneshot	rules-step1	pencils	word	47|21	--step1 @STEP1@

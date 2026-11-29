@@ -15,10 +15,21 @@ MODEL=${EINAF_MODEL:?the file of the model}
 RUNS=$HERE/runs
 cd "$ROOT"
 mkdir -p "$RUNS/rules"
-for t in apples more seating together youngest zebra; do
+# A text is one of the six with steps by hand (einaf/contract/), or one of S2.2.4's texts; its recorded analysis is
+# the committed fixture, or the one the phase's tools wrote of it under runs/analysis/ (tools/more_texts.sh).
+text_file() {
+    if [ -f "einaf/contract/$1/text.txt" ]; then echo "einaf/contract/$1/text.txt"
+    else echo "plans/m2_nl_to_ir/p2.2_formalizer/steps/texts/$1.txt"; fi
+}
+analysis_file() {
+    if [ -f "einaf/tests/fixtures/analysis/$1.json" ]; then echo "einaf/tests/fixtures/analysis/$1.json"
+    else echo "$RUNS/analysis/$1.json"; fi
+}
+others=$(ls "$RUNS/analysis" 2>/dev/null | sed -n 's/\.json$//p')
+for t in apples more seating together youngest zebra $others; do
     d=$RUNS/rules/$t
     if [ ! -f "$d/step1.ein" ]; then
-        "$EINAF" rules run "einaf/tests/fixtures/analysis/$t.json" --parse spacy --out "$d" > "$d.summary.txt" 2>&1
+        "$EINAF" rules run "$(analysis_file "$t")" --parse spacy --out "$d" > "$d.summary.txt" 2>&1
     fi
     grep -v '^;;;' "$d/step1.ein" | sed '/./,$!d' > "$d/start.ein"
 done
@@ -29,7 +40,7 @@ grep -v '^#' "$HERE/plan.tsv" | while IFS='	' read -r kind arm text line gold fl
     if [ -n "${ONLY:-}" ] && [ "$kind" != "$ONLY" ]; then continue; fi
     if [ -n "${ARM:-}" ] && [ "$arm" != "$ARM" ]; then continue; fi
     flags=$(printf '%s' "$flags" | sed \
-        -e "s|@ANALYSIS@|einaf/tests/fixtures/analysis/$text.json|g" \
+        -e "s|@ANALYSIS@|$(analysis_file "$text")|g" \
         -e "s|@MODEL_AMR@|$RUNS/model-amr/$text.json|g" \
         -e "s|@START@|$RUNS/rules/$text/start.ein|g" \
         -e "s|@STEP1@|$RUNS/rules/$text/step1.ein|g")
@@ -50,19 +61,19 @@ grep -v '^#' "$HERE/plan.tsv" | while IFS='	' read -r kind arm text line gold fl
     set +e
     case $kind in
     amr)
-        "$EINAF" analysis model "einaf/tests/fixtures/analysis/$text.json" --out "$out/$text.json" \
+        "$EINAF" analysis model "$(analysis_file "$text")" --out "$out/$text.json" \
             --calls "$out/$text.calls.jsonl" --model "$MODEL" > /dev/null 2> "$out/$text.stderr.txt"
         code=$?
         ;;
     step1)
         # shellcheck disable=SC2086
-        "$EINAF" steps run "einaf/contract/$text/text.txt" --id "$text" --answer-line "$line" --out "$out" \
+        "$EINAF" steps run "$(text_file "$text")" --id "$text" --answer-line "$line" --out "$out" \
             --through 1 --loop-stop --cut keep-forms --model "$MODEL" $flags > "$out/summary.txt" 2> "$out/stderr.txt"
         code=$?
         ;;
     oneshot)
         # shellcheck disable=SC2086
-        "$EINAF" from-text "einaf/contract/$text/text.txt" --id "$text" --answer-line "$line" --record "$out" \
+        "$EINAF" from-text "$(text_file "$text")" --id "$text" --answer-line "$line" --record "$out" \
             --gold-answer "$gold" --loop-stop --model "$MODEL" $flags > "$out/stdout.txt" 2> "$out/stderr.txt"
         code=$?
         ;;
