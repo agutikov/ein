@@ -1,6 +1,6 @@
 # L-M2.71 — A ruling that makes std.slots' words its own moves EinAf's two recorded fixtures
 
-**Status:** open
+**Status:** closed 2026-11-29 by [S2.2g.3](../../s2.2g.3_the_ruling_made_true.md): the ruling moved three recorded runs, not two, the tool probe's episode quoting the shops example, whose step 2 now lists `std.slots`' words; the three were recorded again with the model on the GPU, as S2.2e.5 recorded its two, and replay as recorded ([the record](../../s2.2g.3_the_ruling_made_true.md#5-einafs-recorded-runs))
 **Found:** by [S2.2g.2](../../s2.2g.2_the_users_reading_worked_out.md), 2026-11-27
 **Owner:** [S2.2g.3](../../s2.2g.3_the_ruling_made_true.md), its EinAf task, if the ruling takes the proposal's F2
 ([Q-M2.82](../../open_questions/kernel/Q-M2.82-is-each-library-theory-selected-by-its-modules-names.md))

@@ -1,6 +1,6 @@
 # Q-M2.43 — Is a program's declaration of a relation it takes from a module a second declaration of the module's relation?
 
-**Status:** open; **its phase is [P2.2g](../../README.md)**, planned 2026-11-27 on the user's word, *"create a new
+**Status:** ruled by the user, 2026-11-29 ([below](#the-ruling-2026-11-29)); S2.2g.3 makes it true. Before the ruling it was open; **its phase is [P2.2g](../../README.md)**, planned 2026-11-27 on the user's word, *"create a new
 phase for this question"*, after the user's correction of the example below
 
 **Raised 2026-11-27 by [S2.2e.1](../../../p2.2e_kernel_fixes/s2.2e.1_declared_again_under_an_import.md)**, on the user's statement of how a
@@ -98,7 +98,7 @@ of its own, `(likes Ann Tea)` in the spelling it uses. Run with `ein solve` on t
 
 | the program | the user's statement | what Ein does | what says so |
 |---|---|---|---|
-| `(import m)`, and its own `(relation likes …)` | two relations, `likes` and `m.likes` | **the same**: it loads, and neither file's rule reads the other's facts, at the module's count or another | [Q-M1f.231](../../../../../docs/decisions/imports/Q-M1f.231-every-name-a-module-declares-has-a-full-name.md), [Q-M1f.236](../../../../../docs/decisions/imports/Q-M1f.236-a-short-name-a-file-writes-and-lists-from-no.md); held by `declared_counts.rs`, `under_a_bare_import_or_an_alias_a_program_and_a_module_declare_two_relations` |
+| `(import m)`, and its own `(relation likes …)` | two relations, `likes` and `m.likes` | **the same**: it loads, and neither file's rule reads the other's facts, at the module's count or another | [Q-M1f.231](../../../../../docs/decisions/imports/Q-M1f.231-every-name-a-module-declares-has-a-full-name.md), Q-M1f.236; held by `declared_counts.rs`, `under_a_bare_import_or_an_alias_a_program_and_a_module_declare_two_relations` |
 | `(import m :as a)`, and its own `(relation likes …)` | two relations, `likes` and `a.likes` | **the same** | the same test |
 | `(import m :symbols (likes mfan))`, and `(relation likes …)` ([`listed.ein`](../../../p2.2e_kernel_fixes/probes/a-modules-relation/listed.ein)) | one relation, two declarations, which load | **refused**, exit 1: `listed.ein:3:9: 'likes' is bound to two full names in the program, likes (its own declaration) and m.likes — one short name names one declaration in a file: list it from one module, or write the other by its full name` | [Q-M1f.234](../../../../../docs/decisions/imports/Q-M1f.234-one-short-name-bound-to-two-full-names-in-one.md): *"A short name bound to two full names, by two imports that list it or by an import that lists it and the file's own declaration of it, is refused at load"* |
 | `(import m :as a)`, and `(relation a.likes …)` ([`aliased.ein`](../../../p2.2e_kernel_fixes/probes/a-modules-relation/aliased.ein)) | `a.likes` is `m.likes`: one relation, two declarations | **loads, and the declaration makes `a.likes` a relation of the program's own**, in silence: `(a.mfan ?a)` answers `Cy` alone, the module's rule not reading the program's `(a.likes Ann Tea)`, and `(a.likes ?a ?b)` answers the program's fact alone; the module's relation prints as `m.likes`. With no declaration ([`aliased-undeclared.ein`](../../../p2.2e_kernel_fixes/probes/a-modules-relation/aliased-undeclared.ein)) the program's fact is the module's relation: `(a.mfan ?a)` answers `Ann` and `Cy` | no decision says it: [Q-M1f.239](../../../../../docs/decisions/imports/Q-M1f.239-a-program-declares-no-name-under-the-full-name.md) refuses a declaration under a module's full name and calls a dotted name whose prefix is no module's a name like another; an alias is no module's name |
@@ -139,3 +139,7 @@ The options ([§ 3.7](../../proposal/README.md#37-import-shapes-and-spellings-e-
 macro so declared still refused. **The proposal recommends E3c**, with `relation` below every module
 ([Q-M2.80](Q-M2.80-is-the-declarator-with-the-kernels-words-and-false-and-not-below-every-module.md)), which answers
 *how to import `m.relation`*: m never had one. The default above stands until the user rules.
+
+## The ruling (2026-11-29)
+
+**Ruled by the user, 2026-11-29**: *"I accept plans/m2_nl_to_ir/p2.2g_names_across_an_import/proposal/DESIGN.md"*, the design the proposal recommended written as its final state ([`DESIGN.md`](../../proposal/DESIGN.md)), after *"Ok, let's go ahead with p2.2c, p2.2g, p2.2f"*. The options taken: E3c, *yes*: a file's declaration of a name it binds to a module's relation is one more declaration of that relation, listed, under the alias or in full; a rule or a macro so declared is refused. The answer about Ein is the decision [Q-M2.43](../../../../../docs/decisions/imports/Q-M2.43-a-files-declaration-of-a-modules-relation-is-one.md), written by [S2.2g.3](../../s2.2g.3_the_ruling_made_true.md).

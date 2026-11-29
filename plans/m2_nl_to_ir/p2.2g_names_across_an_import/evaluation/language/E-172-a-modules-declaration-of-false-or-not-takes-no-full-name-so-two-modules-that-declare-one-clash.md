@@ -1,7 +1,7 @@
 # E-172 — A module's declaration of `false` or `not` takes no full name, so two modules that declare one clash
 
 **Kind:** bug
-**Status:** open
+**Status:** fixed 2026-11-29 by [S2.2g.3](../../s2.2g.3_the_ruling_made_true.md) (`f4d74f79`): a rule named `false` or `not` in two files is refused as one rule declared twice, the line naming both, and the exception to Q-M1f.231 is written ([Q-M2.80](../../../../../docs/decisions/imports/Q-M2.80-the-declarator-the-kernels-words-and-false-and.md)); held by `imports_full_names.rs`' `a_word_below_every_module_is_no_modules`
 **Filed:** by [S2.2g.1](../../s2.2g.1_every_name_a_module_writes.md), 2026-11-27, on `a2a25fb5` (the binary of
 `87d5db47`)
 **Owner:** the user's ruling of [Q-M2.80](../../open_questions/kernel/Q-M2.80-is-the-declarator-with-the-kernels-words-and-false-and-not-below-every-module.md), which [S2.2g.2's proposal](../../proposal/README.md) asks with its options (§ 3.5); the fix, [S2.2g.3](../../s2.2g.3_the_ruling_made_true.md)

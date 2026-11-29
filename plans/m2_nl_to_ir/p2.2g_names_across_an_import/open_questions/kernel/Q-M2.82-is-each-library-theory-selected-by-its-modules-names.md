@@ -1,6 +1,6 @@
 # Q-M2.82 — Is each library theory selected by its module's names?
 
-**Status:** open; P2.2g's
+**Status:** ruled by the user, 2026-11-29 ([below](#the-ruling-2026-11-29)); S2.2g.3 makes it true. Before the ruling it was open; P2.2g's
 **Raised 2026-11-27 by [S2.2g.2](../../s2.2g.2_the_users_reading_worked_out.md)**, its proposal's
 [§ 3.6](../../proposal/README.md#36-a-theorys-selecting-words-e-170s-interfaces), from
 [E-170](../../evaluation/language/E-170-every-name-a-module-does-not-declare-is-one-atom-in-every-file-and-the-library-rests-on-it.md)
@@ -46,3 +46,7 @@ moves.
 **F2**, with E1b. It gives the declaration [Q-M2.37](Q-M2.37-where-do-a-library-s-descriptions-of-its-rules-live.md)'s
 second place names, and what a module's public face is ([Q-M2.45](Q-M2.45-what-is-a-module-its-names-the-order-imports-make-and-what-is-public.md)'s
 H2) is then read off its declarations.
+
+## The ruling (2026-11-29)
+
+**Ruled by the user, 2026-11-29**: *"I accept plans/m2_nl_to_ir/p2.2g_names_across_an_import/proposal/DESIGN.md"*, the design the proposal recommended written as its final state ([`DESIGN.md`](../../proposal/DESIGN.md)), after *"Ok, let's go ahead with p2.2c, p2.2g, p2.2f"*. The options taken: F2: each theory is selected by names its module declares; the six modules declare their words. The answer about Ein is the decision [Q-M2.82](../../../../../docs/decisions/stdlib/Q-M2.82-a-theory-of-the-library-is-selected-by-the-names.md), written by [S2.2g.3](../../s2.2g.3_the_ruling_made_true.md).

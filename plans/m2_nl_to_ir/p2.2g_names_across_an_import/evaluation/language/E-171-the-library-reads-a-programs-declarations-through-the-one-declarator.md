@@ -1,7 +1,7 @@
 # E-171 — The library reads a program's declarations through the one declarator
 
 **Kind:** strength
-**Status:** open; a strength stands, and [P2.2g](../../README.md) weighs it against a module-scoped declarator
+**Status:** closed 2026-11-29: the strength stands, as the user ruled it (B2, [Q-M2.80](../../../../../docs/decisions/imports/Q-M2.80-the-declarator-the-kernels-words-and-false-and.md)); held by `declared_counts.rs`' `a_modules_rule_reads_the_programs_declarations_under_every_import_shape` ([S2.2g.3](../../s2.2g.3_the_ruling_made_true.md), `f4d74f79`)
 ([Q-M2.43](../../open_questions/kernel/Q-M2.43-is-a-programs-declaration-of-a-modules-relation-a-second-declaration-of-it.md))
 **Filed:** by [S2.2g.1](../../s2.2g.1_every_name_a_module_writes.md), 2026-11-27, on `a2a25fb5` (the binary of
 `87d5db47`)

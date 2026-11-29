@@ -1,7 +1,7 @@
 # E-175 — Cells of the import table no test holds
 
 **Kind:** gap
-**Status:** open
+**Status:** closed 2026-11-29 by [S2.2g.3](../../s2.2g.3_the_ruling_made_true.md) (`f4d74f79`): every cell is held by a test, the listed name bound through a lower module, the module and the program that import themselves and the dotted name under another file's alias by `imports_full_names.rs`' `the_import_tables_other_cells`, the declaration under an alias by `a_files_declaration_of_a_modules_relation_is_one_more_declaration_of_it`, the label by `declared_counts.rs`' `a_modules_label_is_no_candidate_of_the_program`, the library's names declared twice by `a_word_below_every_module_is_no_modules`, and a module's rule reading the program's declarations under every import shape by `a_modules_rule_reads_the_programs_declarations_under_every_import_shape`
 **Filed:** by [S2.2g.1](../../s2.2g.1_every_name_a_module_writes.md), 2026-11-27, on `a2a25fb5` (the binary of
 `87d5db47`)
 **Owner:** [S2.2g.3](../../s2.2g.3_the_ruling_made_true.md), for the cells the ruling keeps

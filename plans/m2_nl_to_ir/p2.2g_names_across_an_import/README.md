@@ -17,7 +17,15 @@ exist, said so), and one recommended design. A name stays a module's by declarat
 kernel's words and `false` and `not`, is below every module, so there is no `m.relation` to import; Q-M2.43 is
 answered yes; a module's name written unbound is refused; a theory's selecting words become its module's. Beside it,
 the smallest change if today's reading stays. Found E-176 and L-M2.71; filed Q-M2.80 to Q-M2.84. **The phase stops
-here for the user's review**; S2.2g.3 runs only on the user's ruling. **Widened the same day** by the user's generic questions, filed as
+here for the user's review**; S2.2g.3 runs only on the user's ruling. **Ruled 2026-11-29** by the user, *"I accept
+plans/m2_nl_to_ir/p2.2g_names_across_an_import/proposal/DESIGN.md"*, the recommended design written as its final
+state ([`proposal/DESIGN.md`](proposal/DESIGN.md)): every question of the phase answered as the proposal recommended
+([the ledger](open_questions/README.md)). **S2.2g.3 is done** (2026-11-29,
+[its record](s2.2g.3_the_ruling_made_true.md#record)): seven decisions written under `docs/decisions/`, eight amended
+and two superseded; the loader's refusals and a module's relation declared again; the library's selecting words
+declared and closed, and nineteen described programs under `stdlib/described/`, which EinAf's catalogue reads; 57
+corpus programs edited, every answer as before but one, restated (E-177); EinAf's three recorded runs recorded
+again; E-177 and E-178 filed. The gate and the nightly on the merged commit are the coordinator's. **Widened the same day** by the user's generic questions, filed as
 [Q-M2.45](open_questions/kernel/Q-M2.45-what-is-a-module-its-names-the-order-imports-make-and-what-is-public.md):
 *"every module has it's atoms, facts and rules; modules form a lattice with import (are they?); what and where we
 want to be feasible/exposed/public and what hidden/private"*. **[Q-M2.37](open_questions/kernel/Q-M2.37-where-do-a-library-s-descriptions-of-its-rules-live.md)
@@ -106,7 +114,7 @@ The starting point, in Q-M2.45's file, is what the decisions in force say:
 |---|---|---|
 | [S2.2g.1](s2.2g.1_every_name_a_module_writes.md) | Every name a module writes, today (**done**) | a table: each kind of name a module writes against each import shape, what the loaded program holds, which decision says so, which test holds it; the order imports make, as the loader builds it; what of a module a program may write, state and see, today; and, counted by a script, the corpus programs and library modules a module-scoped constant or declarator, or a hidden name, would read otherwise. No change to Ein |
 | [S2.2g.2](s2.2g.2_the_users_reading_worked_out.md) | The user's reading, worked out (**done**; [the proposal](proposal/README.md); the phase stops for the user's review) | the user's reading written as a page, for Q-M2.45's three questions (what a module owns, the order, public and private), Q-M2.43's cases and Q-M2.37's (where a module's descriptions live); for each, the options, today's among them, each worked on Q-M2.43's probes and on a library program, with what loads, what each query answers, what the kernel would read, and which decisions it supersedes; the coordinator's recommendation; **stops for the user's ruling** |
-| [S2.2g.3](s2.2g.3_the_ruling_made_true.md) | The ruling made true | the decisions under `docs/decisions/`, the loader, the tests and the pages; every corpus answer that moves, with the reason; EinAf following; where the ruling puts a module's descriptions in the library, S2.2d.3's moved there from EinAf's catalogue and held by the gate; the gate (and the nightly). Runs only after the ruling, and only if it changes something |
+| [S2.2g.3](s2.2g.3_the_ruling_made_true.md) | The ruling made true (**done**) | the decisions under `docs/decisions/`, the loader, the tests and the pages; every corpus answer that moves, with the reason; EinAf following; where the ruling puts a module's descriptions in the library, S2.2d.3's moved there from EinAf's catalogue and held by the gate; the gate (and the nightly). Runs only after the ruling, and only if it changes something |
 
 ### Order
 

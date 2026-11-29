@@ -1,6 +1,6 @@
 # Q-M2.45 — What is a module: its atoms, facts and rules; the order imports make; and what of it is public?
 
-**Status:** open; P2.2g's, beside [Q-M2.43](Q-M2.43-is-a-programs-declaration-of-a-modules-relation-a-second-declaration-of-it.md),
+**Status:** ruled by the user, 2026-11-29 ([below](#the-ruling-2026-11-29)); S2.2g.3 makes it true. Before the ruling it was open; P2.2g's, beside [Q-M2.43](Q-M2.43-is-a-programs-declaration-of-a-modules-relation-a-second-declaration-of-it.md),
 which it frames
 
 **Raised 2026-11-27 by the user**, of [P2.2g](../../README.md):
@@ -114,3 +114,7 @@ with Q-M2.43, today's answers among its options.
   user's reading. **Recommended: H2.**
 
 The default above stands until the user rules.
+
+## The ruling (2026-11-29)
+
+**Ruled by the user, 2026-11-29**: *"I accept plans/m2_nl_to_ir/p2.2g_names_across_an_import/proposal/DESIGN.md"*, the design the proposal recommended written as its final state ([`DESIGN.md`](../../proposal/DESIGN.md)), after *"Ok, let's go ahead with p2.2c, p2.2g, p2.2f"*. The options taken: A1, ownership by declaration; G2, a partial order of imports with `std.core` at the bottom, the loads a lattice and the modules not; H2, public by description, not enforced. The answer about Ein is the decision [Q-M2.45](../../../../../docs/decisions/imports/Q-M2.45-a-module-owns-what-it-declares-and-imports-order.md), written by [S2.2g.3](../../s2.2g.3_the_ruling_made_true.md).

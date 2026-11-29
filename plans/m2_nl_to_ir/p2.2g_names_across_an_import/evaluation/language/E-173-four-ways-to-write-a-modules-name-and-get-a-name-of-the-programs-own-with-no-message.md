@@ -1,7 +1,7 @@
 # E-173 — Four ways to write a module's name and get a name of the program's own, with no message
 
 **Kind:** weakness
-**Status:** open
+**Status:** fixed 2026-11-29 by [S2.2g.3](../../s2.2g.3_the_ruling_made_true.md) (`f4d74f79`): the first and second ways are refused at load ([Q-M2.81](../../../../../docs/decisions/imports/Q-M2.81-a-short-name-an-imported-module-declares.md)), the third is one more declaration of the module's relation ([Q-M2.43](../../../../../docs/decisions/imports/Q-M2.43-a-files-declaration-of-a-modules-relation-is-one.md)), and the fourth, a dotted name under another file's alias, stays the main file's own, as the design keeps it, held by `imports_full_names.rs`' `the_import_tables_other_cells`
 **Filed:** by [S2.2g.1](../../s2.2g.1_every_name_a_module_writes.md), 2026-11-27, on `a2a25fb5` (the binary of
 `87d5db47`)
 **Owner:** the user's ruling of [Q-M2.81](../../open_questions/kernel/Q-M2.81-is-a-short-name-a-module-the-file-imports-declares-refused-unless-listed-or-declared.md) and Q-M2.43, which [S2.2g.2's proposal](../../proposal/README.md) asks with its options (§ 3.7); the fix, [S2.2g.3](../../s2.2g.3_the_ruling_made_true.md)
@@ -12,7 +12,7 @@
 and leaves the module's rule and the program's fact apart:
 
 1. **A short name not listed**: `likes` beside `(import m :symbols (tag))` is the program's own relation
-   ([Q-M1f.236](../../../../../docs/decisions/imports/Q-M1f.236-a-short-name-a-file-writes-and-lists-from-no.md),
+   (Q-M1f.236,
    which says *nothing warns*; [E-11](../../../evaluation/stdlib/E-11-a-theory-selected-under-a-name-the-file-does-not-list-is.md)
    for a theory's activator).
 2. **A macro's call not listed**: `(fond ?a ?b)` beside `(import m)`, whose macro is `m.fond`, is a premise over a

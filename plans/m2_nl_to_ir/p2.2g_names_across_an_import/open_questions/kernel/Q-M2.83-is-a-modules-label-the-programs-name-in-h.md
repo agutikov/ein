@@ -1,6 +1,6 @@
 # Q-M2.83 — Is a module's label, written by the program as an object, left out of H?
 
-**Status:** open; P2.2g's
+**Status:** ruled by the user, 2026-11-29 ([below](#the-ruling-2026-11-29)); S2.2g.3 makes it true. Before the ruling it was open; P2.2g's
 **Raised 2026-11-27 by [S2.2g.2](../../s2.2g.2_the_users_reading_worked_out.md)**, its proposal's
 [§ 3.4](../../proposal/README.md#34-constants-and-labels-e-170-e-174), from
 [E-174](../../evaluation/language/E-174-a-modules-label-keeps-the-programs-object-of-that-name-out-of-h.md)
@@ -32,3 +32,7 @@ or is H narrowed to the labels the program itself writes?
 
 **J1, with the test.** J2 widens H for every program that imports a library with labels; J3 comes only with the
 user's reading of constants, at its cost (the proposal's § 3.1).
+
+## The ruling (2026-11-29)
+
+**Ruled by the user, 2026-11-29**: *"I accept plans/m2_nl_to_ir/p2.2g_names_across_an_import/proposal/DESIGN.md"*, the design the proposal recommended written as its final state ([`DESIGN.md`](../../proposal/DESIGN.md)), after *"Ok, let's go ahead with p2.2c, p2.2g, p2.2f"*. The options taken: J1, now tested: a module's label is a shared name, and no candidate is about it. The answer about Ein is the decision [Q-M2.83](../../../../../docs/decisions/hypotheses/Q-M2.83-a-modules-label-is-a-shared-name.md), written by [S2.2g.3](../../s2.2g.3_the_ruling_made_true.md).

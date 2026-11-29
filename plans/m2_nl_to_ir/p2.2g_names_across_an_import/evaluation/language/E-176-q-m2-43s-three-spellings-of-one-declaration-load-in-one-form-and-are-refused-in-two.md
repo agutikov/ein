@@ -1,7 +1,7 @@
 # E-176 — Q-M2.43's three spellings of one declaration load in one form and are refused in two
 
 **Kind:** bug
-**Status:** open
+**Status:** fixed 2026-11-29 by [S2.2g.3](../../s2.2g.3_the_ruling_made_true.md) (`f4d74f79`): the three spellings are one more declaration of the module's relation each, and answer alike ([Q-M2.43](../../../../../docs/decisions/imports/Q-M2.43-a-files-declaration-of-a-modules-relation-is-one.md)); held by `import_invariance.rs`' `a_relation_declared_again_answers_alike_in_the_three_spellings` and `declared_counts.rs`' `a_relation_declared_again_under_an_import_is_the_modules_in_every_spelling`
 **Filed:** by [S2.2g.2](../../s2.2g.2_the_users_reading_worked_out.md), 2026-11-27, on `563ba6d4` (the binary of
 `87d5db47`)
 **Owner:** [S2.2g.3](../../s2.2g.3_the_ruling_made_true.md), under the ruling of

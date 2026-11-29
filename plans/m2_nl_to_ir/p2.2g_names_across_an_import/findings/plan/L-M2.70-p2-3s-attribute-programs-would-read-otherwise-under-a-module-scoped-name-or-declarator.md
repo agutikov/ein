@@ -1,6 +1,6 @@
 # L-M2.70 — P2.3's attribute programs would read otherwise under a module-scoped name or declarator, and as they are under today's reading
 
-**Status:** open
+**Status:** closed 2026-11-29: the user ruled that P2.3 waits for S2.2g.3 ([Q-M2.84](../../open_questions/milestone/Q-M2.84-does-p2-2g-join-the-order-before-p2-3.md)), and [S2.2g.3](../../s2.2g.3_the_ruling_made_true.md) (`f4d74f79`) gave the attribute programs (`zebra.ein`, `zebra2*.ein`, `zebra3.1.ein` to `zebra3.4.ein`, `zebra4.ein`) and the contract's zebra steps (`3f0e2f7a`) the `:symbols` entry of the words they select by, each answering as before
 **Found:** by [S2.2g.1](../../s2.2g.1_every_name_a_module_writes.md), 2026-11-27, its census, on `a2a25fb5`
 **Owner:** the user's ruling of [Q-M2.84](../../open_questions/milestone/Q-M2.84-does-p2-2g-join-the-order-before-p2-3.md),
 which [S2.2g.2](../../s2.2g.2_the_users_reading_worked_out.md) filed: whether P2.2g joins
