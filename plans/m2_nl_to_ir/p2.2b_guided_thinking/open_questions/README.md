@@ -11,4 +11,6 @@ under the same topic; what is ruled goes with the phase's folder.
 
 ## Index
 
-None yet: the phase is planned and not started.
+| id | question | topic | status |
+|---|---|---|---|
+| [Q-M2.48](model/Q-M2.48-where-does-guided-thinking-enter-the-formalizer-and-the-arms.md) | Where does guided thinking enter the formalizer and the arms? | `model` | open, for the user: **the phase's verdict** |

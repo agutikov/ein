@@ -59,7 +59,7 @@ pub fn from_text(args: &[String]) -> ExitCode {
                 "--request-mode" => {
                     let v = value("--request-mode")?;
                     o.request = RequestMode::parse(&v)
-                        .ok_or(format!("--request-mode {v}: thinking-off"))?;
+                        .ok_or(format!("--request-mode {v}: thinking-off, thinking-alone, thinking-instructed, thinking-scaffolded or thinking-held"))?;
                 }
                 "--catalogue" => {
                     let v = value("--catalogue")?;
@@ -76,6 +76,19 @@ pub fn from_text(args: &[String]) -> ExitCode {
                     o.clock_s = v.parse().map_err(|_| format!("-T {v}"))?;
                 }
                 "--loop-stop" => o.loop_stop = Some(einaf::model::LoopStop::STAGE),
+                "--guide" => {
+                    let v = value("--guide")?;
+                    o.guide = Some(
+                        v.parse()
+                            .ok()
+                            .filter(|n| (1..=2).contains(n))
+                            .ok_or(format!("--guide {v}: 1 or 2"))?,
+                    );
+                }
+                "--think-budget" => {
+                    let v = value("--think-budget")?;
+                    o.think_budget = Some(v.parse().map_err(|_| format!("--think-budget {v}"))?);
+                }
                 "--comment-lines" => {
                     let v = value("--comment-lines")?;
                     o.comment_lines = Some(v.parse().map_err(|_| format!("--comment-lines {v}"))?);

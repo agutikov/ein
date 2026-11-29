@@ -1,0 +1,38 @@
+## Sentences
+states: Ann, Bob and Cy sit in a row of three chairs.
+states: Ann sits next to Bob.
+denies: Cy does not sit in the first chair.
+denies: Bob does not sit in the middle chair.
+asks: Who sits in the first chair?
+
+## Things
+Ann: "Ann"
+Bob: "Bob"
+Cy: "Cy"
+First: "three chairs", "the first chair"
+Middle: "three chairs", "the middle chair"
+Third: "three chairs"
+
+## Kinds
+Person: Ann, Bob, Cy
+Chair: First, Middle, Third
+
+## Relations
+sits-in Person Chair: "sit in", "does not sit in"
+sits-next-to Person Person: "sits next to"
+
+## Properties
+none
+
+## Attributes
+Chair: Person
+
+## Quantities
+none
+
+## Changes
+none
+
+## Question
+goal: (sits-in ?who First)
+answer: {?who} sits in the first chair.

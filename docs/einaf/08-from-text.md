@@ -147,7 +147,7 @@ record of the replay names that library.
 
 ```sh
 einaf from-text TEXT (--model PATH | --replay FILE) [--id ID] [--answer-line zebra|word|generic]
-     [--mode steps|whole] [--no-grammar] [--request-mode thinking-off] [--catalogue whole|minimal]
+     [--mode steps|whole] [--no-grammar] [--request-mode MODE] [--think-budget N] [--guide 1|2] [--catalogue whole|minimal]
      [--module-dir DIR] [--max-tokens N] [-T SECONDS] [--seed N] [--cut keep-forms|end] [--loop-stop]
      [--comment-lines N] [--no-format]
      [--out FILE] [--explain FILE.md] [--record DIR] [--gold-answer GOLD]

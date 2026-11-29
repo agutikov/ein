@@ -10,4 +10,8 @@ phase's folder.
 
 ## Index
 
-None yet: the phase is planned and not started.
+| id | entry | kind | topic | status |
+|---|---|---|---|---|
+| [E-135](natural-language/E-135-a-name-holds-no-words-of-the-text-that-name-its-thing.md) | A name holds no words of the text that name its thing | gap | `natural-language` | open |
+| [E-136](answer/E-136-at-step-1-root-is-not-decided-whatever-the-step-1-reads.md) | At step 1, root is *not decided* whatever the step 1 reads | weakness | `answer` | open |
+| [E-137](library/E-137-the-library-has-no-theory-of-a-least-or-a-greatest-element.md) | The library has no theory of a least or a greatest element | gap | `library` | open |

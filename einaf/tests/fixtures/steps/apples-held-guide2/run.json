@@ -1,0 +1,232 @@
+{
+  "schema": "einaf-steps/1",
+  "id": "apples",
+  "options": {
+    "mode": "steps",
+    "grammar": true,
+    "request": "thinking-held",
+    "catalogue": "whole",
+    "max_tokens": 16384,
+    "clock_s": 60,
+    "seed": 1,
+    "cut": "keep-forms",
+    "loop_stop": {
+      "repeats": 4,
+      "min_tokens": 64,
+      "max_period": 2048
+    },
+    "through": 1,
+    "guide": 2
+  },
+  "text_sha256": "sha256:4dddcbd923da2e550ab1c26320845ca824da6ca6fcc06eafb434dfc9cc7764b7",
+  "answer_line": "answer-lines/word.v1.md",
+  "answer_line_sha256": "sha256:61469c564e09f842972425d3289b81570c2303edf9f972ec695c55ca056676df",
+  "excerpt_sha256": "sha256:5812ed7e64cfc95aab3e663ff0d5a1350d9880102f2453f555ae0cfacdfcee81",
+  "catalogue_sha256": "sha256:115a29e4c6476d553ee76086ac44ccbcf559fccb6463564ef62768ceb6dd814b",
+  "stdlib": "sha256:a5e54da3721272e1271216d793e8be0f247819115833df71f3cb6bf52558c379",
+  "quoted": [
+    "prompts/examples/shops/step1.ein",
+    "prompts/examples/shops/step2.ein",
+    "prompts/examples/shops/step3.ein",
+    "prompts/examples/buying/step1.ein",
+    "prompts/examples/buying/step2.ein",
+    "prompts/examples/buying/step3.ein",
+    "prompts/examples/ages/step1.ein",
+    "prompts/examples/ages/step2.ein",
+    "prompts/examples/ages/step3.ein",
+    "../stdlib/described/std.algebra.transitive.ein",
+    "../stdlib/described/std.algebra.symmetric.ein",
+    "../stdlib/described/std.algebra.includes.ein",
+    "../stdlib/described/std.algebra.converse.ein",
+    "../stdlib/described/std.algebra.compose.ein",
+    "../stdlib/described/std.algebra.top.ein",
+    "../stdlib/described/std.algebra.meet.ein",
+    "../stdlib/described/std.algebra.functional.ein",
+    "../stdlib/described/std.algebra.injective.ein",
+    "../stdlib/described/std.algebra.total-owed.ein",
+    "../stdlib/described/std.slots.slot-partition.ein",
+    "../stdlib/described/std.slots.slot-spatial.ein",
+    "../stdlib/described/std.bijection.bijective.ein",
+    "../stdlib/described/std.contradiction.ein",
+    "../stdlib/described/std.math.decimal-arith.add.ein",
+    "../stdlib/described/std.math.decimal-arith.sub.ein",
+    "../stdlib/described/std.math.decimal-arith.mul.ein",
+    "../stdlib/described/std.math.decimal-arith.div.ein",
+    "../stdlib/described/std.math.decimal-arith.cmp.ein",
+    "prompts/examples/shops/thinking1.txt",
+    "prompts/examples/buying/thinking1.txt",
+    "prompts/examples/ages/thinking1.txt",
+    "prompts/examples/shops/thinking2.txt",
+    "prompts/examples/buying/thinking2.txt",
+    "prompts/examples/ages/thinking2.txt",
+    "prompts/examples/shops/thinking3.txt",
+    "prompts/examples/buying/thinking3.txt",
+    "prompts/examples/ages/thinking3.txt"
+  ],
+  "module_dir": null,
+  "steps": [
+    {
+      "step": "1",
+      "template": "steps/step1.v1.md",
+      "template_sha256": "sha256:bac161de900c9fb5cdfa8b7cf2f12777244b10e40a50e8cf7f2f1e863a681d6b",
+      "stdlib": "sha256:a5e54da3721272e1271216d793e8be0f247819115833df71f3cb6bf52558c379",
+      "prompt_sha256": "sha256:e48baf60f04ccca338265cb0cc22b8a8ccd8e433bcea1c60d2b1ad8d4a6a42d2",
+      "grammar_sha256": "sha256:905fd3d1fd5532a202829ddbdd4bccc507b5f245d430a7055817f42998b540af",
+      "digest": "sha256:84c831a4b5159cd770d3f354b2ad48bc5d848374c2cf565928166e670627c84d",
+      "generated_tokens": 310,
+      "prompt_tokens": 6169,
+      "stop": "end-of-turn",
+      "generation_ms": 5005.858593,
+      "failure": null,
+      "output": ";; The statements, in the text's own words.\n\n(has Bob (n z 5) Apple :source \"Bob has 5 apples.\")\n(gave Bob (n z 2) Alice :source \"He gave 2 to Alice.\")\n\n;; How many apples does Bob have?\n(query :goal (has Bob ?n Apple) :goal-text \"Bob has {?n} apples.\")\n\n;; The ontology, partial.\n\n(relation has Person Number Thing :why \"a {?3} has a {?4}\")\n(relation gave Person Number Person :why \"a {?3} gave a {?4} to a {?5}\")\n",
+      "fenced": true,
+      "parsed": {
+        "forms": 5,
+        "findings": [],
+        "cut": false
+      },
+      "markers": [],
+      "program": ";; ---- step 1: the statements and the answer query\n\n;; The statements, in the text's own words.\n\n(has Bob (n z 5) Apple :source \"Bob has 5 apples.\")\n(gave Bob (n z 2) Alice :source \"He gave 2 to Alice.\")\n\n;; How many apples does Bob have?\n(query :goal (has Bob ?n Apple) :goal-text \"Bob has {?n} apples.\")\n\n;; The ontology, partial.\n\n(relation has Person Number Thing :why \"a {?3} has a {?4}\")\n(relation gave Person Number Person :why \"a {?3} gave a {?4} to a {?5}\")\n",
+      "judged": {
+        "feedback": [
+          {
+            "schema": "einaf-feedback/1",
+            "program": {
+              "name": "apples.step1.ein",
+              "digest": "sha256:1aa6ccc5dd234c071c21225e0b3e7c400106c2555d95cabd9a8f9bb06c1be6c2",
+              "of": "canonical-dump"
+            },
+            "kernel": {
+              "version": "0.1.0",
+              "protocol": "ein-events/1",
+              "stdlib": "sha256:a5e54da3721272e1271216d793e8be0f247819115833df71f3cb6bf52558c379",
+              "commit": null
+            },
+            "asked": {
+              "question": "--no-search",
+              "which": "all",
+              "ask": "no-search",
+              "budget": 1048576,
+              "limit": 16,
+              "max_steps": 1048576,
+              "clock_us": 60000000
+            },
+            "outcome": [
+              {
+                "part": "all",
+                "outcome": "not-decided",
+                "why": "--no-search: root is alive, and R was not searched"
+              }
+            ],
+            "readings": {
+              "word": null,
+              "k_s": null,
+              "k_c": null,
+              "minimal": null,
+              "maximal": null,
+              "exhausted": false,
+              "stopped": {
+                "why": "asked",
+                "saturation": null
+              }
+            },
+            "diagnostics": [],
+            "flagged": null,
+            "queries": [
+              {
+                "goal": "(has Bob ?n Apple)",
+                "goal_text": "Bob has {?n} apples.",
+                "over": "all",
+                "exact": false,
+                "agree": true,
+                "classes": [
+                  {
+                    "facts": [
+                      "(has Bob (n z 5) Apple)"
+                    ],
+                    "rows": [
+                      {
+                        "n": "(n z 5)"
+                      }
+                    ],
+                    "lines": [
+                      "Bob has (n z 5) apples."
+                    ],
+                    "states": [
+                      1
+                    ]
+                  }
+                ],
+                "expect": null
+              }
+            ],
+            "claim": null,
+            "states": [
+              {
+                "facts": [],
+                "digest": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "of": "model",
+                "lines": [
+                  "minimal"
+                ],
+                "listed": true
+              }
+            ],
+            "owed": {
+              "root": [],
+              "frontier": null
+            },
+            "core": null,
+            "work": {
+              "saturations": 1,
+              "facts": 0,
+              "layers": null,
+              "run_us": 138,
+              "load_us": 381,
+              "ask_us": 250
+            },
+            "dependencies": null,
+            "provenance": null,
+            "fault": null
+          }
+        ],
+        "root": {
+          "writer": "blind",
+          "candidates": 0,
+          "root_dead": false,
+          "monotone": true,
+          "fired": {},
+          "owed": {},
+          "stopped": null,
+          "refused": [],
+          "narration_cut": false
+        },
+        "check": {
+          "findings": [],
+          "mechanism": {
+            "writer": "blind",
+            "candidates": 0,
+            "stated": []
+          },
+          "not_loaded": null
+        }
+      },
+      "thinking": {
+        "mode": "thinking-held",
+        "of": "step1",
+        "guide_sha256": "sha256:f858e70ccd0f824738399a39fa3a6fade7044fb6aa7d90e9fade6f06eb393b30",
+        "scaffold": "I decide what the text is made of, question by question, and do not solve it: the answer is Ein's to find.\n\n## Sentences\n",
+        "budget": null,
+        "closed_at": null,
+        "closed": true,
+        "tokens": 172,
+        "text": "I decide what the text is made of, question by question, and do not solve it: the answer is Ein's to find.\n\n## Sentences\nstates: Bob has 5 apples.\nstates: He gave 2 to Alice.\nasks: How many apples does Bob have?\n\n## Things\nBob: \"Bob\"\nAlice: \"Alice\"\nHe: \"He\"\nApples: \"apples\"\n5: \"5\"\n2: \"2\"\n\n## Kinds\nnone\n\n## Relations\nhas Person Number Thing: \"has\"\ngave Person Number Person: \"gave\"\n\n## Properties\nnone\n\n## Attributes\nPerson: a count of apples\n\n## Quantities\n(n z 5): \"5 apples\"\n(n z 2): \"2 apples\"\nasks: difference\n\n## Changes\nnone\n\n## Question\ngoal: (has Bob ?n Apples)\nanswer: Bob has {?n} apples."
+      }
+    }
+  ],
+  "stopped": "the run makes step 1 alone (through 1)",
+  "program": null,
+  "complete": null,
+  "categories": [],
+  "ontology_change": null
+}

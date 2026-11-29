@@ -78,7 +78,7 @@ pub use feedback::{
     Asked, ClaimPart, ClassPart, Core, ExpectPart, Fault, Feedback, Finding, Flagged, KernelId,
     Owed, Owing, Place, ProgramId, QueryPart, Readings, SCHEMA, Site, StatePart, Stop, Word, Work,
 };
-pub use forms::{Form, Forms, Library, Shape, Written, forms, shapes};
+pub use forms::{Form, Forms, Library, Shape, Tree, Written, forms, shapes, trees};
 pub use outcome::{Outcome, Reading};
 pub use printed::Printed;
 pub use root::{Derived, Fired, NARRATION_LIMIT, Root, derived, root};

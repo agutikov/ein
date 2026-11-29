@@ -468,6 +468,8 @@ pub fn request(
         logprobs: None,
         keep: options.keep.then_some(1),
         loop_stop: options.loop_stop,
+        prefill: None,
+        think_budget: None,
     }
 }
 

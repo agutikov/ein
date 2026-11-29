@@ -1,0 +1,16 @@
+## Groups
+none
+
+## Orders
+none
+
+## One to one
+none
+
+## Dependencies
+who has more, and by how many: of two counts at one moment, the larger less the smaller, the calculator's difference; missing: who has more, and by how many
+
+## Selections
+(import std.math.decimal-arith :symbols (sub diff-of)): the difference
+(import std.math.decimal :symbols (n)): the numerals
+(import std.math.arith :symbols (z)): the numerals' zero

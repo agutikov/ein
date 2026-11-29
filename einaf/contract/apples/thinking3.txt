@@ -1,0 +1,12 @@
+## Read-back
+none
+
+## Rules
+missing: what a giver has after giving, asked of the calculator: giving-asks-the-difference
+missing: what a giver has after giving, read back from the calculator: giving-leaves-the-difference
+
+## Left open
+every fact is stated
+
+## Mechanism
+no-search

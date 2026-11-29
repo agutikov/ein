@@ -1,0 +1,16 @@
+## Groups
+none
+
+## Orders
+none
+
+## One to one
+none
+
+## Dependencies
+the sister's age: Tom's age less the years she is younger, the calculator's difference, sub and diff-of; missing: an age younger by some years is the other age less those years
+
+## Selections
+(import std.math.decimal-arith :symbols (sub diff-of)): the difference
+(import std.math.decimal :symbols (n)): the numerals
+(import std.math.arith :symbols (z)): the numerals' zero

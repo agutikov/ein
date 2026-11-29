@@ -1,0 +1,18 @@
+## Groups
+none
+
+## Orders
+none
+
+## One to one
+none
+
+## Dependencies
+what Bob has after the giving: what he had less what he gave, the calculator's difference; missing: what a giver has after giving
+what Alice has after the giving: what she had and what she was given, the calculator's sum; missing: what a receiver has after it is given
+what they have together: the sum of what each has; missing: what two have together
+
+## Selections
+(import std.math.decimal-arith :symbols (add sum-of sub diff-of)): the sum and the difference
+(import std.math.decimal :symbols (n)): the numerals
+(import std.math.arith :symbols (z)): the numerals' zero

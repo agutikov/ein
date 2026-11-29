@@ -1,0 +1,12 @@
+## Read-back
+none
+
+## Rules
+missing: an age younger by some years is the other age less those years, asked of the calculator: younger-asks-the-difference
+missing: the difference, read back as the younger one's age: younger-is-the-difference
+
+## Left open
+every fact is stated
+
+## Mechanism
+no-search

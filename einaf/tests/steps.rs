@@ -643,6 +643,13 @@ fn a_recorded_run_replays_to_the_run_it_recorded() {
             assert_eq!(a.digest, b.digest, "{}: step {}", path.display(), a.step);
             assert_eq!(a.output, b.output);
             assert_eq!(
+                a.thinking,
+                b.thinking,
+                "{}: step {}'s thinking",
+                path.display(),
+                a.step
+            );
+            assert_eq!(
                 a.judged.as_ref().map(|j| &j.check),
                 b.judged.as_ref().map(|j| &j.check),
                 "{}: step {}",

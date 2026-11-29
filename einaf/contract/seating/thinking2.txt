@@ -1,0 +1,24 @@
+## Groups
+the chairs: each holds one person, by sits-in: whole
+
+## Orders
+next-to: the chairs, First to Third: row
+(next-to First Middle)
+(next-to Middle Third)
+
+## One to one
+Person Chair: one-to-one
+
+## Dependencies
+same-chair: sits in says a person and a chair are one place: (includes sits-in same-chair)
+next-to: sits next to says two chairs are side by side: (includes sits-next-to next-to)
+
+## Selections
+(import std.algebra :symbols (symmetric includes top meet)): the parts, and step 3's read-back
+(import std.slots :symbols (slot-partition slot-spatial)): the chairs as slots
+(includes sits-in same-chair): sits in is one chair
+(includes sits-next-to next-to): sits next to is next to
+(symmetric same-chair): one chair, either way
+(symmetric next-to): next to, either way
+(slot-partition same-chair instance type Attribute Chair): the chairs, one person each
+(slot-spatial same-chair next-to instance Chair): neighbours in the row

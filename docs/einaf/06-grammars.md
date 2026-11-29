@@ -163,7 +163,8 @@ the trigger is the grammar's first text, and the white space after it is bounded
 `[\s\S]*?(</think>)[\s\S]*`, begins it at the same token, but is matched against the whole thinking at every token
 while the model thinks, which costs a long thinking its speed; the token is matched against nothing. `einaf::grammar::request_grammar` writes
 each frame, `einaf::grammar::Frame`'s `fence` and `after_thinking`, alone or together (`after-thinking` then holds
-`fenced`).
+`fenced`). **A thinking held to a grammar of its own** is the one grammar a request carries from the first token:
+the questions' sections, `</think>`, the step's program in its fence ([guided thinking § 3](14-thinking.md#3-the-thinkings-grammar)).
 
 **The end.** The root of a step's grammar is the step's part in synthesis order, inside the fence where there is
 one, so that the end of the turn is allowed only after a whole part (and its closing fence): step 1 after its ontology, with its one answer query written; steps 2, 2b and 3
@@ -193,6 +194,7 @@ einaf grammar write [--check]                          # einaf/grammars/ein.gbnf
 einaf grammar accept [--grammar G] [--root R] FILE...  # EinAf's acceptor: each file accepted, or refused at a line and column
 einaf grammar sample [--grammar G] [--root R] [--seed N] [--count N]   # texts the grammar allows
 einaf grammar render whole|1|2|2b|3 [--program P] [--text T] [--fence] [--after-thinking] [--request]   # a grammar in its frame (`whole`: `root` and its rules), or the one a request carries
+einaf grammar render whole|1|2|2b|3 … --thinking | --thinking-begun   # the step's grammar joined after its thinking's, from the first heading or its lines
 einaf grammar catalogue                                # the catalogue the steps' grammars are rendered on
 einaf grammar llama --model M [--grammar G] [--root R] [--list L] [--special] FILE...   # llama.cpp's reading beside EinAf's (`llama`); --special: a marker one token
 ```

@@ -327,3 +327,90 @@ fn goal_reads(ast: &Ast, id: NodeId, out: &mut Vec<String>) {
         }
     }
 }
+
+/// **A node of a text's parse, as a tree** that names nothing of Ein's
+/// crates: a name, a variable (without its `?`), a string, a keyword with
+/// its value, or a form, its head's name where its head is a name.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Tree {
+    Name(String),
+    Var(String),
+    Text(String),
+    Keyed {
+        key: String,
+        value: Box<Tree>,
+    },
+    Form {
+        head: Option<String>,
+        args: Vec<Tree>,
+    },
+}
+
+impl Tree {
+    /// The form's head, where it is a form with a name for its head.
+    pub fn head(&self) -> Option<&str> {
+        match self {
+            Tree::Form { head, .. } => head.as_deref(),
+            _ => None,
+        }
+    }
+
+    /// A form's arguments, its keyword pairs aside; none of a non-form.
+    pub fn args(&self) -> Vec<&Tree> {
+        match self {
+            Tree::Form { args, .. } => args
+                .iter()
+                .filter(|a| !matches!(a, Tree::Keyed { .. }))
+                .collect(),
+            _ => Vec::new(),
+        }
+    }
+
+    /// The value of a form's `:key`, where it carries one.
+    pub fn keyed(&self, key: &str) -> Option<&Tree> {
+        match self {
+            Tree::Form { args, .. } => args.iter().find_map(|a| match a {
+                Tree::Keyed { key: k, value } if k == key => Some(value.as_ref()),
+                _ => None,
+            }),
+            _ => None,
+        }
+    }
+
+    /// The name, where it is one.
+    pub fn name(&self) -> Option<&str> {
+        match self {
+            Tree::Name(n) => Some(n),
+            _ => None,
+        }
+    }
+}
+
+/// **A text's top-level forms as trees**, read off its parse alone, nothing
+/// loaded; a text that does not parse is its findings.
+pub fn trees(text: &str, name: &str) -> Result<Vec<Tree>, Vec<Finding>> {
+    let mut own = Ast::new();
+    let nodes = ein_ir::parse(&mut own, text, Some(name))
+        .map_err(|e| e.diagnostics().iter().map(finding).collect::<Vec<_>>())?;
+    Ok(nodes.iter().map(|&id| tree(&own, id)).collect())
+}
+
+fn tree(ast: &Ast, id: NodeId) -> Tree {
+    match ast.node(id) {
+        Node::Atom(s) => Tree::Name(ast.sym(s).to_string()),
+        Node::Var(s) => Tree::Var(ast.sym(s).to_string()),
+        Node::Keyword(s) => Tree::Name(format!(":{}", ast.sym(s))),
+        Node::Str(s) => Tree::Text(ast.sym(s).to_string()),
+        Node::KwPair { key, value } => Tree::Keyed {
+            key: match ast.node(key) {
+                Node::Keyword(s) => ast.sym(s).to_string(),
+                _ => String::new(),
+            },
+            value: Box::new(tree(ast, value)),
+        },
+        Node::SForm { .. } => Tree::Form {
+            head: ast.head_name(id).map(str::to_string),
+            args: ast.form_args(id).iter().map(|&a| tree(ast, a)).collect(),
+        },
+    }
+}

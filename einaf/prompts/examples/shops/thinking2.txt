@@ -1,0 +1,31 @@
+## Groups
+the stalls: each holds one seller, one colour and one good, by has, are-sold-at and sells: whole
+
+## Orders
+is-immediately-to-the-left-of: the stalls, First to Third: row
+(is-immediately-to-the-left-of First Second)
+(is-immediately-to-the-left-of Second Third)
+next-to: the stalls beside each other, by has-the-stall-next-to: row
+
+## One to one
+Seller Stall: one-to-one
+Color Stall: one-to-one
+Good Stall: one-to-one
+
+## Dependencies
+same-stall: a verb of one stall says its two things are at one stall: (includes has same-stall)
+next-to: a verb of a neighbour says two stalls are side by side: (includes has-the-stall-next-to next-to)
+
+## Selections
+(import std.algebra :symbols (symmetric includes converse compose top meet)): the parts, and step 3's read-back
+(import std.slots :symbols (slot-partition slot-spatial)): the stalls as slots
+(includes has same-stall): has is at one stall
+(includes are-sold-at same-stall): are sold at is at one stall
+(includes sells same-stall): sells is at one stall
+(includes is-immediately-to-the-left-of next-to): to the left of is next to
+(includes has-the-stall-next-to next-to): the stall next to is next to
+(symmetric same-stall): one stall, either way
+(symmetric next-to): next to, either way
+(slot-partition same-stall instance type Attribute Stall): the stalls, each one of every kind
+(slot-spatial same-stall is-immediately-to-the-left-of instance Stall): the row
+(slot-spatial same-stall next-to instance Stall): neighbours in the row

@@ -1,0 +1,28 @@
+## Read-back
+(converse drinks is-drunk-by): what a man drinks is drunk by him
+(converse smokes are-smoked-by): what a man smokes is smoked by him
+(converse owns is-owned-by): what a man owns is owned by him
+(converse lives-in is-lived-in-by): where a man lives is lived in by him
+(compose is-drunk-by lives-in is-drunk-in): a drink is drunk in the house of the man who drinks it
+(compose is-drunk-in is-lived-in-by is-drunk-by): and by the man who lives where it is drunk
+(compose are-smoked-by lives-in are-smoked-in): cigarettes are smoked in their smoker's house
+(compose are-smoked-in is-lived-in-by are-smoked-by): and by the man who lives where they are smoked
+(compose is-owned-by lives-in is-kept-in): a pet is kept in its owner's house
+(compose is-kept-in is-lived-in-by is-owned-by): and is owned by the man who lives where it is kept
+(top man-and-house instance Nationality House): a man and a house
+(meet same-house man-and-house lives-in): a man lives in the house he shares
+(top drink-and-house instance Drink House): a drink and a house
+(meet same-house drink-and-house is-drunk-in): a drink is drunk in the house it shares
+(top cigarette-and-house instance Cigarette House): a cigarette and a house
+(meet same-house cigarette-and-house are-smoked-in): cigarettes are smoked in the house they share
+(top pet-and-house instance Pet House): a pet and a house
+(meet same-house pet-and-house is-kept-in): a pet is kept in the house it shares
+
+## Rules
+none
+
+## Left open
+which house each colour, man, drink, cigarette and pet is in
+
+## Mechanism
+obligations

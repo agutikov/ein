@@ -262,12 +262,7 @@ impl Llama {
 
     /// The prompt's text and its tokens, as a call renders and tokenises them.
     pub fn render(&self, request: &Request) -> Result<(String, Vec<i32>), Failure> {
-        let text = match &request.prompt {
-            Prompt::Chat { messages, tools } => {
-                template::render(&self.template, messages, tools, request.thinking)?
-            }
-            Prompt::Text { text } => text.clone(),
-        };
+        let text = template::render_request(&self.template, request)?;
         let tokens = self
             .model
             .vocab()
@@ -474,12 +469,71 @@ impl Runtime for Llama {
         }
         let mut detector = req.loop_stop.map(Detector::new);
         let mut cycle = None;
+        // **The thinking's budget**, where the request sets one: the closing
+        // tag is one token of the model's, written by the runtime at the
+        // budget where the model has not written it, and fed to the grammar
+        // and the chain as a generated token is.
+        let think_end_token = match req.think_budget.filter(|_| req.thinking) {
+            Some(_) => {
+                let toks =
+                    self.model
+                        .vocab()
+                        .tokenize(crate::grammar::THINK_END.as_bytes(), false, true);
+                let [tok] = toks[..] else {
+                    return Err(Failure::Engine {
+                        message: format!(
+                            "the closing tag {:?} is {} tokens, not one",
+                            crate::grammar::THINK_END,
+                            toks.len()
+                        ),
+                    });
+                };
+                Some(tok)
+            }
+            None => None,
+        };
+        let mut think_closed = false;
+        let mut closed_at = None;
         let stop = loop {
             if out.len() >= req.max_tokens as usize {
                 break Stop::MaxTokens;
             }
             if pos >= n_ctx as usize {
                 break Stop::ContextFull;
+            }
+            if let (Some(tok), Some(budget)) = (think_end_token, req.think_budget)
+                && !think_closed
+                && out.len() >= budget as usize
+            {
+                if let Some(g) = grammar.as_mut() {
+                    g.try_accept(tok).map_err(|e| Failure::Engine {
+                        message: format!(
+                            "the grammar refused the closing tag the budget wrote: {e}"
+                        ),
+                    })?;
+                }
+                chain.accept(tok);
+                if let Some(n) = req.logprobs {
+                    let raw: Vec<f32> = self
+                        .ctx
+                        .token_data_array_ith(logits_at)
+                        .data
+                        .iter()
+                        .map(|d| d.logit())
+                        .collect();
+                    logprobs.push(logprobs_of(&raw, tok.0, n));
+                }
+                closed_at = Some(out.len());
+                think_closed = true;
+                out.push(tok.0);
+                self.decode_one(tok.0, pos)?;
+                pos += 1;
+                logits_at = 0;
+                if let Some(c) = detector.as_mut().and_then(|d| d.push(tok.0)) {
+                    cycle = Some(c);
+                    break Stop::Loop;
+                }
+                continue;
             }
             let mut cands = self.ctx.token_data_array_ith(logits_at);
             let raw: Option<Vec<f32>> = req
@@ -543,6 +597,9 @@ impl Runtime for Llama {
             }
             if self.model.vocab().is_eog(token) {
                 break Stop::EndOfTurn;
+            }
+            if Some(token) == think_end_token {
+                think_closed = true;
             }
             out.push(token.0);
             self.decode_one(token.0, pos)?;
@@ -621,6 +678,7 @@ impl Runtime for Llama {
                 tokens_sha256: None,
                 stop,
                 cycle,
+                closed_at,
                 prompt_ms,
                 generation_ms,
             },

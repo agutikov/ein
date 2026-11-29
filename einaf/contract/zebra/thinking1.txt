@@ -1,0 +1,85 @@
+## Sentences
+states: There are five houses.
+states: The Englishman lives in the red house.
+states: The Spaniard owns the dog.
+states: Coffee is drunk in the green house.
+states: The Ukrainian drinks tea.
+states: The green house is immediately to the right of the ivory house.
+states: The Old Gold smoker owns snails.
+states: Kools are smoked in the yellow house.
+states: Milk is drunk in the middle house.
+states: The Norwegian lives in the first house.
+states: The man who smokes Chesterfields lives in the house next to the man with the fox.
+states: Kools are smoked in the house next to the house where the horse is kept.
+states: The Lucky Strike smoker drinks orange juice.
+states: The Japanese smokes Parliaments.
+states: The Norwegian lives next to the blue house.
+asks: Who drinks water?
+asks: Who owns the zebra?
+
+## Things
+First: "five houses", "the first house"
+Second: "five houses"
+Middle: "five houses", "the middle house"
+Fourth: "five houses"
+Fifth: "five houses"
+Red: "the red house"
+Green: "the green house"
+Ivory: "the ivory house"
+Yellow: "the yellow house"
+Blue: "the blue house"
+Englishman: "The Englishman"
+Spaniard: "The Spaniard"
+Ukrainian: "The Ukrainian"
+Norwegian: "The Norwegian"
+Japanese: "The Japanese"
+Coffee: "Coffee"
+Tea: "tea"
+Milk: "Milk"
+Juice: "orange juice"
+Water: "water"
+Old_Gold: "The Old Gold smoker"
+Kools: "Kools"
+Chesterfields: "The man who smokes Chesterfields"
+Lucky_Strike: "The Lucky Strike smoker"
+Parliament: "Parliaments"
+Dog: "the dog"
+Snail: "snails"
+Fox: "the man with the fox"
+Horse: "the house where the horse is kept"
+Zebra: "the zebra"
+
+## Kinds
+House: First, Second, Middle, Fourth, Fifth
+Color: Red, Green, Ivory, Yellow, Blue
+Nationality: Englishman, Spaniard, Ukrainian, Norwegian, Japanese
+Drink: Coffee, Tea, Milk, Juice, Water
+Cigarette: Old_Gold, Kools, Chesterfields, Lucky_Strike, Parliament
+Pet: Dog, Snail, Fox, Horse, Zebra
+
+## Relations
+lives-in Man House: "lives in"
+owns Man Pet: "owns"
+is-drunk-in Drink House: "is drunk in"
+drinks Man Drink: "drinks"
+are-smoked-in Cigarette House: "are smoked in"
+smokes Man Cigarette: "smokes"
+is-immediately-to-the-right-of House House: "is immediately to the right of"
+lives-next-to Man Man: "lives in the house next to", "lives next to"
+are-smoked-next-to Cigarette House: "are smoked in the house next to"
+
+## Properties
+none
+
+## Attributes
+House: Color, Nationality, Drink, Cigarette, Pet
+
+## Quantities
+none
+
+## Changes
+none
+
+## Question
+goal: (and (drinks ?who_water Water) (owns ?who_zebra Zebra))
+answer: The {?who_water} drinks water. The {?who_zebra} owns the zebra.

@@ -10,4 +10,13 @@ topic; what is closed goes with the phase's folder.
 
 ## Index
 
-None yet: the phase is planned and not started.
+| id | finding | topic | status |
+|---|---|---|---|
+| [L-M2.90](thinking/L-M2.90-the-questions-written-to-the-table-missed-two-decisions-of-step-1.md) | The questions written to the table missed two decisions of step 1, and two ask nothing step 1 writes | `thinking` | open |
+| [L-M2.91](thinking/L-M2.91-greedy-thinking-on-step-1-loops-before-it-closes-guided-or-not.md) | Greedy thinking on step 1 loops before it closes, guided or not | `thinking` | open |
+| [L-M2.92](thinking/L-M2.92-held-to-the-grammar-the-model-copies-the-questions-the-guide-writes-under-a-heading.md) | Held to the grammar, the model copies the question the guide writes under a heading | `thinking` | open; the guide's second version is the repair the stage measured |
+| [L-M2.93](thinking/L-M2.93-a-thinking-closed-at-its-budget-writes-the-best-step-1-of-the-conditions.md) | A thinking closed at its budget writes the best step 1 of the conditions, and derails where the close cuts a sentence | `thinking` | open |
+| [L-M2.94](thinking/L-M2.94-the-guided-analysis-and-the-step-1-written-after-it-part.md) | The guided analysis and the step 1 written after it part | `thinking` | open |
+| [L-M2.95](thinking/L-M2.95-a-bounded-section-has-room-to-loop-and-steps-2-and-3-loop-there.md) | A bounded section has room to loop, and steps 2 and 3 loop there | `thinking` | open |
+| [L-M2.96](thinking/L-M2.96-the-one-calls-held-thinking-plans-its-program-in-the-examples-shape.md) | The one call's held thinking plans its program, in the examples' shape, and answers no better | `thinking` | open |
+| [L-M2.97](thinking/L-M2.97-a-better-step-1-does-not-reach-a-better-answer.md) | A better step 1 does not reach a better answer | `thinking` | open |

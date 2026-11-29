@@ -91,6 +91,8 @@ pub fn request(sentence: &str, options: Options) -> Request {
         logprobs: None,
         keep: None,
         loop_stop: options.loop_stop,
+        prefill: None,
+        think_budget: None,
     }
 }
 

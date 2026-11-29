@@ -41,7 +41,8 @@ usage: einaf outcome FILE [QUESTION] [BOUNDS]
        einaf grammar write [--check]
        einaf grammar accept [--grammar FILE] [--root NAME] FILE...
        einaf grammar sample [--grammar FILE] [--root NAME] [--seed N] [--count N]
-       einaf grammar render whole|1|2|2b|3 [--program FILE] [--text FILE] [--fence] [--after-thinking] [--request]
+       einaf grammar render whole|1|2|2b|3 [--program FILE] [--text FILE] [--fence] [--after-thinking]
+                [--thinking | --thinking-begun] [--request]
        einaf grammar catalogue
        einaf grammar llama RUNTIME [--grammar FILE] [--root NAME] [--list FILE] [--special] FILE...
        einaf grammar --json-schema FILE
@@ -49,14 +50,14 @@ usage: einaf outcome FILE [QUESTION] [BOUNDS]
        einaf probe plan [--out FILE]
        einaf probe run --plan FILE --out FILE RUNTIME [--only PREFIX]...
        einaf steps run TEXT --out DIR RUNTIME [--id ID] [--answer-line zebra|word|generic]
-                [--mode steps|whole] [--no-grammar] [--request-mode thinking-off]
+                [--mode steps|whole] [--no-grammar] [--request-mode MODE] [--think-budget N] [--guide 1|2]
                 [--catalogue whole|minimal] [--max-tokens N] [-T SECONDS]
                 [--cut end|keep-forms] [--loop-stop] [--comment-lines N] [--through 1|2|3]
                 [ANALYSIS | --start PROGRAM | --step1 PROGRAM]
        einaf steps check PROGRAM [--text TEXT] [--step 1|2|3] [--catalogue whole|minimal]
        einaf catalogue [--minimal] [--generated] [--grammar] [--tokens MODEL]
        einaf from-text TEXT RUNTIME [--id ID] [--answer-line zebra|word|generic]
-                [--mode steps|whole] [--no-grammar] [--request-mode thinking-off]
+                [--mode steps|whole] [--no-grammar] [--request-mode MODE] [--think-budget N] [--guide 1|2]
                 [--catalogue whole|minimal] [--module-dir DIR] [--max-tokens N]
                 [-T SECONDS] [--seed N] [--cut keep-forms|end] [--loop-stop]
                 [--comment-lines N] [--no-format] [--out FILE] [--explain FILE.md] [--record DIR] [--gold-answer GOLD]
@@ -69,6 +70,11 @@ usage: einaf outcome FILE [QUESTION] [BOUNDS]
                 [--no-loop-stop]
        einaf rules run FILE [--parse spring|xfm|ibm|spacy] [--rules v1|v2] [--out DIR]
        einaf rules check
+       einaf thinking questions 1|2|3|whole [--guide | --scaffold | --headings]
+       einaf thinking read RUN [--hand DIR]
+       einaf thinking check ANALYSIS PART --step 1|2|3 [--writer WRITER]
+       einaf thinking joined DIR --step 1|2|3 [--begun]
+       einaf thinking programs STEP1 STEP1
        einaf register PLAN.json [--experiments DIR]
        einaf run ID [--experiments DIR] [RUNTIME] [--allow-dirty] [--calls whole|slim]
        einaf readings RECORD...
@@ -276,6 +282,7 @@ fn main() -> ExitCode {
         Some("from-text") => from_text_cmd::from_text(&args[1..]),
         Some("analysis") => analysis_cmd::analysis(&args[1..]),
         Some("rules") => rules_cmd::rules(&args[1..]),
+        Some("thinking") => thinking_cmd::thinking(&args[1..]),
         Some("loops") => loops_cmd::loops(&args[1..]),
         Some("register") => record_cmd::register(&args[1..]),
         Some("run") => record_cmd::run_cmd(&args[1..]),
@@ -290,7 +297,7 @@ fn main() -> ExitCode {
             ExitCode::SUCCESS
         }
         _ => usage_error(
-            "expected a subcommand: outcome, feedback, render, generate, grammar, model, probe, steps, catalogue, from-text, analysis, rules, loops, register, run, readings, kernel-cost, evaluate, report or identity",
+            "expected a subcommand: outcome, feedback, render, generate, grammar, model, probe, steps, catalogue, from-text, analysis, rules, thinking, loops, register, run, readings, kernel-cost, evaluate, report or identity",
         ),
     }
 }
@@ -303,6 +310,7 @@ mod model_cmd;
 mod record_cmd;
 mod rules_cmd;
 mod steps_cmd;
+mod thinking_cmd;
 mod tool_probe_cmd;
 
 fn usage_error(why: &str) -> ExitCode {

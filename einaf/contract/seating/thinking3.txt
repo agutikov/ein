@@ -1,0 +1,12 @@
+## Read-back
+(top person-and-chair instance Person Chair): a person and a chair
+(meet same-chair person-and-chair sits-in): a person sits in the chair the person shares
+
+## Rules
+missing: a stored negation of the verb read into the link: not-sitting-is-not-sharing
+
+## Left open
+which chair each person sits in
+
+## Mechanism
+obligations

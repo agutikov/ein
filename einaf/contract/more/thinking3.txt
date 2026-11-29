@@ -1,0 +1,12 @@
+## Read-back
+none
+
+## Rules
+missing: the difference of two counts, asked of the calculator: two-counts-ask-the-difference
+missing: who has more, and by how many: more-is-a-difference-past-nothing
+
+## Left open
+every fact is stated
+
+## Mechanism
+no-search

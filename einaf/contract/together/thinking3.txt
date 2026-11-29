@@ -1,0 +1,16 @@
+## Read-back
+none
+
+## Rules
+missing: what a giver has after giving, asked of the calculator: giving-asks-the-difference
+missing: what a giver has after giving, read back from the calculator: giving-leaves-the-difference
+missing: what a receiver has after it is given, asked of the calculator: receiving-asks-the-sum
+missing: what a receiver has after it is given, read back from the calculator: receiving-adds-the-sum
+missing: what two have together, asked of the calculator: together-asks-the-sum
+missing: what two have together, read back from the calculator: together-is-the-sum
+
+## Left open
+every fact is stated
+
+## Mechanism
+no-search
