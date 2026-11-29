@@ -11,4 +11,6 @@ and every key that reads the list tells them apart, as the compile key and the b
 
 **Held by.** `ein_infer::plan::Plan::activator_args`; `ein-infer/tests/compile_semantics.rs`:
 `a_value_parameter_an_activator_binds_to_a_nested_fact_is_bound`; the binding key that shares the list:
-[Q-M1e.16](Q-M1e.16-a-firings-identity-keys-on-every-activator.md).
+[Q-M1e.16](Q-M1e.16-a-firings-identity-keys-on-every-activator.md); that a parameter bound to a fact finds the facts
+it stands in, at every place of a premise, as one bound to a name does: `ein-infer/tests/activator_binds_a_fact.rs`,
+and the regression `activator-fact`.

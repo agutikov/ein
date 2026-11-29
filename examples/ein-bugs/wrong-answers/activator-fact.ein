@@ -1,0 +1,51 @@
+;;; A rule's parameter its activator binds to a fact finds the facts that fact
+;;; stands in, beside a place still free — regression `activator-fact`.
+;;;
+;;; ── What this program is ──────────────────────────────────────────────────
+;;;
+;;; Two rules over one premise of two places, `first-place` reading its
+;;; parameter at the first place, `(p2 ?x ?y)`, and `second-place` at the
+;;; second, `(p2 ?y ?x)`; each activated with a fact, `(first-place (f a))` and
+;;; `(second-place (f b))`; and the two facts of `p2` that hold those facts,
+;;; `(p2 (f a) one)` and `(p2 two (f b))`. Nothing declares `f`.
+;;;
+;;; ── The answer, by hand ───────────────────────────────────────────────────
+;;;
+;;; An activator binds its rule's parameters to its arguments, a name or a fact
+;;; alike (Q-M1f.43), and a premise matches the facts in which that value
+;;; stands: `first-place` matches `(p2 (f a) one)` and concludes `(done one)`,
+;;; `second-place` matches `(p2 two (f b))` and concludes `(done two)`. Root
+;;; holds both, R is root alone, as `:no-search` states, and the query has both
+;;; rows; the `:expect` states the one state. The same program with the names
+;;; `a` and `b` in place of the two facts answers the same.
+;;;
+;;; ── What the engine answered ──────────────────────────────────────────────
+;;;
+;;; Neither rule fired, on every command: R was root holding no `done` fact,
+;;; and the query had no row. The parameter is a constant of the rule's plan,
+;;; and the matcher narrowed the premise's candidates on it through the
+;;; participation index, which keys no fact as a value of its own, so the
+;;; bucket was empty. A premise of one place, or one whose every place is
+;;; known, is one lookup by hash, and a fact that arrives after the match's
+;;; other premises is matched as it comes, so neither showed it; an
+;;; `(absent …)` over such a premise held where the fact was held.
+;;; `ein-infer/tests/activator_binds_a_fact.rs` holds the binding place by
+;;; place against the same rules bound to names.
+
+(relation p2 Thing Thing :why "{?3} {?4}")
+(relation done Thing :why "{?3} done")
+(rule first-place (?x)
+  :match (p2 ?x ?y)
+  :assert (done ?y)
+  :why "{?y} done")
+(rule second-place (?x)
+  :match (p2 ?y ?x)
+  :assert (done ?y)
+  :why "{?y} done")
+(p2 (f a) one)
+(p2 two (f b))
+(first-place (f a))
+(second-place (f b))
+(solve :no-search
+       :expect (region (model (done one) (done two))))
+(query :goal (done ?x))
