@@ -308,6 +308,7 @@ fn write_record(
         module_dir: plan.formalization.module_dir.as_ref().map(PathBuf::from),
         format: plan.formalization.format,
         analysis: None,
+        given1: None,
     };
     let mut prompts_used: BTreeMap<String, String> = BTreeMap::new();
     let mut first: Option<Envelope> = None;

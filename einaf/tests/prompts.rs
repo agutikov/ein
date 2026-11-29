@@ -68,14 +68,16 @@ fn every_program_the_steps_excerpt_shows_loads() {
 
 #[test]
 fn every_template_renders_with_its_slots_and_no_other() {
-    use einaf::prompts::{STEP1, STEP2, STEP2B, STEP3, SYSTEM, WHOLE};
+    use einaf::prompts::{STEP1, STEP1_START, STEP2, STEP2B, STEP3, SYSTEM, WHOLE};
     use std::collections::BTreeMap;
     let fill = |names: &[&'static str]| -> BTreeMap<&'static str, String> {
         names.iter().map(|n| (*n, format!("<{n}>"))).collect()
     };
-    let cases: [(einaf::prompts::Template, &[&'static str]); 6] = [
+    let cases: [(einaf::prompts::Template, &[&'static str]); 8] = [
         (SYSTEM, &["excerpt"]),
         (STEP1, &["examples", "text", "answer_line"]),
+        (STEP1_START, &["examples", "text", "start", "answer_line"]),
+        (einaf::analysis::MODEL_AMR, &["sentence"]),
         (STEP2, &["catalogue", "examples", "text", "program"]),
         (
             STEP2B,

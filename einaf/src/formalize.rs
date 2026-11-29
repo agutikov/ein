@@ -164,6 +164,11 @@ pub struct Options {
     /// model writes.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub comment_lines: Option<u32>,
+    /// **The last step the run makes**: `1`, step 1 alone, judged at root,
+    /// the run stopping there; `2`, steps 1 and 2 and step 2's second call;
+    /// absent, every step.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub through: Option<u8>,
 }
 
 impl Default for Options {
@@ -179,6 +184,7 @@ impl Default for Options {
             cut: Cut::End,
             loop_stop: None,
             comment_lines: None,
+            through: None,
         }
     }
 }
@@ -189,6 +195,75 @@ pub struct Input {
     pub id: String,
     pub text: String,
     pub answer_line: AnswerLine,
+}
+
+/// **How a run is given a step-1 program** written before it, by rules from
+/// a parse ([`crate::by_rules`]) or by hand.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Begin {
+    /// **Step 1's start**: shown to the model after the text in step 1's
+    /// prompt (`steps/step1-start.v1.md`), a draft, and the model writes
+    /// step 1.
+    Start,
+    /// **Step 1 itself**: no call; the program is step 1's output, judged as
+    /// a step 1 the model wrote is, and the later steps are the model's.
+    Step,
+}
+
+impl Begin {
+    pub fn word(self) -> &'static str {
+        match self {
+            Begin::Start => "start",
+            Begin::Step => "step",
+        }
+    }
+}
+
+/// **A step-1 program given to a run**: the file as given, its digest, its
+/// text, and how the run is given it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Given1 {
+    pub file: String,
+    pub sha256: String,
+    pub program: String,
+    pub how: Begin,
+}
+
+impl Given1 {
+    /// Read a step-1 program from a file.
+    pub fn read(path: &std::path::Path, how: Begin) -> Result<Given1, String> {
+        let program =
+            std::fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
+        Ok(Given1::of(&program, &path.display().to_string(), how))
+    }
+
+    /// A step-1 program from its text, `file` the name its record keeps.
+    pub fn of(program: &str, file: &str, how: Begin) -> Given1 {
+        Given1 {
+            file: file.to_string(),
+            sha256: sha256_hex(program.as_bytes()),
+            program: program.to_string(),
+            how,
+        }
+    }
+
+    /// What the record keeps of it.
+    pub fn record(&self) -> Given1Of {
+        Given1Of {
+            how: self.how,
+            file: self.file.clone(),
+            sha256: self.sha256.clone(),
+        }
+    }
+}
+
+/// **What a run's record keeps of the step-1 program it was given.**
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Given1Of {
+    pub how: Begin,
+    pub file: String,
+    pub sha256: String,
 }
 
 /// What the kernel said of one step's program at root.
@@ -388,6 +463,10 @@ pub struct Run {
     /// held. Absent from a run given none, whose record is as it was.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub analysis: Option<AnalysisOf>,
+    /// **The step-1 program the run was given** ([`Given1`]), shown as step
+    /// 1's start or taken as step 1. Absent from a run given none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub given1: Option<Given1Of>,
 }
 
 /// **Split step 1's output** into its statements, everything before its
@@ -521,6 +600,8 @@ struct Shared<'a> {
     input: &'a Input,
     /// The analysis step 1 is given, where one is.
     analysis: Option<&'a analysis::Given>,
+    /// The step-1 program the run is given, where one is.
+    given1: Option<&'a Given1>,
     options: Options,
     catalogue: Catalogue,
     generated: Generated,
@@ -646,8 +727,30 @@ pub fn run_given(
     analysis: Option<&analysis::Given>,
     calls: &mut Vec<Recorded>,
 ) -> Result<Run, String> {
+    run_begun(runtime, input, options, catalogue, analysis, None, calls)
+}
+
+/// **Run the formalization of `input`, given a step-1 program written before
+/// it** ([`Given1`]), beside `analysis` or not: shown as step 1's start, after
+/// the text in step 1's prompt (`steps/step1-start.v1.md`), or taken as step
+/// 1, which then makes no call. Given none, the run is [`run_given`]'s,
+/// request for request. Refused before any call: a step-1 program given to
+/// the whole program in one call, and one given beside an analysis, which
+/// would be a second block after the text, or a block no call shows.
+pub fn run_begun(
+    runtime: &mut dyn Runtime,
+    input: &Input,
+    options: Options,
+    catalogue: Catalogue,
+    analysis: Option<&analysis::Given>,
+    given1: Option<&Given1>,
+    calls: &mut Vec<Recorded>,
+) -> Result<Run, String> {
     if let Some(a) = analysis {
         fits(a, &input.text, options)?;
+    }
+    if let Some(g) = given1 {
+        fits1(g, analysis.is_some(), options)?;
     }
     let catalogue_text = catalogue.text();
     let module_dir = catalogue.base_dir().map(|d| d.display().to_string());
@@ -657,6 +760,7 @@ pub fn run_given(
     let shared = Shared {
         input,
         analysis,
+        given1,
         options,
         generated: catalogue::generated(),
         catalogue_text,
@@ -689,6 +793,7 @@ pub fn run_given(
         categories: Vec::new(),
         ontology_change: None,
         analysis: analysis.map(analysis::Given::record),
+        given1: given1.map(Given1::record),
     };
     let text = input.text.trim_end().to_string();
     match options.mode {
@@ -722,6 +827,24 @@ pub fn fits(analysis: &analysis::Given, text: &str, options: Options) -> Result<
         );
     }
     analysis.is_of(text)
+}
+
+/// **Whether a step-1 program fits a run**: the run has a step 1, and no
+/// analysis is given beside it.
+pub fn fits1(given1: &Given1, with_analysis: bool, options: Options) -> Result<(), String> {
+    if options.mode == Mode::Whole {
+        return Err(format!(
+            "a step-1 program ({}) is given to step 1, and the whole program in one call has none",
+            given1.how.word()
+        ));
+    }
+    if with_analysis {
+        return Err(format!(
+            "a step-1 program ({}) and an analysis are not given together",
+            given1.how.word()
+        ));
+    }
+    Ok(())
 }
 
 /// One call: render, ask, read the fenced block, parse.
@@ -816,6 +939,37 @@ fn parses(s: &StepRun) -> bool {
         && s.output.as_deref().is_some_and(|o| !o.trim().is_empty())
 }
 
+/// **Step 1 given whole** ([`Begin::Step`]): no call, the program its
+/// output, parsed alone as an output is; the template is `given`, its digest
+/// the program's, and no request, prompt or grammar is named.
+fn given_step1(shared: &Shared<'_>, g: &Given1) -> StepRun {
+    let text = g.program.clone();
+    StepRun {
+        step: "1".to_string(),
+        template: GIVEN.to_string(),
+        template_sha256: g.sha256.clone(),
+        stdlib: shared.catalogue.manifest.clone(),
+        prompt_sha256: String::new(),
+        grammar_sha256: None,
+        digest: String::new(),
+        generated_tokens: None,
+        prompt_tokens: None,
+        stop: None,
+        generation_ms: None,
+        failure: None,
+        parsed: Some(kernel::parse(&text, "step 1")),
+        markers: markers(&text),
+        output: Some(text),
+        fenced: false,
+        cut: None,
+        program: None,
+        judged: None,
+    }
+}
+
+/// The template a step given whole names: no template rendered, no call.
+pub const GIVEN: &str = "given";
+
 fn run_steps(
     runtime: &mut dyn Runtime,
     shared: &Shared<'_>,
@@ -846,33 +1000,43 @@ fn run_steps(
     };
     let id = &shared.input.id;
 
-    // Step 1, given the analysis where there is one.
-    let mut slots = vec![
-        (
-            "examples",
-            prompts::examples_block(&prompts::EXAMPLES, Shown::UpTo(1)),
-        ),
-        ("text", text.to_string()),
-        ("answer_line", answer_line.to_string()),
-    ];
-    let template1 = match shared.analysis {
-        Some(a) => {
-            slots.push(("analysis", a.block().trim_end().to_string()));
-            &prompts::STEP1_ANALYSIS
+    // Step 1, given the analysis or a start where there is one, or given
+    // whole.
+    let mut s1 = match shared.given1 {
+        Some(g) if g.how == Begin::Step => given_step1(shared, g),
+        _ => {
+            let mut slots = vec![
+                (
+                    "examples",
+                    prompts::examples_block(&prompts::EXAMPLES, Shown::UpTo(1)),
+                ),
+                ("text", text.to_string()),
+                ("answer_line", answer_line.to_string()),
+            ];
+            let template1 = match (shared.analysis, shared.given1) {
+                (Some(a), _) => {
+                    slots.push(("analysis", a.block().trim_end().to_string()));
+                    &prompts::STEP1_ANALYSIS
+                }
+                (None, Some(g)) => {
+                    slots.push(("start", g.program.trim_end().to_string()));
+                    &prompts::STEP1_START
+                }
+                (None, None) => &prompts::STEP1,
+            };
+            let user = render(template1, &slots).expect("step 1's prompt renders");
+            call(
+                runtime,
+                shared,
+                "1",
+                template1,
+                user,
+                rendered(Step::One, None),
+                false,
+                calls,
+            )
         }
-        None => &prompts::STEP1,
     };
-    let user = render(template1, &slots).expect("step 1's prompt renders");
-    let mut s1 = call(
-        runtime,
-        shared,
-        "1",
-        template1,
-        user,
-        rendered(Step::One, None),
-        false,
-        calls,
-    );
     if !parses(&s1) {
         run.stopped = Some("step 1's output does not parse, or is empty".to_string());
         run.steps.push(s1);
@@ -890,6 +1054,10 @@ fn run_steps(
     ));
     s1.program = Some(program1.clone());
     run.steps.push(s1);
+    if opts.through == Some(1) {
+        run.stopped = Some("the run makes step 1 alone (through 1)".to_string());
+        return;
+    }
     let step1 = check::step1_of(&out1);
 
     // Step 2.
@@ -987,6 +1155,10 @@ fn run_steps(
     }
     let refs: Vec<(&str, &str)> = parts.iter().map(|(a, b)| (*a, b.as_str())).collect();
     let before3 = assemble(&refs);
+    if opts.through == Some(2) {
+        run.stopped = Some("the run makes steps 1 and 2 alone (through 2)".to_string());
+        return;
+    }
 
     // Step 3.
     let user = render(

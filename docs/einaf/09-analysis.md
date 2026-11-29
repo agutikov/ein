@@ -15,9 +15,10 @@ its command [`analysis_cmd.rs`](../../einaf/src/analysis_cmd.rs); its prompts ar
 | [2. PENMAN, read](#2-penman-read) | the notation the parsers print, and a role read the other way |
 | [3. The forms](#3-the-forms) | `penman`, `lines` and `facts`; the spelling of AMR in Ein's names; a node's words; the named entities |
 | [4. Step 1 given an analysis](#4-step-1-given-an-analysis) | the template, the slot, what moves and what does not; what is refused |
-| [5. The record](#5-the-record) | what a run keeps of the analysis it was given |
-| [6. The commands](#6-the-commands) | `einaf analysis`, and the options of `einaf steps run` and `einaf from-text` |
-| [7. Held by](#7-held-by) | the tests |
+| [5. The model's own analysis](#5-the-models-own-analysis) | the same markup written by the language model, a sentence a call under a grammar of PENMAN, a parser beside the trained ones |
+| [6. The record](#6-the-record) | what a run keeps of the analysis it was given |
+| [7. The commands](#7-the-commands) | `einaf analysis`, and the options of `einaf steps run` and `einaf from-text` |
+| [8. Held by](#8-held-by) | the tests |
 
 ## 1. The recorded analysis
 
@@ -152,7 +153,30 @@ same as a run given none, where step 1 wrote the same.
 entities a file does not hold, an option of the analysis's with no `--analysis` file, and an analysis given to the
 whole program in one call (`--mode whole`), which has no step 1. Each is a usage error, exit 2.
 
-## 5. The record
+## 5. The model's own analysis
+
+**The same markup written by the language model** (`einaf analysis model`, `einaf::analysis::model`): for each
+sentence of a recorded analysis, one call asks the model for the sentence's AMR graph in PENMAN, and the graphs are
+written into a copy of the file as one more parser, `model`, beside the trained parsers', so that step 1 is given the
+model's analysis exactly as it is given a parser's (`--analysis FILE --analysis-parser model`), and the two can be
+compared. A call is the prompt [`model-amr.v1.md`](../../einaf/prompts/analysis/model-amr.v1.md) with the sentence
+alone in its slot, as a parser reads it: what the notation is, in the words of the PENMAN form's own paragraph, and
+four examples of AMR's own kind, none of a text the formalizer is asked; thinking off, greedy, the seed recorded, a
+budget of 2 048 generated tokens and the stop on a loop ([the model's runtime § 3](05-model.md#the-stop-on-a-loop)).
+**Each call is under a grammar of PENMAN from its first token** (`einaf::analysis::model::grammar`), so that the
+answer is one graph and nothing else: `(variable / concept :role target …)`, a target a graph, a symbol (a
+variable met again, a number, `-`, a word) or a string, a separator a space or a line break and an indentation of up
+to 64 spaces; no symbol, role or string holds `<`, `>`, `|` or a backtick, and no string a line break, as no grammar
+a model writes under does. It takes every graph the three parsers wrote of the six texts, their markers removed, and
+the prompt's examples; llama.cpp's sampler reads each alike (`einaf grammar llama`).
+
+**The parse `model`** carries its tool: the command, the model as the first call's envelope pins it, the prompt and
+its digest, the grammar's digest, the decoding, the seed, the budget and the stop. Its aligner is `none`, so a form
+shows no node's words. A sentence whose call failed, or whose answer is empty, has no graph; a graph the budget or the
+stop cut is kept as written, and a note says how it stopped, so that a form shows the graph or why there is none. A
+file that holds a parse named `model` has it replaced. Every call is recorded, and `--replay` answers them again.
+
+## 6. The record
 
 `run.json` (`einaf-steps/1`), and `config.json` of the one shot's record, gain the key `analysis` where one was given
 (`einaf::analysis::AnalysisOf`), and a run given none writes no such key:
@@ -169,19 +193,22 @@ whole program in one call (`--mode whole`), which has no step 1. Each is a usage
 
 Step 1's own entry names `steps/step1-analysis.v1.md` and its digest, as every step names its template.
 
-## 6. The commands
+## 7. The commands
 
 ```sh
-einaf analysis show FILE [--parser spring|xfm|ibm] [--form penman|lines|facts] [--entities] [--block]
+einaf analysis show FILE [--parser spring|xfm|ibm|model] [--form penman|lines|facts] [--entities] [--block]
 einaf analysis show FILE --dependencies
 einaf analysis counts FILE...
+einaf analysis model FILE --out OUT (--model PATH | --replay CALLS) [--calls CALLS] [--max-tokens N] [--seed N] [--no-loop-stop]
 einaf steps run TEXT … [--analysis FILE] [--analysis-parser P] [--analysis-form F] [--analysis-entities]
 einaf from-text TEXT … [--analysis FILE] [--analysis-parser P] [--analysis-form F] [--analysis-entities]
 ```
 
 `show` prints the form alone, for `facts` a program the kernel loads; `--block`, the block as step 1's prompt holds
 it; `--dependencies`, the dependency parse as facts ([step 1 read off a parse by rules § 1](10-rules.md#1-the-dependency-parse-as-facts)). `counts` prints, for each file and each parser, its graphs of its sentences, its nodes, the nodes its aligner
-gave a token and those it did not, and the facts of its facts form. `einaf steps run` and `einaf from-text` print a
+gave a token and those it did not, and the facts of its facts form. `model` writes OUT, the file with the model's
+parse, and its calls (`calls.jsonl` beside OUT unless `--calls` names another file), and prints a line a sentence on
+stderr: its tokens, how it stopped, and whether its graph reads. `einaf steps run` and `einaf from-text` print a
 line that names the analysis, its digest, the parser and the form, above the steps.
 
 <!-- output -->
@@ -193,9 +220,15 @@ zebra	xfm	rule-based	17/17	90	59	31	190
 zebra	ibm	learned	17/17	94	94	0	296
 ```
 
-## 7. Held by
+## 8. Held by
 
-In EinAf's gate step, with no parser and no model, [`analysis.rs`](../../einaf/tests/analysis.rs):
+In EinAf's gate step, with no parser and no model, [`analysis.rs`](../../einaf/tests/analysis.rs), and for the
+model's own analysis [`given.rs`](../../einaf/tests/given.rs)'s
+`the_grammar_of_the_models_analysis_takes_every_graph_the_parsers_wrote` (the grammar over the three parsers' 102
+graphs and the prompt's examples, and what it refuses), `the_models_analysis_is_a_parser_beside_the_others` (a call
+a sentence, each request's prompt, grammar, thinking and stop; answered with SPRING's graphs, the parse `model` reads
+as SPRING's and its PENMAN form is SPRING's) and `the_commands_take_a_step_1_program_and_the_models_analysis`
+(`einaf analysis model` on replayed calls):
 
 | test | what it holds |
 |---|---|
