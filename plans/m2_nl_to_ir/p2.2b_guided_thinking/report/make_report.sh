@@ -104,7 +104,7 @@ if needs "$S3" s3; then
             run "s3-render-$c-$t" sh -c "'$EIN' render program '$f' | dot -Tsvg > '$OUT/svg/$c-$t.svg'"
         done
     done
-    for c in steps-off steps-guided steps-budget whole-off whole-guided whole-budget; do
+    for c in steps-off steps-guided steps-budget step1-budget whole-off whole-guided whole-budget; do
         d=$S3/$c/zebra
         needs "$d/generations.jsonl" "s3-replay-$c" || continue
         line=$(grep -v '^#' "$P/steps/plan.tsv" | awk -F'\t' -v c="$c" '$1 == c && $2 == "zebra"')

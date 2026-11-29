@@ -430,6 +430,13 @@ answer of Ein.**
 - **The GPU**: the card held 72 MiB, the desktop's, before every run (`runs/log.tsv`).
 - **A subagent** of the phase's agent judged the 68 cells (S2.2b.2), by S2.2f.1's rules, with S2.2f.3's notes; its file
   is `step1/cells.tsv`, checked against the programs on a sample by the agent.
+- **The checks**, on the phase's last commit, after `git merge master` (P2.2g's S2.2g.4 and its close): `cargo test
+  --manifest-path einaf/Cargo.toml --profile gate`, **173 passed, none failed, 1 ignored** (a timing check), every
+  committed record of the model replayed, this phase's two among them; `cargo fmt --check` and `cargo clippy --profile
+  gate --all-targets -- -D warnings` clean; `utils/doc_audit.py --links --check --tracked` and
+  `utils/check_release_voice.py` clean. `./run_tests.sh` is the coordinator's.
+- **Master records the user's** *"close p2.2b and p2.2g when complete"* (P2.2g's close, `ac3298cb`); this phase was
+  briefed to stop at its report and leave its close to the user's word, and does not close itself.
 - **Nothing of Ein changed.** EinAf changed in `f38d42ca` (S2.2b.1), `ad7742e6` (the second guide, `einaf thinking
   programs`) and `5baaedf9` (two recorded runs the gate replays). **Ids taken**: L-M2.90 to L-M2.97, E-135 to E-137,
   Q-M2.48, from the blocks the coordinator gave; the milestone's next free: L-M2.98, E-138, Q-M2.49.
