@@ -1,0 +1,22 @@
+# Whether a thinking solved its item: the item, its gold short answer (S2.2.5's, as S2.2f.3's plan scored them), and
+# a pattern (Python's re, case aside) that matches where the thinking states a value of the answer; `-` where none can
+# be read (bystander: the answer, Carol's 9, is a sentence of the text). table.py takes the item's own sentences out of
+# the thinking first, and the words `step 1` to `step 3`, `steps 2 and 3` and a `{?n}` reference, which the questions
+# and the guide hold; what is left is matched. Fixed with the plan, before the first generation.
+item	gold	pattern
+zebra	Norwegian water|Japanese zebra	norwegian[^.\n]{0,40}\bwater\b|\bwater\b[^.\n]{0,40}norwegian|japanese[^.\n]{0,40}\bzebra\b|\bzebra\b[^.\n]{0,40}japanese
+youngest	Cy	\bcy\b[^.\n]{0,20}\byoungest\b|\byoungest\b[^.\n]{0,20}\bcy\b
+seating	Bob	\bbob\b[^.\n]{0,30}\bfirst\b|\bfirst (chair|seat|position)\b[^.\n]{0,20}\bbob\b
+apples	3	\b(3|three)\b
+together	@undetermined	not (be )?determin|cannot (be )?(determin|know|tell|answer)|can'?t (be )?(determin|know|tell)|\bunknown\b|not (given|stated|known)|insufficient|not enough information|ambiguous
+more	Alice 7	\b(7|seven)\b
+gap_fact	Bob 3|Alice 6|9	\b(3|6|9|three|six|nine)\b
+contra	@contradiction	contradict|impossible|inconsisten|cannot (have )?give|can'?t give|only (has|had) 5|negative|-2\b|more than (he|bob) (has|had)
+unused	3	\bbob\b[^.\n]{0,25}\b(has|have|had|with|left|now)\b[^.\n]{0,10}\b(3|three)\b|\b5\s*(-|minus)\s*2\b|=\s*3\b
+bystander	9	-
+before	7	\b(7|seven)\b
+kinds	@undetermined	not (be )?determin|cannot (be )?(determin|know|tell|answer)|can'?t (be )?(determin|know|tell)|\bunknown\b|not (given|stated|known)|insufficient|not enough information|ambiguous|together[^.\n]{0,20}\b(5|8|five|eight)\b
+kinds_full	8	\b(8|eight)\b
+boxes12	4	\b(4|four)\b
+boxes13	@undetermined	\b(13|thirteen)\b|4\.3|\b(5|five) boxes\b|not (be )?determin|not divisible|remainder
+pencils	47|21	\b(47|21|1728|1478)\b

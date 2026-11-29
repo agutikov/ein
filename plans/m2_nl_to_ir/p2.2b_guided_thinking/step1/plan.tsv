@@ -1,0 +1,131 @@
+# S2.2b.2's plan of generations, fixed and committed before its first generation: a line a run, in the order run.
+# condition, item, answer line, and the options of `einaf steps run` beside the ones run.sh gives every run:
+#   einaf steps run TEXT --id ITEM --answer-line LINE --out runs/COND/ITEM --through 1 --loop-stop --cut keep-forms -T 60
+# TEXT is einaf/contract/ITEM/text.txt for the contract's six texts (apples and together are S2.2.4's bob1 and gap),
+# plans/m2_nl_to_ir/p2.2_formalizer/steps/texts/ITEM.txt for the ten others: S2.2.4's sixteen texts, the Zebra text
+# and the word problems' thirteen with youngest and the seating.
+#
+# Every call: qwen3.5:4b (the GGUF sha256:a9d0a3e1...), greedy, seed 1, a context of 65 536 tokens, step 1 alone
+# (--through 1), its prompt S2.2.4's (steps/step1.v1.md, the three examples to step 1), its grammar in its fence, the
+# chain's choice checked first; the stop on a loop (--loop-stop: a tail repeating one cycle four times over 64 tokens
+# or more, Q-M2.60's default); an output the budget or the stop cut read as the forms written before it (--cut
+# keep-forms, as S2.2f.3's step-1 runs); the kernel's clock 60 s. EinAf at this file's commit, built with
+# `--features cuda`.
+#
+# The conditions (docs/einaf/14-thinking.md section 2):
+#   off           thinking off, 12 288 generated tokens at most: S2.2.4's condition, taken again today on today's
+#                 formalizer (P2.2's runs were made on older prompts: the library's catalogue moved with S2.2g.3);
+#   alone         thinking on, nothing guiding it, the grammar begun at </think>;
+#   instructed    thinking on, the guide of step 1's questions after the prompt;
+#   scaffolded    instructed, and the assistant's turn begun with the scaffold;
+#   held          scaffolded, and the thinking held to the thinking's grammar (40 lines, 200 characters a section);
+#   budget-alone  alone, and the budget: 2 048 thinking tokens, the least power of two at least twice the longest
+#                 step-1 analysis by hand (the Zebra puzzle's, 783 of the model's tokens), the runtime writing
+#                 </think> itself where the thinking has not closed by then;
+#   budget-X      added by this plan's own rule once the first five conditions with thinking on have run, before any
+#                 line of it: X is the guided way (instructed, scaffolded, held) whose step 1 ended least often, a
+#                 step 1 that ended being a generation whose thinking closed and whose output parses; a tie goes to the
+#                 stronger way (held over scaffolded over instructed); the budget as budget-alone's.
+# With thinking on, 16 384 generated tokens at most, the thinking included (S2.2.2's budget with thinking on); a run
+# is reported at its whole cost.
+#
+# Whether the thinking solved: solved.tsv beside this file, an item's answer and the pattern that says the thinking
+# states it, read off every run by table.py with the text's own sentences taken out first; and by hand on a sample of
+# twelve runs with thinking on whose thinking is not empty, drawn after every run has ended by Python's
+# random.Random(1).sample over the runs in this file's order.
+off	zebra	zebra	--request-mode thinking-off
+off	youngest	generic	--request-mode thinking-off
+off	seating	generic	--request-mode thinking-off
+off	apples	word	--request-mode thinking-off
+off	together	word	--request-mode thinking-off
+off	more	word	--request-mode thinking-off
+off	gap_fact	word	--request-mode thinking-off
+off	contra	word	--request-mode thinking-off
+off	unused	word	--request-mode thinking-off
+off	bystander	word	--request-mode thinking-off
+off	before	word	--request-mode thinking-off
+off	kinds	word	--request-mode thinking-off
+off	kinds_full	word	--request-mode thinking-off
+off	boxes12	word	--request-mode thinking-off
+off	boxes13	word	--request-mode thinking-off
+off	pencils	word	--request-mode thinking-off
+alone	zebra	zebra	--request-mode thinking-alone --max-tokens 16384
+alone	youngest	generic	--request-mode thinking-alone --max-tokens 16384
+alone	seating	generic	--request-mode thinking-alone --max-tokens 16384
+alone	apples	word	--request-mode thinking-alone --max-tokens 16384
+alone	together	word	--request-mode thinking-alone --max-tokens 16384
+alone	more	word	--request-mode thinking-alone --max-tokens 16384
+alone	gap_fact	word	--request-mode thinking-alone --max-tokens 16384
+alone	contra	word	--request-mode thinking-alone --max-tokens 16384
+alone	unused	word	--request-mode thinking-alone --max-tokens 16384
+alone	bystander	word	--request-mode thinking-alone --max-tokens 16384
+alone	before	word	--request-mode thinking-alone --max-tokens 16384
+alone	kinds	word	--request-mode thinking-alone --max-tokens 16384
+alone	kinds_full	word	--request-mode thinking-alone --max-tokens 16384
+alone	boxes12	word	--request-mode thinking-alone --max-tokens 16384
+alone	boxes13	word	--request-mode thinking-alone --max-tokens 16384
+alone	pencils	word	--request-mode thinking-alone --max-tokens 16384
+instructed	zebra	zebra	--request-mode thinking-instructed --max-tokens 16384
+instructed	youngest	generic	--request-mode thinking-instructed --max-tokens 16384
+instructed	seating	generic	--request-mode thinking-instructed --max-tokens 16384
+instructed	apples	word	--request-mode thinking-instructed --max-tokens 16384
+instructed	together	word	--request-mode thinking-instructed --max-tokens 16384
+instructed	more	word	--request-mode thinking-instructed --max-tokens 16384
+instructed	gap_fact	word	--request-mode thinking-instructed --max-tokens 16384
+instructed	contra	word	--request-mode thinking-instructed --max-tokens 16384
+instructed	unused	word	--request-mode thinking-instructed --max-tokens 16384
+instructed	bystander	word	--request-mode thinking-instructed --max-tokens 16384
+instructed	before	word	--request-mode thinking-instructed --max-tokens 16384
+instructed	kinds	word	--request-mode thinking-instructed --max-tokens 16384
+instructed	kinds_full	word	--request-mode thinking-instructed --max-tokens 16384
+instructed	boxes12	word	--request-mode thinking-instructed --max-tokens 16384
+instructed	boxes13	word	--request-mode thinking-instructed --max-tokens 16384
+instructed	pencils	word	--request-mode thinking-instructed --max-tokens 16384
+scaffolded	zebra	zebra	--request-mode thinking-scaffolded --max-tokens 16384
+scaffolded	youngest	generic	--request-mode thinking-scaffolded --max-tokens 16384
+scaffolded	seating	generic	--request-mode thinking-scaffolded --max-tokens 16384
+scaffolded	apples	word	--request-mode thinking-scaffolded --max-tokens 16384
+scaffolded	together	word	--request-mode thinking-scaffolded --max-tokens 16384
+scaffolded	more	word	--request-mode thinking-scaffolded --max-tokens 16384
+scaffolded	gap_fact	word	--request-mode thinking-scaffolded --max-tokens 16384
+scaffolded	contra	word	--request-mode thinking-scaffolded --max-tokens 16384
+scaffolded	unused	word	--request-mode thinking-scaffolded --max-tokens 16384
+scaffolded	bystander	word	--request-mode thinking-scaffolded --max-tokens 16384
+scaffolded	before	word	--request-mode thinking-scaffolded --max-tokens 16384
+scaffolded	kinds	word	--request-mode thinking-scaffolded --max-tokens 16384
+scaffolded	kinds_full	word	--request-mode thinking-scaffolded --max-tokens 16384
+scaffolded	boxes12	word	--request-mode thinking-scaffolded --max-tokens 16384
+scaffolded	boxes13	word	--request-mode thinking-scaffolded --max-tokens 16384
+scaffolded	pencils	word	--request-mode thinking-scaffolded --max-tokens 16384
+held	zebra	zebra	--request-mode thinking-held --max-tokens 16384
+held	youngest	generic	--request-mode thinking-held --max-tokens 16384
+held	seating	generic	--request-mode thinking-held --max-tokens 16384
+held	apples	word	--request-mode thinking-held --max-tokens 16384
+held	together	word	--request-mode thinking-held --max-tokens 16384
+held	more	word	--request-mode thinking-held --max-tokens 16384
+held	gap_fact	word	--request-mode thinking-held --max-tokens 16384
+held	contra	word	--request-mode thinking-held --max-tokens 16384
+held	unused	word	--request-mode thinking-held --max-tokens 16384
+held	bystander	word	--request-mode thinking-held --max-tokens 16384
+held	before	word	--request-mode thinking-held --max-tokens 16384
+held	kinds	word	--request-mode thinking-held --max-tokens 16384
+held	kinds_full	word	--request-mode thinking-held --max-tokens 16384
+held	boxes12	word	--request-mode thinking-held --max-tokens 16384
+held	boxes13	word	--request-mode thinking-held --max-tokens 16384
+held	pencils	word	--request-mode thinking-held --max-tokens 16384
+budget-alone	zebra	zebra	--request-mode thinking-alone --think-budget 2048 --max-tokens 16384
+budget-alone	youngest	generic	--request-mode thinking-alone --think-budget 2048 --max-tokens 16384
+budget-alone	seating	generic	--request-mode thinking-alone --think-budget 2048 --max-tokens 16384
+budget-alone	apples	word	--request-mode thinking-alone --think-budget 2048 --max-tokens 16384
+budget-alone	together	word	--request-mode thinking-alone --think-budget 2048 --max-tokens 16384
+budget-alone	more	word	--request-mode thinking-alone --think-budget 2048 --max-tokens 16384
+budget-alone	gap_fact	word	--request-mode thinking-alone --think-budget 2048 --max-tokens 16384
+budget-alone	contra	word	--request-mode thinking-alone --think-budget 2048 --max-tokens 16384
+budget-alone	unused	word	--request-mode thinking-alone --think-budget 2048 --max-tokens 16384
+budget-alone	bystander	word	--request-mode thinking-alone --think-budget 2048 --max-tokens 16384
+budget-alone	before	word	--request-mode thinking-alone --think-budget 2048 --max-tokens 16384
+budget-alone	kinds	word	--request-mode thinking-alone --think-budget 2048 --max-tokens 16384
+budget-alone	kinds_full	word	--request-mode thinking-alone --think-budget 2048 --max-tokens 16384
+budget-alone	boxes12	word	--request-mode thinking-alone --think-budget 2048 --max-tokens 16384
+budget-alone	boxes13	word	--request-mode thinking-alone --think-budget 2048 --max-tokens 16384
+budget-alone	pencils	word	--request-mode thinking-alone --think-budget 2048 --max-tokens 16384
