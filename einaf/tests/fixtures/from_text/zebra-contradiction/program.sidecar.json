@@ -182,43 +182,49 @@
       "judged": "generated-relation"
     },
     {
+      "canonical": "(relation\n  same-house\n  Attribute\n  Attribute\n  :why \"a {?3} and a {?4} are in the same house\")",
+      "category": "generated-relation",
+      "step": 2,
+      "judged": "generated-relation"
+    },
+    {
+      "canonical": "(relation\n  next-to\n  Attribute\n  Attribute\n  :why \"a {?3} is at the house next to a {?4}\")",
+      "category": "generated-relation",
+      "step": 2,
+      "judged": "generated-relation"
+    },
+    {
       "canonical": "(relation house-and-color House Color :why \"a {?3} and a {?4}\")",
       "category": "generated-relation",
       "step": 2,
       "judged": "generated-relation"
     },
     {
-      "canonical": "(relation house-and-thing House Thing :why \"a {?3} and a {?4}\")",
+      "canonical": "(relation person-and-house Person House :why \"a {?3} and a {?4}\")",
       "category": "generated-relation",
       "step": 2,
       "judged": "generated-relation"
     },
     {
-      "canonical": "(relation house-and-smoke House Smoke :why \"a {?3} and a {?4}\")",
+      "canonical": "(relation person-and-smoke Person Smoke :why \"a {?3} and a {?4}\")",
       "category": "generated-relation",
       "step": 2,
       "judged": "generated-relation"
     },
     {
-      "canonical": "(relation house-and-drink House Drink :why \"a {?3} and a {?4}\")",
+      "canonical": "(relation person-and-thing Person Thing :why \"a {?3} and a {?4}\")",
       "category": "generated-relation",
       "step": 2,
       "judged": "generated-relation"
     },
     {
-      "canonical": "(relation house-and-person House Person :why \"a {?3} and a {?4}\")",
+      "canonical": "(relation drink-and-color Drink Color :why \"a {?3} and a {?4}\")",
       "category": "generated-relation",
       "step": 2,
       "judged": "generated-relation"
     },
     {
-      "canonical": "(relation house-and-zebra House Zebra :why \"a {?3} and a {?4}\")",
-      "category": "generated-relation",
-      "step": 2,
-      "judged": "generated-relation"
-    },
-    {
-      "canonical": "(relation house-and-water House Water :why \"a {?3} and a {?4}\")",
+      "canonical": "(relation drink-and-thing Drink Thing :why \"a {?3} and a {?4}\")",
       "category": "generated-relation",
       "step": 2,
       "judged": "generated-relation"
@@ -261,18 +267,6 @@
     },
     {
       "canonical": "(type Thing Attribute)",
-      "category": "generated-assumption",
-      "step": 2,
-      "judged": "generated-assumption"
-    },
-    {
-      "canonical": "(type Zebra Thing)",
-      "category": "generated-assumption",
-      "step": 2,
-      "judged": "generated-assumption"
-    },
-    {
-      "canonical": "(type Water Drink)",
       "category": "generated-assumption",
       "step": 2,
       "judged": "generated-assumption"
@@ -500,224 +494,182 @@
       "judged": null
     },
     {
-      "canonical": "(import std.slots)",
+      "canonical": "(import std.slots :symbols (slot-partition slot-spatial))",
       "category": "generic-theory",
       "step": 2,
       "judged": null
     },
     {
-      "canonical": "(includes lives-in house-and-person)",
+      "canonical": "(includes lives-in same-house)",
       "category": "generic-theory",
       "step": 2,
       "judged": null
     },
     {
-      "canonical": "(includes owns house-and-thing)",
+      "canonical": "(includes owns same-house)",
       "category": "generic-theory",
       "step": 2,
       "judged": null
     },
     {
-      "canonical": "(includes drinks house-and-drink)",
+      "canonical": "(includes drinks same-house)",
       "category": "generic-theory",
       "step": 2,
       "judged": null
     },
     {
-      "canonical": "(includes smokes house-and-smoke)",
+      "canonical": "(includes is-immediately-to-the-right-of next-to)",
       "category": "generic-theory",
       "step": 2,
       "judged": null
     },
     {
-      "canonical": "(includes is-immediately-to-the-right-of house-and-color)",
+      "canonical": "(includes smokes same-house)",
       "category": "generic-theory",
       "step": 2,
       "judged": null
     },
     {
-      "canonical": "(includes smokes-next-to smokes-next-to)",
+      "canonical": "(includes smokes-next-to next-to)",
       "category": "generic-theory",
       "step": 2,
       "judged": null
     },
     {
-      "canonical": "(includes lives-in-next-to house-and-person)",
+      "canonical": "(symmetric same-house)",
       "category": "generic-theory",
       "step": 2,
       "judged": null
     },
     {
-      "canonical": "(symmetric house-and-color)",
+      "canonical": "(symmetric next-to)",
       "category": "generic-theory",
       "step": 2,
       "judged": null
     },
     {
-      "canonical": "(symmetric house-and-thing)",
+      "canonical": "(slot-partition same-house instance type Attribute House)",
       "category": "generic-theory",
       "step": 2,
       "judged": null
     },
     {
-      "canonical": "(symmetric house-and-smoke)",
+      "canonical": "(slot-spatial same-house is-immediately-to-the-right-of instance House)",
       "category": "generic-theory",
       "step": 2,
       "judged": null
     },
     {
-      "canonical": "(symmetric house-and-drink)",
+      "canonical": "(slot-spatial same-house next-to instance House)",
       "category": "generic-theory",
       "step": 2,
       "judged": null
     },
     {
-      "canonical": "(symmetric house-and-person)",
+      "canonical": "(top person-and-house instance Person House)",
       "category": "generic-theory",
       "step": 2,
       "judged": null
     },
     {
-      "canonical": "(symmetric house-and-zebra)",
+      "canonical": "(top drink-and-color instance Drink Color)",
       "category": "generic-theory",
       "step": 2,
       "judged": null
     },
     {
-      "canonical": "(symmetric house-and-water)",
+      "canonical": "(top drink-and-thing instance Drink Thing)",
       "category": "generic-theory",
       "step": 2,
       "judged": null
     },
     {
-      "canonical": "(symmetric smokes-next-to)",
+      "canonical": "(top smokes-next-to next-to instance Smoke)",
       "category": "generic-theory",
       "step": 2,
       "judged": null
     },
     {
-      "canonical": "(slot-partition house-and-person instance type Attribute House)",
+      "canonical": "(top smokes Person Smoke person-and-smoke)",
       "category": "generic-theory",
       "step": 2,
       "judged": null
     },
     {
-      "canonical": "(slot-spatial house-and-person is-immediately-to-the-right-of instance House)",
+      "canonical": "(top owns Person Thing person-and-thing)",
       "category": "generic-theory",
       "step": 2,
       "judged": null
     },
     {
-      "canonical": "(slot-spatial house-and-person smokes-next-to instance House)",
+      "canonical": "(top lives-in Person House person-and-house)",
       "category": "generic-theory",
       "step": 2,
       "judged": null
     },
     {
-      "canonical": "(slot-spatial house-and-person lives-in-next-to instance House)",
+      "canonical": "(top drink-and-color instance Drink Color)",
       "category": "generic-theory",
       "step": 2,
       "judged": null
     },
     {
-      "canonical": "(top house-and-drink instance Drink Person)",
+      "canonical": "(top drink-and-thing instance Drink Thing)",
+      "category": "generic-theory",
+      "step": 2,
+      "judged": null
+    },
+    {
+      "canonical": "(top person-and-house instance Person House)",
+      "category": "generic-theory",
+      "step": 2,
+      "judged": null
+    },
+    {
+      "canonical": "(top person-and-smoke instance Person Smoke)",
       "category": "generic-theory",
       "step": 3,
       "judged": null
     },
     {
-      "canonical": "(meet house-and-drink instance Drink)",
+      "canonical": "(top person-and-thing instance Person Thing)",
       "category": "generic-theory",
       "step": 3,
       "judged": null
     },
     {
-      "canonical": "(top house-and-thing instance Thing Person)",
+      "canonical": "(meet drink-and-color drink-and-thing drink-and-color)",
       "category": "generic-theory",
       "step": 3,
       "judged": null
     },
     {
-      "canonical": "(meet house-and-thing instance Thing)",
+      "canonical": "(meet drink-and-thing drink-and-color drink-and-thing)",
       "category": "generic-theory",
       "step": 3,
       "judged": null
     },
     {
-      "canonical": "(top house-and-smoke instance Smoke Person)",
+      "canonical": "(meet person-and-house person-and-smoke person-and-house)",
       "category": "generic-theory",
       "step": 3,
       "judged": null
     },
     {
-      "canonical": "(meet house-and-smoke instance Smoke)",
+      "canonical": "(meet person-and-smoke person-and-thing person-and-smoke)",
       "category": "generic-theory",
       "step": 3,
       "judged": null
     },
     {
-      "canonical": "(top house-and-person instance Person House)",
+      "canonical": "(meet person-and-house person-and-thing person-and-house)",
       "category": "generic-theory",
       "step": 3,
       "judged": null
     },
     {
-      "canonical": "(meet house-and-person instance Person)",
-      "category": "generic-theory",
-      "step": 3,
-      "judged": null
-    },
-    {
-      "canonical": "(top house-and-color instance Color House)",
-      "category": "generic-theory",
-      "step": 3,
-      "judged": null
-    },
-    {
-      "canonical": "(meet house-and-color instance Color)",
-      "category": "generic-theory",
-      "step": 3,
-      "judged": null
-    },
-    {
-      "canonical": "(top house-and-zebra instance Zebra House)",
-      "category": "generic-theory",
-      "step": 3,
-      "judged": null
-    },
-    {
-      "canonical": "(meet house-and-zebra instance Zebra)",
-      "category": "generic-theory",
-      "step": 3,
-      "judged": null
-    },
-    {
-      "canonical": "(top house-and-water instance Water House)",
-      "category": "generic-theory",
-      "step": 3,
-      "judged": null
-    },
-    {
-      "canonical": "(meet house-and-water instance Water)",
-      "category": "generic-theory",
-      "step": 3,
-      "judged": null
-    },
-    {
-      "canonical": "(converse smokes-next-to smokes-next-to)",
-      "category": "generic-theory",
-      "step": 3,
-      "judged": null
-    },
-    {
-      "canonical": "(converse lives-in-next-to lives-in-next-to)",
-      "category": "generic-theory",
-      "step": 3,
-      "judged": null
-    },
-    {
-      "canonical": "(converse is-immediately-to-the-right-of is-immediately-to-the-right-of)",
-      "category": "generic-theory",
+      "canonical": "(solve :no-search)",
+      "category": "frame",
       "step": 3,
       "judged": null
     }
@@ -734,8 +686,32 @@
         {
           "kind": "selection-inactive",
           "from_step": 2,
-          "form": "(includes smokes-next-to smokes-next-to)",
+          "form": "(includes smokes-next-to next-to)",
           "message": "root's saturation names no firing of includes with these arguments and no owe of it"
+        },
+        {
+          "kind": "selection-inactive",
+          "from_step": 2,
+          "form": "(top lives-in Person House person-and-house)",
+          "message": "root's saturation names no firing of top with these arguments and no owe of it"
+        },
+        {
+          "kind": "selection-inactive",
+          "from_step": 2,
+          "form": "(top owns Person Thing person-and-thing)",
+          "message": "root's saturation names no firing of top with these arguments and no owe of it"
+        },
+        {
+          "kind": "selection-inactive",
+          "from_step": 2,
+          "form": "(top smokes Person Smoke person-and-smoke)",
+          "message": "root's saturation names no firing of top with these arguments and no owe of it"
+        },
+        {
+          "kind": "selection-inactive",
+          "from_step": 2,
+          "form": "(top smokes-next-to next-to instance Smoke)",
+          "message": "root's saturation names no firing of top with these arguments and no owe of it"
         }
       ],
       "writer": "obligations"
@@ -746,65 +722,71 @@
         {
           "kind": "selection-inactive",
           "from_step": 2,
-          "form": "(includes smokes-next-to smokes-next-to)",
+          "form": "(includes smokes-next-to next-to)",
           "message": "root's saturation names no firing of includes with these arguments and no owe of it"
         },
         {
           "kind": "selection-inactive",
           "from_step": 2,
-          "form": "(meet house-and-color instance Color)",
+          "form": "(meet drink-and-color drink-and-thing drink-and-color)",
           "message": "root's saturation names no firing of meet with these arguments and no owe of it"
         },
         {
           "kind": "selection-inactive",
           "from_step": 2,
-          "form": "(meet house-and-drink instance Drink)",
+          "form": "(meet drink-and-thing drink-and-color drink-and-thing)",
           "message": "root's saturation names no firing of meet with these arguments and no owe of it"
         },
         {
           "kind": "selection-inactive",
           "from_step": 2,
-          "form": "(meet house-and-person instance Person)",
+          "form": "(meet person-and-house person-and-smoke person-and-house)",
           "message": "root's saturation names no firing of meet with these arguments and no owe of it"
         },
         {
           "kind": "selection-inactive",
           "from_step": 2,
-          "form": "(meet house-and-smoke instance Smoke)",
+          "form": "(meet person-and-house person-and-thing person-and-house)",
           "message": "root's saturation names no firing of meet with these arguments and no owe of it"
         },
         {
           "kind": "selection-inactive",
           "from_step": 2,
-          "form": "(meet house-and-thing instance Thing)",
+          "form": "(meet person-and-smoke person-and-thing person-and-smoke)",
           "message": "root's saturation names no firing of meet with these arguments and no owe of it"
         },
         {
           "kind": "selection-inactive",
           "from_step": 2,
-          "form": "(meet house-and-water instance Water)",
-          "message": "root's saturation names no firing of meet with these arguments and no owe of it"
-        },
-        {
-          "kind": "selection-inactive",
-          "from_step": 2,
-          "form": "(meet house-and-zebra instance Zebra)",
-          "message": "root's saturation names no firing of meet with these arguments and no owe of it"
-        },
-        {
-          "kind": "selection-inactive",
-          "from_step": 2,
-          "form": "(top house-and-water instance Water House)",
+          "form": "(top lives-in Person House person-and-house)",
           "message": "root's saturation names no firing of top with these arguments and no owe of it"
         },
         {
           "kind": "selection-inactive",
           "from_step": 2,
-          "form": "(top house-and-zebra instance Zebra House)",
+          "form": "(top owns Person Thing person-and-thing)",
           "message": "root's saturation names no firing of top with these arguments and no owe of it"
+        },
+        {
+          "kind": "selection-inactive",
+          "from_step": 2,
+          "form": "(top smokes Person Smoke person-and-smoke)",
+          "message": "root's saturation names no firing of top with these arguments and no owe of it"
+        },
+        {
+          "kind": "selection-inactive",
+          "from_step": 2,
+          "form": "(top smokes-next-to next-to instance Smoke)",
+          "message": "root's saturation names no firing of top with these arguments and no owe of it"
+        },
+        {
+          "kind": "mechanism-not-the-one-stated",
+          "from_step": 3,
+          "form": null,
+          "message": "the program states no-search and obligations, and the writer of H is no-search"
         }
       ],
-      "writer": "obligations"
+      "writer": "no-search"
     },
     {
       "step": "complete",
@@ -812,65 +794,71 @@
         {
           "kind": "selection-inactive",
           "from_step": 2,
-          "form": "(includes smokes-next-to smokes-next-to)",
+          "form": "(includes smokes-next-to next-to)",
           "message": "root's saturation names no firing of includes with these arguments and no owe of it"
         },
         {
           "kind": "selection-inactive",
           "from_step": 2,
-          "form": "(meet house-and-color instance Color)",
+          "form": "(meet drink-and-color drink-and-thing drink-and-color)",
           "message": "root's saturation names no firing of meet with these arguments and no owe of it"
         },
         {
           "kind": "selection-inactive",
           "from_step": 2,
-          "form": "(meet house-and-drink instance Drink)",
+          "form": "(meet drink-and-thing drink-and-color drink-and-thing)",
           "message": "root's saturation names no firing of meet with these arguments and no owe of it"
         },
         {
           "kind": "selection-inactive",
           "from_step": 2,
-          "form": "(meet house-and-person instance Person)",
+          "form": "(meet person-and-house person-and-smoke person-and-house)",
           "message": "root's saturation names no firing of meet with these arguments and no owe of it"
         },
         {
           "kind": "selection-inactive",
           "from_step": 2,
-          "form": "(meet house-and-smoke instance Smoke)",
+          "form": "(meet person-and-house person-and-thing person-and-house)",
           "message": "root's saturation names no firing of meet with these arguments and no owe of it"
         },
         {
           "kind": "selection-inactive",
           "from_step": 2,
-          "form": "(meet house-and-thing instance Thing)",
+          "form": "(meet person-and-smoke person-and-thing person-and-smoke)",
           "message": "root's saturation names no firing of meet with these arguments and no owe of it"
         },
         {
           "kind": "selection-inactive",
           "from_step": 2,
-          "form": "(meet house-and-water instance Water)",
-          "message": "root's saturation names no firing of meet with these arguments and no owe of it"
-        },
-        {
-          "kind": "selection-inactive",
-          "from_step": 2,
-          "form": "(meet house-and-zebra instance Zebra)",
-          "message": "root's saturation names no firing of meet with these arguments and no owe of it"
-        },
-        {
-          "kind": "selection-inactive",
-          "from_step": 2,
-          "form": "(top house-and-water instance Water House)",
+          "form": "(top lives-in Person House person-and-house)",
           "message": "root's saturation names no firing of top with these arguments and no owe of it"
         },
         {
           "kind": "selection-inactive",
           "from_step": 2,
-          "form": "(top house-and-zebra instance Zebra House)",
+          "form": "(top owns Person Thing person-and-thing)",
           "message": "root's saturation names no firing of top with these arguments and no owe of it"
+        },
+        {
+          "kind": "selection-inactive",
+          "from_step": 2,
+          "form": "(top smokes Person Smoke person-and-smoke)",
+          "message": "root's saturation names no firing of top with these arguments and no owe of it"
+        },
+        {
+          "kind": "selection-inactive",
+          "from_step": 2,
+          "form": "(top smokes-next-to next-to instance Smoke)",
+          "message": "root's saturation names no firing of top with these arguments and no owe of it"
+        },
+        {
+          "kind": "mechanism-not-the-one-stated",
+          "from_step": 3,
+          "form": null,
+          "message": "the program states no-search and obligations, and the writer of H is no-search"
         }
       ],
-      "writer": "obligations"
+      "writer": "no-search"
     }
   ],
   "ontology_change": {
@@ -886,13 +874,14 @@
       "(is-immediately-to-the-right-of House2 House3)",
       "(is-immediately-to-the-right-of House3 House4)",
       "(is-immediately-to-the-right-of House4 House5)",
+      "(relation\n  next-to\n  Attribute\n  Attribute\n  :why \"a {?3} is at the house next to a {?4}\")",
+      "(relation\n  same-house\n  Attribute\n  Attribute\n  :why \"a {?3} and a {?4} are in the same house\")",
+      "(relation drink-and-color Drink Color :why \"a {?3} and a {?4}\")",
+      "(relation drink-and-thing Drink Thing :why \"a {?3} and a {?4}\")",
       "(relation house-and-color House Color :why \"a {?3} and a {?4}\")",
-      "(relation house-and-drink House Drink :why \"a {?3} and a {?4}\")",
-      "(relation house-and-person House Person :why \"a {?3} and a {?4}\")",
-      "(relation house-and-smoke House Smoke :why \"a {?3} and a {?4}\")",
-      "(relation house-and-thing House Thing :why \"a {?3} and a {?4}\")",
-      "(relation house-and-water House Water :why \"a {?3} and a {?4}\")",
-      "(relation house-and-zebra House Zebra :why \"a {?3} and a {?4}\")",
+      "(relation person-and-house Person House :why \"a {?3} and a {?4}\")",
+      "(relation person-and-smoke Person Smoke :why \"a {?3} and a {?4}\")",
+      "(relation person-and-thing Person Thing :why \"a {?3} and a {?4}\")",
       "(relation type T T :why \"{?3} is a kind of {?4}\")",
       "(type Attribute T)",
       "(type Color Attribute)",
@@ -900,9 +889,7 @@
       "(type House Attribute)",
       "(type Person Attribute)",
       "(type Smoke Attribute)",
-      "(type Thing Attribute)",
-      "(type Water Drink)",
-      "(type Zebra Thing)"
+      "(type Thing Attribute)"
     ],
     "redeclared": []
   }

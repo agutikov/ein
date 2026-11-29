@@ -15,8 +15,8 @@
   "answer_line": "answer-lines/word.v1.md",
   "answer_line_sha256": "sha256:61469c564e09f842972425d3289b81570c2303edf9f972ec695c55ca056676df",
   "excerpt_sha256": "sha256:5812ed7e64cfc95aab3e663ff0d5a1350d9880102f2453f555ae0cfacdfcee81",
-  "catalogue_sha256": "sha256:1d66c99f11895810364ae89a9a740d2afadd97f809c6a8279f9b43e27bfb19f0",
-  "stdlib": "sha256:59b1794aa5935646cd535492964f3bd119b2575a8948c9967ab9b5833ec396b8",
+  "catalogue_sha256": "sha256:115a29e4c6476d553ee76086ac44ccbcf559fccb6463564ef62768ceb6dd814b",
+  "stdlib": "sha256:a5e54da3721272e1271216d793e8be0f247819115833df71f3cb6bf52558c379",
   "quoted": [
     "prompts/examples/shops/step1.ein",
     "prompts/examples/shops/step2.ein",
@@ -27,25 +27,25 @@
     "prompts/examples/ages/step1.ein",
     "prompts/examples/ages/step2.ein",
     "prompts/examples/ages/step3.ein",
-    "catalogue/algebra.transitive.ein",
-    "catalogue/algebra.symmetric.ein",
-    "catalogue/algebra.includes.ein",
-    "catalogue/algebra.converse.ein",
-    "catalogue/algebra.compose.ein",
-    "catalogue/algebra.top.ein",
-    "catalogue/algebra.meet.ein",
-    "catalogue/algebra.functional.ein",
-    "catalogue/algebra.injective.ein",
-    "catalogue/algebra.total-owed.ein",
-    "catalogue/slots.partition.ein",
-    "catalogue/slots.spatial.ein",
-    "catalogue/bijection.bijective.ein",
-    "catalogue/contradiction.ein",
-    "catalogue/calc.add.ein",
-    "catalogue/calc.sub.ein",
-    "catalogue/calc.mul.ein",
-    "catalogue/calc.div.ein",
-    "catalogue/calc.cmp.ein"
+    "../stdlib/described/std.algebra.transitive.ein",
+    "../stdlib/described/std.algebra.symmetric.ein",
+    "../stdlib/described/std.algebra.includes.ein",
+    "../stdlib/described/std.algebra.converse.ein",
+    "../stdlib/described/std.algebra.compose.ein",
+    "../stdlib/described/std.algebra.top.ein",
+    "../stdlib/described/std.algebra.meet.ein",
+    "../stdlib/described/std.algebra.functional.ein",
+    "../stdlib/described/std.algebra.injective.ein",
+    "../stdlib/described/std.algebra.total-owed.ein",
+    "../stdlib/described/std.slots.slot-partition.ein",
+    "../stdlib/described/std.slots.slot-spatial.ein",
+    "../stdlib/described/std.bijection.bijective.ein",
+    "../stdlib/described/std.contradiction.ein",
+    "../stdlib/described/std.math.decimal-arith.add.ein",
+    "../stdlib/described/std.math.decimal-arith.sub.ein",
+    "../stdlib/described/std.math.decimal-arith.mul.ein",
+    "../stdlib/described/std.math.decimal-arith.div.ein",
+    "../stdlib/described/std.math.decimal-arith.cmp.ein"
   ],
   "module_dir": null,
   "steps": [
@@ -53,14 +53,14 @@
       "step": "1",
       "template": "steps/step1.v1.md",
       "template_sha256": "sha256:bac161de900c9fb5cdfa8b7cf2f12777244b10e40a50e8cf7f2f1e863a681d6b",
-      "stdlib": "sha256:59b1794aa5935646cd535492964f3bd119b2575a8948c9967ab9b5833ec396b8",
+      "stdlib": "sha256:a5e54da3721272e1271216d793e8be0f247819115833df71f3cb6bf52558c379",
       "prompt_sha256": "sha256:868e17c58710a10156e3c8829b0178f2e78af2eb4e5ee69e7e94c893d251b363",
       "grammar_sha256": "sha256:905fd3d1fd5532a202829ddbdd4bccc507b5f245d430a7055817f42998b540af",
       "digest": "sha256:9a1a0daf5c0d85dcb41d5cb434f86b85a97b78b71d8e472bebedc1b7e7387162",
       "generated_tokens": 142,
       "prompt_tokens": 4636,
       "stop": "end-of-turn",
-      "generation_ms": 2238.908783,
+      "generation_ms": 2237.3874320000004,
       "failure": null,
       "output": ";; The statements, in the text's own words.\n(has Bob (n z 5) Apple :source \"Bob has 5 apples.\")\n(gave Bob (n z 2) Alice :source \"He gave 2 to Alice.\")\n\n;; How many apples does Bob have?\n(query :goal (has Bob ?n Apple) :goal-text \"Bob has {?n} apples.\")\n\n;; The ontology, partial.\n(relation has Person Number Thing :why \"a {?3} has a {?4} of {?5}s\")\n(relation gave Person Number Person :why \"a {?3} gave a {?4} to a {?5}\")\n",
       "fenced": true,
@@ -83,7 +83,7 @@
             "kernel": {
               "version": "0.1.0",
               "protocol": "ein-events/1",
-              "stdlib": "sha256:59b1794aa5935646cd535492964f3bd119b2575a8948c9967ab9b5833ec396b8",
+              "stdlib": "sha256:a5e54da3721272e1271216d793e8be0f247819115833df71f3cb6bf52558c379",
               "commit": null
             },
             "asked": {
@@ -165,9 +165,9 @@
               "saturations": 1,
               "facts": 0,
               "layers": null,
-              "run_us": 128,
-              "load_us": 377,
-              "ask_us": 230
+              "run_us": 144,
+              "load_us": 387,
+              "ask_us": 257
             },
             "dependencies": null,
             "provenance": null,
@@ -200,14 +200,14 @@
       "step": "2",
       "template": "steps/step2.v1.md",
       "template_sha256": "sha256:89d98fa90ddab90d2cba9b5a154ce782807afc15eb3fd29c6aaff930e3dc6c74",
-      "stdlib": "sha256:59b1794aa5935646cd535492964f3bd119b2575a8948c9967ab9b5833ec396b8",
-      "prompt_sha256": "sha256:eae47407c9df359a07ba9c9a4d03907dfa00f9619c9da6eef2f1a9a151223c7c",
-      "grammar_sha256": "sha256:9b2354340ee0b2abf17bcd2ee7c4d6ff9253262cf1d0095477568dfecd682037",
-      "digest": "sha256:b196400b5abd9961a7440507b99466022e7985502c6006d6fe6950f59ac0e2cf",
+      "stdlib": "sha256:a5e54da3721272e1271216d793e8be0f247819115833df71f3cb6bf52558c379",
+      "prompt_sha256": "sha256:2cbda4c0c393464ff14f7992c72003d0208a80ac714a2251132e3ce00867d0fd",
+      "grammar_sha256": "sha256:d0b1d6845b4d93855b9ca2eed44a18d5e6805c2c5a7fd477c1b45047e1dc092f",
+      "digest": "sha256:5f487fb33b166c2566cc1bdd5b4d748c41b0aafb798fa876c626c22475cda1b2",
       "generated_tokens": 122,
-      "prompt_tokens": 11524,
+      "prompt_tokens": 11575,
       "stop": "end-of-turn",
-      "generation_ms": 2166.321895,
+      "generation_ms": 2181.335795,
       "failure": null,
       "output": ";; The ontology, whole: step 1's, complete as it stands.\n(relation has Person Number Thing :why \"a {?3} has a {?4} of {?5}s\")\n(relation gave Person Number Person :why \"a {?3} gave a {?4} to a {?5}\")\n\n;; The theory: the calculator, which gives the numerals their meaning.\n(import std.math.decimal-arith :symbols (sub diff-of))\n(import std.math.decimal :symbols (n))\n(import std.math.arith :symbols (z))\n",
       "fenced": true,
@@ -230,7 +230,7 @@
             "kernel": {
               "version": "0.1.0",
               "protocol": "ein-events/1",
-              "stdlib": "sha256:59b1794aa5935646cd535492964f3bd119b2575a8948c9967ab9b5833ec396b8",
+              "stdlib": "sha256:a5e54da3721272e1271216d793e8be0f247819115833df71f3cb6bf52558c379",
               "commit": null
             },
             "asked": {
@@ -312,9 +312,9 @@
               "saturations": 1,
               "facts": 0,
               "layers": null,
-              "run_us": 2622,
-              "load_us": 29581,
-              "ask_us": 5919
+              "run_us": 2635,
+              "load_us": 29987,
+              "ask_us": 5853
             },
             "dependencies": null,
             "provenance": null,
@@ -351,39 +351,40 @@
       "step": "3",
       "template": "steps/step3.v1.md",
       "template_sha256": "sha256:f9b269a6782c684a694e5decba52911232fd28eab0b2f933b61c17561eec0373",
-      "stdlib": "sha256:59b1794aa5935646cd535492964f3bd119b2575a8948c9967ab9b5833ec396b8",
-      "prompt_sha256": "sha256:b3290d9690c84f44e5fcc72fd4bca90f5c88b5700a867d30ea7f67d1ca625795",
+      "stdlib": "sha256:a5e54da3721272e1271216d793e8be0f247819115833df71f3cb6bf52558c379",
+      "prompt_sha256": "sha256:c440f92ec1b109541673dec35fc2bb5668c231606739fa375b1e7496c0effa6d",
       "grammar_sha256": "sha256:b9d1fcc27fdff0c0f035403186df2b6719fa89ba4828f49b533de5dc46811e52",
-      "digest": "sha256:b44d6c0e7ae19f33ed024d2ea2bbba469fdd4503389d9ba4383cd35e55292c19",
-      "generated_tokens": 144,
-      "prompt_tokens": 12286,
+      "digest": "sha256:a2e27b226987e4475138f1ac24e9f10cd1790f857553a50db222668fe8c4300c",
+      "generated_tokens": 229,
+      "prompt_tokens": 12337,
       "stop": "end-of-turn",
-      "generation_ms": 2628.630239,
+      "generation_ms": 3915.795086,
       "failure": null,
-      "output": ";; missing: the remainder of the subtraction, read back as what Bob has left\n(rule giving-is-the-difference ()\n  :match  (and (gave ?giver ?k ?receiver) (has ?giver ?a ?thing) (diff-of ?a ?k ?d z))\n  :assert (has ?giver ?d ?thing)\n  :why    \"{?giver} had {?a} {?thing}s, gave {?k} to {?receiver}: {?giver} has {?d} {?thing}s left\")\n\n;; The hypothesis mechanism: none; the text states every fact there is.\n(solve :no-search)\n",
+      "output": ";; missing: the remainder of subtraction, read back as what Bob has left\n(rule giving-asks-the-difference ()\n  :match  (and (gave ?giver ?k ?receiver) (has ?giver ?a ?thing))\n  :assert (sub ?a ?k)\n  :why    \"{?giver} had {?a} and gave {?k} to {?receiver}: ask {?a} less {?k}\")\n;; missing: the difference, read back as what the giver has left\n(rule giving-is-the-difference ()\n  :match  (and (gave ?giver ?k ?receiver) (has ?giver ?a ?thing) (diff-of ?a ?k ?d z))\n  :assert (has ?giver ?d ?thing)\n  :why    \"{?a} less {?k} is {?d}, so {?giver} has {?d} {?thing}s left\")\n\n;; The hypothesis mechanism: none; the text states every fact there is.\n(solve :no-search)\n",
       "fenced": true,
       "parsed": {
-        "forms": 2,
+        "forms": 3,
         "findings": [],
         "cut": false
       },
       "markers": [
-        "the remainder of the subtraction, read back as what Bob has left"
+        "the remainder of subtraction, read back as what Bob has left",
+        "the difference, read back as what the giver has left"
       ],
-      "program": ";; ---- step 1: the statements and the answer query\n\n;; The statements, in the text's own words.\n(has Bob (n z 5) Apple :source \"Bob has 5 apples.\")\n(gave Bob (n z 2) Alice :source \"He gave 2 to Alice.\")\n\n;; How many apples does Bob have?\n(query :goal (has Bob ?n Apple) :goal-text \"Bob has {?n} apples.\")\n\n;; ---- step 2: the ontology whole, the imports and the selection\n\n;; The ontology, whole: step 1's, complete as it stands.\n(relation has Person Number Thing :why \"a {?3} has a {?4} of {?5}s\")\n(relation gave Person Number Person :why \"a {?3} gave a {?4} to a {?5}\")\n\n;; The theory: the calculator, which gives the numerals their meaning.\n(import std.math.decimal-arith :symbols (sub diff-of))\n(import std.math.decimal :symbols (n))\n(import std.math.arith :symbols (z))\n\n;; ---- step 3: the rest of the theory and the hypothesis mechanism\n\n;; missing: the remainder of the subtraction, read back as what Bob has left\n(rule giving-is-the-difference ()\n  :match  (and (gave ?giver ?k ?receiver) (has ?giver ?a ?thing) (diff-of ?a ?k ?d z))\n  :assert (has ?giver ?d ?thing)\n  :why    \"{?giver} had {?a} {?thing}s, gave {?k} to {?receiver}: {?giver} has {?d} {?thing}s left\")\n\n;; The hypothesis mechanism: none; the text states every fact there is.\n(solve :no-search)\n",
+      "program": ";; ---- step 1: the statements and the answer query\n\n;; The statements, in the text's own words.\n(has Bob (n z 5) Apple :source \"Bob has 5 apples.\")\n(gave Bob (n z 2) Alice :source \"He gave 2 to Alice.\")\n\n;; How many apples does Bob have?\n(query :goal (has Bob ?n Apple) :goal-text \"Bob has {?n} apples.\")\n\n;; ---- step 2: the ontology whole, the imports and the selection\n\n;; The ontology, whole: step 1's, complete as it stands.\n(relation has Person Number Thing :why \"a {?3} has a {?4} of {?5}s\")\n(relation gave Person Number Person :why \"a {?3} gave a {?4} to a {?5}\")\n\n;; The theory: the calculator, which gives the numerals their meaning.\n(import std.math.decimal-arith :symbols (sub diff-of))\n(import std.math.decimal :symbols (n))\n(import std.math.arith :symbols (z))\n\n;; ---- step 3: the rest of the theory and the hypothesis mechanism\n\n;; missing: the remainder of subtraction, read back as what Bob has left\n(rule giving-asks-the-difference ()\n  :match  (and (gave ?giver ?k ?receiver) (has ?giver ?a ?thing))\n  :assert (sub ?a ?k)\n  :why    \"{?giver} had {?a} and gave {?k} to {?receiver}: ask {?a} less {?k}\")\n;; missing: the difference, read back as what the giver has left\n(rule giving-is-the-difference ()\n  :match  (and (gave ?giver ?k ?receiver) (has ?giver ?a ?thing) (diff-of ?a ?k ?d z))\n  :assert (has ?giver ?d ?thing)\n  :why    \"{?a} less {?k} is {?d}, so {?giver} has {?d} {?thing}s left\")\n\n;; The hypothesis mechanism: none; the text states every fact there is.\n(solve :no-search)\n",
       "judged": {
         "feedback": [
           {
             "schema": "einaf-feedback/1",
             "program": {
               "name": "bob1.ein",
-              "digest": "sha256:86c1c02d0ce69d6dec365229f31e655e08d6450c03c249c1a3314679345e77a9",
+              "digest": "sha256:7b9ca9b974cd0860245dcd4ba1e03b6c4fcad58ef1deed3cd9b9773a32defbb2",
               "of": "canonical-dump"
             },
             "kernel": {
               "version": "0.1.0",
               "protocol": "ein-events/1",
-              "stdlib": "sha256:59b1794aa5935646cd535492964f3bd119b2575a8948c9967ab9b5833ec396b8",
+              "stdlib": "sha256:a5e54da3721272e1271216d793e8be0f247819115833df71f3cb6bf52558c379",
               "commit": null
             },
             "asked": {
@@ -426,14 +427,24 @@
                 "classes": [
                   {
                     "facts": [
+                      "(has Bob (n z 1) Apple)",
+                      "(has Bob (n z 3) Apple)",
                       "(has Bob (n z 5) Apple)"
                     ],
                     "rows": [
+                      {
+                        "n": "(n z 1)"
+                      },
+                      {
+                        "n": "(n z 3)"
+                      },
                       {
                         "n": "(n z 5)"
                       }
                     ],
                     "lines": [
+                      "Bob has (n z 1) apples.",
+                      "Bob has (n z 3) apples.",
                       "Bob has (n z 5) apples."
                     ],
                     "states": [
@@ -465,9 +476,9 @@
               "saturations": 1,
               "facts": 0,
               "layers": null,
-              "run_us": 2251,
-              "load_us": 30885,
-              "ask_us": 5153
+              "run_us": 2600,
+              "load_us": 31605,
+              "ask_us": 5690
             },
             "dependencies": null,
             "provenance": null,
@@ -477,13 +488,13 @@
             "schema": "einaf-feedback/1",
             "program": {
               "name": "bob1.ein",
-              "digest": "sha256:86c1c02d0ce69d6dec365229f31e655e08d6450c03c249c1a3314679345e77a9",
+              "digest": "sha256:7b9ca9b974cd0860245dcd4ba1e03b6c4fcad58ef1deed3cd9b9773a32defbb2",
               "of": "canonical-dump"
             },
             "kernel": {
               "version": "0.1.0",
               "protocol": "ein-events/1",
-              "stdlib": "sha256:59b1794aa5935646cd535492964f3bd119b2575a8948c9967ab9b5833ec396b8",
+              "stdlib": "sha256:a5e54da3721272e1271216d793e8be0f247819115833df71f3cb6bf52558c379",
               "commit": null
             },
             "asked": {
@@ -526,14 +537,24 @@
                 "classes": [
                   {
                     "facts": [
+                      "(has Bob (n z 1) Apple)",
+                      "(has Bob (n z 3) Apple)",
                       "(has Bob (n z 5) Apple)"
                     ],
                     "rows": [
+                      {
+                        "n": "(n z 1)"
+                      },
+                      {
+                        "n": "(n z 3)"
+                      },
                       {
                         "n": "(n z 5)"
                       }
                     ],
                     "lines": [
+                      "Bob has (n z 1) apples.",
+                      "Bob has (n z 3) apples.",
                       "Bob has (n z 5) apples."
                     ],
                     "states": [
@@ -560,9 +581,9 @@
               "saturations": 1,
               "facts": 0,
               "layers": null,
-              "run_us": 2237,
-              "load_us": 30885,
-              "ask_us": 5122
+              "run_us": 2631,
+              "load_us": 31605,
+              "ask_us": 5726
             },
             "dependencies": null,
             "provenance": null,
@@ -575,9 +596,26 @@
           "root_dead": false,
           "monotone": true,
           "fired": {
+            "giving-asks-the-difference": 3,
+            "giving-is-the-difference": 2,
             "std.math.arith.arith": 1,
             "std.math.decimal-arith.decimal-arith": 1,
-            "std.math.decimal.decimal": 1
+            "std.math.decimal.decimal": 1,
+            "std.math.positional.numeral-step": 4,
+            "std.math.positional.numeral-valid": 4,
+            "std.math.positional.operand-check": 6,
+            "std.math.positional.operand-number": 6,
+            "std.math.positional.strip-top": 3,
+            "std.math.positional.sub-answer": 2,
+            "std.math.positional.sub-answer-short": 1,
+            "std.math.positional.sub-ask": 3,
+            "std.math.positional.sub-ask-second": 3,
+            "std.math.positional.sub-borrow-out": 3,
+            "std.math.positional.sub-column": 6,
+            "std.math.positional.sub-end": 3,
+            "std.math.positional.sub-start": 3,
+            "std.math.positional.turn-end": 3,
+            "std.math.positional.turn-step": 3
           },
           "owed": {},
           "stopped": null,
@@ -599,20 +637,20 @@
     }
   ],
   "stopped": null,
-  "program": ";; ---- step 1: the statements and the answer query\n\n;; The statements, in the text's own words.\n(has Bob (n z 5) Apple :source \"Bob has 5 apples.\")\n(gave Bob (n z 2) Alice :source \"He gave 2 to Alice.\")\n\n;; How many apples does Bob have?\n(query :goal (has Bob ?n Apple) :goal-text \"Bob has {?n} apples.\")\n\n;; ---- step 2: the ontology whole, the imports and the selection\n\n;; The ontology, whole: step 1's, complete as it stands.\n(relation has Person Number Thing :why \"a {?3} has a {?4} of {?5}s\")\n(relation gave Person Number Person :why \"a {?3} gave a {?4} to a {?5}\")\n\n;; The theory: the calculator, which gives the numerals their meaning.\n(import std.math.decimal-arith :symbols (sub diff-of))\n(import std.math.decimal :symbols (n))\n(import std.math.arith :symbols (z))\n\n;; ---- step 3: the rest of the theory and the hypothesis mechanism\n\n;; missing: the remainder of the subtraction, read back as what Bob has left\n(rule giving-is-the-difference ()\n  :match  (and (gave ?giver ?k ?receiver) (has ?giver ?a ?thing) (diff-of ?a ?k ?d z))\n  :assert (has ?giver ?d ?thing)\n  :why    \"{?giver} had {?a} {?thing}s, gave {?k} to {?receiver}: {?giver} has {?d} {?thing}s left\")\n\n;; The hypothesis mechanism: none; the text states every fact there is.\n(solve :no-search)\n",
+  "program": ";; ---- step 1: the statements and the answer query\n\n;; The statements, in the text's own words.\n(has Bob (n z 5) Apple :source \"Bob has 5 apples.\")\n(gave Bob (n z 2) Alice :source \"He gave 2 to Alice.\")\n\n;; How many apples does Bob have?\n(query :goal (has Bob ?n Apple) :goal-text \"Bob has {?n} apples.\")\n\n;; ---- step 2: the ontology whole, the imports and the selection\n\n;; The ontology, whole: step 1's, complete as it stands.\n(relation has Person Number Thing :why \"a {?3} has a {?4} of {?5}s\")\n(relation gave Person Number Person :why \"a {?3} gave a {?4} to a {?5}\")\n\n;; The theory: the calculator, which gives the numerals their meaning.\n(import std.math.decimal-arith :symbols (sub diff-of))\n(import std.math.decimal :symbols (n))\n(import std.math.arith :symbols (z))\n\n;; ---- step 3: the rest of the theory and the hypothesis mechanism\n\n;; missing: the remainder of subtraction, read back as what Bob has left\n(rule giving-asks-the-difference ()\n  :match  (and (gave ?giver ?k ?receiver) (has ?giver ?a ?thing))\n  :assert (sub ?a ?k)\n  :why    \"{?giver} had {?a} and gave {?k} to {?receiver}: ask {?a} less {?k}\")\n;; missing: the difference, read back as what the giver has left\n(rule giving-is-the-difference ()\n  :match  (and (gave ?giver ?k ?receiver) (has ?giver ?a ?thing) (diff-of ?a ?k ?d z))\n  :assert (has ?giver ?d ?thing)\n  :why    \"{?a} less {?k} is {?d}, so {?giver} has {?d} {?thing}s left\")\n\n;; The hypothesis mechanism: none; the text states every fact there is.\n(solve :no-search)\n",
   "complete": {
     "feedback": [
       {
         "schema": "einaf-feedback/1",
         "program": {
           "name": "bob1.ein",
-          "digest": "sha256:86c1c02d0ce69d6dec365229f31e655e08d6450c03c249c1a3314679345e77a9",
+          "digest": "sha256:7b9ca9b974cd0860245dcd4ba1e03b6c4fcad58ef1deed3cd9b9773a32defbb2",
           "of": "canonical-dump"
         },
         "kernel": {
           "version": "0.1.0",
           "protocol": "ein-events/1",
-          "stdlib": "sha256:59b1794aa5935646cd535492964f3bd119b2575a8948c9967ab9b5833ec396b8",
+          "stdlib": "sha256:a5e54da3721272e1271216d793e8be0f247819115833df71f3cb6bf52558c379",
           "commit": null
         },
         "asked": {
@@ -655,14 +693,24 @@
             "classes": [
               {
                 "facts": [
+                  "(has Bob (n z 1) Apple)",
+                  "(has Bob (n z 3) Apple)",
                   "(has Bob (n z 5) Apple)"
                 ],
                 "rows": [
+                  {
+                    "n": "(n z 1)"
+                  },
+                  {
+                    "n": "(n z 3)"
+                  },
                   {
                     "n": "(n z 5)"
                   }
                 ],
                 "lines": [
+                  "Bob has (n z 1) apples.",
+                  "Bob has (n z 3) apples.",
                   "Bob has (n z 5) apples."
                 ],
                 "states": [
@@ -694,9 +742,9 @@
           "saturations": 1,
           "facts": 0,
           "layers": null,
-          "run_us": 2251,
-          "load_us": 30885,
-          "ask_us": 5153
+          "run_us": 2600,
+          "load_us": 31605,
+          "ask_us": 5690
         },
         "dependencies": null,
         "provenance": null,
@@ -706,13 +754,13 @@
         "schema": "einaf-feedback/1",
         "program": {
           "name": "bob1.ein",
-          "digest": "sha256:86c1c02d0ce69d6dec365229f31e655e08d6450c03c249c1a3314679345e77a9",
+          "digest": "sha256:7b9ca9b974cd0860245dcd4ba1e03b6c4fcad58ef1deed3cd9b9773a32defbb2",
           "of": "canonical-dump"
         },
         "kernel": {
           "version": "0.1.0",
           "protocol": "ein-events/1",
-          "stdlib": "sha256:59b1794aa5935646cd535492964f3bd119b2575a8948c9967ab9b5833ec396b8",
+          "stdlib": "sha256:a5e54da3721272e1271216d793e8be0f247819115833df71f3cb6bf52558c379",
           "commit": null
         },
         "asked": {
@@ -755,14 +803,24 @@
             "classes": [
               {
                 "facts": [
+                  "(has Bob (n z 1) Apple)",
+                  "(has Bob (n z 3) Apple)",
                   "(has Bob (n z 5) Apple)"
                 ],
                 "rows": [
+                  {
+                    "n": "(n z 1)"
+                  },
+                  {
+                    "n": "(n z 3)"
+                  },
                   {
                     "n": "(n z 5)"
                   }
                 ],
                 "lines": [
+                  "Bob has (n z 1) apples.",
+                  "Bob has (n z 3) apples.",
                   "Bob has (n z 5) apples."
                 ],
                 "states": [
@@ -789,9 +847,9 @@
           "saturations": 1,
           "facts": 0,
           "layers": null,
-          "run_us": 2237,
-          "load_us": 30885,
-          "ask_us": 5122
+          "run_us": 2631,
+          "load_us": 31605,
+          "ask_us": 5726
         },
         "dependencies": null,
         "provenance": null,
@@ -804,9 +862,26 @@
       "root_dead": false,
       "monotone": true,
       "fired": {
+        "giving-asks-the-difference": 3,
+        "giving-is-the-difference": 2,
         "std.math.arith.arith": 1,
         "std.math.decimal-arith.decimal-arith": 1,
-        "std.math.decimal.decimal": 1
+        "std.math.decimal.decimal": 1,
+        "std.math.positional.numeral-step": 4,
+        "std.math.positional.numeral-valid": 4,
+        "std.math.positional.operand-check": 6,
+        "std.math.positional.operand-number": 6,
+        "std.math.positional.strip-top": 3,
+        "std.math.positional.sub-answer": 2,
+        "std.math.positional.sub-answer-short": 1,
+        "std.math.positional.sub-ask": 3,
+        "std.math.positional.sub-ask-second": 3,
+        "std.math.positional.sub-borrow-out": 3,
+        "std.math.positional.sub-column": 6,
+        "std.math.positional.sub-end": 3,
+        "std.math.positional.sub-start": 3,
+        "std.math.positional.turn-end": 3,
+        "std.math.positional.turn-step": 3
       },
       "owed": {},
       "stopped": null,
@@ -875,7 +950,13 @@
       "judged": null
     },
     {
-      "canonical": "(rule\n  giving-is-the-difference\n  ()\n  :match (and (gave ?giver ?k ?receiver) (has ?giver ?a ?thing) (diff-of ?a ?k ?d z))\n  :assert (has ?giver ?d ?thing)\n  :why \"{?giver} had {?a} {?thing}s, gave {?k} to {?receiver}: {?giver} has {?d} {?thing}s left\")",
+      "canonical": "(rule\n  giving-asks-the-difference\n  ()\n  :match (and (gave ?giver ?k ?receiver) (has ?giver ?a ?thing))\n  :assert (sub ?a ?k)\n  :why \"{?giver} had {?a} and gave {?k} to {?receiver}: ask {?a} less {?k}\")",
+      "category": "generated-rule",
+      "step": 3,
+      "judged": "generated-rule"
+    },
+    {
+      "canonical": "(rule\n  giving-is-the-difference\n  ()\n  :match (and (gave ?giver ?k ?receiver) (has ?giver ?a ?thing) (diff-of ?a ?k ?d z))\n  :assert (has ?giver ?d ?thing)\n  :why \"{?a} less {?k} is {?d}, so {?giver} has {?d} {?thing}s left\")",
       "category": "generated-rule",
       "step": 3,
       "judged": "generated-rule"
