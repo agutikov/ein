@@ -1191,16 +1191,28 @@ Everything runs one engine. The gate's tests are `cargo test --profile gate
 conformance** pair — and the corpus sweeps by name: the corpus through the
 CLI, the shape digests, every mode against the oracle; and they need **Graphviz** on
 `PATH`, because `dot_wellformed.rs` is the only authority the DOT views have
-on being well-formed and it fails rather than skips without it.
+on being well-formed and it fails rather than skips without it. **It holds a
+drawing's structure, not its routing** ([Q-M2.85](plans/m2_nl_to_ir/p2.2g_names_across_an_import/open_questions/process/Q-M2.85-does-dot-wellformed-hold-a-drawings-structure-or-its-routing.md)): a view
+fails where `dot` exits non-zero or writes an error, where it writes a warning
+the test's `ROUTER_FALLBACK` does not list, and where its laid-out output
+(`dot -Tjson`) lacks a node or an edge of the DOT, which the test reads off
+the DOT's text, or holds one the DOT does not state. The spline router's
+fallback for one edge's curve (`lib/pathplan/shortest.c`'s *triangulation
+failed*, *cannot find triangle path*) is a routing: the view passes where its
+layout holds every node and edge, and the sweep names it. A warning of a new
+kind refuses until it is listed.
 
-**Which Graphviz build is part of what that test checks.** The CI runs on
+**Which Graphviz build lays the views out.** The CI runs on
 whatever `ubuntu-latest` names, Ubuntu 26.04, whose runner installs the
 **x86-64-v3 build** of every package. That build of Graphviz 14.1.2 compiles
 `libpathplan`'s orientation test into a fused multiply-add, and its spline
-router refuses corpus views that the same version's baseline build, 2.42.2 and
-16.0.0 all draw, unless the overlay and Levi digraphs set `ranksep=0.55`
-(`dot_util::POLYGON_RANKSEP`), as they do. A green gate here says nothing
-about that build. **`utils/ci_container.sh`** runs
+router falls back on corpus views that the same version's baseline build, 2.42.2 and
+16.0.0 all route, unless the overlay and Levi digraphs set `ranksep=0.55`
+(`dot_util::POLYGON_RANKSEP`), as they do: that is why those views lay out
+with no warning. A router's fallback passes where the layout is whole, and
+the dev host's Graphviz 16.1.1 writes one on `examples/zebra3.3.ein`'s
+knowledge base as loaded, folded. A green gate here says nothing about the
+runner's build. **`utils/ci_container.sh`** runs
 `./run_tests.sh`, or `--nightly`, in a container built like the runner, on
 HEAD as committed, so an image move can be checked before a push.
 
@@ -1208,7 +1220,9 @@ HEAD as committed, so an image move can be checked before a push.
 ([Q-M1f.77](plans/open_questions.md#q-m1f77--when-is-utilsci_containersh-part-of-done)).
 A stage that changes a DOT writer, the review bundle or what CI installs is
 not done until `utils/ci_container.sh` is green on its commit. A Graphviz
-refusal can reach CI behind a green gate here: the router above, and `fdp`,
+refusal can reach CI behind a green gate here: a warning of a kind this
+host's Graphviz never writes, a layout the runner's build leaves short of a
+node or an edge, and `fdp`,
 which 26.04's `graphviz` links to `dot` with no layout plugin behind it, so
 that every KB view is refused without the plugin. The workflows and the image
 install `libgvplugin-neato-layout8`, `run_tests.sh` exits 127 where `fdp`
