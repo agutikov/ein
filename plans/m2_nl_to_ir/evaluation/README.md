@@ -20,7 +20,7 @@ hand; this page is what it finds of the kernel, kept for the iteration of Ein th
 - **One file an entry**, `<topic>/E-<n>-<slug>.md`, under the topic it is about: its id and its bold sentence as
   the title; its kind, its status (open, or closed and by what; a strength stands), where it was filed and its
   owner; then the cells of its row, each a section, as they were written. This page is the index. **The ids are one
-  sequence for the milestone and its phases**, and the next free id is **E-137** (P2.2b took E-135 on, in its folder, from the block it was given (E-135 to E-139, then E-180 on); S2.2f.3 took E-133 and E-134, in P2.2f's folder; while the four tracks of 2026-11-27 run side by side, each takes ids from a block of its own: P2.2c E-150 to E-159, S2.5.1 and S2.5.3 E-160 to E-169, P2.2g E-170 to E-179, S2.2f.2a what is left of P2.2f's block; E-140 to E-149 are reserved for P2.2f while
+  sequence for the milestone and its phases**, and the next free id is **E-138** (P2.2b took E-135 to E-137, in its folder, from the block it was given, E-135 to E-139 then E-180 on; S2.2f.3 took E-133 and E-134, in P2.2f's folder; while the four tracks of 2026-11-27 run side by side, each takes ids from a block of its own: P2.2c E-150 to E-159, S2.5.1 and S2.5.3 E-160 to E-169, P2.2g E-170 to E-179, S2.2f.2a what is left of P2.2f's block; E-140 to E-149 are reserved for P2.2f while
   it runs in a worktree).
 - **An entry filed by a phase lives in the phase's `evaluation/`** (every phase's folder has one) until the phase
   closes. Then, if it is open or a strength, it moves here under the same topic; a closed one stays in the phase's
@@ -248,8 +248,9 @@ One line a phase whose `evaluation/` holds entries, so that every id is found fr
   and E-126), each with the stage or the question that owns it since; [the phase's index](../p2.2_formalizer/evaluation/README.md)
   is kept with its folder. **E-128 was filed here at the same close**, from
   [the analysis of the phase](../p2.2_formalizer/report/ANALYSIS.md#12-what-a-library-says-of-its-rules-to-whoever-selects-them).
-- [P2.2b](../p2.2b_guided_thinking/evaluation/README.md), [P2.2d](../p2.2d_formalizer_corrected/evaluation/README.md):
-  none yet, each planned and not started.
+- **E-135 to E-137 are [P2.2b](../p2.2b_guided_thinking/evaluation/README.md)'s**, filed by its three stages, all open,
+  in the phase's folder: the phase stopped at its report for the user's review and is not closed.
+- [P2.2d](../p2.2d_formalizer_corrected/evaluation/README.md): none yet, planned and not started.
 - **E-140 to E-149, E-133 and E-134 were [P2.2f](../p2.2f_text_analysis/evaluation/README.md)'s**: at its close,
   2026-11-29, the strengths E-142, E-145, E-147 and E-149, the weaknesses E-134, E-141 and E-144, and the costs E-133
   and E-148 moved here; E-140, E-143 and E-146, closed, stay in the phase's folder.

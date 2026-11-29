@@ -28,7 +28,7 @@ run() {
     "$@" > "$OUT/$name.out" 2> "$OUT/$name.err"
     code=$?
     t1=$(date +%s.%N)
-    printf '%s\t%s\t%.1f\t%s\n' "$name" "$code" "$(echo "$t1 - $t0" | bc)" "$*" >> "$OUT/INDEX.tsv"
+    printf '%s\t%s\t%.1f\t%s\n' "$name" "$code" "$(echo "$t1 - $t0" | bc)" "$(echo "$*" | tr '\n' ' ')" >> "$OUT/INDEX.tsv"
 }
 # needs FILE NAME: skip NAME where this host holds no FILE.
 needs() {
@@ -56,22 +56,7 @@ run s1-accept-youngest-1 sh -c "'$EINAF' thinking joined einaf/contract/youngest
     '$EINAF' grammar render 1 --text einaf/contract/youngest/text.txt --thinking > '$OUT/youngest.1.gbnf' && \
     '$EINAF' grammar accept --grammar '$OUT/youngest.1.gbnf' --root guided '$OUT/youngest.1.txt'"
 if needs "$P/runs/llama/llama.txt" s1-llama; then
-    run s1-llama python3 -c "
-import json
-rows = []
-lines = open('$P/runs/llama/llama.txt').read().split('\n')
-i = 0
-while i < len(lines):
-    if lines[i] and not lines[i].startswith(' '):
-        j = json.loads(lines[i + 2].split('llama.cpp: ', 1)[1])
-        rows.append((lines[i], j['agree'], j['einaf']['accepted'], j['llama']['tokens']))
-        i += 3
-    else:
-        i += 1
-print(f'{sum(r[1] for r in rows)} of {len(rows)} read alike; {sum(r[2] for r in rows)} accepted by both, {sum(not r[2] for r in rows)} refused by both')
-for r in rows:
-    print(*r, sep='\t')
-"
+    run s1-llama python3 "$HERE/llama_summary.py" "$P/runs/llama/llama.txt"
 fi
 
 # ── S2.2b.2: step 1 under each condition ──
@@ -92,13 +77,33 @@ if needs "$S1" s2; then
     for c in alone held; do
         run "s2-thinking-$c-youngest" python3 "$P/step1/table.py" --thinking "$c" youngest
     done
+    run s2-tally python3 "$P/step1/tally.py"
+    run s2-matches python3 "$P/step1/matches.py"
+    run s2-thinking-held-guide2-apples python3 "$P/step1/table.py" --thinking held-guide2 apples
+    run s2-read-held-guide2-seating "$EINAF" thinking read "$S1/held-guide2/seating" --hand einaf/contract/seating
     run s2-show-zebra python3 "$P/step1/show.py" zebra
     run s2-show-seating python3 "$P/step1/show.py" seating
 fi
 
+# ── The committed record, which any checkout replays: step 1 held to the grammar, apples ──
+run fixture-apples-held-guide2 sh -c "'$EINAF' steps run einaf/contract/apples/text.txt --id apples --answer-line word \
+    --through 1 --loop-stop --cut keep-forms -T 60 --request-mode thinking-held --guide 2 --max-tokens 16384 \
+    --replay einaf/tests/fixtures/steps/apples-held-guide2/calls.jsonl --out '$OUT/replay/fixture-apples' && \
+    '$EINAF' thinking read '$OUT/replay/fixture-apples' --hand einaf/contract/apples"
+
 # ── S2.2b.3: the one shots ──
 if needs "$S3" s3; then
     run s3-table python3 "$P/steps/table.py"
+    run s3-steps python3 "$P/steps/table.py" --steps
+    run s3-thinking-steps-guided-zebra-2 python3 "$P/steps/table.py" --thinking steps-guided zebra 2
+    run s3-thinking-whole-guided-youngest python3 "$P/steps/table.py" --thinking whole-guided youngest whole
+    for c in steps-guided whole-guided; do
+        for t in zebra youngest; do
+            f=$S3/$c/$t/program.ein
+            [ -s "$f" ] || continue
+            run "s3-render-$c-$t" sh -c "'$EIN' render program '$f' | dot -Tsvg > '$OUT/svg/$c-$t.svg'"
+        done
+    done
     for c in steps-off steps-guided steps-budget whole-off whole-guided whole-budget; do
         d=$S3/$c/zebra
         needs "$d/generations.jsonl" "s3-replay-$c" || continue

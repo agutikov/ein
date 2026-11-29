@@ -2,13 +2,16 @@
 
 **Status:** **planned 2026-11-26** on the user's word, *"add new phase p2.2b for guided thinking"*. **Started
 2026-11-29** on the user's order, *"after p2.2c,p2.2g,p2.2f complete - execute p2.2b and then p2.2d"*, in a worktree of
-its own, to run its three stages and **stop at its report for the user's review** (*"stop at p2.2b report for review
-before starting p2.2d"*); it is not closed. [S2.2b.1](s2.2b.1_questions_by_hand.md) **done** (the questions, the
-analyses by hand, the thinking's grammar, the four ways as request modes). **The order changed 2026-11-27** on the
-user's word, *"p2.2d will be run completely in the end before p2.3 after we finish all other p2.2* phases"*: this
-phase's runs come **before** [P2.2d](../p2.2d_formalizer_corrected/README.md), on the formalizer as it stands when they
-run and the cut that stands, so the dependency on P2.2d written below is the order that was replaced; the phase re-read
-its files against the tree when it started (each stage's record says where the plan was older than the tree).
+its own; **run to its end and stopped 2026-11-30 at [its report](report/README.md) for the user's review** (*"stop at
+p2.2b report for review before starting p2.2d"*); **not closed**, which is the user's word, as starting P2.2d is.
+[S2.2b.1](s2.2b.1_questions_by_hand.md) done (the questions, the analyses by hand, the thinking's grammar, the four
+ways as request modes); [S2.2b.2](s2.2b.2_step1_guided.md) done (step 1 under eight conditions, [its
+report](step1/README.md)); [S2.2b.3](s2.2b.3_steps_and_verdict.md) done (the one shot in steps and in one call, [its
+report](steps/README.md); the verdict, [Q-M2.48](open_questions/model/Q-M2.48-where-does-guided-thinking-enter-the-formalizer-and-the-arms.md),
+the user's). **The order changed 2026-11-27** on the user's word, *"p2.2d will be run completely in the end before p2.3
+after we finish all other p2.2* phases"*: this phase's runs came **before** [P2.2d](../p2.2d_formalizer_corrected/README.md),
+on the formalizer as it stood and the cut that stands, so the dependency on P2.2d written below is the order that was
+replaced; each stage's record says where the plan was older than the tree.
 **Depends on:** [P2.2](../p2.2_formalizer/README.md): the steps written by hand on six texts
 ([S2.2.1](../p2.2_formalizer/s2.2.1_contract.md), `einaf/contract/`); the runtime, its records of thinking on, and
 step 1 with the model ([S2.2.2](../p2.2_formalizer/s2.2.2_model_runtime.md)); the grammars, a grammar begun at the
