@@ -1,7 +1,11 @@
 # E-178 — A closure anywhere turns off the negated-name check's reading of commitments, and the library now writes closures
 
 **Kind:** gap
-**Status:** open
+**Status:** open, narrowed by [S2.2g.4](../../s2.2g.4_selecting_words_without_labels.md): the library writes no
+closure of its selecting words since the user's ruling of
+[E-177](E-177-a-rule-over-every-closure-reads-the-librarys-closures-of-its-selecting-words.md), so an import no longer
+brings the skip into a program; the general case stays, a closure the program writes, which no corpus program meets
+(§ [Since S2.2g.4](#since-s22g4))
 **Filed:** by [S2.2g.3](../../s2.2g.3_the_ruling_made_true.md), 2026-11-29, on `f4d74f79`
 **Owner:** none yet
 
@@ -28,3 +32,30 @@ of the corpus is refused today by that reading alone with one of those modules i
 
 Nothing measured. The skip reads closures by presence, not by the relation they close; a check that left out only
 the closed relations would keep the refusal where it was.
+
+## Since S2.2g.4
+
+**The library writes no closure.** The words a theory is selected by are declared with no label and not closed
+([S2.2g.4](../../s2.2g.4_selecting_words_without_labels.md)), so the spread the entry filed, every program that
+imports one of the six modules, is gone. The library's one written closure left is `std.math.digits`' and
+`std.math.bits`' of their tables, which they wrote before S2.2g.3 too.
+
+**The general case stays: a closure the program writes, of any relation.** Banked as a probe,
+[`probes/negated-name/`](../../probes/negated-name/), run from that folder:
+
+<!-- output -->
+```text
+$ ein show hyps open.ein
+kb load error: open.ein:8:41: rule 'neg': its :assert writes (not ?x), and ?x can be a name: (q ?x) binds ?x where a commitment can hold a name, q being a declared relation the hypotheses are taken from — not takes a pattern (relation argument …) or a variable bound to a fact: it is the stored negation of one fact, and a name is no fact; negation as failure is (absent …)
+$ ein show hyps closure.ein
+note: closure.ein: H, from `blind`: 1 candidate
+(q Ann)
+```
+
+`closure.ein` is `open.ein` with `(__closed__ r)`, a closure of a relation `neg` does not read; it loads, and `ein
+solve closure.ein` describes R with a state from `{(q Ann)}`, where `neg` concludes `(not Ann)`, the negation of no
+fact.
+
+**No corpus program meets it.** A binary of S2.2g.4's tree with the skip taken out (the condition `!closure_written`
+dropped from `refuse_negated_names`, built in a scratch copy) loads every one of the 962 corpus programs as the
+stage's binary does, by `ein show hyps`: none is refused that loads today, so none loads only by the skip.
