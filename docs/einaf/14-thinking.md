@@ -157,5 +157,10 @@ einaf grammar render 1|2|2b|3 --text T [--program P] --thinking|--thinking-begun
 | `texts_sampled_from_a_joined_grammar_are_analyses_and_their_programs_parse` | texts sampled from the joined grammars of three texts' steps: of the questions' shape, none of `<`, `>`, `|` or a backtick in the thinking, the program parsing |
 | `a_guided_request_ends_with_the_guide_and_is_begun_with_the_scaffold` | each mode's request as the formalizer makes it: the user message, the prefill, the grammar's root, the budget, the record's `thinking`, the quoted thinking files; thinking off writes neither new field |
 
+And [`einaf/tests/steps.rs`](../../einaf/tests/steps.rs)'s `a_recorded_run_replays_to_the_run_it_recorded` replays two
+runs of the model with thinking on, recorded under [`einaf/tests/fixtures/steps/`](../../einaf/tests/fixtures/steps/):
+`apples-held-guide2` (step 1 held to the grammar under the second guide) and `youngest-budget` (step 1's thinking
+left alone and closed by the runtime at 2 048 tokens), each step's requests, output, judgement and thinking as recorded.
+
 **llama.cpp's reading of a joined grammar** is a measurement by hand with the model's vocabulary, `einaf grammar
 llama --special`, as [the grammars § 2](06-grammars.md#2-held-to-the-parser)'s third test is.
