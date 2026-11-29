@@ -14,7 +14,7 @@ under the same topic; what is ruled stays in the phase's folder.
 
 Filed by S2.2f.1, S2.2f.2 and S2.2f.2a, 2026-11-27, from the user's review of S2.2f.2a, 2026-11-29, and by S2.2f.2b
 the same day, and by S2.2f.2c the same day, from the phase's reserved block (Q-M2.50 to Q-M2.59, all taken; a later
-stage takes the milestone's next free).
+stage takes the milestone's next free; S2.2f.4 took Q-M2.47, 2026-11-29).
 
 | id | question | topic | status | default that stands |
 |---|---|---|---|---|
@@ -28,3 +28,4 @@ stage takes the milestone's next free).
 | [Q-M2.57](formalizer/Q-M2.57-is-a-nouns-own-preposition-a-description-or-part-of-the-key.md) | Is a noun's own preposition under the verb's a description of it, or part of the key? | `formalizer` | open | a description, `(the right (of ivory_house))`, `(the row (of three chair))`; AMR's `:source` a clause |
 | [Q-M2.58](formalizer/Q-M2.58-is-a-membership-the-rules-write-a-kind-or-one-of-a-partitions-things.md) | Is a membership the rules write a thing's kind, or one of a partition's things? | `formalizer` | open | the rules write `instance` as now, a thing's kind; a theory that partitions keeps a membership of its own (`is-a`) |
 | [Q-M2.59](formalizer/Q-M2.59-does-step-1-carry-the-sentences-order-as-a-moment.md) | Does step 1 carry the sentences' order as a moment? | `formalizer` | open | no; a step 2 brings it, and a word problem whose sentences change what is so is not completed after the rules' step 1 |
+| [Q-M2.47](formalizer/Q-M2.47-is-step-1-the-rules-program-over-a-parse-from-here-on.md) | Is step 1 the rules' program over a parse from here on, the model writing steps 2 and 3, or does the model keep step 1? | `formalizer` | open | nothing changes before the user rules: the formalizer's step 1 stays the model's; the rules' step 1 an arm S2.6.4 measures and an item P2.2d reads |

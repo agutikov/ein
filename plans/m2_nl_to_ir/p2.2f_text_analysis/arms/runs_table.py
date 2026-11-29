@@ -100,23 +100,52 @@ def main():
     shots = sorted(glob.glob(os.path.join(RUNS, "oneshot", "*", "*", "run.json")))
     if shots:
         print("\nThe one shots:\n")
-        print("| arm | text | steps (generated tokens, stop) | complete, --single | the answer | against the gold |")
+        print("| arm | text | steps (generated tokens, stop) | the answer's case | printed | against the gold |")
         print("|---|---|---|---|---|---|")
+        verdicts = collections.defaultdict(collections.Counter)
+        cases = collections.defaultdict(collections.Counter)
         for p in shots:
             d = os.path.dirname(p)
-            ft = json.load(open(p))
-            r = ft["run"]
+            r = json.load(open(p))["run"]
             steps = "; ".join(
                 f"{s['step']}: given" if s["template"] == "given" else
                 f"{s['step']}: {s.get('generated_tokens')} {s.get('stop') or s.get('failure') or '-'}"
                 for s in r["steps"])
-            single = outcome(r.get("complete"), "single")
-            ans = json.load(open(os.path.join(d, "answer.json"))) if os.path.exists(os.path.join(d, "answer.json")) else {}
-            text = " / ".join(ans.get("printed", ans.get("lines", [])) if isinstance(ans.get("printed", None), list) else [])
-            out = open(os.path.join(d, "stdout.txt")).read().strip().replace("\n", " / ")
-            score = (ans.get("score") or {}).get("verdict", "-")
+            ans = json.load(open(os.path.join(d, "answer.json")))
+            case = ans["answer"].get("case", "-")
+            score = (ans.get("scored") or {}).get("verdict", "-")
+            out = open(os.path.join(d, "stdout.txt")).read().strip().replace("\n", " / ").replace("|", "\\|")
             arm, t = d.split(os.sep)[-2:]
-            print(f"| {arm} | {t} | {steps} | {single} | {out[:160]} | {score} |")
+            verdicts[arm][score] += 1
+            if score == "right" and not (ans.get("scored") or {}).get("gold", "").startswith("@"):
+                verdicts[arm]["right, a value"] += 1
+            cases[arm][case] += 1
+            print(f"| {arm} | {t} | {steps} | {case} | {out[:140]} | {score} |")
+        print("\n| arm | one shots | right (of which a value; the others a fixed text) | wrong | no answer | the answers' cases |")
+        print("|---|---:|---|---:|---:|---|")
+        for arm in ["none", "amr-ibm", "model-amr", "rules-start", "rules-step1"]:
+            v = verdicts.get(arm)
+            if not v:
+                continue
+            c = ", ".join(f"{k} {n}" for k, n in sorted(cases[arm].items()))
+            n = v["right"] + v["wrong"] + v["no-answer"]
+            print(f"| {arm} | {n} | {v['right']} ({v['right, a value']}) | {v['wrong']} | {v['no-answer']} | {c} |")
+        arms = ["none", "amr-ibm", "model-amr", "rules-start", "rules-step1"]
+        by = {}
+        for p in shots:
+            d = os.path.dirname(p)
+            arm, t = d.split(os.sep)[-2:]
+            ans = json.load(open(os.path.join(d, "answer.json")))
+            by[(arm, t)] = ((ans.get("scored") or {}).get("verdict", "-"), ans["answer"].get("case", "-"),
+                            (ans.get("scored") or {}).get("gold", ""))
+        texts = sorted({t for _, t in by}, key=lambda t: (t not in TEXTS, t))
+        print("\nEach text, each arm: the verdict against the gold, and the answer's case.\n")
+        print("| text | gold | " + " | ".join(arms) + " |")
+        print("|---|---|" + "---|" * len(arms))
+        for t in texts:
+            gold = next((g for (a, tt), (_, _, g) in by.items() if tt == t), "")
+            cells = [f"{by[(a, t)][0]} ({by[(a, t)][1]})" if (a, t) in by else "-" for a in arms]
+            print(f"| {t} | {gold.replace('|', ' / ')} | " + " | ".join(cells) + " |")
 
 
 if __name__ == "__main__":

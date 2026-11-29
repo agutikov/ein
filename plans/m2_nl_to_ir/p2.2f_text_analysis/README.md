@@ -42,6 +42,16 @@ stay lost (the parse's), and *apples* needs a moment no fact carries (Q-M2.59). 
 79 forms over spaCy on the Zebra puzzle, mostly kinds ([the stage's record](s2.2f.2c_the_rules_step_1_to_the_answer.md#record),
 [the page](../../../docs/einaf/10-rules.md#5-the-step-1-program-completed-by-a-theory)). The phase stops there for the
 user.
+**S2.2f.3 and S2.2f.4 are done (2026-11-29)**, run one after the other in a worktree on the user's word (*"Ok, let's go
+ahead with p2.2c, p2.2g, p2.2f"*): step 1 of the six texts under seven arms, judged on the check's 68 cells, **an
+analysis in the prompt reads them no better than none** (29 to 34 cells against 31; no passive in its voice), **the
+model's own AMR is a poor analysis** (22 of 68), **the rules' step 1 is copied when shown** (54) and is 56 alone; the
+one shot under five arms on S2.2.4's sixteen texts, **no arm answers the Zebra puzzle, each is right on 2 to 4**, and
+given the rules' step 1 the model writes no theory ([S2.2f.3's record](s2.2f.3_step1_with_the_analysis.md#record)).
+**The verdict: feasible as a reader of the text by rules over a parse, not as a hint in the model's prompt**
+([S2.2f.4's record](s2.2f.4_verdict.md#record)). **The phase stops for the user's review with
+[its report](report/README.md), not closed**: closing it is the user's word (Q-M2.47 asks what step 1 is from here
+on).
 **Depends on:** [P2.2](../p2.2_formalizer/README.md), closed: the steps by hand of six texts
 ([`docs/einaf/04-contract.md` § 7](../../../docs/einaf/04-contract.md#7-the-steps-by-hand), `einaf/contract/`), which
 are the reference a reading is checked against, and step 1 with the model, whose failures are what this phase asks
