@@ -2,19 +2,19 @@
 
 **Kind:** gap
 **Status:** open
-**Filed:** by [S2.2g.4](../../s2.2g.4_selecting_words_without_labels.md), 2026-11-29
-**Owner:** none yet; the user's view of whether every word gets one. [S2.2d.3](../../../p2.2d_formalizer_corrected/s2.2d.3_entries_described.md)
+**Filed:** by [S2.2g.4](../../p2.2g_names_across_an_import/s2.2g.4_selecting_words_without_labels.md), 2026-11-29
+**Owner:** none yet; the user's view of whether every word gets one. [S2.2d.3](../../p2.2d_formalizer_corrected/s2.2d.3_entries_described.md)
 describes EinAf's nineteen catalogue entries, which are the described programs there are, and none of the fourteen
 
 ## What
 
 **The roles of a selecting word's places are said by a described program for four of the eighteen words only.**
 Under the user's ruling of
-[E-177](../language/E-177-a-rule-over-every-closure-reads-the-librarys-closures-of-its-selecting-words.md)
+[E-177](../../p2.2g_names_across_an_import/evaluation/language/E-177-a-rule-over-every-closure-reads-the-librarys-closures-of-its-selecting-words.md)
 (*"E-177 - No labels"*), a library module declares the words a theory is selected by with no label, and *"the
 described programs carry"* the roles its labels named. The library has nineteen described programs, under
 `stdlib/described/`, one an entry of EinAf's catalogue
-([S2.2g.3](../../s2.2g.3_the_ruling_made_true.md)'s default 2). Of the eighteen relations six modules declare to be
+([S2.2g.3](../../p2.2g_names_across_an_import/s2.2g.3_the_ruling_made_true.md)'s default 2). Of the eighteen relations six modules declare to be
 selected by, four are written in one, and their `Write:` fields name every place:
 
 | word | its described program |
@@ -29,7 +29,7 @@ The other fourteen have none: `std.algebra`'s `join`; `std.bijection`'s `typeche
 `slot-owed-fill-of`. Their places are said by their module's header (S2.2g.4 wrote the forms there, `(join R S U)`,
 `(functional R From To)`, `(total R At)`, `(debt-due R J)`) and by the reference's pages under
 `docs/ein/user/04-reference/04-stdlib/`, which no gate holds to the module.
-[Q-M2.37](../../../../../docs/decisions/stdlib/Q-M2.37-a-modules-public-face-is-described-by-programs.md) states a
+[Q-M2.37](../../../../docs/decisions/stdlib/Q-M2.37-a-modules-public-face-is-described-by-programs.md) states a
 module's public face as described *"one program a word"*; the words it is selected by are a part of that face, and so
 are the requests and results, of which the library's described programs cover the decimal calculator's five.
 
@@ -43,4 +43,4 @@ stdlib/debts.ein`).
 
 Nothing measured. EinAf's catalogue shows its nineteen entries, so the model is shown none of the fourteen words
 either way; a step grammar offers each at the count its module writes it at
-([S2.2g.4](../../s2.2g.4_selecting_words_without_labels.md)'s default on EinAf's counts).
+([S2.2g.4](../../p2.2g_names_across_an_import/s2.2g.4_selecting_words_without_labels.md)'s default on EinAf's counts).

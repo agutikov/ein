@@ -182,6 +182,8 @@ module path its fix left the binary's. E-104 to E-127 are P2.2's, filed stage by
 | [E-121](language/E-121-the-banked-table-of-refused-shapes-misses-two-of-the-lexer-s-token-ends.md) | The parser's banked table of refused shapes, with the corpus, misses two of the lexer's token ends | `language` | closed by S2.2e.4 (`e2b7c0c9`) | [S2.2e.4](../p2.2e_kernel_fixes/s2.2e.4_order_and_table_rows.md) |
 | [E-123](diagnostics/E-123-no-value-says-whether-a-selecting-fact-was-taken-up.md) | No value says whether a selecting fact was taken up, and an unused one is silent whatever the reason | `diagnostics` | open | none; EinAf's check meanwhile ([S2.2d.3](../p2.2d_formalizer_corrected/s2.2d.3_entries_described.md)); [S2.4.3](../p2.4_loop/s2.4.3_feedback_ladder.md) is the stage that needs the value |
 | [E-128](stdlib/E-128-a-library-cannot-say-what-a-selecting-fact-is-for-or-what-it-needs.md) | A library cannot say, in the library, what a selecting fact is for or what its arguments need | `stdlib` | open | the user, [Q-M2.37](../p2.2g_names_across_an_import/open_questions/kernel/Q-M2.37-where-do-a-library-s-descriptions-of-its-rules-live.md); [S2.2d.3](../p2.2d_formalizer_corrected/s2.2d.3_entries_described.md) meanwhile |
+| [E-178](language/E-178-a-closure-anywhere-turns-off-the-negated-name-checks-reading-of-commitments.md) | A closure anywhere turns off the negated-name check's reading of commitments, and the library now writes closures | `language` | open, narrowed by [S2.2g.4](../p2.2g_names_across_an_import/s2.2g.4_selecting_words_without_labels.md): the library writes no closure; the general case, a closure the program writes, met by no corpus program and banked as a probe; moved here at P2.2g's close, 2026-11-30 | none yet |
+| [E-179](stdlib/E-179-fourteen-of-the-librarys-eighteen-declared-selecting-words-have-no-described-program.md) | Fourteen of the library's eighteen declared selecting words have no described program | `stdlib` | open; moved here at P2.2g's close, 2026-11-30 | none yet; the user's view |
 
 ## Bugs
 
@@ -262,4 +264,7 @@ One line a phase whose `evaluation/` holds entries, so that every id is found fr
   clock. At the phase's close, 2026-11-27, the two open, E-129 and E-132 (postponed on the user's word), moved here
   under their topics; E-130 and E-131 stay in [the phase's index](../p2.2e_kernel_fixes/evaluation/README.md), with
   its folder.
+- **E-170 to E-179 were [P2.2g](../p2.2g_names_across_an_import/evaluation/README.md)'s**: at its close, 2026-11-30,
+  the two open gaps, E-178 and E-179, moved [here](#gaps); E-170 to E-177, closed or fixed, stay in the phase's
+  folder.
 - P2.3 to P2.10: none yet.

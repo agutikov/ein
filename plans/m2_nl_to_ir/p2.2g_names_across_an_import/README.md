@@ -1,6 +1,7 @@
 # P2.2g — Names across an import: what a module's facts are in the program that imports it
 
-**Status:** **planned 2026-11-27** on the user's word, for
+**Status:** **closed 2026-11-30** on the user's word ([the close](#the-close-2026-11-30)); its folder is kept, as M2
+keeps a closed phase's. **Planned 2026-11-27** on the user's word, for
 [Q-M2.43](open_questions/kernel/Q-M2.43-is-a-programs-declaration-of-a-modules-relation-a-second-declaration-of-it.md),
 which moves here from [P2.2e](../p2.2e_kernel_fixes/README.md): *"in your examples 2 facts are different, imported is
 (m.relation m.likes m.Person m.Drink) and program's is (relation m.likes Person Drink) - I don't yet wknow how to
@@ -48,6 +49,32 @@ semantics, so a change here is made only on the user's ruling of this phase's qu
 EinAf follows in the same batch where a ruling reaches it.
 **Blocks:** nothing planned. Whether [P2.3](../p2.3_benchmark/README.md)'s programs, which import `std.slots`, would
 read otherwise under a ruling is S2.2g.1's to find.
+
+## The close (2026-11-30)
+
+**The user's words.** With S2.2g.4 merged and master's gate and nightly green on it: *"close p2.2b and p2.2g when
+complete"*.
+
+**What the phase did.** Its four stages ran each in a subagent's worktree, merged into `master`:
+
+| stage | what it did | merged |
+|---|---|---|
+| [S2.2g.1](s2.2g.1_every_name_a_module_writes.md) | the table of every name a module writes under every import shape, each cell probed; the census of what would read otherwise | 2026-11-27 |
+| [S2.2g.2](s2.2g.2_the_users_reading_worked_out.md) | [the proposal](proposal/README.md) of the whole design of an import, the user's reading worked out beside it; on the user's word, [the design as its final state](proposal/DESIGN.md), which the user accepted, *"I accept plans/m2_nl_to_ir/p2.2g_names_across_an_import/proposal/DESIGN.md"* | 2026-11-29 |
+| [S2.2g.3](s2.2g.3_the_ruling_made_true.md) | the design made true: a module's relation declared again is one more declaration in the three spellings, an unlisted short name of an imported module refused, the words below every module, each theory selected by its module's declared words, the described programs in the library's tree; EinAf following; decisions Q-M2.43, Q-M2.45, Q-M2.37 and Q-M2.80 to Q-M2.83 | `7d72d599`, `cc3f782c` |
+| [S2.2g.4](s2.2g.4_selecting_words_without_labels.md) | on the user's ruling of E-177, *"E-177 - No labels"*: the selecting words declared with no labels and no closure, every answer as before; on the user's ruling of a Graphviz warning, *"Check structure, not routing"* (Q-M2.85), `dot_wellformed` holds a drawing's structure | `887f4f97` |
+
+Master's gate and nightly are green on `fe2c0856`, after the last merge.
+
+**What the close moved**, by the ledgers' rule: the two open gaps, E-178 (a closure a program writes turns off the
+negated-name check's reading of commitments, met by no corpus program, a probe banked) and E-179 (fourteen of the
+library's eighteen selecting words have no described program; the user's view), to
+[the milestone's evaluation](../evaluation/README.md#gaps). Every question is ruled and stays here, Q-M2.84 and
+Q-M2.85 as rulings about the process; the findings L-M2.70 and L-M2.71 and the entries E-170 to E-177 are closed and
+stay here.
+
+**What it unblocks**: [P2.3](../p2.3_benchmark/README.md), which waited for S2.2g.3 (Q-M2.84); its attribute
+programs list their theories' words.
 
 ## The question
 

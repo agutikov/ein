@@ -1,12 +1,12 @@
 # E-178 — A closure anywhere turns off the negated-name check's reading of commitments, and the library now writes closures
 
 **Kind:** gap
-**Status:** open, narrowed by [S2.2g.4](../../s2.2g.4_selecting_words_without_labels.md): the library writes no
+**Status:** open, narrowed by [S2.2g.4](../../p2.2g_names_across_an_import/s2.2g.4_selecting_words_without_labels.md): the library writes no
 closure of its selecting words since the user's ruling of
-[E-177](E-177-a-rule-over-every-closure-reads-the-librarys-closures-of-its-selecting-words.md), so an import no longer
+[E-177](../../p2.2g_names_across_an_import/evaluation/language/E-177-a-rule-over-every-closure-reads-the-librarys-closures-of-its-selecting-words.md), so an import no longer
 brings the skip into a program; the general case stays, a closure the program writes, which no corpus program meets
 (§ [Since S2.2g.4](#since-s22g4))
-**Filed:** by [S2.2g.3](../../s2.2g.3_the_ruling_made_true.md), 2026-11-29, on `f4d74f79`
+**Filed:** by [S2.2g.3](../../p2.2g_names_across_an_import/s2.2g.3_the_ruling_made_true.md), 2026-11-29, on `f4d74f79`
 **Owner:** none yet
 
 ## What
@@ -16,7 +16,7 @@ the program writes no closure at all.** `ein_ir::from_ir`'s `refuse_negated_name
 declared relation the `(solve …)` lists leave among the hypotheses as holding a name, since a commitment states a fact
 of one over the program's names; and it skips that reading wherever any `(__closed__ …)` is written, a fact's or a
 rule's conclusion, whichever relation it closes (`closure_written`). Under
-[Q-M2.82](../../../../../docs/decisions/stdlib/Q-M2.82-a-theory-of-the-library-is-selected-by-the-names.md) the
+[Q-M2.82](../../../../docs/decisions/stdlib/Q-M2.82-a-theory-of-the-library-is-selected-by-the-names.md) the
 library closes its selecting words with written facts, so every program that imports `std.algebra`, `std.slots`,
 `std.bijection`, `std.elim`, `std.typing` or `std.debts` now has a closure, and the check reads no commitment there:
 by the code, a program whose `(not ?x)` can hold a name only through a blind commitment would load where, before,
@@ -36,12 +36,12 @@ the closed relations would keep the refusal where it was.
 ## Since S2.2g.4
 
 **The library writes no closure.** The words a theory is selected by are declared with no label and not closed
-([S2.2g.4](../../s2.2g.4_selecting_words_without_labels.md)), so the spread the entry filed, every program that
+([S2.2g.4](../../p2.2g_names_across_an_import/s2.2g.4_selecting_words_without_labels.md)), so the spread the entry filed, every program that
 imports one of the six modules, is gone. The library's one written closure left is `std.math.digits`' and
 `std.math.bits`' of their tables, which they wrote before S2.2g.3 too.
 
 **The general case stays: a closure the program writes, of any relation.** Banked as a probe,
-[`probes/negated-name/`](../../probes/negated-name/), run from that folder:
+[`probes/negated-name/`](../../p2.2g_names_across_an_import/probes/negated-name), run from that folder:
 
 <!-- output -->
 ```text
