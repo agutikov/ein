@@ -13,3 +13,4 @@ phase's folder.
 | id | entry | kind | topic | status |
 |---|---|---|---|---|
 | [E-135](natural-language/E-135-a-name-holds-no-words-of-the-text-that-name-its-thing.md) | A name holds no words of the text that name its thing | gap | `natural-language` | open |
+| [E-136](answer/E-136-at-step-1-root-is-not-decided-whatever-the-step-1-reads.md) | At step 1, root is *not decided* whatever the step 1 reads | weakness | `answer` | open |
