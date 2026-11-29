@@ -5,15 +5,16 @@
 //! AMR parser and the dependency parse, the reading read off root, EinAf's
 //! pass, the program loaded again deriving exactly what the step-1 program
 //! states, and the step-1 program judged; one fact a sentence and a thing
-//! written as the text names it; the first rules beside; and `einaf rules`
-//! end to end.
+//! written as the text names it; the first rules beside; the step-1 program
+//! completed by a theory written after it and solved, on the six texts under
+//! SPRING and the dependency parse; and `einaf rules` end to end.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 use std::process::Command;
 
 use einaf::analysis::{self, Choice, Given};
-use einaf::by_rules::{self, Parse, Run, Version, sexpr::Sx};
+use einaf::by_rules::{self, Parse, Run, Version, sexpr::Sx, theory};
 use einaf::kernel::{self, Bounds, Outcome, Part, Question, Source};
 use einaf::prompts::Template;
 
@@ -802,6 +803,267 @@ fn einaf_rules_run_and_check_end_to_end() {
         "{out}"
     );
     assert!(out.trim_end().ends_with("(solve :no-search)"));
+    let youngest = file("youngest");
+    let theory = package().join("tests/fixtures/theories/youngest.spacy.ein");
+    let (code, out, err) = einaf(&[
+        "rules",
+        "run",
+        youngest.to_str().unwrap(),
+        "--parse",
+        "spacy",
+        "--theory",
+        theory.to_str().unwrap(),
+    ]);
+    assert_eq!(code, 0, "{err}");
+    assert!(out.contains("(be_older_than Ann Bob :source"), "{out}");
+    assert!(out.contains("(transitive be_older_than)"), "{out}");
+    assert!(
+        err.contains("describe: one, 1 state") && err.contains("?x3 = Cy"),
+        "{err}"
+    );
+    let (code, _, err) = einaf(&["rules", "run", youngest.to_str().unwrap(), "--theory"]);
+    assert_eq!(code, 2, "{err}");
+}
+
+// ---- the step-1 program completed by a theory ---------------------------------
+
+/// The files of the theory written after a text's step 1 over a parse: the
+/// Zebra puzzle's shared part first, then the parse's.
+fn theory_files(text: &str, parse: &str) -> Vec<theory::File> {
+    let dir = package().join("tests/fixtures/theories");
+    let mut names = Vec::new();
+    if text == "zebra" {
+        names.push("zebra.ein".to_string());
+    }
+    names.push(format!("{text}.{parse}.ein"));
+    names
+        .into_iter()
+        .map(|n| theory::File {
+            text: std::fs::read_to_string(dir.join(&n)).unwrap_or_else(|e| panic!("{n}: {e}")),
+            name: n,
+        })
+        .collect()
+}
+
+/// A class's rows, each `?v=x` joined by a space, the variables in order.
+fn rows(c: &theory::Class) -> Vec<String> {
+    c.rows
+        .iter()
+        .map(|r| {
+            r.iter()
+                .map(|(v, x)| format!("?{v}={x}"))
+                .collect::<Vec<_>>()
+                .join(" ")
+        })
+        .collect()
+}
+
+fn complete(text: &str, parse: &str, files: &[theory::File]) -> (String, theory::Completed) {
+    let (_, r) = run(text, parse, Version::V2);
+    let (whole, c) = theory::complete(&r.written.step1, files, bounds())
+        .unwrap_or_else(|e| panic!("{text} under {parse}: {e}"));
+    assert!(
+        whole.starts_with(&r.written.step1),
+        "{text} under {parse}: the step-1 program is not the whole's start"
+    );
+    (whole, c)
+}
+
+/// **The rules' step 1 completed by a theory written once after it**, on the
+/// six texts under SPRING and the dependency parse: the step-1 program as the
+/// pass wrote it, none of its facts edited, then the theory, which quotes no
+/// sentence and asks nothing; the whole program monotone, and its
+/// description's outcome, its states and the answer query's classes, each a
+/// count of states and its rows. The Zebra puzzle reaches the published
+/// answer as the one state of R over both parses; the seating over spaCy,
+/// the youngest and *more* over both; the seating over SPRING, whose graph
+/// of *Ann sits next to Bob* has no sitter, has three states; *apples*
+/// answers every count Bob has, no fact carrying a moment; *together* has
+/// no row, as the steps by hand have none. What each theory brings is
+/// pinned by section.
+#[test]
+fn the_rules_step_1_completed_by_a_theory_written_after_it() {
+    type Classes = &'static [(usize, &'static [&'static str])];
+    let cases: [(&str, &str, &str, u64, Classes, &str); 12] = [
+        (
+            "zebra",
+            "spacy",
+            "one",
+            1,
+            &[(1, &["?x16=Norwegian ?x17=Japanese"])],
+            "count 5, descriptions 19, kinds 37, names 4, row 4, theory 66, verbs 10",
+        ),
+        (
+            "zebra",
+            "spring",
+            "one",
+            1,
+            &[(1, &["?x16=Norway_person ?x17=Japan_person"])],
+            "coreference 1, count 5, descriptions 21, kinds 35, names 2, row 4, theory 66, verbs 10",
+        ),
+        (
+            "youngest",
+            "spacy",
+            "one",
+            1,
+            &[(1, &["?x3=Cy"])],
+            "theory 4",
+        ),
+        (
+            "youngest",
+            "spring",
+            "one",
+            1,
+            &[(1, &["?x3=Cy"])],
+            "theory 4",
+        ),
+        (
+            "seating",
+            "spacy",
+            "one",
+            1,
+            &[(1, &["?x5=Bob"])],
+            "count 1, kinds 2, row 2, theory 13, verbs 2",
+        ),
+        (
+            "seating",
+            "spring",
+            "several",
+            3,
+            &[(1, &["?x5=Ann"]), (2, &["?x5=Bob"])],
+            "count 1, kinds 2, row 2, theory 13, verbs 1",
+        ),
+        (
+            "more",
+            "spacy",
+            "one",
+            1,
+            &[(1, &["?x3=Alice ?x3_2=(n z 7)"])],
+            "theory 6",
+        ),
+        (
+            "more",
+            "spring",
+            "one",
+            1,
+            &[(1, &["?x3=Alice"])],
+            "theory 6",
+        ),
+        (
+            "apples",
+            "spacy",
+            "one",
+            1,
+            &[(1, &["?x3=(n z 1)", "?x3=(n z 3)", "?x3=(n z 5)"])],
+            "coreference 2, theory 6",
+        ),
+        (
+            "apples",
+            "spring",
+            "one",
+            1,
+            &[(1, &["?x3=(n z 1)", "?x3=(n z 3)", "?x3=(n z 5)"])],
+            "coreference 2, theory 6",
+        ),
+        (
+            "together",
+            "spacy",
+            "one",
+            1,
+            &[(1, &[])],
+            "coreference 4, theory 10",
+        ),
+        (
+            "together",
+            "spring",
+            "one",
+            1,
+            &[(1, &[])],
+            "coreference 4, theory 10",
+        ),
+    ];
+    for (text, parse, outcome, states, classes, brings) in cases {
+        let name = format!("{text} under {parse}");
+        let files = theory_files(text, parse);
+        for f in &files {
+            let found = theory::offences(&f.text).unwrap();
+            assert!(found.is_empty(), "{}: {found:?}", f.name);
+        }
+        let (_, c) = complete(text, parse, &files);
+        assert_eq!(c.refused, None, "{name}");
+        assert_eq!(c.fault, None, "{name}");
+        assert!(!c.flagged, "{name}: flagged");
+        assert_eq!(c.outcome, outcome, "{name}");
+        assert_eq!(c.states, Some(states), "{name}");
+        let got: Vec<(usize, Vec<String>)> =
+            c.classes.iter().map(|k| (k.states, rows(k))).collect();
+        let want: Vec<(usize, Vec<String>)> = classes
+            .iter()
+            .map(|(n, r)| (*n, r.iter().map(|s| s.to_string()).collect()))
+            .collect();
+        assert_eq!(got, want, "{name}");
+        let b = c
+            .brings
+            .iter()
+            .map(|(k, n)| format!("{k} {n}"))
+            .collect::<Vec<_>>()
+            .join(", ");
+        assert_eq!(b, brings, "{name}");
+    }
+}
+
+/// **zebra4.ein's partition over the rules' own kinds dies at root**: read
+/// through the step-1 program's `instance`, which gives a house the text
+/// names by its place, or a second time, its head's kind, the partition
+/// counts it one more of the five houses, and the core holds that
+/// membership. **And over SPRING, the clue of the man who smokes
+/// Chesterfields holds by the theory's reading of a `location`**: SPRING read
+/// him as smoking at a road named Chesterfields, and the theory reads where
+/// a thing is smoked as the same house; without that reading R has two
+/// states.
+#[test]
+fn what_the_zebra_puzzles_answer_rests_on() {
+    let houses = [
+        "(instance first_house house)",
+        "(instance middle_house house)",
+        "(instance 1_house house)",
+        "(instance green-03_house house)",
+    ];
+    for parse in ["spacy", "spring"] {
+        let files: Vec<theory::File> = theory_files("zebra", parse)
+            .into_iter()
+            .map(|f| theory::File {
+                text: f.text.replace("is-a", "instance"),
+                name: f.name,
+            })
+            .collect();
+        let (_, c) = complete("zebra", parse, &files);
+        assert_eq!(c.outcome, "inconsistent", "{parse}");
+        assert!(
+            c.core
+                .iter()
+                .any(|(f, s)| houses.contains(&f.as_str()) && s.is_some()),
+            "{parse}: {:?}",
+            c.core
+        );
+    }
+    let reading = ":assert (same-house (the ?h (smoke-02_location ?x)) ?x)";
+    let files: Vec<theory::File> = theory_files("zebra", "spring")
+        .into_iter()
+        .map(|f| {
+            assert!(
+                f.name == "zebra.ein" || f.text.contains(reading),
+                "{}",
+                f.name
+            );
+            theory::File {
+                text: f.text.replace(reading, ":assert (mentioned ?x)"),
+                name: f.name,
+            }
+        })
+        .collect();
+    let (_, c) = complete("zebra", "spring", &files);
+    assert_eq!((c.outcome.as_str(), c.states), ("several", Some(2)));
 }
 
 /// The rules' program loads under every question that searches nothing, and

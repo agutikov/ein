@@ -1,0 +1,64 @@
+;;; *Ann, Bob and Cy sit in a row of three chairs. Ann sits next to Bob. Cy
+;;; does not sit in the first chair. Bob does not sit in the middle chair.
+;;; Who sits in the first chair?* The theory over the names the rules write
+;;; from SPRING's AMR graphs, written once, after the step-1 program: the
+;;; ontology and theory of the steps by hand (einaf/contract/seating/step3.ein),
+;;; restated. The rules' kinds serve as they stand: `(instance Ann person)`,
+;;; `(instance 1_chair chair)`, one of the three chairs each.
+;;;
+;;; SPRING's graph of *Ann sits next to Bob* has no sitter: the rules write
+;;; `(sit-01_ARG2_next-to Bob)`, a sitting whose place is next to Bob, by no
+;;; one. It says nothing of who sits where, and the theory reads nothing of it.
+
+
+;; ──── Count: the three chairs, of which the text names two ────────────
+
+;; *A row of three chairs* is `(the row (consist-of (n z 3) chair))`; the
+;; third chair is the theory's.
+(instance last_chair chair)
+
+
+;; ──── Row: the order the text speaks of and never states ─────────
+
+(next-to 1_chair middle_chair)
+(next-to middle_chair last_chair)
+
+
+;; ──── Kinds: the kinds of the two things a chair holds ────────────
+
+(type person thing)
+(type chair  thing)
+
+
+;; ──── Verbs: each relation of the rules a verb of the theory ─────────
+
+;; `sit-01`'s ARG1 sits in its ARG2; in the row, which is no chair, says
+;; nothing the partition does not.
+(rule sitting-in-a-chair ()
+  :match  (and (sit-01_ARG1_ARG2 ?p ?c) (instance ?c chair))
+  :assert (same-chair ?p ?c)
+  :why    "{?p} sits in {?c}, so {?p} is at {?c}")
+
+
+;; ──── Theory: what the library and the hand bring ─────────────────
+
+(relation same-chair       Thing Thing :why "a {?3} and a {?4} are at the same chair")
+(relation next-to          Thing Thing :why "a {?3}'s chair is next to a {?4}'s")
+(relation person-and-chair Thing Thing :why "a {?3} and a {?4}")
+(relation type             T T         :why "{?3} is a kind of {?4}")
+
+(import std.algebra :symbols (symmetric top meet))
+(import std.slots)
+(symmetric same-chair)
+(symmetric next-to)
+
+(slot-partition same-chair instance type thing chair)
+(slot-spatial   same-chair next-to instance chair)
+
+(top  person-and-chair instance person chair)
+(meet same-chair person-and-chair sit-01_ARG1_ARG2)
+
+(rule not-sitting-is-not-sharing ()
+  :match  (not (sit-01_ARG1_ARG2 ?p ?c))
+  :assert (not (same-chair ?p ?c))
+  :why    "{?p} does not sit in {?c}, so {?p} is not at {?c}")

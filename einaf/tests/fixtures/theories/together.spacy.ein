@@ -1,0 +1,60 @@
+;;; *Bob has 5 apples. He gave 2 to Alice. How many apples do they have
+;;; together?* The theory over the names the rules write from spaCy's parse,
+;;; written once, after the step-1 program: the theory of the steps by hand
+;;; (einaf/contract/together/step3.ein), restated.
+;;;
+;;; The text does not say how many apples Alice had, so the hand's answer
+;;; query has no row; the hand's theory reads the sentences' order as their
+;;; time, `Start` and `After`, which no fact of the step-1 program carries.
+
+
+;; ──── Coreference: one thing the text names twice ──────────────────
+
+;; *He* is Bob; *they* are Bob and Alice.
+(relation refers-to Thing Thing :why "{?3} is {?4}")
+(refers-to He   Bob)
+(refers-to they Bob)
+(refers-to they Alice)
+
+
+;; ──── Theory: what the library and the hand bring ─────────────────
+
+(import std.math.decimal-arith :symbols (add sum-of sub diff-of))
+(import std.math.decimal :symbols (n))
+(import std.math.arith :symbols (z))
+
+;; What a giver has after giving is what the giver had less what was given,
+;; and what the receiver has after is what the receiver had and what was
+;; given, of the kind the giver has: *2* names no kind.
+(rule giving-asks-the-difference ()
+  :match  (and (give_to ?he ?k ?whom) (refers-to ?he ?who) (have ?who ?m ?kind))
+  :assert (sub ?m ?k)
+  :why    "{?who} had {?m} {?kind}s and gave {?k}: ask {?m} less {?k}")
+(rule giving-leaves-the-difference ()
+  :match  (and (give_to ?he ?k ?whom) (refers-to ?he ?who) (have ?who ?m ?kind)
+               (diff-of ?m ?k ?d z))
+  :assert (have ?who ?d ?kind)
+  :why    "{?who} had {?m} {?kind}s and gave {?k}, so {?who} has {?d}")
+(rule receiving-asks-the-sum ()
+  :match  (and (give_to ?he ?k ?whom) (have ?whom ?m ?kind))
+  :assert (add ?m ?k)
+  :why    "{?whom} had {?m} {?kind}s and was given {?k}: ask {?m} and {?k}")
+(rule receiving-adds-the-sum ()
+  :match  (and (give_to ?he ?k ?whom) (have ?whom ?m ?kind) (sum-of ?m ?k ?s))
+  :assert (have ?whom ?s ?kind)
+  :why    "{?whom} had {?m} {?kind}s and was given {?k}, so {?whom} has {?s}")
+
+;; What two have together is the sum of what each has.
+(rule together-asks-the-sum ()
+  :match  (and (refers-to ?they ?a) (refers-to ?they ?b) (neq ?a ?b)
+               (have ?a ?x ?kind) (have ?b ?y ?kind))
+  :assert (add ?x ?y)
+  :why    "{?a} has {?x} {?kind}s and {?b} has {?y}: ask {?x} and {?y}")
+(rule together-is-the-sum ()
+  :match  (and (refers-to ?they ?a) (refers-to ?they ?b) (neq ?a ?b)
+               (have ?a ?x ?kind) (have ?b ?y ?kind) (sum-of ?x ?y ?s))
+  :assert (have_together ?they ?s ?kind)
+  :why    "{?a} and {?b} have {?s} {?kind}s together")
+
+;; The text states every fact there is.
+(solve :no-search)

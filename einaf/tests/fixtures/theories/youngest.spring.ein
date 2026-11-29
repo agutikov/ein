@@ -1,0 +1,24 @@
+;;; *Ann is older than Bob. Bob is older than Cy. Who is the youngest?* The
+;;; theory over the names the rules write from SPRING's AMR graphs, written
+;;; once, after the step-1 program: the theory of the steps by hand
+;;; (einaf/contract/youngest/step3.ein), restated. AMR writes *older* and *the
+;;; youngest* as one frame, `have-degree-91`, of two attributes, *old* more
+;;; and *young* most; the rules' kinds serve as they stand,
+;;; `(instance Ann person)`.
+
+
+;; ──── Theory: what the library and the hand bring ─────────────────
+
+(import std.algebra :symbols (transitive))
+(transitive have-degree-91_ARG1_ARG2_old_ARG3_more_ARG4)
+
+;; The library has no rule for a least element, and none reads *young* most
+;; as *old* least: the youngest is the one older than nobody.
+(rule the-youngest-is-older-than-nobody ()
+  :match  (and (instance ?p person)
+               (absent (have-degree-91_ARG1_ARG2_old_ARG3_more_ARG4 ?p ?q)))
+  :assert (have-degree-91_ARG1_ARG2_young_ARG3_most ?p)
+  :why    "{?p} is older than nobody, so {?p} is the youngest")
+
+;; The text states every fact there is.
+(solve :no-search)

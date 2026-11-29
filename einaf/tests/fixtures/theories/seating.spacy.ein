@@ -1,0 +1,67 @@
+;;; *Ann, Bob and Cy sit in a row of three chairs. Ann sits next to Bob. Cy
+;;; does not sit in the first chair. Bob does not sit in the middle chair.
+;;; Who sits in the first chair?* The theory over the names the rules write
+;;; from spaCy's parse, written once, after the step-1 program: the ontology
+;;; and theory of the steps by hand (einaf/contract/seating/step3.ein),
+;;; restated. The rules' kinds serve as they stand: `(instance Ann PERSON)`,
+;;; `(instance first_chair chair)`, one of the three chairs each.
+
+
+;; ──── Count: the three chairs, of which the text names two ────────────
+
+;; *A row of three chairs* is `(the row (of three chair))`, the count a word;
+;; the third chair is the theory's.
+(instance last_chair chair)
+
+
+;; ──── Row: the order the text speaks of and never states ─────────
+
+;; The middle chair is next to the other two.
+(next-to first_chair middle_chair)
+(next-to middle_chair last_chair)
+
+
+;; ──── Kinds: the kinds of the two things a chair holds ────────────
+
+(type PERSON thing)
+(type chair  thing)
+
+
+;; ──── Verbs: each relation of the rules a verb of the theory ─────────
+
+;; To sit in a chair is to be at it; to sit in the row, `(the row (of three
+;; chair))`, which is no chair, says nothing the partition does not.
+(rule sitting-in-a-chair ()
+  :match  (and (sit_in ?p ?c) (instance ?c chair))
+  :assert (same-chair ?p ?c)
+  :why    "{?p} sits in {?c}, so {?p} is at {?c}")
+(includes sit_next_to next-to)
+
+
+;; ──── Theory: what the library and the hand bring ─────────────────
+
+(relation same-chair       Thing Thing :why "a {?3} and a {?4} are at the same chair")
+(relation next-to          Thing Thing :why "a {?3}'s chair is next to a {?4}'s")
+(relation person-and-chair Thing Thing :why "a {?3} and a {?4}")
+(relation type             T T         :why "{?3} is a kind of {?4}")
+
+(import std.algebra :symbols (symmetric includes top meet))
+(import std.slots)
+(symmetric same-chair)
+(symmetric next-to)
+
+;; `same-chair`'s classes are the chairs, each holding one person; `next-to`
+;; holds between people exactly where it holds between their chairs. Its
+;; obligations write the hypotheses.
+(slot-partition same-chair instance type thing chair)
+(slot-spatial   same-chair next-to instance chair)
+
+;; A person sits in the chair the person shares.
+(top  person-and-chair instance PERSON chair)
+(meet same-chair person-and-chair sit_in)
+
+;; The library carries no negation of the verb to the link.
+(rule not-sitting-is-not-sharing ()
+  :match  (not (sit_in ?p ?c))
+  :assert (not (same-chair ?p ?c))
+  :why    "{?p} does not sit in {?c}, so {?p} is not at {?c}")

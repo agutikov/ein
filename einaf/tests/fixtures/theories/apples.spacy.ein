@@ -1,0 +1,38 @@
+;;; *Bob has 5 apples. He gave 2 to Alice. How many apples does Bob have?*
+;;; The theory over the names the rules write from spaCy's parse, written
+;;; once, after the step-1 program: the theory of the steps by hand
+;;; (einaf/contract/apples/step3.ein), restated.
+;;;
+;;; The hand's theory reads the sentences' order as their time, `Start` and
+;;; `After`, and asks the question after the giving. No fact of the step-1
+;;; program carries a moment, and none can: the question is `(have Bob ?x3
+;;; apple)`, of every count Bob has, and the giving takes from every count it
+;;; finds. The theory says what it can.
+
+
+;; ──── Coreference: one thing the text names twice ──────────────────
+
+(relation refers-to Thing Thing :why "{?3} is {?4}")
+(refers-to He Bob)
+
+
+;; ──── Theory: what the library and the hand bring ─────────────────
+
+(import std.math.decimal-arith :symbols (sub diff-of))
+(import std.math.decimal :symbols (n))
+(import std.math.arith :symbols (z))
+
+;; What a giver has after giving is what the giver had less what was given,
+;; of the kind the giver has: *2* names no kind.
+(rule giving-asks-the-difference ()
+  :match  (and (give_to ?he ?k ?whom) (refers-to ?he ?who) (have ?who ?m ?kind))
+  :assert (sub ?m ?k)
+  :why    "{?who} had {?m} {?kind}s and gave {?k}: ask {?m} less {?k}")
+(rule giving-leaves-the-difference ()
+  :match  (and (give_to ?he ?k ?whom) (refers-to ?he ?who) (have ?who ?m ?kind)
+               (diff-of ?m ?k ?d z))
+  :assert (have ?who ?d ?kind)
+  :why    "{?who} had {?m} {?kind}s and gave {?k}, so {?who} has {?d}")
+
+;; The text states every fact there is.
+(solve :no-search)
