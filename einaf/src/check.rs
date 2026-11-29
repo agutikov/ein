@@ -8,11 +8,10 @@
 //! avoided it ([`Finding::from_step`]):
 //!
 //! 1. a `:source` that is no sentence of the input (from step 1);
-//! 2. a selection that is not active (from step 2): an activating fact under
-//!    a name the file does not list from the module that declares its rule,
-//!    or of a module no import brings, which the program's text shows; a
-//!    relation the program writes under the short name of one an imported
-//!    module declares and its import does not list; and,
+//! 2. a selection that is not active (from step 2): an activating fact of a
+//!    module no import brings, which the program's text shows; a relation the
+//!    program declares under the short name of one an imported module
+//!    declares and its import does not list, which is the program's own; and,
 //!    read off root's narration ([`crate::kernel::root`]), a selected rule
 //!    root names no firing of and a selected obligation root names no `owe`
 //!    of, a check aside, which fires only where a state breaks it; and an
@@ -287,7 +286,12 @@ fn selections(forms: &Forms, input: &Input<'_>, out: &mut Vec<Finding>) {
     let offered_heads: BTreeSet<&str> = offered
         .modules
         .iter()
-        .flat_map(|m| m.activators.keys().chain(m.unlisted.keys()))
+        .flat_map(|m| {
+            m.activators
+                .keys()
+                .chain(m.unlisted.keys())
+                .chain(m.selecting.keys())
+        })
         .map(String::as_str)
         .collect();
     let own_declared = forms.declared();
@@ -322,8 +326,14 @@ fn selections(forms: &Forms, input: &Input<'_>, out: &mut Vec<Finding>) {
         let head = relation.as_str();
         let short = head.rsplit('.').next().unwrap_or(head);
         let is_rule = forms.library.rules.contains(head);
-        let is_read =
-            forms.library.reads.contains(head) && !forms.library.declared.contains_key(head);
+        // A relation the library's rules read that no module declares, or one
+        // a module declares and closes to be selected by (Ein's Q-M2.82).
+        let selecting = library
+            .modules
+            .iter()
+            .any(|m| m.selecting.contains_key(short));
+        let is_read = forms.library.reads.contains(head)
+            && (!forms.library.declared.contains_key(head) || selecting);
         if is_rule || is_read {
             if !offered_heads.contains(short) {
                 out.push(Finding {
@@ -356,7 +366,9 @@ fn selections(forms: &Forms, input: &Input<'_>, out: &mut Vec<Finding>) {
         }
         // A name of the library's that the file writes as its own.
         for m in &library.modules {
-            let selects = m.activators.contains_key(head) || m.unlisted.contains_key(head);
+            let selects = m.activators.contains_key(head)
+                || m.unlisted.contains_key(head)
+                || m.selecting.contains_key(head);
             if !selects {
                 continue;
             }
@@ -382,11 +394,14 @@ fn selections(forms: &Forms, input: &Input<'_>, out: &mut Vec<Finding>) {
     }
 }
 
-/// **A name of a module the import does not list, which the program writes
-/// as its own**: `(import std.math.decimal-arith :symbols (add))` and a
-/// rule that reads `(sum-of ?a ?b ?s)` read the program's own `sum-of`,
-/// which nothing concludes, while the calculator's answer is
-/// `std.math.decimal-arith.sum-of`.
+/// **A name of a module the import does not list, which the program
+/// declares as its own**: `(import std.math.decimal-arith :symbols (add))`
+/// and a `(relation sum-of …)` of the program's make `sum-of` the program's
+/// own, which nothing concludes, while the calculator's answer is
+/// `std.math.decimal-arith.sum-of`. Written and not declared, the name is the
+/// kernel's refusal, and the program does not load: a short name a module the
+/// file imports declares is written listed, or declared, or refused (Ein's
+/// decision Q-M2.81).
 fn shadowed(program: &str, name: &str, out: &mut Vec<Finding>) {
     let Ok(v) = kernel::vocabulary(program, name) else {
         return;
@@ -401,13 +416,13 @@ fn shadowed(program: &str, name: &str, out: &mut Vec<Finding>) {
             if listed.contains(r.as_str()) || imp.alias.is_some() {
                 continue;
             }
-            if v.declared.contains_key(r) || v.written.contains_key(r) {
+            if v.declared.contains_key(r) {
                 out.push(Finding {
                     kind: Kind::NameNotListed,
                     from_step: 2,
                     form: None,
                     message: format!(
-                        "the program writes {r}, which {} declares and its import does not list: the module's facts are {}.{r}, and the program's {r} is its own",
+                        "the program declares {r}, which {} declares and its import does not list: the module's facts are {}.{r}, and the program's {r} is its own",
                         imp.module, imp.module
                     ),
                 });
@@ -466,7 +481,7 @@ fn mechanism(forms: &Forms, input: &Input<'_>) -> Mechanism {
                 let short = relation.rsplit('.').next().unwrap_or(relation);
                 let obligation = input.catalogue.entries.iter().any(|e| {
                     e.kind == crate::catalogue::Kind::Obligation
-                        && e.selects.starts_with(&format!("({short} "))
+                        && e.selects().starts_with(&format!("({short} "))
                 });
                 if obligation
                     && (forms.library.rules.contains(relation.as_str())

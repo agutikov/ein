@@ -42,7 +42,7 @@
 
 ;; The theory: things in places, from the library.
 (import std.algebra :symbols (symmetric includes converse compose top meet))
-(import std.slots)
+(import std.slots :symbols (slot-partition slot-spatial))
 
 ;; A verb of one stall is a part of same-stall, a verb of a neighbour a part
 ;; of next-to.

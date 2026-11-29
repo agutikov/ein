@@ -2,15 +2,19 @@
 //! select, each an entry program the kernel runs, and what steps 2 and 3 of
 //! the formalization are shown and held to.
 //!
-//! **Its written part** is [`ENTRIES`]: for each theory, an entry program
-//! under `einaf/catalogue/` (the import line with the names it lists, the
-//! facts that select the theory, a fact or two and the answer query), what
-//! the selection means, what it gives the hypothesis mechanism, the library's
-//! rules that root fires or owes once it is selected, the writer of H the
-//! kernel reports, and the answer. The text a prompt shows is cut from the
-//! entry programs ([`Catalogue::text`]), so the model is shown what the
-//! kernel ran, and no digest of the library, which is the record's; EinAf's
-//! test `einaf/tests/catalogue.rs` holds every entry to what it states.
+//! **Its written part** is [`ENTRIES`]: for each theory, an entry program,
+//! which is one of the library's **described programs**, under
+//! `stdlib/described/` in Ein's tree (the import line with the names it
+//! lists, the facts that select the theory, a fact or two, the answer query,
+//! and the claim the library's gate holds it to); its header says what the
+//! selection means, how a program writes it and what it gives the hypothesis
+//! mechanism, which the catalogue reads off it ([`Entry::field`]). Beside
+//! each, EinAf's own: the library's rules that root fires or owes once it is
+//! selected, the writer of H the kernel reports, and the answer. The text a
+//! prompt shows is cut from the entry programs ([`Catalogue::text`]), the
+//! claims taken off, so the model is shown what the kernel ran, and no digest
+//! of the library, which is the record's; EinAf's test
+//! `einaf/tests/catalogue.rs` holds every entry to what it states.
 //!
 //! **Its generated part** is [`generated`]: every module of the library the
 //! kernel resolves, each rule with its parameters, its own `:why` and what it
@@ -62,10 +66,6 @@ pub struct Entry {
     pub id: &'static str,
     /// The module the entry selects from, which its group is.
     pub module: &'static str,
-    /// The selection, as a program writes it.
-    pub selects: &'static str,
-    /// What it means, in words.
-    pub meaning: &'static str,
     pub kind: Kind,
     /// The library rule whose own `:why` the prompt quotes beside the
     /// meaning, as its module names it; `None` where none says it.
@@ -73,33 +73,79 @@ pub struct Entry {
     /// The library's rules root fires or owes once the selection is active,
     /// as root's narration names them.
     pub fires: &'static [&'static str],
-    /// What the selection gives the hypothesis mechanism, in words.
-    pub gives: &'static str,
     /// The writer of H the kernel reports for the entry program.
     pub writer: &'static str,
     /// The entry program's outcome under `--single`: `one` or `inconsistent`.
     pub outcome: &'static str,
     /// The answer query's lines under `--single`, in their order.
     pub answer: &'static [&'static str],
-    /// The entry program.
+    /// The library's described program the entry is, by its name under
+    /// `stdlib/described/`: the full name it describes.
+    pub described: &'static str,
+    /// The described program, its description in its header: what the
+    /// selection is for, how a program writes it, what it gives the
+    /// hypothesis mechanism.
     pub program: &'static str,
 }
 
 impl Entry {
-    /// The entry program's path, from the package's root.
+    /// The entry program's path, from the package's root: the library's
+    /// described program.
     pub fn file(&self) -> String {
-        format!("catalogue/{}.ein", self.id)
+        format!("../stdlib/described/{}.ein", self.described)
+    }
+
+    /// A field of the program's description, `For:`, `Write:`, `Gives H:`,
+    /// its continuation lines joined: the `;;;` header the described program
+    /// opens with.
+    pub fn field(&self, name: &str) -> String {
+        let label = format!("{name}:");
+        let mut out: Vec<&str> = Vec::new();
+        let mut inside = false;
+        for line in self.program.lines().take_while(|l| l.starts_with(";;;")) {
+            let text = line.trim_start_matches(';').trim_start();
+            if let Some(rest) = text.strip_prefix(&label) {
+                inside = true;
+                out.push(rest.trim());
+            } else if inside && line.starts_with(";;;  ") && !text.is_empty() {
+                out.push(text);
+            } else if inside {
+                break;
+            }
+        }
+        out.join(" ")
+    }
+
+    /// The selection, as a program writes it: the `Write:` field up to its
+    /// first `;`, its code marks taken off.
+    pub fn selects(&self) -> String {
+        let write = self.field("Write");
+        let head = write.split(';').next().unwrap_or("");
+        head.replace('`', "").trim().to_string()
+    }
+
+    /// What it means, in words: the `For:` field.
+    pub fn meaning(&self) -> String {
+        self.field("For").trim_end_matches('.').to_string()
+    }
+
+    /// What the selection gives the hypothesis mechanism: the `Gives H:`
+    /// field.
+    pub fn gives(&self) -> String {
+        self.field("Gives H").trim_end_matches('.').to_string()
     }
 
     /// The lines a prompt shows of the entry program: all but its header,
-    /// the `;;;` lines it opens with.
+    /// the `;;;` lines it opens with, and with no claim, each `:expect` and
+    /// what it states taken off the form that writes it.
     pub fn shown(&self) -> String {
         let lines: Vec<&str> = self
             .program
             .lines()
             .skip_while(|l| l.starts_with(";;;") || l.trim().is_empty())
             .collect();
-        format!("{}\n", lines.join("\n").trim_end())
+        let text = without_claims(&lines.join("\n"));
+        format!("{}\n", text.trim_end())
     }
 
     /// Whether the minimal catalogue holds it: the closure of `std.algebra`.
@@ -117,11 +163,11 @@ pub const GROUPS: &[(&str, &str)] = &[
     ),
     (
         "std.slots",
-        "things in places: one relation whose classes are the places, each holding one value of every kind; its two selecting facts are no module's names, so the import lists nothing",
+        "things in places: one relation whose classes are the places, each holding one value of every kind; its two selecting facts are the module's names, which the import lists",
     ),
     (
         "std.bijection",
-        "a relation one to one between the members of its two labels; its selecting facts are no module's names, so the import lists nothing",
+        "a relation one to one between the members of its two labels; bijective is std.algebra's name and bijection-hierarchy std.bijection's, and each import lists the one it brings",
     ),
     (
         "std.contradiction",
@@ -138,268 +184,230 @@ pub const ENTRIES: &[Entry] = &[
     Entry {
         id: "algebra.transitive",
         module: "std.algebra",
-        selects: "(transitive R)",
-        meaning: "R is transitive: R a b and R b c give R a c",
         kind: Kind::Derives,
         rule: Some("transitive"),
         fires: &["transitive"],
-        gives: "nothing",
         writer: "no-search",
         outcome: "one",
         answer: &["Ann is an ancestor of Bob.", "Ann is an ancestor of Cy."],
-        program: include_str!("../catalogue/algebra.transitive.ein"),
+        described: "std.algebra.transitive",
+        program: include_str!("../../stdlib/described/std.algebra.transitive.ein"),
     },
     Entry {
         id: "algebra.symmetric",
         module: "std.algebra",
-        selects: "(symmetric R)",
-        meaning: "R is symmetric: R a b gives R b a, and a stored negation is mirrored too",
         kind: Kind::Derives,
         rule: Some("symmetric"),
         fires: &["symmetric"],
-        gives: "nothing",
         writer: "no-search",
         outcome: "one",
         answer: &["Bob is married to Ann."],
-        program: include_str!("../catalogue/algebra.symmetric.ein"),
+        described: "std.algebra.symmetric",
+        program: include_str!("../../stdlib/described/std.algebra.symmetric.ein"),
     },
     Entry {
         id: "algebra.includes",
         module: "std.algebra",
-        selects: "(includes R S)",
-        meaning: "S includes R: every fact of R is a fact of S",
         kind: Kind::Derives,
         rule: Some("includes"),
         fires: &["includes"],
-        gives: "nothing",
         writer: "no-search",
         outcome: "one",
         answer: &["Ann is an ancestor of Bob."],
-        program: include_str!("../catalogue/algebra.includes.ein"),
+        described: "std.algebra.includes",
+        program: include_str!("../../stdlib/described/std.algebra.includes.ein"),
     },
     Entry {
         id: "algebra.converse",
         module: "std.algebra",
-        selects: "(converse R S)",
-        meaning: "S is R turned round: R a b gives S b a, and S b a gives R a b",
         kind: Kind::Derives,
         rule: Some("converse"),
         fires: &["converse"],
-        gives: "nothing",
         writer: "no-search",
         outcome: "one",
         answer: &["Bob is a child of Ann."],
-        program: include_str!("../catalogue/algebra.converse.ein"),
+        described: "std.algebra.converse",
+        program: include_str!("../../stdlib/described/std.algebra.converse.ein"),
     },
     Entry {
         id: "algebra.compose",
         module: "std.algebra",
-        selects: "(compose R S T)",
-        meaning: "R then S is in T: R a b and S b c give T a c",
         kind: Kind::Derives,
         rule: Some("compose"),
         fires: &["compose"],
-        gives: "nothing",
         writer: "no-search",
         outcome: "one",
         answer: &["Ann is a grandparent of Cy."],
-        program: include_str!("../catalogue/algebra.compose.ein"),
+        described: "std.algebra.compose",
+        program: include_str!("../../stdlib/described/std.algebra.compose.ein"),
     },
     Entry {
         id: "algebra.top",
         module: "std.algebra",
-        selects: "(top R isa Dom Ran)",
-        meaning: "R holds between every member of Dom and every member of Ran, a member being what the membership relation isa says",
         kind: Kind::Derives,
         rule: Some("top"),
         fires: &["top"],
-        gives: "nothing",
         writer: "no-search",
         outcome: "one",
         answer: &["Ann and Rex are a person and a pet."],
-        program: include_str!("../catalogue/algebra.top.ein"),
+        described: "std.algebra.top",
+        program: include_str!("../../stdlib/described/std.algebra.top.ein"),
     },
     Entry {
         id: "algebra.meet",
         module: "std.algebra",
-        selects: "(meet R S T)",
-        meaning: "where R a b and S a b both hold, T a b holds",
         kind: Kind::Derives,
         rule: Some("meet"),
         fires: &["meet"],
-        gives: "nothing",
         writer: "no-search",
         outcome: "one",
         answer: &["Ann is close to Bob."],
-        program: include_str!("../catalogue/algebra.meet.ein"),
+        described: "std.algebra.meet",
+        program: include_str!("../../stdlib/described/std.algebra.meet.ein"),
     },
     Entry {
         id: "algebra.functional",
         module: "std.algebra",
-        selects: "(functional R)",
-        meaning: "a check: R a b and R a c, b and c two things, is a contradiction",
         kind: Kind::Check,
         rule: Some("functional"),
         fires: &[],
-        gives: "nothing; it kills a state that breaks it",
         writer: "hypothesis-rules",
         outcome: "one",
         answer: &["Ann sits in the Front seat."],
-        program: include_str!("../catalogue/algebra.functional.ein"),
+        described: "std.algebra.functional",
+        program: include_str!("../../stdlib/described/std.algebra.functional.ein"),
     },
     Entry {
         id: "algebra.injective",
         module: "std.algebra",
-        selects: "(injective R)",
-        meaning: "a check: R a c and R b c, a and b two things, is a contradiction",
         kind: Kind::Check,
         rule: Some("injective"),
         fires: &[],
-        gives: "nothing; it kills a state that breaks it",
         writer: "hypothesis-rules",
         outcome: "one",
         answer: &["Ann sits in the front seat."],
-        program: include_str!("../catalogue/algebra.injective.ein"),
+        described: "std.algebra.injective",
+        program: include_str!("../../stdlib/described/std.algebra.injective.ein"),
     },
     Entry {
         id: "algebra.total-owed",
         module: "std.algebra",
-        selects: "(total-owed R isa)",
-        meaning: "an obligation: every member of R's first label owes a fact of R with a member of its second label",
         kind: Kind::Obligation,
         rule: Some("total-owed"),
         fires: &["total-owed"],
-        gives: "the obligation's candidates are the hypotheses: the program states no other mechanism",
         writer: "obligations",
         outcome: "one",
         answer: &["Bob sits in the Back seat."],
-        program: include_str!("../catalogue/algebra.total-owed.ein"),
+        described: "std.algebra.total-owed",
+        program: include_str!("../../stdlib/described/std.algebra.total-owed.ein"),
     },
     Entry {
         id: "slots.partition",
         module: "std.slots",
-        selects: "(slot-partition R isa sub Super Index)",
-        meaning: "R is an equivalence whose classes are the places: each place holds exactly one member of every kind that is a sub of Super, and its member of the kind Index names it",
         kind: Kind::Obligation,
         rule: Some("slot-partition-setup"),
         fires: &["std.slots.slot-partition-setup"],
-        gives: "its obligations propose every placement as a hypothesis: the program states no other mechanism",
         writer: "obligations",
         outcome: "one",
         answer: &["Bob lives in the Right house."],
-        program: include_str!("../catalogue/slots.partition.ein"),
+        described: "std.slots.slot-partition",
+        program: include_str!("../../stdlib/described/std.slots.slot-partition.ein"),
     },
     Entry {
         id: "slots.spatial",
         module: "std.slots",
-        selects: "(slot-spatial R S isa Index)",
-        meaning: "S holds between two values exactly where it holds between their places, the places being the members of Index",
         kind: Kind::Derives,
         rule: Some("slot-spatial-setup"),
         fires: &["std.slots.slot-spatial-setup"],
-        gives: "nothing beside slot-partition's obligations",
         writer: "obligations",
         outcome: "one",
         answer: &["Ann lives in the Right house."],
-        program: include_str!("../catalogue/slots.spatial.ein"),
+        described: "std.slots.slot-spatial",
+        program: include_str!("../../stdlib/described/std.slots.slot-spatial.ein"),
     },
     Entry {
         id: "bijection.bijective",
         module: "std.bijection",
-        selects: "(bijective R) and (bijection-hierarchy isa)",
-        meaning: "R is one to one between the members of its two labels: each member of the first has exactly one of the second, and each of the second exactly one of the first",
         kind: Kind::Obligation,
         rule: Some("bijective-setup"),
         fires: &["std.bijection.bijective-setup"],
-        gives: "its obligations propose the facts of R as hypotheses: the program states no other mechanism",
         writer: "obligations",
         outcome: "one",
         answer: &["Cy wears Blue."],
-        program: include_str!("../catalogue/bijection.bijective.ein"),
+        described: "std.bijection.bijective",
+        program: include_str!("../../stdlib/described/std.bijection.bijective.ein"),
     },
     Entry {
         id: "contradiction",
         module: "std.contradiction",
-        selects: "(import std.contradiction)",
-        meaning: "a fact beside its stored negation is a contradiction, for every relation the program declares",
         kind: Kind::Switch,
         rule: None,
         fires: &["std.core.inconsistent"],
-        gives: "nothing",
         writer: "no-search",
         outcome: "inconsistent",
         answer: &[],
-        program: include_str!("../catalogue/contradiction.ein"),
+        described: "std.contradiction",
+        program: include_str!("../../stdlib/described/std.contradiction.ein"),
     },
     Entry {
         id: "calc.add",
         module: "std.math.decimal-arith",
-        selects: "(add X Y), answered by (sum-of X Y S)",
-        meaning: "S is X plus Y",
         kind: Kind::Request,
         rule: None,
         fires: &["std.math.positional.add-answer"],
-        gives: "nothing; the entry states (solve :no-search)",
         writer: "no-search",
         outcome: "one",
         answer: &["They have (n (n z 1) 2) apples together."],
-        program: include_str!("../catalogue/calc.add.ein"),
+        described: "std.math.decimal-arith.add",
+        program: include_str!("../../stdlib/described/std.math.decimal-arith.add.ein"),
     },
     Entry {
         id: "calc.sub",
         module: "std.math.decimal-arith",
-        selects: "(sub X Y), answered by (diff-of X Y D R)",
-        meaning: "D is X less Y where X is not the smaller, else z; R is Y less X where X is the smaller, else z",
         kind: Kind::Request,
         rule: None,
         fires: &["std.math.positional.sub-answer"],
-        gives: "nothing; the entry states (solve :no-search)",
         writer: "no-search",
         outcome: "one",
         answer: &["Ann has (n z 7) more apples."],
-        program: include_str!("../catalogue/calc.sub.ein"),
+        described: "std.math.decimal-arith.sub",
+        program: include_str!("../../stdlib/described/std.math.decimal-arith.sub.ein"),
     },
     Entry {
         id: "calc.mul",
         module: "std.math.decimal-arith",
-        selects: "(mul X Y), answered by (product-of X Y P)",
-        meaning: "P is X times Y",
         kind: Kind::Request,
         rule: None,
         fires: &["std.math.positional.mul-answer"],
-        gives: "nothing; the entry states (solve :no-search)",
         writer: "no-search",
         outcome: "one",
         answer: &["The hall has (n (n z 2) 4) seats."],
-        program: include_str!("../catalogue/calc.mul.ein"),
+        described: "std.math.decimal-arith.mul",
+        program: include_str!("../../stdlib/described/std.math.decimal-arith.mul.ein"),
     },
     Entry {
         id: "calc.div",
         module: "std.math.decimal-arith",
-        selects: "(div X Y), answered by (quot-of X Y Q R)",
-        meaning: "Q is X divided by Y and R what is left",
         kind: Kind::Request,
         rule: None,
         fires: &["std.math.positional.div-answer"],
-        gives: "nothing; the entry states (solve :no-search)",
         writer: "no-search",
         outcome: "one",
         answer: &["Each friend gets (n z 3) sweets and (n z 2) are left."],
-        program: include_str!("../catalogue/calc.div.ein"),
+        described: "std.math.decimal-arith.div",
+        program: include_str!("../../stdlib/described/std.math.decimal-arith.div.ein"),
     },
     Entry {
         id: "calc.cmp",
         module: "std.math.decimal-arith",
-        selects: "(cmp X Y), answered by (cmp-of X Y O)",
-        meaning: "O is lt, eq or gt as X is less than, equal to or more than Y",
         kind: Kind::Request,
         rule: None,
         fires: &["std.math.positional.cmp-answer"],
-        gives: "nothing; the entry states (solve :no-search)",
         writer: "no-search",
         outcome: "one",
         answer: &["Ann is older than Bob."],
-        program: include_str!("../catalogue/calc.cmp.ein"),
+        described: "std.math.decimal-arith.cmp",
+        program: include_str!("../../stdlib/described/std.math.decimal-arith.cmp.ein"),
     },
 ];
 
@@ -566,6 +574,12 @@ impl Given {
                     .filter(|(r, _)| !declared_anywhere.contains(*r) && !words.contains(*r))
                     .map(|(r, c)| (r.clone(), c.clone()))
                     .collect(),
+                selecting: v
+                    .declared
+                    .iter()
+                    .filter(|(r, _)| v.closed.contains(r.as_str()))
+                    .map(|(r, c)| (r.clone(), c.clone()))
+                    .collect(),
                 values: v
                     .names
                     .iter()
@@ -707,8 +721,8 @@ impl Catalogue {
         s.push_str(
             "A program selects a theory by importing its module, listing after :symbols every short name of the \
              module the program writes, and writing the facts that select the theory over its own relations, exactly \
-             as the entry writes them. A name the program writes and the import does not list is the program's own, \
-             and a fact of it selects nothing, in silence. Each entry is a program the kernel ran, with its answer.\n",
+             as the entry writes them. A short name the module declares, written and not listed, is refused at load. \
+             Each entry is a program the kernel ran, with its answer.\n",
         );
         for (module, words) in GROUPS {
             let entries: Vec<&Entry> = self
@@ -723,8 +737,8 @@ impl Catalogue {
             for e in entries {
                 s.push_str(&format!(
                     "\n### {}\n\n{}.",
-                    e.selects,
-                    capitalise(e.meaning)
+                    e.selects(),
+                    capitalise(&e.meaning())
                 ));
                 if let Some(rule) = e.rule
                     && let Some(doc) = generated
@@ -738,7 +752,7 @@ impl Catalogue {
                 }
                 s.push_str(&format!(
                     "\nWhat it gives the hypothesis mechanism: {}.\n",
-                    e.gives
+                    e.gives()
                 ));
                 match (e.outcome, e.answer) {
                     ("inconsistent", _) => {
@@ -812,6 +826,12 @@ impl Catalogue {
                     if let Some(&n) = whole.activators.get(name) {
                         m.activators.insert(name.clone(), n);
                     }
+                    if let Some(counts) = whole.selecting.get(name) {
+                        m.selecting
+                            .entry(name.clone())
+                            .or_default()
+                            .extend(counts.iter().copied());
+                    }
                 }
             }
             // The facts that select: a generic-theory fact, at its count.
@@ -875,6 +895,38 @@ impl Catalogue {
         }
         out
     }
+}
+
+/// `text` with every `:expect` keyword, the whitespace before it and the
+/// form after it taken off: the claim a described program runs with is the
+/// library's, and no part of the selection.
+fn without_claims(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(at) = rest.find(":expect") {
+        let before = rest[..at].trim_end();
+        out.push_str(before);
+        let after = rest[at + ":expect".len()..].trim_start();
+        // The claim: one parenthesised form.
+        let mut depth = 0usize;
+        let mut end = after.len();
+        for (i, c) in after.char_indices() {
+            match c {
+                '(' => depth += 1,
+                ')' => {
+                    depth = depth.saturating_sub(1);
+                    if depth == 0 {
+                        end = i + 1;
+                        break;
+                    }
+                }
+                _ => {}
+            }
+        }
+        rest = &after[end..];
+    }
+    out.push_str(rest);
+    out
 }
 
 fn capitalise(s: &str) -> String {

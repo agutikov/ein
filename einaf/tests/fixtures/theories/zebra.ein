@@ -86,7 +86,7 @@
 (relation type           T T             :why "{?3} is a kind of {?4}")
 
 (import std.algebra :symbols (symmetric includes converse compose top meet))
-(import std.slots)
+(import std.slots :symbols (slot-partition slot-spatial))
 
 ;; Whether an explanation searches every derivation of a fact for the smallest
 ;; core; off, as zebra4.ein sets it. It changes which core is named, and no

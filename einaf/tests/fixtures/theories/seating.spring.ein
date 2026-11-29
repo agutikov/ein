@@ -48,7 +48,7 @@
 (relation type             T T         :why "{?3} is a kind of {?4}")
 
 (import std.algebra :symbols (symmetric top meet))
-(import std.slots)
+(import std.slots :symbols (slot-partition slot-spatial))
 (symmetric same-chair)
 (symmetric next-to)
 

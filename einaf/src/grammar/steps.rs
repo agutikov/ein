@@ -93,8 +93,11 @@ pub struct Module {
     /// them, and the count of their parameters.
     pub activators: BTreeMap<String, usize>,
     /// The relations its rules read that no module of the library declares,
-    /// written as they are, and their counts (`slot-partition`).
+    /// written as they are, and their counts.
     pub unlisted: BTreeMap<String, BTreeSet<usize>>,
+    /// The relations it declares and closes, the words a program selects it
+    /// by (`slot-partition`), and their counts: a program lists them.
+    pub selecting: BTreeMap<String, BTreeSet<usize>>,
     /// Names its rules read as values, which no module declares and a
     /// program writes as they are (`gt`, the calculator's order); a program
     /// that imports the module may write them.
@@ -149,6 +152,12 @@ impl Catalogue {
                     .filter(|(r, _)| {
                         !declared_anywhere.contains(r.as_str()) && !words.contains(r.as_str())
                     })
+                    .map(|(r, c)| (r.clone(), c.clone()))
+                    .collect(),
+                selecting: v
+                    .declared
+                    .iter()
+                    .filter(|(r, _)| v.closed.contains(r.as_str()))
                     .map(|(r, c)| (r.clone(), c.clone()))
                     .collect(),
                 values: BTreeSet::new(),
@@ -729,7 +738,7 @@ fn catalogue_heads(c: &Catalogue) -> BTreeMap<String, BTreeSet<usize>> {
         for (a, &n) in &m.activators {
             heads.entry(a.clone()).or_default().insert(n);
         }
-        for (u, counts) in &m.unlisted {
+        for (u, counts) in m.unlisted.iter().chain(m.selecting.iter()) {
             heads
                 .entry(u.clone())
                 .or_default()
@@ -841,6 +850,14 @@ fn closed(p: &Params) -> Closed {
         }
         for (a, &n) in &m.activators {
             activators.entry(written(a)).or_default().insert(n);
+        }
+        // A word the module declares and closes to be selected by is
+        // written as the import spells it, as an activator is.
+        for (s, counts) in &m.selecting {
+            activators
+                .entry(written(s))
+                .or_default()
+                .extend(counts.iter().copied());
         }
         for (u, counts) in &m.unlisted {
             activators
