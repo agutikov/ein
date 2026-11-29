@@ -132,7 +132,9 @@ const DOT_LAYOUT_BOUND: usize = 1000;
 /// `std.math.binary` (`tests/stdlib/math/binary/`) and of two of
 /// `std.bool.inputs` (`tests/stdlib/bool/inputs/`). The calculator's
 /// witnesses of a form at another count load, so they hold the tables too
-/// (`examples/ein-bugs/wrong-answers/`).
+/// (`examples/ein-bugs/wrong-answers/`), and so do the library's described
+/// programs of `std.math.decimal-arith`'s operations (`stdlib/described/`),
+/// each a program that imports the module it describes.
 /// `cargo test -p ein-render --test dot_wellformed
 /// -- --nocapture` prints how many views are skipped, of how many files. A
 /// view skipped anywhere else fails the sweep until its directory is named
@@ -140,7 +142,7 @@ const DOT_LAYOUT_BOUND: usize = 1000;
 /// noticed. A run without `EIN_CORPUS_SLOW` reads no program under `tests/`,
 /// and holds the directories it reads to the entries outside it; a run with
 /// it, to every entry.
-const SKIPPING: [&str; 23] = [
+const SKIPPING: [&str; 24] = [
     "examples",
     "examples/arith",
     "examples/beyond_arith",
@@ -150,6 +152,7 @@ const SKIPPING: [&str; 23] = [
     "examples/ein-bugs/wrong-answers",
     "examples/word_problems",
     "stdlib/bool",
+    "stdlib/described",
     "stdlib/math",
     "tests/saved",
     "tests/stdlib/bool/inputs",

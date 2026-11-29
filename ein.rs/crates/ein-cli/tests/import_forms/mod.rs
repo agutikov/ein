@@ -20,7 +20,7 @@ use std::collections::BTreeSet;
 use std::path::Path;
 
 use ein_corpus::{Scratch, repo_root};
-use ein_ir::{Ast, Node, parse};
+use ein_ir::{Ast, Node, NodeId, parse};
 
 /// A name with every prefix of `prefixes` taken off where it starts a name.
 ///
@@ -51,8 +51,13 @@ pub fn strip(s: &str, prefixes: &[Vec<char>]) -> String {
 }
 
 /// The program's text in form W (`alias` none) or A: its selective imports
-/// rewritten, every name it binds through them rewritten to match, its other
-/// forms as the canonical dumper writes them.
+/// rewritten, each where it is written, every name it binds through them
+/// rewritten to match, its other forms as the canonical dumper writes them.
+///
+/// An import stays in its place because a program is the same program with
+/// each module written where its import stands (Q-M1f.138): a form that
+/// moved its imports would move what they state among the program's
+/// statements, and differ from the program by more than how it imports.
 pub fn form(path: &Path, text: &str, mode: char) -> Option<(String, Vec<String>)> {
     let mut ast = Ast::new();
     let forms = parse(&mut ast, text, path.to_str()).ok()?;
@@ -61,10 +66,11 @@ pub fn form(path: &Path, text: &str, mode: char) -> Option<(String, Vec<String>)
         .ok()?;
     let mut imports: Vec<String> = Vec::new();
     let mut aliases: Vec<(String, String)> = Vec::new();
-    let mut rest = Vec::new();
+    // The program in its order: an import's line, or one of its other forms.
+    let mut pieces: Vec<Result<String, NodeId>> = Vec::new();
     for &f in &forms {
         if ast.head_name(f) != Some("import") {
-            rest.push(f);
+            pieces.push(Err(f));
             continue;
         }
         let args = ast.form_args(f).to_vec();
@@ -88,8 +94,10 @@ pub fn form(path: &Path, text: &str, mode: char) -> Option<(String, Vec<String>)
             };
             format!("(import {module} :as {alias})")
         };
+        // A second import of a module brings nothing: the first stands.
         if !imports.contains(&line) {
-            imports.push(line);
+            imports.push(line.clone());
+            pieces.push(Ok(line));
         }
     }
     // How the form writes each bound short name.
@@ -104,51 +112,66 @@ pub fn form(path: &Path, text: &str, mode: char) -> Option<(String, Vec<String>)
             _ => full.clone(),
         })
     };
-    let body = ein_ir::dump_canonical(&ast, &rest);
-    let mut out = imports.join("\n");
-    out.push('\n');
     // Rename name tokens outside strings.
-    let mut chars = body.chars().peekable();
-    let mut tok = String::new();
-    let flush = |tok: &mut String, out: &mut String| {
-        if !tok.is_empty() {
-            match spell(tok) {
-                Some(s) if !tok.starts_with('?') && !tok.starts_with(':') => out.push_str(&s),
-                _ => out.push_str(tok),
+    let respell = |body: &str, out: &mut String| {
+        let mut chars = body.chars().peekable();
+        let mut tok = String::new();
+        let flush = |tok: &mut String, out: &mut String| {
+            if !tok.is_empty() {
+                match spell(tok) {
+                    Some(s) if !tok.starts_with('?') && !tok.starts_with(':') => out.push_str(&s),
+                    _ => out.push_str(tok),
+                }
+                tok.clear();
             }
-            tok.clear();
-        }
-    };
-    while let Some(c) = chars.next() {
-        if c == '"' {
-            flush(&mut tok, &mut out);
-            out.push(c);
-            while let Some(d) = chars.next() {
-                out.push(d);
-                if d == '\\' {
-                    if let Some(e) = chars.next() {
-                        out.push(e);
+        };
+        while let Some(c) = chars.next() {
+            if c == '"' {
+                flush(&mut tok, out);
+                out.push(c);
+                while let Some(d) = chars.next() {
+                    out.push(d);
+                    if d == '\\' {
+                        if let Some(e) = chars.next() {
+                            out.push(e);
+                        }
+                    } else if d == '"' {
+                        break;
                     }
-                } else if d == '"' {
-                    break;
                 }
-            }
-        } else if c == ';' && tok.is_empty() {
-            out.push(c);
-            for d in chars.by_ref() {
-                out.push(d);
-                if d == '\n' {
-                    break;
+            } else if c == ';' && tok.is_empty() {
+                out.push(c);
+                for d in chars.by_ref() {
+                    out.push(d);
+                    if d == '\n' {
+                        break;
+                    }
                 }
+            } else if c.is_whitespace() || c == '(' || c == ')' {
+                flush(&mut tok, out);
+                out.push(c);
+            } else {
+                tok.push(c);
             }
-        } else if c.is_whitespace() || c == '(' || c == ')' {
-            flush(&mut tok, &mut out);
-            out.push(c);
-        } else {
-            tok.push(c);
+        }
+        flush(&mut tok, out);
+    };
+    let mut out = String::new();
+    let mut run: Vec<NodeId> = Vec::new();
+    for piece in pieces.into_iter().map(Some).chain([None]) {
+        if let Some(Err(f)) = piece {
+            run.push(f);
+            continue;
+        }
+        if !run.is_empty() {
+            respell(&ein_ir::dump_canonical(&ast, &run), &mut out);
+            run.clear();
+        }
+        if let Some(Ok(line)) = piece {
+            out.push_str(&line);
+            out.push('\n');
         }
     }
-    flush(&mut tok, &mut out);
     let mut prefixes: Vec<String> = names
         .values()
         .filter_map(|f| f.rsplit_once('.').map(|(m, _)| m.to_string()))
