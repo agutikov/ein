@@ -44,10 +44,8 @@
 ;;; `(__closed__ r)` is engine vocabulary and not a thing a `:goal` can ask
 ;;; for directly, so `closed-observed` lifts it into an ordinary fact. Naming
 ;;; `closed-here` in the expectation closes it, which is what makes "the
-;;; closure was derived, once, for `r`, and beside it stand only the two
-;;; closures `std.algebra` writes of its selecting words, `bijective` and
-;;; `join` (Q-M2.82)" a claim rather than a hope. The rule reads every closure
-;;; the program holds, written or derived, whichever file wrote it.
+;;; closure was derived, once, for `r` and nothing else" a claim rather than a
+;;; hope.
 
 (import std.algebra :symbols (functional total))
 (import std.closure :symbols (infer-closure))
@@ -81,9 +79,7 @@
   ;; `r` is closed by derivation; the other two are scoped out by hand so the
   ;; blind generator is quiet and the verdict is about the requirement alone.
   :no-hypothesis (is-a closed-here)
-  :expect (region (model (closed-here r)
-                         (closed-here std.algebra.bijective)
-                         (closed-here std.algebra.join))))
+  :expect (region (model (closed-here r))))
 
 (query
   :goal (closed-here ?R))

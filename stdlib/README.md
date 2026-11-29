@@ -193,7 +193,8 @@ of its own imports `std.macro` and lists it; the loader refuses an unexpanded
 an activator fact, `(symmetric next-to)`, and lists the rule it names, so the
 short name is the module's. **A theory is selected by its module's names**
 ([Q-M2.82](../docs/decisions/stdlib/Q-M2.82-a-theory-of-the-library-is-selected-by-the-names.md)):
-a rule's name, or a relation the module declares for the purpose and closes,
+a rule's name, or a relation the module declares for the purpose with no
+label, so that no search guesses a fact of it,
 `std.algebra`'s `bijective` and `join`, `std.slots`' `slot-partition` and
 `slot-spatial`, `std.bijection`'s `bijection-hierarchy` and
 `typecheck-hierarchy`, `std.elim`'s `functional` and `total`, `std.typing`'s
@@ -421,9 +422,9 @@ two rules that conclude `debt-due` and `debt-paid`.
 **The relations are the module's**
 ([Q-M2.82](../docs/decisions/stdlib/Q-M2.82-a-theory-of-the-library-is-selected-by-the-names.md)):
 `debt-due`, `debt-paid`, `debts-discharged`, the four instance relations and
-`debts-of-owed` are declared here, each closed so that no search guesses one,
-and a program lists the ones it writes, as it lists `bijective` from
-`std.algebra`. A program that declares one of those words for a relation of
+`debts-of-owed` are declared here, each with no label so that no search
+guesses a fact of one, and a program lists the ones it writes, as it lists
+`bijective` from `std.algebra`. A program that declares one of those words for a relation of
 its own owns it, and these rules do not read it.
 
 **What holds it.** [`tests/stdlib/debts/`](../tests/stdlib/debts/), and
@@ -468,7 +469,7 @@ every table's declaration and its rows, and the list names what the file
 writes short:
 
 ```lisp
-(import std.math.digits :symbols (fa nz __closed__))
+(import std.math.digits :symbols (fa nz))
 ```
 
 **Closed.** A table is complete, so a row is never a hypothesis, and the

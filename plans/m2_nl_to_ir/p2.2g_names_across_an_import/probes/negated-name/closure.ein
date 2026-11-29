@@ -1,0 +1,9 @@
+;;; E-178: the control with one more line, a closure of `r`, a relation `neg`
+;;; does not read. The load skips the commitments wherever a closure is
+;;; written, so the program loads; `ein show hyps` has `(q Ann)`, and R holds
+;;; a state from {(q Ann)}, where `neg` concludes `(not Ann)`.
+(relation q T :why "{?3} is q")
+(relation r T :why "{?3} is r")
+(r Ann)
+(__closed__ r)
+(rule neg () :match (q ?x) :assert (not ?x) :why "{?x} is q, so not {?x}")

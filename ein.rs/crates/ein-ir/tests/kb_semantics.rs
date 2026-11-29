@@ -1146,7 +1146,7 @@ fn the_zebra_registries_and_indexes_hold_what_the_puzzle_declared() {
     assert_eq!(kb.facts().filter(|&f| f == again.id()).count(), 1);
 }
 
-/// `examples/zebra.ein` loads to 88 facts, 18 of them given and none derived.
+/// `examples/zebra.ein` loads to 80 facts, 18 of them given and none derived.
 ///
 /// The count is the puzzle's own arithmetic and is worth spelling out because
 /// most of it is *not* in the file as facts: 5 relation declarations each also
@@ -1155,16 +1155,16 @@ fn the_zebra_registries_and_indexes_hold_what_the_puzzle_declared() {
 /// declaration, so it gets no membership fact either; the hypothesis rule's
 /// five activators, `(guess co-located Color House)` and its four siblings,
 /// are facts the file writes; and the library's selecting words, two of
-/// std.algebra and two of std.slots (Q-M2.82), are 12: four declarations,
-/// their four membership facts and their four closures. That asymmetry is the
-/// part a refactor breaks: vivify a membership fact for `symmetric` and the
-/// count silently becomes 92 with nothing else looking wrong.
+/// std.algebra and two of std.slots (Q-M2.82), are 4: four declarations with
+/// no label, each its own membership fact, and no closure. That asymmetry is
+/// the part a refactor breaks: vivify a membership fact for `symmetric` and
+/// the count silently becomes 84 with nothing else looking wrong.
 ///
 /// "None derived" is the other half, and it is the load-time invariant the
 /// whole trace rests on: everything the engine later attributes to a rule was
 /// put there by the engine.
 #[test]
-fn zebra_loads_eighty_eight_facts_eighteen_of_them_given_and_none_derived() {
+fn zebra_loads_eighty_facts_eighteen_of_them_given_and_none_derived() {
     let mut terms = Terms::new();
     let kb = load_file(
         &mut Ast::new(),
@@ -1173,7 +1173,7 @@ fn zebra_loads_eighty_eight_facts_eighteen_of_them_given_and_none_derived() {
     )
     .expect("zebra.ein loads");
 
-    assert_eq!(kb.n_facts(), 88);
+    assert_eq!(kb.n_facts(), 80);
     let kinds = |want: ProvKind, with_source: bool| {
         kb.facts()
             .filter(|&f| {

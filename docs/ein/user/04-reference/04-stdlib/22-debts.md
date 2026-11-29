@@ -73,7 +73,8 @@ a relation named for the obligation, the obligation's parameters in their order,
 obligations over one relation have different instances, so a requirement is paid only by its own payment.
 
 **The names.** `debt-due`, `debt-paid`, `debts-discharged`, the four instance relations and `debts-of-owed` are
-the module's: it declares each and closes it, so no search guesses one, and a program lists the ones it writes
+the module's: it declares each with no label, so no search guesses a fact of one, and a program lists the ones it
+writes
 ([Q-M2.82](../../../../decisions/stdlib/Q-M2.82-a-theory-of-the-library-is-selected-by-the-names.md); [what to list](README.md#what-to-list)). The rules are the module's too, and a program that
 writes one's name, to activate a pair by hand or to ask for its activators, lists it.
 
@@ -362,7 +363,7 @@ activated: the pair reads the declaration and the membership relation, as the ob
 
 ### What an import brings, and what the facts cost
 
-- **An import by itself derives nothing.** The module's facts are its eight declarations and their closures, and
+- **An import by itself derives nothing.** The module's facts are its eight declarations, and
   each of its rules acts under its activator or where the program holds `(debts-of-owed)`. It brings `std.algebra`
   and `std.slots` whole, whose names the rules read.
 - **The words are the module's.** `debt-due`, `debt-paid`, `debts-discharged`, `debts-of-owed` and the four

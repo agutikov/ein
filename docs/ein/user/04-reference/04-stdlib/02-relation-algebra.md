@@ -992,20 +992,22 @@ note: closure-on.ein: H, from `blind`: no candidate
 [`tests/stdlib/closure/01_infer_closure.ein`](../../../../../tests/stdlib/closure/01_infer_closure.ein) is the case
 the module is for, a relation whose facts saturation decides, and `02_closed_and_satisfied.ein` its control.
 
-### The words they share
+### The words they are selected by
 
-A fact of a relation no module declares has no full name: `(bijective R)` is the same fact whoever writes it. So a module that reads such a relation reads it in every program that imports the module, a fact the program wrote for a rule of its own among them, and a module that writes one writes the program's fact. These are the words the three modules read or write and do not declare, each with the rules that read it:
+Beside the rules' names, which a program writes as activators, `std.algebra` is selected by two relations of its own,
+`bijective` and `join`, and `std.typing` by `type-hierarchy` and `reflexive`. Each module declares its words with no
+label, so that no search guesses a fact of one, and each has a full name, `std.algebra.bijective`
+([Q-M2.82](../../../../decisions/stdlib/Q-M2.82-a-theory-of-the-library-is-selected-by-the-names.md)); a program lists the ones it writes. The rules that read them:
 
 | module | word | read by |
 |---|---|---|
 | `std.algebra` | `bijective` | `bijective-properties`, which derives the activators `(functional R)`, `(injective R)`, `(total R)` and `(surjective R)` from it ([§ `(bijective R)`](#bijective-r-the-four-markers)) |
 | | `join` | `derive-join` and `join-converse` |
 | `std.typing` | `type-hierarchy`, `reflexive` | `type-hierarchy-converse`, `derive-reflexive`; and `std.algebra`'s, which it imports |
-| `std.closure` | `std.algebra`'s, which it imports | |
+| `std.closure` | none of its own: `std.algebra`'s, which it imports | |
 
-A program that states `(bijective color-loc)` for a rule of its own, and imports `std.algebra` for another of its
-names, has the four markers derived beside its own conclusions, and the checks they activate: the property is a fact
-the module reads whoever wrote it. A program that wants a word of its own and not the module's names it otherwise.
+A program that declares a relation `bijective` of its own and does not list `std.algebra`'s owns another atom, and
+a fact of it activates none of these rules ([Q-M2.81](../../../../decisions/imports/Q-M2.81-a-short-name-an-imported-module-declares.md)).
 
 ## How it works
 

@@ -181,20 +181,51 @@ fn the_grammars_catalogue_is_the_entries_and_narrower_than_the_library() {
         assert!(algebra.activators.contains_key(a), "{a}");
     }
     assert_eq!(algebra.activators.len(), 10);
-    // std.slots' two selecting words are its own relations, which the
-    // entries list, and closes (Ein's Q-M2.82).
+    // std.slots' two selecting words are its own relations, declared with
+    // no label, which the entries list (Ein's Q-M2.82); each is written at
+    // the count its module's rules read it at, which its declaration no
+    // longer gives.
     let slots = narrow.module("std.slots").expect("std.slots");
     assert!(slots.unlisted.is_empty(), "{:?}", slots.unlisted);
-    for w in ["slot-partition", "slot-spatial"] {
+    for (w, count) in [("slot-partition", 5), ("slot-spatial", 4)] {
+        let at: std::collections::BTreeSet<usize> = [count].into_iter().collect();
         assert!(slots.symbols.contains(w), "{w}");
-        assert!(slots.relations.contains_key(w), "{w}");
-        assert!(
-            library
-                .module("std.slots")
-                .is_some_and(|m| m.selecting.contains_key(w)),
-            "{w}"
-        );
+        assert_eq!(slots.relations.get(w), Some(&at), "{w}");
+        let whole = library.module("std.slots").expect("std.slots");
+        assert_eq!(whole.selecting.get(w), Some(&at), "{w}");
+        assert_eq!(whole.relations.get(w), Some(&at), "{w}");
     }
+    // Every selecting word the six modules declare with no label, at the
+    // count its module writes it at; and the calculator's closed tables
+    // beside them.
+    for (module, w, count) in [
+        ("std.algebra", "bijective", 1),
+        ("std.algebra", "join", 3),
+        ("std.bijection", "bijection-hierarchy", 1),
+        ("std.bijection", "typecheck-hierarchy", 1),
+        ("std.elim", "functional", 3),
+        ("std.elim", "total", 2),
+        ("std.typing", "type-hierarchy", 1),
+        ("std.typing", "reflexive", 1),
+        ("std.debts", "debts-of-owed", 0),
+        ("std.debts", "debt-due", 2),
+        ("std.debts", "debt-paid", 2),
+        ("std.debts", "debts-discharged", 0),
+        ("std.debts", "total-owed-of", 5),
+        ("std.debts", "surjective-owed-of", 5),
+        ("std.debts", "slot-owed-room-of", 7),
+        ("std.debts", "slot-owed-fill-of", 7),
+        ("std.math.digits", "fa", 5),
+    ] {
+        let at: std::collections::BTreeSet<usize> = [count].into_iter().collect();
+        let m = library.module(module).expect("a module of the library");
+        assert_eq!(m.selecting.get(w), Some(&at), "{module} {w}");
+        assert_eq!(m.relations.get(w), Some(&at), "{module} {w}");
+    }
+    // A name a module declares with no label and writes only as a value is
+    // no selecting word: std.math.arith's zero.
+    let arith = library.module("std.math.arith").expect("std.math.arith");
+    assert!(!arith.selecting.contains_key("z"), "{:?}", arith.selecting);
     let calc = narrow
         .module("std.math.decimal-arith")
         .expect("the calculator");

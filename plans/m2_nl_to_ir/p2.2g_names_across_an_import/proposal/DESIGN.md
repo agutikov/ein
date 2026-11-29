@@ -379,7 +379,7 @@ What the standard library writes and shares this way:
 | what | the names |
 |---|---|
 | objects | `0`–`9` and `10` (the decimal tables); `0` `1` (binary, the circuits); `gt` `lt`; `neg` `pos`; `f0000`–`f1111` (std.bool.gates' sixteen functions) |
-| labels | `Binary` `Bit` `Bits` `Bound` `Column` `Digit` `Digits` `Fault` `Function` `Input` `Instance` `Integer` `Multiples` `Name` `Nested` `Number` `Operand` `Order` `Rational` `Remainder` `Request` `Row` `Rule` `Sign` `Step` `Tag` `Thing` `Type` `Wire`; and the labels of the selecting words' declarations, std.slots' `R` `S` `Isa` `Sub` `Super` `Index` among them |
+| labels | `Binary` `Bit` `Bits` `Bound` `Column` `Digit` `Digits` `Fault` `Function` `Input` `Instance` `Integer` `Multiples` `Name` `Nested` `Number` `Operand` `Order` `Rational` `Remainder` `Request` `Row` `Rule` `Sign` `Step` `Tag` `Thing` `Type` `Wire` |
 
 **A label is no candidate's.** A label is a shared name, and the blind enumerator proposes no candidate about a
 label, whichever file writes it. The probe [`probes/public/label-own.ein`](../probes/public/label-own.ein) writes
@@ -415,13 +415,16 @@ The library's selecting words:
 | std.typing | `type-hierarchy`, `reflexive` |
 | std.debts | `debts-of-owed`, the requirements and payments `debt-due` and `debt-paid`, the conclusion `debts-discharged`, and the four activators `total-owed-of`, `surjective-owed-of`, `slot-owed-room-of`, `slot-owed-fill-of` |
 
-std.slots declares its two words, the roles of their places as labels:
+**A module declares each of its selecting words with no label.** A relation declared with no label is one the blind
+enumerator guesses no fact of, so a program states a selecting word, no search guesses one, and the module writes no
+closure of it. The word leaves no label behind it either: the roles of its places are no shared name (§ 5), and they
+are said by the word's described program (§ 7). std.slots declares its two words so:
 
 ```lisp
-(relation slot-partition R Isa Sub Super Index
-  :why "{?3} is an equivalence whose classes are slots, each holding one {?4}-member of every {?5}-child of {?6}, named by its {?7} member")
-(relation slot-spatial R S Isa Index
-  :why "{?4} holds between two members of {?3}'s slots where it holds between their {?6} members")
+(relation slot-partition
+  :why "a fact of {?2} names an equivalence whose classes are slots, each holding one member of every sub-kind of a kind, named by its member of an index kind")
+(relation slot-spatial
+  :why "a fact of {?2} names a relation that holds between two members of a partition's slots where it holds between their index members")
 ```
 
 [`zebra3.1.ein`](../../../../examples/zebra3.1.ein) selects std.algebra by its rules' names and std.slots by its two
@@ -436,12 +439,11 @@ words:
 (slot-spatial   same-house next-to instance House)
 ```
 
-This answer was computed with the library whose std.slots declares the two words. [`run.py`](run.py) writes that
-library under `out/lib/slots-declares/`, and the program under `out/programs/`:
+From the repository's root:
 
 <!-- output -->
 ```text
-$ EIN_STDLIB=out/lib/slots-declares ein solve out/programs/zebra3.1-listed.ein
+$ ein solve examples/zebra3.1.ein
   states (k_s)      1
   universe          112 candidates, 42 dead alone
   work              353 saturations · 75 333 facts beyond root

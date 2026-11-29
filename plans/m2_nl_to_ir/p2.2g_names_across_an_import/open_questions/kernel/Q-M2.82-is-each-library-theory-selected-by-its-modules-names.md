@@ -50,3 +50,11 @@ H2) is then read off its declarations.
 ## The ruling (2026-11-29)
 
 **Ruled by the user, 2026-11-29**: *"I accept plans/m2_nl_to_ir/p2.2g_names_across_an_import/proposal/DESIGN.md"*, the design the proposal recommended written as its final state ([`DESIGN.md`](../../proposal/DESIGN.md)), after *"Ok, let's go ahead with p2.2c, p2.2g, p2.2f"*. The options taken: F2: each theory is selected by names its module declares; the six modules declare their words. The answer about Ein is the decision [Q-M2.82](../../../../../docs/decisions/stdlib/Q-M2.82-a-theory-of-the-library-is-selected-by-the-names.md), written by [S2.2g.3](../../s2.2g.3_the_ruling_made_true.md).
+
+## The words declared with no label, 2026-11-29
+
+**The user, of [E-177](../../evaluation/language/E-177-a-rule-over-every-closure-reads-the-librarys-closures-of-its-selecting-words.md)**:
+*"E-177 - No labels"*. A library module declares the words a theory is selected by with no label, so that no search
+guesses one and the module writes no closure of them; the roles of a word's places are said by its described
+program. [S2.2g.4](../../s2.2g.4_selecting_words_without_labels.md) makes it true and rewrites the decision
+[Q-M2.82](../../../../../docs/decisions/stdlib/Q-M2.82-a-theory-of-the-library-is-selected-by-the-names.md) to it.

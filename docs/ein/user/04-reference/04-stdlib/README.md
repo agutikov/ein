@@ -139,7 +139,7 @@ step of a module's own, `std.math.decimal-arith.strip`.
 - **A theory is selected by its module's names**, a rule's name or a relation the module declares for the purpose,
   and a program lists them as it lists any declared name
   ([Q-M2.82](../../../../decisions/stdlib/Q-M2.82-a-theory-of-the-library-is-selected-by-the-names.md)). Each such
-  relation is closed, so no search guesses it:
+  relation is declared with no label, so no search guesses a fact of it:
 
   | module | its selecting words |
   |---|---|
@@ -253,14 +253,15 @@ is a program's by an import, the contradiction among them: a program that writes
 holds `P` beside it dead imports `std.contradiction`, or a module that imports it, `std.algebra`, `std.bijection` or
 `std.slots` ([Q-M1f.557](../../../../decisions/stdlib/Q-M1f.557-the-contradiction-is-a-theory-a-program-imports.md)).
 
-**What a module reads and does not declare is shared.** A rule of a module that reads a relation the module does not
-declare, a property fact such as `(bijective R)`, fires on such a fact whoever writes it, so a program that writes
-the fact for a rule of its own gets the module's rules on it too once it imports the module. The words each module
-reads and does not declare are listed on its page: [the relation algebra's](02-relation-algebra.md#the-words-they-share),
-[the bijections'](04-bijections.md#the-words-they-share), [the slots'](05-slots.md#the-words-it-shares) and
-[`std.debts`'](22-debts.md#what-an-import-brings-and-what-the-facts-cost); `std.bool.inputs` shares `std.algebra`'s,
-which it imports, and the other modules share none. Beside them every module shares the library's two names, `not`
-and `false`, which a program writes as any module does.
+**The words a theory is selected by are its module's.** A module declares each, with no label, so that no search
+guesses a fact of one, and each has a full name, `std.algebra.bijective` ([Q-M2.82](../../../../decisions/stdlib/Q-M2.82-a-theory-of-the-library-is-selected-by-the-names.md)): a program lists the
+ones it writes, and a relation a program declares under the same short name and does not list is its own, another
+atom, which the module's rules do not read ([Q-M2.81](../../../../decisions/imports/Q-M2.81-a-short-name-an-imported-module-declares.md)). Each module's page lists its words and the rules that
+read them: [the relation algebra's](02-relation-algebra.md#the-words-they-are-selected-by),
+[the bijections'](04-bijections.md#the-words-they-are-selected-by), [the slots'](05-slots.md#the-words-it-is-selected-by)
+and [`std.debts`'](22-debts.md#what-an-import-brings-and-what-the-facts-cost). What every file shares is a name no
+file declares, an object or a label ([Q-M2.45](../../../../decisions/imports/Q-M2.45-a-module-owns-what-it-declares-and-imports-order.md)), and the words below every module, the library's two names
+`not` and `false` among them ([Q-M2.80](../../../../decisions/imports/Q-M2.80-the-declarator-the-kernels-words-and-false-and.md)).
 
 An **entry** is a module's closing rule: a rule with an empty `:match` that closes the held extent of every relation of the module
 and names every rule of it, so that nothing of the module is left for the search to guess. The relation-algebra

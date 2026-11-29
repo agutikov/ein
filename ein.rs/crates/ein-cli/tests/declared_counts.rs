@@ -19,7 +19,9 @@
 //! an alias, declare two relations; a program's declaration of a relation it
 //! binds to a module's is one more declaration of the module's (Q-M2.43); a
 //! module's rule reads the program's declarations under every import shape;
-//! and a module's label is no candidate of the program (Q-M2.83).
+//! a module's label is no candidate of the program (Q-M2.83); and a relation
+//! declared with no label is never guessed, which is what keeps a library's
+//! selecting words out of H with no closure (Q-M2.82).
 //!
 //! **Each case is held as written and with an import**, [`IMPORT`] written
 //! first: a program that imports is read by the pass that brings its modules,
@@ -51,9 +53,9 @@ fn ein(args: &[&str]) -> Run {
 }
 
 /// An import that brings its module whole and activates nothing a case here
-/// reads: `std.algebra`'s two relations, its selecting words, are closed, so
-/// no search guesses them, and its rules wait for an activator no case
-/// writes. Every case is run with this line first too.
+/// reads: `std.algebra`'s two relations, its selecting words, are declared
+/// with no label, so no search guesses them, and its rules wait for an
+/// activator no case writes. Every case is run with this line first too.
 const IMPORT: &str = "(import std.algebra)\n";
 
 /// A case as written, and the same with [`IMPORT`] first: `(suffix, prefix)`.
@@ -589,4 +591,45 @@ fn a_modules_label_is_no_candidate_of_the_program() {
     assert_eq!(hides.code, 0, "{}", hides.err);
     assert_eq!(hides.out.trim(), "", "{}", hides.err);
     assert!(hides.err.contains("no candidate"), "{}", hides.err);
+}
+
+/// **A relation declared with no label is never guessed** (Q-M2.82,
+/// Q-M1f.447): the blind enumerator guesses facts of a declared relation at
+/// the counts its declarations' labels give, and a declaration with no label
+/// gives none, whatever count the program writes the relation at. So a
+/// library's selecting word, declared with no label, is out of H with no
+/// closure, and the same program with `flag` declared with a label guesses
+/// about it. Held as written and with [`IMPORT`] first, whose module declares
+/// two such words.
+#[test]
+fn a_relation_declared_with_no_label_is_never_guessed() {
+    let scratch = Scratch::new("ein-declared-with-no-label");
+    for (suffix, import) in WITH_AND_WITHOUT {
+        let hyps = |name: &str, flag: &str| -> String {
+            let file = scratch.path().join(format!("{name}{suffix}.ein"));
+            std::fs::write(
+                &file,
+                format!(
+                    "{import}{flag}\n\
+                     (relation kind T :why \"{{?3}} is a kind\")\n\
+                     (kind Ann)\n(flag Ann Bob)\n"
+                ),
+            )
+            .expect("written");
+            let r = ein(&["show", "hyps", &file.display().to_string()]);
+            assert_eq!(r.code, 0, "{name}{suffix}: {}", r.err);
+            r.out
+        };
+        let bare = hyps("bare", "(relation flag :why \"{?2} holds\")");
+        assert!(
+            !bare.contains("(flag "),
+            "{suffix}: a relation declared with no label is guessed:\n{bare}"
+        );
+        assert!(bare.contains("(kind Bob)"), "{suffix}: {bare}");
+        let labelled = hyps("labelled", "(relation flag T T :why \"{?3} flags {?4}\")");
+        assert!(
+            labelled.contains("(flag Bob Ann)"),
+            "{suffix}: the same relation with labels is guessed:\n{labelled}"
+        );
+    }
 }
