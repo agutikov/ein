@@ -257,9 +257,9 @@ says Ein; `c/`, `nl2smt/` and `docs/lib/` are outside both projects.
   `-surjective`, `-room` and `-fill`, which activate a pair from the
   obligation's activator, and `discharged-from-nothing-unpaid`, which
   concludes `(debts-discharged)` where no requirement lacks its payment. It
-  imports `std.algebra` and `std.slots`, and declares and closes the eight
-  words it writes or reads, which a program lists as it lists any module's
-  name ([Q-M2.82](docs/decisions/stdlib/Q-M2.82-a-theory-of-the-library-is-selected-by-the-names.md)). Its programs
+  imports `std.algebra` and `std.slots`, and declares the eight words it
+  writes or reads with no label, so that no search guesses one, which a
+  program lists as it lists any module's name ([Q-M2.82](docs/decisions/stdlib/Q-M2.82-a-theory-of-the-library-is-selected-by-the-names.md)). Its programs
   are under `tests/stdlib/debts/`, and `ein-infer/tests/debts_rules.rs` holds
   the requirements with no payment to what the kernel owes, node by node,
   which no claim can say. **`std.core` is the module every program gets**, with no import
@@ -761,8 +761,9 @@ or in the grammar's table (`ein-ir/tests/grammar_pages.rs`).
   prefixes one, and a rule named `false` or `not` in two files is refused
   ([Q-M2.80](docs/decisions/imports/Q-M2.80-the-declarator-the-kernels-words-and-false-and.md)).
   **A theory is selected by its module's names**: each library module that a
-  program selects by a relation declares and closes it (`std.slots`'
-  `slot-partition`, `std.algebra`'s `bijective`, …), and a program lists it
+  program selects by a relation declares it with no label, so that no search
+  guesses one and it writes no closure (`std.slots`' `slot-partition`,
+  `std.algebra`'s `bijective`, …), and a program lists it
   ([Q-M2.82](docs/decisions/stdlib/Q-M2.82-a-theory-of-the-library-is-selected-by-the-names.md));
   **each such word, request or result is described by a program under
   `stdlib/described/`**, named by its full name, a dot in it so no import

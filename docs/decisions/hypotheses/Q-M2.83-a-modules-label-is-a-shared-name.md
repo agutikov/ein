@@ -16,8 +16,10 @@ note: label-hides.ein: H, from `blind`: no candidate
 ```
 
 `label-hides.ein` is `label-own.ein` with an import of a module that declares `(relation owns Person Thing …)`. The
-library's labels are such names too: `Number`, `Digit`, `Input` and the roles of the selecting words' places,
-`std.slots`' `R`, `Isa`, `Sub`, `Super` and `Index` among them.
+library's labels are such names too, `Number`, `Digit`, `Input` and the others its declarations write; a word a
+theory is selected by is declared with no label
+([Q-M2.82](../stdlib/Q-M2.82-a-theory-of-the-library-is-selected-by-the-names.md)), so the roles of its places are
+no label of the library's, and a program's object `R` or `Index` is a candidate as any object is.
 
 **Why.** The user's ruling. A label is a name a declaration writes in a place, which the kernel reads as a type
 role and never guesses; it is no module's own, since a module owns only the names it declares. Leaving out of H only

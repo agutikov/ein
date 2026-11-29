@@ -36,14 +36,12 @@
 ;; ── the selecting words (Q-M2.82) ─────────────────────────────────────────────
 ;; `(type-hierarchy R)` and `(reflexive R)` are this module's names: a program
 ;; lists them, `(import std.typing :symbols (type-hierarchy reflexive))`, and
-;; one written unlisted is refused at load (Q-M2.81). Declared, and closed so
-;; that no search guesses one: a program states them.
-(relation type-hierarchy Isa
-  :why "{?3} is the subtype hierarchy every converse pair is typechecked against")
-(relation reflexive R
-  :why "{?3} is closed reflexively, on both of its places")
-(__closed__ type-hierarchy)
-(__closed__ reflexive)
+;; one written unlisted is refused at load (Q-M2.81). Declared with no label,
+;; so that no search guesses one: a program states them.
+(relation type-hierarchy
+  :why "a fact of {?2} names the subtype hierarchy every converse pair is typechecked against")
+(relation reflexive
+  :why "a fact of {?2} names a relation closed reflexively, on both of its places")
 
 (rule type-hierarchy-converse ()
   :match  (and (converse ?R1 ?R2) (type-hierarchy ?isR*))

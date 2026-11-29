@@ -30,8 +30,8 @@
 ;;;     (import std.algebra :symbols (bijective join symmetric))
 ;;;
 ;;; and a short name the module declares, written unlisted, is refused at load
-;;; (Q-M2.81). The two relations are closed: a program writes them, and no
-;;; search guesses them.
+;;; (Q-M2.81). The two relations are declared with no label, so no search
+;;; guesses a fact of either: a program writes them.
 ;;;
 ;;; ── intrinsic vs extensive ───────────────────────────────────────────────────
 ;;; INTRINSIC ops (`compose` / `meet` / `difference` / `converse` / `join` /
@@ -63,14 +63,13 @@
 (import std.contradiction)
 
 ;; ── the selecting words (Q-M2.82) ────────────────────────────────────────────
-;; Declared so that each is the module's name, `std.algebra.bijective`, and
-;; closed, so that no search guesses a fact of either: a program states them.
-(relation bijective R
-  :why "{?3} is bijective: functional, injective, total and surjective")
-(relation join R S U
-  :why "{?5} holds wherever {?3} or {?4} holds")
-(__closed__ bijective)
-(__closed__ join)
+;; Declared so that each is the module's name, `std.algebra.bijective`, with no
+;; label, so that no search guesses a fact of either: a program states them,
+;; with the places the header shows, `(bijective R)` and `(join R S U)`.
+(relation bijective
+  :why "a fact of {?2} names a relation that is bijective: functional, injective, total and surjective")
+(relation join
+  :why "a fact of {?2} names two relations and a third that holds wherever either holds")
 
 ;; ── converse — (converse R1 R2) ⟺ R2 = R1° (the inverse relation).
 ;; Mirrors each R1-edge into R2 with the endpoints swapped. `right-of`/`left-of`

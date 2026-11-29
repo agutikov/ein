@@ -12,7 +12,7 @@
   work              1 saturation · 0 facts beyond root · 1 layer
 ```
 
-## Root — 8 steps
+## Root — 6 steps
 
 ### Step 1 — `irreflexive`
 
@@ -38,7 +38,7 @@ States `:ein inconsistent`: the state is inconsistent, and the step derives no f
 
 > std.algebra.bijective is declared.
 
-Premises: `relation(std.algebra.bijective)`
+Premises: `relation(std.algebra.bijective)` — a fact of std.algebra.bijective names a relation that is bijective: functional, injective, total and surjective
 
 Derives `std.contradiction.clash-0(std.algebra.bijective)`.
 
@@ -48,7 +48,7 @@ Derives `std.contradiction.clash-0(std.algebra.bijective)`.
 
 > std.algebra.join is declared.
 
-Premises: `relation(std.algebra.join)`
+Premises: `relation(std.algebra.join)` — a fact of std.algebra.join names two relations and a third that holds wherever either holds
 
 Derives `std.contradiction.clash-0(std.algebra.join)`.
 
@@ -64,33 +64,13 @@ Derives `std.contradiction.clash-0(loops)`.
 
 <dot>
 
-### Step 6 — `std.contradiction.clash-of-1`
-
-> std.algebra.bijective is declared with one argument.
-
-Premises: `relation(std.algebra.bijective, R)` — R is bijective: functional, injective, total and surjective
-
-Derives `std.contradiction.clash-1(std.algebra.bijective)`.
-
-<dot>
-
-### Step 7 — `std.contradiction.clash-of-2`
+### Step 6 — `std.contradiction.clash-of-2`
 
 > loops is declared with two arguments.
 
 Premises: `relation(loops, Node, Node)` — Node points at Node
 
 Derives `std.contradiction.clash-2(loops)`.
-
-<dot>
-
-### Step 8 — `std.contradiction.clash-of-3`
-
-> std.algebra.join is declared with three arguments.
-
-Premises: `relation(std.algebra.join, R, S, U)` — U holds wherever R or S holds
-
-Derives `std.contradiction.clash-3(std.algebra.join)`.
 
 <dot>
 

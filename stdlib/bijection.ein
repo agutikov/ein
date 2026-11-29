@@ -32,8 +32,8 @@
 ;;;
 ;;; The words a program selects the module by are its names (Q-M2.82):
 ;;; `bijection-hierarchy` and `typecheck-hierarchy` are this module's, which it
-;;; declares and closes, and `bijective` is std.algebra's, which this module
-;;; lists from it as a program does.
+;;; declares with no label, so that no search guesses one, and `bijective` is
+;;; std.algebra's, which this module lists from it as a program does.
 ;;;
 ;;; The two `*-setup` glue rules fan each `(bijective R)` out into the operational
 ;;; activators — `(total R is-a)`, `(domain-elimination R is-a)`,
@@ -63,13 +63,12 @@
 
 ;; ── the selecting words (Q-M2.82) ─────────────────────────────────────────────
 ;; The two hierarchies a program names once, declared so that each is the
-;; module's name and closed so that no search guesses one: a program states them.
-(relation bijection-hierarchy Isa
-  :why "{?3} is the direct membership the eliminations, the totality checks and the negatives read")
-(relation typecheck-hierarchy Isa
-  :why "{?3} is the membership an argument's typecheck reads, the transitive one")
-(__closed__ bijection-hierarchy)
-(__closed__ typecheck-hierarchy)
+;; module's name, with no label so that no search guesses one: a program
+;; states them.
+(relation bijection-hierarchy
+  :why "a fact of {?2} names the direct membership the eliminations, the totality checks and the negatives read")
+(relation typecheck-hierarchy
+  :why "a fact of {?2} names the membership an argument's typecheck reads, the transitive one")
 
 ;; ── glue: fan a (bijective R) out into the operational activators ─────────────
 ;; None-activator (generic-by-premise, the `bijective-properties` idiom). ?isa is
