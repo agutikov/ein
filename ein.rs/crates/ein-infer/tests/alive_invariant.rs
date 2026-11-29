@@ -107,6 +107,9 @@ fn reached(a: &explore::Answer) -> Vec<Vec<FactId>> {
 /// - `ein-bugs/activator-all-nested.ein` — `a`, inside `(item (box a))`:
 ///   its one candidate is the hypothesis rule's `(checked (box a))`, and the
 ///   name is no candidate's.
+/// - `wrong-answers/activator-fact.ein` — `a` and `b`, inside `(f a)` and
+///   `(f b)`, the facts its rules' activators bind, which `p2`'s two facts
+///   hold as arguments: no fact names either at top level.
 /// - `assert-neq-w-x.ein` and `assert-eq-x-w.ein`, `w` in a
 ///   concluded `neq` or `eq`, a constant of the rule's `:assert` and so a
 ///   name of the program though the conclusion is checked and never stored,
@@ -163,7 +166,7 @@ fn reached(a: &explore::Answer) -> Vec<Vec<FactId>> {
 /// another arity) and the loader's refusals (a premise that is no form, a
 /// relation variable no parameter binds, a relation parameter bound to a
 /// fact).
-const SEEDED: [(&str, &[&str]); 155] = [
+const SEEDED: [(&str, &[&str]); 156] = [
     (
         "examples/arith/int.ein",
         &[
@@ -306,6 +309,10 @@ const SEEDED: [(&str, &[&str]); 155] = [
     (
         "examples/ein-bugs/mixed-type-hypothesis.ein",
         &["`Ann`, asserted by rule `guess`"],
+    ),
+    (
+        "examples/ein-bugs/wrong-answers/activator-fact.ein",
+        &["`a`, in (p2 (f a) one)", "`b`, in (p2 two (f b))"],
     ),
     (
         "examples/ein-bugs/wrong-answers/and-in-and-macro.ein",
