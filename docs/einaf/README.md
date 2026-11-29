@@ -28,7 +28,8 @@ the program prints, its values formatted by EinAf's formatters, or one of EinAf'
 one; the run's record, each call slim, which replays to the same program and answer. And **the text's analysis**
 ([the text's analysis](09-analysis.md)): a recorded analysis of a text by trained parsers, each sentence's AMR graph
 and its named entities, read from a file EinAf runs no parser to write, and given to step 1 after the text, as the
-parser printed it, a node a line, or Ein facts in a vocabulary of EinAf's own. And **step 1 read off a parse by
+parser printed it, a node a line, or Ein facts in a vocabulary of EinAf's own; and the same markup written by the
+model itself, a sentence a call under a grammar of PENMAN, a parser beside the trained ones. And **step 1 read off a parse by
 rules** ([step 1 read off a parse by rules](10-rules.md)): the AMR graphs and a dependency parse of the same text as
 Ein facts, rules over them that name only each parse's closed vocabulary, held to it by a check, and EinAf's pass,
 which makes the relations, the names and the descriptions the rules ask for and writes the step-1 program they come
@@ -135,7 +136,9 @@ and each typed failure from calls the binding recorded, and a line of the probe 
 [`from_text.rs`](../../einaf/tests/from_text.rs), the one shot, its answer, its formatters and its record
 ([from a text to a short answer § 6](08-from-text.md#6-held-by)); and [`analysis.rs`](../../einaf/tests/analysis.rs),
 the recorded analyses of the six texts, their forms, the facts loaded and drawn, and step 1 given one
-([the text's analysis § 7](09-analysis.md#7-held-by)); and [`record.rs`](../../einaf/tests/record.rs), the experiment
+([the text's analysis § 8](09-analysis.md#8-held-by)); and [`given.rs`](../../einaf/tests/given.rs), a run that
+makes step 1 alone, a step-1 program given as step 1's start or as step 1, and the model's own analysis
+([the steps § 7](07-steps.md#7-held-by)); and [`record.rs`](../../einaf/tests/record.rs), the experiment
 record: a plan registered and run from recorded calls, the record written once, evaluated and tabled
 ([the experiment record § 10](11-record.md#10-held-by)).
 
@@ -162,5 +165,5 @@ The questions are `ein solve`'s: none for a description of R, `--single`, `--min
 [the model's runtime § 10](05-model.md#10-the-commands) states, `grammar`'s in [the grammars § 6](06-grammars.md#6-the-commands),
 `steps` and `catalogue`, which [the steps § 6](07-steps.md#6-the-commands) states, `from-text`, the one shot
 ([from a text to a short answer § 5](08-from-text.md#5-the-command)), and `analysis`, a text's recorded analysis in
-one of its forms ([the text's analysis § 6](09-analysis.md#6-the-commands)); and the experiment record's, `register`,
+one of its forms ([the text's analysis § 7](09-analysis.md#7-the-commands)); and the experiment record's, `register`,
 `run`, `evaluate`, `report` and `identity` ([the experiment record § 9](11-record.md#9-the-commands)).

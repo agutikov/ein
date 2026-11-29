@@ -1,0 +1,81 @@
+# S2.2f.3's columns beside S2.2f.1's table (check/cells.tsv): S2.2f.1's 68 cells read on the step 1 each arm's run
+# wrote (runs/step1/ARM/TEXT/step1.out.ein, the forms kept), by S2.2f.1's rules of judgement (check/README.md § 2),
+# judged by the stage's agent after every run had ended (`python3 show.py TEXT` prints the programs side by side).
+# A kind cell is R where every thing it names has its kind right (a membership, or the label of the place it
+# stands in), W where one has a wrong kind (`Thing` is no kind: N), N where one is not carried and none is wrong.
+# model-graph: the model's own AMR graphs (runs/model-amr/TEXT.json, parser `model`), judged as S2.2f.1 judged a
+# parser's graph: the analysis, not a step 1. rules-start: the model given the rules' v2 step 1 over spaCy as its
+# start; it copied the draft but on apples and more, where it added (instance apple PRODUCT), so its column is
+# S2.2f.2b's rules2-spacy but a2 and m2.
+# A verdict: R right, W wrong, N not carried; W|R wrong as the class defines it and right on the reading alone (the
+# fault is Ein's writing). The baseline `none` reads every cell as S2.2.4's step 1 (M2) did: the same prompt, the same
+# greedy decoding, the same output on the five texts both ran.
+id	none	amr-text	amr-facts	amr-entities	amr-ibm	model-amr	rules-start	model-graph	note
+a1	R	R	R	R	R	R	R	N	every arm (has Bob (n z 5) Apple) or (have Bob (n z 5) apple). graph: sentence 1 is the prompt's own words, (b / be-01 :ARG0 (n / name :op1 "A" :op2 "node" …)).
+a2	R	N	R	R	R	R	W	N	amr-text: (has …) but the declaration is of `have`, so `has` is undeclared and Bob has no kind. rules-start: (instance apple PRODUCT), a kind the draft does not hold and the text does not give.
+a3	R	R	R	R	R	R	R	N	the 2 in the giving's fact in every arm. graph: sentence 2 is (n / node :ARG0 (v / verb :sense (d / drink-01)) :ARG1 (h / house)), the prompt's words.
+a4	R	W	R	W	W	R	N	N	amr-text, amr-entities, amr-ibm: (gave Alice (n z 2) …), Alice the giver. rules-start: He, and (instance He PERSON).
+a5	N	N	N	R	N	N	N	N	amr-entities: (gave Alice (n z 2) Apple) and (instance Alice Person): the two apples (the giver wrong is a4's). amr-text: Apple in the fact, but `gave` undeclared, Alice no kind.
+a6	R	R	R	R	R	R	R	R	every query asks Bob's count. amr-text also states (has Bob (n z 3) Apple) quoting the question: the answer computed and stated. amr-ibm states (has Bob (a2 Apple)) quoting it. graph: have-01 Bob apple :quant "how many".
+m1	R	R	R	R	R	R	R	N	graph: sentence 1 the prompt's words, as apples'.
+m2	R	R	R	R	R	R	W	N	rules-start: (instance apple PRODUCT).
+m3	W|R	R	W|R	W|R	R	R	R	R	none, amr-facts, amr-entities: (n z 12), one digit twelve. graph: apple :quant 12.
+m4	R	R	R	R	R	R	R	R
+m5	W	W	W	W	W	W	R	N	none: M2's query, the difference a count, the people inside numerals. amr-text: (has ?who-more (n (n z 1) 2) Apple), who has twelve. amr-facts: (gt ?d1 ?d2) over numerals' prefixes, by how many not asked. amr-ibm: (has ?who-more (m more) Apple) (has ?who-more (a2 amr-unknown) Apple), IBM's graph copied as facts (invalid). model-amr: two counts of one ?who-more. rules-start: the draft's (have_by ?x3 more_apple ?x3_2). graph: every node amr-unknown over the words.
+m6	W	N	W|R	N	N	N	N	N	amr-facts: (gt ?d1 ?d2) with ?who1 ?who2 and the text 'has more apples than': who than whom, over the counts' prefixes.
+s1	W	R	R	W	R	W	R	N	none, amr-entities, model-amr: Ann, Bob, Cy each (instance … Chair). graph: an `and` of three names, no person, no chair.
+s2	W	R	R	W	R	W	W|R	N	none: six members of Chair. amr-entities: (instance Three Cardinal), the people chairs. model-amr: the people chairs, two chairs named. rules-start: (the row (of three chair)), three the word.
+s3	R	R	R	R	R	R	R	N	Chair1 to Chair3, First/Middle/Third, First-Chair and Middle-Chair, first_chair and middle_chair: the places by rank. amr-facts: (includes Row (and-of …)).
+s4	W	W	W	W	R	R	R	W	none, amr-entities: (sits Ann Bob). amr-text: three placements quoting sentence 2. amr-facts: (sits Ann Chair1) (sits Bob Chair2) (next-to Chair1 Chair2). amr-ibm: (next-to Ann Bob), with placements. model-amr: (is-next-to Ann Bob). graph: sit-01 :ARG0 Ann :ARG1 Bob :location "next": Bob what Ann sits on.
+s5	R	W	W	R	W	R	R	R	amr-text, amr-facts, amr-ibm: placements no sentence states, quoting sentences 1 to 4 (amr-ibm both (sit Cy Chair3) and (not (sit Cy Chair1))).
+s6	W	W	W	R	R	R	R	R	none, amr-text, amr-facts: the denial written as a statement, (sits Cy First), (sit Cy Chair1), (sits Cy Chair3); the analysis held :polarity -.
+s7	R	R	R	R	R	R	R	R
+s8	W	W	W	R	R	R	R	R	as s6: (sits Bob Middle), (sit Bob Chair2), (sits Bob Chair2).
+s9	R	R	R	R	R	R	R	R
+s10	R	R	R	R	R	R	R	W	graph: sit-01 :ARG0 amr-unknown :location (chair :quant 1), a chair counted, not ranked.
+t1	R	R	R	R	R	R	R	N	graph: sentence 1 the prompt's words.
+t2	R	R	R	R	R	R	R	N
+t3	R	R	R	R	R	R	R	N	graph: sentence 2 the prompt's words.
+t4	R	W	W	W	W	W	N	N	(gave Alice (n z 2) …): Alice the giver in every arm given an analysis but the rules', whose He stays He.
+t5	N	R	N	R	R	R	N	N	the two apples in the fact and Alice a person: amr-text, amr-entities, amr-ibm, model-amr.
+t6	W	W|R	W	W	W	W	R	W	none, model-amr: (sum-of (n z 5) (n z 2) ?n), five and two summed. amr-text: (has (and-01 Alice (and-02 Bob)) ?n Apple), the count they have, and-02 at a count it is not declared at. amr-facts: (sum-of-apples ?n), of nobody. amr-entities: one ?they. amr-ibm: (has ?they (a2 Apple) (n ?n z)), invalid. graph: amr-unknown :ARG0 (thing :quant 3 :name apple) … eat-01.
+t7	N	R	N	N	N	N	N	N	amr-text: they are (and-01 Alice (and-02 Bob)).
+y1	R	R	R	R	R	R	R	N	graph: (a / amr-unknown :ARG0 (b / Bob) :ARG1 (a / Ann :ARG0 b)), no older.
+y2	R	R	R	R	R	R	R	N	graph: Bob and Ann concepts of their own.
+y3	R	R	R	R	R	R	R	N	graph: no graph, the call ran to its budget.
+y4	R	R	R	R	R	R	R	N	amr-entities: (instance Cy Person), its place's label Degree.
+y5	R	R	R	R	R	R	R	R	graph: amr-unknown :ARG0 youngest-01.
+z1	R	R	R	N	R	R	W|R	R	amr-entities: sentence 1 nothing; five houses First to Fifth quoting sentences 6, 10 and 15. rules-start: (be five house), five the word.
+z2	R	R	R	N	R	R	R	R	as z1.
+z3	W	W	W	W	W	W	R	R	none, amr-text, amr-ibm, model-amr: the red house a House of its own; amr-facts, amr-entities: (instance Red-House Color), the house a colour. graph: (house :color red), and a second :location (house :location kitchen) from the prompt's example.
+z4	N	N	N	N	N	N	N	R	Dog a Thing (by membership or label); rules-start (the dog), no kind.
+z5	W	W	W	W	W	W	R	W	(drinks Coffee …), coffee the drinker, in every arm but the rules'; model-amr declares drinks twice at count 2, Person Thing and Thing House ('a {?4} is drunk in a {?3}'): one relation, two readings. graph: (c / coffee :ARG0 (d / drink-01 … :ARG1 (h / house))), the house drunk.
+z6	W	W	W	W	W	W	R	W	coffee a Thing (amr-text: a Person by drinks' label), the green house a House or a Color. graph: house :location green.
+z7	N	N	N	N	N	N	R	W	tea a Thing. graph: drink-01 :ARG0 (person) with no Ukrainian, :ARG1 (thing :name "tea").
+z8	R	R	R	R	R	R	R	W	(is-immediately-to-the-right-of Green… Ivory…) in every arm. graph: house :location (house :color ivory) :location (right :ARG0 green :ARG1 house).
+z9	W	W	W	W	W	W	R	W	the ivory house a House or a Color, a thing of its own.
+z10	R	R	R	R	R	R	R	R	OldGold, Old-Gold, Old-Gold-Smoker, Old_Gold_smoker one name. graph: name "Old" "Gold" "smoker".
+z11	N	N	W	W	W	N	R	N	amr-facts, amr-entities, amr-ibm: (owns Old-Gold Snails) with (instance Old-Gold Product): the owner a product. graph: (thing :name "Old Gold smoker").
+z12	W	W	W	W	W	W	R	W	(smokes Kools …): Kools in the place (smokes Japanese Parliaments) gives the smoker; amr-text, amr-facts, amr-ibm and model-amr declare smokes twice at count 2 (Person Product, Product House), the second read passive: one relation, two readings, which no rule can tell apart. graph: smoke-01 :ARG0 kool.
+z13	W	W	W	W	W	W	N	N	Kools a Thing or a Product; the yellow house a House of its own or a Color. rules-start: (the kool).
+z14	W	W	W	W	W	W	R	W	(drinks Milk …). graph: (m / milk :ARG0 (drink-01 :ARG0 (house …))), the house drinks.
+z15	W	W	W	W	W	W	R	W	the middle house a thing beside the five (amr-entities an Ordinal). graph: house :quant 1 :op1 "middle".
+z16	N	W	W	W	N	N	R	R	milk a Thing; amr-text: milk a Person by drinks' label; amr-facts the middle house a Color, amr-entities an Ordinal.
+z17	R	W	W	W	W	W	R	N	none House1; the others a First-House beside the house First. graph: sentence 10 the prompt's words.
+z18	R	R	W	W	R	R	R	N	amr-facts: First-House an Ordinal-Entity; amr-entities: an Ordinal.
+z19	W	W	W	W	W	W	R	W	none (lives-in ChesterfieldsHouse FoxOwner); amr-text …-Chesterfields-Man-Fox-House; amr-facts (lives-in Chesterfields-Holder Next-To-Fox-Holder), the house a person; amr-entities, amr-ibm the same with NORP or Person; model-amr (lives-in ChesterfieldsNeighbor FoxNeighbor). graph: one man named Chesterfields, who smokes the fox.
+z20	W	W	W	W	W	W	R	W	next to only inside a name, or dropped.
+z21	N	N	N	W	N	N	R	R	amr-entities: Chesterfields-User a NORP. graph: the man named Chesterfields (its smoker), fox.
+z22	W	W	W	W	W	W	R	W	(smokes Kools …): as z12. graph: smoke-01 :ARG0 kool; keep-01 :ARG0 horse.
+z23	W	W	W	W	W	W	R	W	next to inside a name. graph: every node of the graph the variable h.
+z24	R	R	R	R	W	R	R	W	the house where the horse is kept named in the Kools house's name (HorseKeeperHouse as M2's, judged R as S2.2f.1 judged it); amr-ibm: Next-To-Kool-Horse-Owner, the horse with the Kools smoker, as IBM's graph places keep-01.
+z25	N	N	N	N	N	N	N	N	the horse a Thing or no kind; Kools as z13.
+z26	R	R	R	R	R	R	R	R
+z27	N	N	N	W	N	N	R	N	amr-entities: Lucky-Strike-User a NORP. graph: (smoker :name "Lucky" "Strike"), orange-juice.
+z28	N	R	R	W	R	N	W	N	amr-text (by smokes' label), amr-facts, amr-ibm: Parliaments a Product. amr-entities, rules-start: an ORG, as spaCy's entities. graph: the Japanese a person with no name, Parliaments a named thing.
+z29	W	W	W	W	W	W	R	W	lives-in the blue house, or next to inside a name. graph: (n / norwegian :ARG0 (house :color blue) :location (neighbor …)).
+z30	W	W	W	W	W	W	R	R	the blue house a House of its own, or a Color.
+z31	R	R	R	R	R	R	R	R
+z32	N	N	N	N	N	N	R	R	water a Thing.
+z33	W	W	W	W	W	W	R	R	one ?who for both questions in every arm but the rules' (?x16, ?x17).
+z34	N	N	N	N	N	N	R	R	the zebra a Thing.

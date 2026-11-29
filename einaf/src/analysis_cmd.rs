@@ -1,12 +1,15 @@
 //! `einaf analysis`: a text's recorded analysis written in one of its forms,
-//! as step 1's prompt holds it or alone; its counts. And the options by which
-//! `einaf steps run` and `einaf from-text` give step 1 an analysis.
+//! as step 1's prompt holds it or alone; its counts; the model's own graphs
+//! of its sentences. And the options by which `einaf steps run` and `einaf
+//! from-text` give step 1 an analysis.
 
 use std::path::PathBuf;
 use std::process::ExitCode;
 
 use einaf::analysis::{self, Choice, Form, Given};
+use einaf::model::Recorded;
 
+use crate::model_cmd::{Opened, RuntimeArgs};
 use crate::usage_error;
 
 /// **The options that give a run an analysis**: `--analysis FILE`,
@@ -79,13 +82,119 @@ pub fn line(a: &analysis::AnalysisOf) -> String {
     )
 }
 
-/// `einaf analysis show|counts`.
+/// `einaf analysis show|counts|model`.
 pub fn analysis(args: &[String]) -> ExitCode {
     match args.first().map(String::as_str) {
         Some("show") => show(&args[1..]),
         Some("counts") => counts(&args[1..]),
-        _ => usage_error("analysis takes `show` or `counts`"),
+        Some("model") => model(&args[1..]),
+        _ => usage_error("analysis takes `show`, `counts` or `model`"),
     }
+}
+
+/// `einaf analysis model FILE --out OUT RUNTIME [--calls CALLS] [--max-tokens
+/// N] [--seed N] [--no-loop-stop]`: the model's own graph of each sentence
+/// of a recorded analysis, a call a sentence, written into a copy of the
+/// analysis as the parser `model` (OUT), every call recorded (CALLS, by
+/// default `calls.jsonl` beside OUT), which `--replay` answers again.
+fn model(args: &[String]) -> ExitCode {
+    use einaf::analysis::model as m;
+    let mut rt = RuntimeArgs::new();
+    let mut options = m::Options::default();
+    let (mut file, mut out, mut calls_path) = (None::<PathBuf>, None::<PathBuf>, None::<PathBuf>);
+    let mut it = args.iter();
+    while let Some(a) = it.next() {
+        match rt.take(a, &mut it) {
+            Ok(true) => continue,
+            Ok(false) => {}
+            Err(e) => return usage_error(&e),
+        }
+        let mut value = |name: &str| it.next().cloned().ok_or(format!("{name} takes a value"));
+        let r: Result<(), String> = (|| {
+            match a.as_str() {
+                "--out" => out = Some(value("--out")?.into()),
+                "--calls" => calls_path = Some(value("--calls")?.into()),
+                "--max-tokens" => {
+                    let v = value("--max-tokens")?;
+                    options.max_tokens = v.parse().map_err(|_| format!("--max-tokens {v}"))?;
+                }
+                "--seed" => {
+                    let v = value("--seed")?;
+                    options.seed = v.parse().map_err(|_| format!("--seed {v}"))?;
+                }
+                "--no-loop-stop" => options.loop_stop = None,
+                s if s.starts_with('-') => return Err(format!("unknown option {s}")),
+                s if file.is_none() => file = Some(s.into()),
+                s => return Err(format!("one file only: {s}")),
+            }
+            Ok(())
+        })();
+        if let Err(e) = r {
+            return usage_error(&e);
+        }
+    }
+    let (Some(file), Some(out)) = (file, out) else {
+        return usage_error("analysis model takes a FILE and --out OUT");
+    };
+    let given = match Given::read(&file, Choice::default()) {
+        Ok(g) => g,
+        Err(e) => return usage_error(&e),
+    };
+    let mut runtime = match rt.open() {
+        Ok(r) => r,
+        Err(Opened::Failed(f)) => {
+            eprintln!("error: the model did not load: {f}");
+            return ExitCode::from(1);
+        }
+        Err(e) => return usage_error(&e.to_string()),
+    };
+    let mut calls: Vec<Recorded> = Vec::new();
+    let parse = m::parse(runtime.as_mut(), &given.analysis, options, &mut calls);
+    for (g, c) in parse.graphs.iter().zip(&calls) {
+        let read = g
+            .penman
+            .as_deref()
+            .map(|p| match analysis::penman::read(p) {
+                Ok(graph) => format!("{} nodes", graph.nodes.len()),
+                Err(e) => format!("does not read: {e}"),
+            })
+            .unwrap_or_else(|| "no graph".to_string());
+        let (tokens, stop) = c
+            .generation
+            .as_ref()
+            .map(|x| {
+                (
+                    x.envelope.generation.count(),
+                    serde_json::to_value(x.envelope.generation.stop)
+                        .ok()
+                        .and_then(|v| v.as_str().map(str::to_string))
+                        .unwrap_or_default(),
+                )
+            })
+            .unwrap_or((0, "failed".to_string()));
+        eprintln!("sentence {:>2}: {tokens} tokens ({stop}), {read}", g.n);
+    }
+    let analysis = m::with_parse(given.analysis, parse);
+    let calls_path = calls_path.unwrap_or_else(|| {
+        out.parent()
+            .unwrap_or(std::path::Path::new("."))
+            .join("calls.jsonl")
+    });
+    let written = (|| -> Result<(), String> {
+        let json = serde_json::to_string_pretty(&analysis).expect("an analysis is JSON") + "\n";
+        std::fs::write(&out, json).map_err(|e| format!("{}: {e}", out.display()))?;
+        let lines: String = calls
+            .iter()
+            .map(|c| serde_json::to_string(c).expect("a call is JSON") + "\n")
+            .collect();
+        std::fs::write(&calls_path, lines).map_err(|e| format!("{}: {e}", calls_path.display()))
+    })();
+    if let Err(e) = written {
+        eprintln!("error: {e}");
+        return ExitCode::from(1);
+    }
+    println!("{}", out.display());
+    ExitCode::SUCCESS
 }
 
 /// `einaf analysis show FILE [--parser P] [--form F] [--entities] [--block]`,

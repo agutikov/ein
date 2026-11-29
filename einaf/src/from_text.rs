@@ -54,6 +54,9 @@ pub struct Config {
     /// **An analysis of the text given to step 1** ([`crate::analysis`]);
     /// `None` in the main arms, whose requests are as they were.
     pub analysis: Option<analysis::Given>,
+    /// **A step-1 program written before the run** ([`formalize::Given1`]),
+    /// shown as step 1's start or taken as step 1; `None` in the main arms.
+    pub given1: Option<formalize::Given1>,
 }
 
 impl Default for Config {
@@ -66,6 +69,7 @@ impl Default for Config {
             module_dir: None,
             format: true,
             analysis: None,
+            given1: None,
         }
     }
 }
@@ -135,12 +139,13 @@ pub fn run(
     if let Some(dir) = &config.module_dir {
         catalogue = catalogue.with_modules(dir)?;
     }
-    let run = formalize::run_given(
+    let run = formalize::run_begun(
         runtime,
         input,
         config.options,
         catalogue,
         config.analysis.as_ref(),
+        config.given1.as_ref(),
         calls,
     )?;
     Ok(answer_of(run, config))
@@ -308,6 +313,9 @@ pub struct ConfigOf {
     /// The analysis step 1 was given; absent where none was.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub analysis: Option<AnalysisOf>,
+    /// The step-1 program the run was given; absent where none was.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub given1: Option<formalize::Given1Of>,
 }
 
 /// The configuration of a run.
@@ -352,6 +360,7 @@ pub fn config_of(ft: &FromText, config: &Config, calls: &[Recorded]) -> ConfigOf
         templates,
         quoted: r.quoted.clone(),
         analysis: r.analysis.clone(),
+        given1: r.given1.clone(),
     }
 }
 

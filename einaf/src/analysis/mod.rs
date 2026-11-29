@@ -36,6 +36,7 @@
 
 pub mod dependencies;
 pub mod facts;
+pub mod model;
 pub mod penman;
 
 use std::path::Path;
@@ -73,8 +74,21 @@ pub const VOCABULARY: Template = template!("analysis/vocabulary.v1.ein");
 /// with its `:why`, at the top of the parse's facts.
 pub const DEPENDENCIES: Template = template!("analysis/dependencies.v1.ein");
 
+/// **The model's own analysis of a sentence**: the prompt that asks the
+/// model for its AMR graph in PENMAN, the sentence in its slot
+/// ([`model`]).
+pub const MODEL_AMR: Template = template!("analysis/model-amr.v1.md");
+
 /// Every file of the analysis's prompts.
-pub const TEMPLATES: [Template; 6] = [PENMAN, LINES, FACTS, ENTITIES, VOCABULARY, DEPENDENCIES];
+pub const TEMPLATES: [Template; 7] = [
+    PENMAN,
+    LINES,
+    FACTS,
+    ENTITIES,
+    VOCABULARY,
+    DEPENDENCIES,
+    MODEL_AMR,
+];
 
 /// The parser whose graphs a run is given where none is named: SPRING, the
 /// most cells right in the check.

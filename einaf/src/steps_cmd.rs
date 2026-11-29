@@ -33,6 +33,7 @@ fn steps_run(args: &[String]) -> ExitCode {
     let mut rt = RuntimeArgs::new();
     let mut analysis = AnalysisArgs::new();
     let mut options = Options::default();
+    let mut given1 = Given1Args::new();
     let (mut text, mut out, mut id) = (None::<PathBuf>, None::<PathBuf>, None::<String>);
     let mut line = "generic".to_string();
     let mut it = args.iter();
@@ -43,6 +44,11 @@ fn steps_run(args: &[String]) -> ExitCode {
             Err(e) => return usage_error(&e),
         }
         match analysis.take(a, &mut it) {
+            Ok(true) => continue,
+            Ok(false) => {}
+            Err(e) => return usage_error(&e),
+        }
+        match given1.take(a, &mut it, &mut options) {
             Ok(true) => continue,
             Ok(false) => {}
             Err(e) => return usage_error(&e),
@@ -120,6 +126,15 @@ fn steps_run(args: &[String]) -> ExitCode {
     {
         return usage_error(&e);
     }
+    let given1 = match given1.open() {
+        Ok(g) => g,
+        Err(e) => return usage_error(&e),
+    };
+    if let Some(g) = &given1
+        && let Err(e) = formalize::fits1(g, analysis.is_some(), options)
+    {
+        return usage_error(&e);
+    }
     let mut runtime = match rt.open() {
         Ok(r) => r,
         Err(Opened::Failed(f)) => {
@@ -134,12 +149,13 @@ fn steps_run(args: &[String]) -> ExitCode {
         answer_line,
     };
     let mut calls: Vec<Recorded> = Vec::new();
-    let run = match formalize::run_given(
+    let run = match formalize::run_begun(
         runtime.as_mut(),
         &input,
         options,
         Catalogue::new(options.catalogue),
         analysis.as_ref(),
+        given1.as_ref(),
         &mut calls,
     ) {
         Ok(r) => r,
@@ -191,6 +207,15 @@ pub fn summary(run: &Run) -> String {
     if let Some(a) = &run.analysis {
         s.push_str(&format!("  {}\n", analysis_cmd::line(a)));
     }
+    if let Some(g) = &run.given1 {
+        s.push_str(&format!("  {}\n", given1_line(g)));
+    }
+    if run.options.through.is_some_and(|n| n < 3) {
+        s.push_str(&format!(
+            "  through step {}\n",
+            run.options.through.unwrap_or(3)
+        ));
+    }
     for st in &run.steps {
         let parsed = match &st.parsed {
             Some(p) if p.forms.is_some() => format!("{} forms", p.forms.unwrap_or(0)),
@@ -200,14 +225,18 @@ pub fn summary(run: &Run) -> String {
             ),
             None => "no output".to_string(),
         };
-        s.push_str(&format!(
-            "  step {:<5} {} prompt tokens, {} generated ({}), {}",
-            st.step,
-            st.prompt_tokens.unwrap_or(0),
-            st.generated_tokens.unwrap_or(0),
-            st.stop.as_deref().or(st.failure.as_deref()).unwrap_or("-"),
-            parsed
-        ));
+        if st.template == formalize::GIVEN {
+            s.push_str(&format!("  step {:<5} given, no call, {parsed}", st.step));
+        } else {
+            s.push_str(&format!(
+                "  step {:<5} {} prompt tokens, {} generated ({}), {}",
+                st.step,
+                st.prompt_tokens.unwrap_or(0),
+                st.generated_tokens.unwrap_or(0),
+                st.stop.as_deref().or(st.failure.as_deref()).unwrap_or("-"),
+                parsed
+            ));
+        }
         if let Some(c) = &st.cut {
             let by = if st.stop.as_deref() == Some("loop") {
                 "stopped on a loop"
@@ -466,4 +495,68 @@ fn count_tokens(model: &Path, _: &str, _: Size) -> ExitCode {
         model.display()
     );
     ExitCode::from(2)
+}
+
+/// **The options of a run that give it a step-1 program, or stop it after a
+/// step**: `--start PROGRAM` (shown to the model as step 1's start),
+/// `--step1 PROGRAM` (taken as step 1, no call), `--through 1|2|3`.
+pub struct Given1Args {
+    given: Option<(PathBuf, formalize::Begin)>,
+}
+
+impl Given1Args {
+    pub fn new() -> Given1Args {
+        Given1Args { given: None }
+    }
+
+    /// Take `a` where it is one of these options: `Ok(true)`, its value read
+    /// from `it`; `--through` sets `options` at once.
+    pub fn take(
+        &mut self,
+        a: &str,
+        it: &mut std::slice::Iter<'_, String>,
+        options: &mut Options,
+    ) -> Result<bool, String> {
+        let mut value = |name: &str| it.next().cloned().ok_or(format!("{name} takes a value"));
+        let how = match a {
+            "--start" => formalize::Begin::Start,
+            "--step1" => formalize::Begin::Step,
+            "--through" => {
+                let v = value("--through")?;
+                options.through = match v.as_str() {
+                    "1" => Some(1),
+                    "2" => Some(2),
+                    "3" => None,
+                    _ => return Err(format!("--through {v}: 1, 2 or 3")),
+                };
+                return Ok(true);
+            }
+            _ => return Ok(false),
+        };
+        if self.given.is_some() {
+            return Err("one of --start and --step1, once".to_string());
+        }
+        self.given = Some((value(a)?.into(), how));
+        Ok(true)
+    }
+
+    /// The step-1 program given, read, or none.
+    pub fn open(self) -> Result<Option<formalize::Given1>, String> {
+        self.given
+            .map(|(p, how)| formalize::Given1::read(&p, how))
+            .transpose()
+    }
+}
+
+/// A run's given step-1 program in a line, for a run's summary.
+pub fn given1_line(g: &formalize::Given1Of) -> String {
+    format!(
+        "step 1 given the program {} ({}) {}",
+        g.file,
+        g.sha256,
+        match g.how {
+            formalize::Begin::Start => "as its start, shown after the text",
+            formalize::Begin::Step => "as step 1 itself, no call",
+        }
+    )
 }

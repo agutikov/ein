@@ -189,14 +189,14 @@ def dependencies_of(runs, deps, name, sentences):
     return {"tool": tool, "sentences": per}
 
 
-def analysis_of(runs, deps, t):
+def analysis_of(runs, deps, t, parsers=PARSERS):
     name, sentences = t["name"], t["sentences"]
     return {
         "schema": SCHEMA,
         "text": name,
-        "text_sha256": sha256_of(os.path.join(texts.CONTRACT, name, "text.txt")),
+        "text_sha256": sha256_of(texts.path_of(name)),
         "sentences": sentences,
-        "amr": [amr_of(runs, p, name, sentences) for p in PARSERS],
+        "amr": [amr_of(runs, p, name, sentences) for p in parsers],
         "entities": entities_of(runs, name, sentences),
         "dependencies": dependencies_of(runs, deps, name, sentences),
     }
@@ -207,6 +207,7 @@ def main():
     ap.add_argument("--runs", default=os.environ.get("NLP_RUNS") or RUNS)
     ap.add_argument("--out", default=os.path.join(texts.ROOT, "einaf", "tests", "fixtures", "analysis"))
     ap.add_argument("--dependencies", default=RUNS)
+    ap.add_argument("--parsers", default=",".join(PARSERS), help="the AMR parsers whose runs the files hold, in order")
     ap.add_argument("--check", action="store_true")
     a = ap.parse_args()
     runs = a.runs
@@ -215,7 +216,7 @@ def main():
     bad = 0
     os.makedirs(a.out, exist_ok=True)
     for t in texts.all_texts():
-        text = json.dumps(analysis_of(runs, a.dependencies, t), indent=1, ensure_ascii=False) + "\n"
+        text = json.dumps(analysis_of(runs, a.dependencies, t, a.parsers.split(",")), indent=1, ensure_ascii=False) + "\n"
         path = os.path.join(a.out, f"{t['name']}.json")
         if a.check:
             old = open(path, encoding="utf-8").read() if os.path.exists(path) else None

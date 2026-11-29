@@ -1,0 +1,41 @@
+# The rules' step 1 (einaf/rules/*.v2.ein over spaCy's parse, `einaf rules run … --parse spacy`, no model) on the ten
+# word problems of S2.2.4 the rules were not written on, each sentence read against its facts as S2.2f.2b read the
+# six texts' (check/sentences.tsv): C carried (every thing it names and every relation it states, each in its
+# place), L lost (a thing or a clause in no fact), W wrong (a fact states what the sentence does not). The parses are
+# arms/runs/analysis/TEXT.json (tools/more_texts.sh); the programs arms/runs/rules/TEXT/step1.ein. Judged by the
+# stage's agent after the programs were written.
+id	text	s	sentence	verdict	facts; note
+gap_fact.1	gap_fact	1	Bob has 5 apples.	C	(have Bob (n z 5) apple)
+gap_fact.2	gap_fact	2	Alice has 4 apples.	C	(have Alice (n z 4) apple)
+gap_fact.3	gap_fact	3	He gave 2 to Alice.	C	(give_to He (n z 2) Alice); He as the six texts' He
+gap_fact.q	gap_fact	4-6	How many apples does Bob have? How many does Alice have? How many apples do they have together?	C	one query of three asks: (have Bob ?x4 apple) (have Alice ?x5) (have_together they ?x6 apple)
+contra.1	contra	1	Bob has 5 apples.	C	(have Bob (n z 5) apple)
+contra.2	contra	2	He gave 7 to Alice.	C	(give_to He (n z 7) Alice)
+contra.q	contra	3	How many apples does Bob have?	C	(have Bob ?x3 apple)
+unused.1	unused	1	Bob has 5 apples.	C
+unused.2	unused	2	Alice has 7 apples.	C
+unused.3	unused	3	Carol has 9 apples and a box that holds 3.	W	(have Carol (n z 9) apple) and (have Carol (n z 9) (the box (hold (n z 3)))): the conjunct's verb carried, and its number with it, so Carol has nine boxes
+unused.4	unused	4	Bob gave 2 apples to Alice.	C	(give_to Bob (n z 2) apple Alice)
+unused.q	unused	5	How many apples does Bob have?	C
+bystander.1	bystander	1	Bob has 5 apples.	C
+bystander.2	bystander	2	Carol has 9 apples.	C
+bystander.3	bystander	3	Bob gave 2 apples to Alice.	C	(give_to Bob (n z 2) apple Alice)
+bystander.q	bystander	4	How many apples does Carol have?	C
+before.1	before	1	Bob gave Alice 2 apples.	W	(give_Alice Bob (n z 2) apple): the indirect object written into the relation's name, Alice no thing
+before.2	before	2	Now Bob has 5.	W	(have_Now Bob (n z 5)): the adverb in the relation's name; the 5's kind elided, as the six texts' He gave 2
+before.q	before	3	How many apples did Bob have before?	C	(have_before Bob ?x3 apple): the adverb in the key, as the question's own relation
+kinds.1	kinds	1	Bob has 5 apples, Alice has 3 pears.	L	(have Alice (n z 3) pear) alone: the first clause of a sentence of two joined by a comma is lost
+kinds.q	kinds	2	How many apples do they have together?	C	(have_together they ?x2 apple)
+kinds_full.1	kinds_full	1	Bob has 5 apples and 2 pears.	W	(have Bob (n z 5) apple) (have Bob (n z 5) pear): the conjunct's number lost and the first's carried, five pears
+kinds_full.2	kinds_full	2	Alice has 3 apples and 4 pears.	W	(have Alice (n z 3) pear): as kinds_full.1
+kinds_full.q	kinds_full	3	How many apples do they have together?	C
+boxes12.1	boxes12	1	Bob has 5 apples, Alice has 7.	L	(have Alice (n z 7)) alone: Bob's clause lost, as kinds.1
+boxes12.2	boxes12	2	A box holds 3.	C	(hold (the box) (n z 3))
+boxes12.q	boxes12	3	How many boxes do they need?	C	(need they ?x3 box)
+boxes13.1	boxes13	1	Bob has 5 apples, Alice has 8.	L	as boxes12.1
+boxes13.2	boxes13	2	A box holds 3.	C
+boxes13.q	boxes13	3	How many boxes do they need?	C
+pencils.1	pencils	1	A school has 12 boxes of pencils, 144 pencils in each.	L	(have (the school) (n (n z 1) 2) box): of pencils and 144 in each lost
+pencils.2	pencils	2	250 pencils go to the office.	C	(go_to (n (n (n z 2) 5) 0) pencil (the office))
+pencils.3	pencils	3	The rest is shared equally among 31 classes.	C	(be_shared_equally_among (the rest) (n (n z 3) 1) class)
+pencils.q	pencils	4	How many pencils does each class get, and how many are left over?	L	(get (the class) ?x4 pencil): the second ask, how many are left over, lost

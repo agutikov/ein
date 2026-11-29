@@ -51,7 +51,8 @@ usage: einaf outcome FILE [QUESTION] [BOUNDS]
        einaf steps run TEXT --out DIR RUNTIME [--id ID] [--answer-line zebra|word|generic]
                 [--mode steps|whole] [--no-grammar] [--request-mode thinking-off]
                 [--catalogue whole|minimal] [--max-tokens N] [-T SECONDS]
-                [--cut end|keep-forms] [--loop-stop] [--comment-lines N] [ANALYSIS]
+                [--cut end|keep-forms] [--loop-stop] [--comment-lines N] [--through 1|2|3]
+                [ANALYSIS | --start PROGRAM | --step1 PROGRAM]
        einaf steps check PROGRAM [--text TEXT] [--step 1|2|3] [--catalogue whole|minimal]
        einaf catalogue [--minimal] [--generated] [--grammar] [--tokens MODEL]
        einaf from-text TEXT RUNTIME [--id ID] [--answer-line zebra|word|generic]
@@ -59,11 +60,13 @@ usage: einaf outcome FILE [QUESTION] [BOUNDS]
                 [--catalogue whole|minimal] [--module-dir DIR] [--max-tokens N]
                 [-T SECONDS] [--seed N] [--cut keep-forms|end] [--loop-stop]
                 [--comment-lines N] [--no-format] [--out FILE] [--explain FILE.md] [--record DIR] [--gold-answer GOLD]
-                [ANALYSIS]
-       einaf analysis show FILE [--parser spring|xfm|ibm] [--form penman|lines|facts]
+                [ANALYSIS | --start PROGRAM | --step1 PROGRAM]
+       einaf analysis show FILE [--parser spring|xfm|ibm|model] [--form penman|lines|facts]
                 [--entities] [--block]
        einaf analysis show FILE --dependencies
        einaf analysis counts FILE...
+       einaf analysis model FILE --out OUT RUNTIME [--calls CALLS] [--max-tokens N] [--seed N]
+                [--no-loop-stop]
        einaf rules run FILE [--parse spring|xfm|ibm|spacy] [--rules v1|v2] [--out DIR]
        einaf rules check
        einaf register PLAN.json [--experiments DIR]
@@ -139,8 +142,11 @@ steps     the formalization in steps: `run` writes a program for a text in three
           stands; keep-forms: the forms written before the cut);
           `--loop-stop` asks every call for the stop on a loop;
           `--comment-lines N` bounds every step's grammar to N comment lines
-          in a row; `check` runs the contract's check on a program, its
-          findings for a step's program
+          in a row; `--through 1` makes step 1 alone (2: steps 1 and 2);
+          `--start PROGRAM` shows a step-1 program written before the run
+          after the text in step 1's prompt, as its start, and `--step1
+          PROGRAM` takes it as step 1, with no call; `check` runs the
+          contract's check on a program, its findings for a step's program
 catalogue the catalogue of the library the steps select from, as a prompt
           shows it (`--minimal`: the relation algebra's alone); the library's
           rules, generated (`--generated`); the catalogue the steps' grammars
@@ -155,8 +161,9 @@ from-text a text to an Ein program and the short answer it prints, one shot:
           with its time. `--module-dir` gives a directory of theory modules
           beside the library; `--cut` what an output the budget or the stop
           on a loop cut becomes (keep-forms: the forms written before the
-          cut, repeats dropped; end: the step ends the run); `--loop-stop`
-          and `--comment-lines N` as `steps run`'s; `--no-format`: the kernel's lines as they
+          cut, repeats dropped; end: the step ends the run); `--loop-stop`,
+          `--comment-lines N`, `--start` and `--step1` as `steps run`'s;
+          `--no-format`: the kernel's lines as they
           stand; `--out` writes the program, `--explain` the kernel's trace of
           the answer as markdown, `--record` the run's record (every call
           slim, with no request body), `--gold-answer` scores the answer by
@@ -169,7 +176,11 @@ analysis  a text's analysis by trained parsers, recorded in FILE
           kernel loads), `--entities` the named entities beside them,
           `--block` as step 1's prompt holds it; `counts` each parser's
           graphs, nodes, nodes aligned to a word, and facts; `show
-          --dependencies` the dependency parse the file records, as Ein facts
+          --dependencies` the dependency parse the file records, as Ein facts;
+          `model` the model's own AMR graph of each sentence, a call a
+          sentence under a grammar of PENMAN, written into a copy of the
+          analysis as the parser `model` (OUT), every call recorded (CALLS,
+          calls.jsonl beside OUT by default)
 rules     step 1's facts read off a parse by Ein rules, with no model: `run`
           the rules of einaf/rules/ on one parse of a recorded analysis
           (--parse: an AMR parser's graphs, spring by default, or spaCy's
