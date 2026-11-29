@@ -40,9 +40,9 @@ ruling.
 ## Nearest plans
 
 1. **P2.2c is closed** (2026-11-29), its open items in the milestone's ledgers.
-2. **Master is green** after S2.2e.8, S2.2f.2b to S2.2f.4 and S2.2g.3: the gate on `cc3f782c` (`./run_tests.sh` exited 0,
-   30 steps, 1 611 tests passed, none failed) and the nightly on `f8f5ac21` (`./run_tests.sh --nightly` exited 0, 79
-   steps), the commits between them plans only.
+2. **Master is green** after S2.2e.8, S2.2f.2b to S2.2f.4, S2.2g.3 and S2.2g.4: the gate on `fe2c0856`
+   (`./run_tests.sh` exited 0, 30 steps, 1 617 tests passed, none failed) and the nightly on the same commit
+   (`./run_tests.sh --nightly` exited 0, 79 steps, 219 tests passed, none failed).
 3. **Running**: S2.2g.3, the accepted import design. P2.2f is closed (2026-11-29).
 4. **The user's order, 2026-11-29**: *"after p2.2c,p2.2g,p2.2f complete - execute p2.2b and then p2.2d"*: when
    S2.2g.3 and P2.2f's stages are done, **P2.2b** runs to its report and **stops for the user's review** (*"stop at
