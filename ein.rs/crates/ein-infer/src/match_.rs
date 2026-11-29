@@ -652,7 +652,7 @@ impl Matcher {
             }
             GroundArgs::Open => {}
         }
-        let key = self.probe(plan, step);
+        let key = self.probe(c.terms, plan, step);
         let g = self.in_guard as u64;
         match key {
             Some(key) => {
@@ -939,11 +939,11 @@ impl Matcher {
         GroundArgs::Closed(out, ss.len())
     }
 
-    fn probe(&self, plan: &Plan, step: RelStep) -> Option<SlotKey> {
+    fn probe(&self, terms: &Terms, plan: &Plan, step: RelStep) -> Option<SlotKey> {
         let key = self.probe_key(plan, step);
         debug_assert_eq!(
             key,
-            candidates_scan(plan, &self.regs, step),
+            candidates_scan(plan, terms, &self.regs, step),
             "the compiled probe list disagrees with a live `_candidates` scan"
         );
         // The differential harness (`narrowing_never_changes_the_match_sequence`
@@ -1022,21 +1022,44 @@ fn rel_ordinal(plan: &Plan, steps: Span, at: usize) -> usize {
 
 /// `match._candidates`, evaluated from the raw slots — the reference the
 /// compiled probe list is checked against in debug builds.
-fn candidates_scan(plan: &Plan, regs: &[Value], step: RelStep) -> Option<SlotKey> {
+///
+/// A value keys a bucket where it is a name: the index holds no fact as a
+/// value of its own, so a bound register or a constant holding one keys
+/// nothing, and a constant fact at the premise's top level, a parameter its
+/// activator bound to a fact, is read as the nested pattern that spells it.
+fn candidates_scan(plan: &Plan, terms: &Terms, regs: &[Value], step: RelStep) -> Option<SlotKey> {
+    // Unbound: nothing to key on. A fact: the index does not hold one as a
+    // value of its own.
+    let name = |v: Value| (!v.is_unbound() && v.tag() != Tag::Fact).then_some(v);
     let usable = |slot: &Slot| -> Option<Value> {
         match *slot {
-            Slot::Const(v) => Some(v),
-            Slot::Reg(r) => {
-                let v = regs[r as usize];
-                // Unbound: nothing to key on. A nested fact: the index does
-                // not hold one as a value of its own.
-                (!v.is_unbound() && v.tag() != Tag::Fact).then_some(v)
-            }
+            Slot::Const(v) => name(v),
+            Slot::Reg(r) => name(regs[r as usize]),
             Slot::Nested { .. } | Slot::Opaque(_) => None,
         }
     };
     let mut relation: Option<SlotKey> = None;
     for (slot, i) in plan.slots(step.slots).iter().zip(0u16..) {
+        if let Slot::Const(v) = *slot
+            && let Some(id) = v.as_fact()
+        {
+            let (of, args) = terms.facts.get(id);
+            relation.get_or_insert(SlotKey::relation(step.rel, i, of));
+            for (&deep, j) in args.iter().zip(0u16..) {
+                if !SlotKey::keys_inner(j as usize) {
+                    break;
+                }
+                if let Some(value) = name(deep) {
+                    return Some(SlotKey {
+                        rel: step.rel,
+                        slot: i,
+                        inner: j,
+                        value,
+                    });
+                }
+            }
+            continue;
+        }
         if let Slot::Nested { rel, slots } = *slot {
             relation.get_or_insert(SlotKey::relation(step.rel, i, rel));
             // The second level, in the same left-to-right order the
@@ -1203,6 +1226,82 @@ mod tests {
                 );
             }
         }
+    }
+
+    /// **A parameter its activator bound to a fact narrows as the pattern
+    /// that spells the fact.** The plan holds it as a constant, and the index
+    /// keys no fact as a value of its own: probed by the fact itself the
+    /// bucket is empty and the premise finds nothing. Probed one level in, by
+    /// the fact's first name, or by its relation where it holds none, the
+    /// sequence is the scan's, and it is the matches the case writes: the
+    /// fact one and two deep, and inside a pattern, where a fact two levels
+    /// in keys nothing.
+    #[test]
+    fn a_constant_fact_narrows_as_the_pattern_that_spells_it() {
+        let src = "(relation p T T T :why \"p holds\")\n\
+                   (rule r (?x) :match (p ?a ?x ?b) :assert (p ?a ?a ?b) :why \"r\")\n\
+                   (rule s (?x) :match (p ?a (w ?x) ?b) :assert (p ?a ?a ?b) :why \"s\")\n\
+                   (r (k one)) (r (k (j one))) (s (k one))\n\
+                   (p a (k one) b) (p c (k two) d) (p (k one) a b) (p e (k (j one)) f)\n\
+                   (p g (w (k one)) h) (p i (k one) j) (p l (w (k two)) m)\n";
+        let mut ast = Ast::new();
+        let mut terms = Terms::new();
+        let forms = parse(&mut ast, src, Some("<test>")).expect("parses");
+        let kb = load(&mut ast, &mut terms, &forms, None).expect("loads");
+        let rules: Vec<_> = kb.program().rules.values().cloned().collect();
+        let mut plans = Vec::new();
+        for rule in &rules {
+            let activators: Vec<FactId> = kb
+                .facts()
+                .filter(|&f| terms.facts.rel(f) == rule.name)
+                .collect();
+            for a in activators {
+                plans.push(crate::compile_rule(&ast, &mut terms, rule, Some(a)).expect("compiles"));
+            }
+        }
+        let mut counts = Vec::new();
+        for plan in &plans {
+            let mut seqs = Vec::new();
+            for no_probe in [false, true] {
+                let mut matcher = Matcher::new();
+                matcher.no_probe = no_probe;
+                let mut out: Vec<String> = Vec::new();
+                matcher.run(&kb, &terms, &ast, plan, &mut |m| {
+                    let premises: Vec<String> = m
+                        .premises()
+                        .iter()
+                        .map(|&f| crate::events::sexpr(&terms, f))
+                        .collect();
+                    out.push(premises.join(" "));
+                    ControlFlow::Continue(())
+                });
+                seqs.push(out);
+            }
+            let activator = crate::events::sexpr_value(&terms, plan.seed[0].1);
+            assert_eq!(
+                seqs[0],
+                seqs[1],
+                "{} {activator}: narrowing changed the match sequence",
+                terms.sym(plan.rule)
+            );
+            counts.push((terms.sym(plan.rule).to_string(), activator, seqs[0].clone()));
+        }
+        let want = [
+            ("r", "(k one)", vec!["(p a (k one) b)", "(p i (k one) j)"]),
+            ("r", "(k (j one))", vec!["(p e (k (j one)) f)"]),
+            ("s", "(k one)", vec!["(p g (w (k one)) h)"]),
+        ];
+        let want: Vec<(String, String, Vec<String>)> = want
+            .iter()
+            .map(|(r, a, m)| {
+                (
+                    r.to_string(),
+                    a.to_string(),
+                    m.iter().map(|s| s.to_string()).collect(),
+                )
+            })
+            .collect();
+        assert_eq!(counts, want);
     }
 
     fn setup(src: &str) -> (Ast, Terms, Kb, Plan) {

@@ -261,13 +261,22 @@ directly, and for an argument that is a fact, each of that fact's name arguments
 relation ([03-data-model.md](03-data-model.md#61-the-participation-key)). No key has a fact as its `value` and none
 reaches two levels in, so `(not (R ?b ?i))` with `?b` bound probes `(not, slot 0, inner 0) = ?b` instead of walking
 the held extent of `not`, with nothing bound `(not, slot 0, RELATION) = R`, the stored negations of `R` and not
-every negation, and a premise whose only bound slots hold facts walks the held extent unless every slot is bound (§
-5.1).
+every negation, and a premise whose only bound registers hold facts walks the held extent unless every slot is bound
+(§ 5.1).
+
+**A constant that is a fact** is a parameter its activator bound to one: the compiler writes the activator's
+argument into the slot, a name or a fact alike
+([Q-M1f.43](../../../decisions/engine/Q-M1f.43-a-plans-activator-is-every-argument.md)). It probes as the nested
+pattern that spells it, whose slots are all constants: `(p2 ?x ?y)` under the activator `(first (f a))` probes
+`(p2, slot 0, inner 0) = a`, and under `(first (f (g a)))`, whose one argument is a fact, `(p2, slot 0, RELATION) =
+f` where nothing before it is known. Keyed on the fact itself the bucket would be empty, and the premise would find
+nothing beside a free slot (`ein-infer/tests/activator_binds_a_fact.rs`).
 
 The compiler precomputes the step's candidate probes, `RelStep::probe` (`compile`'s `probes_for`): the slots left to
-right, a constant ending the list, a register listed, a nested pattern contributing its own constant and register
-slots at its position, and last, where no constant came before it, the relation of the first nested pattern, a
-constant: a bound argument is the narrower key and comes first. Two of the conditions cannot be decided at compile
+right, a constant name ending the list, a register listed, a nested pattern contributing its own constant names and
+register slots at its position, a constant fact contributing the same, its first name, and last, where no constant
+came before it, the relation of the first nested pattern or constant fact, a constant: a bound argument is the
+narrower key and comes first. A fact inside a nested pattern contributes no key. Two of the conditions cannot be decided at compile
 time: whether a register is bound at a step depends on the entry point, because `run_seeded` binds a later step
 first, and whether a bound register holds a fact depends on the data. So the matcher walks the precomputed list and
 takes the first entry that is a constant or a bound register holding no fact (`Matcher::probe_key`): the
@@ -392,7 +401,8 @@ no increment. The matcher's work, by name:
 | [`ein-infer/tests/compile_limits.rs`](../../../../ein.rs/crates/ein-infer/tests/compile_limits.rs) | a rule at 256 variables compiles; one past is refused at load with its line; the corpus's widest rules against the bound |
 | [`ein-infer/tests/compile_semantics.rs`](../../../../ein.rs/crates/ein-infer/tests/compile_semantics.rs) | every `CompileError` a direct caller reaches, in its words; a nested `(or …)` refused; a parameter that names no relation, bound to a nested fact, is bound |
 | [`ein-infer/tests/rule_semantics.rs`](../../../../ein.rs/crates/ein-infer/tests/rule_semantics.rs) | `a_premise_means_the_same_in_any_order_of_its_conjuncts`, `a_binding_guard_binds_where_it_is_written`, `a_guards_free_variable_ranges_over_the_programs_names`, `an_empty_match_fires_once_or_once_per_activator`, activators that differ only in a nested fact both fire |
-| `match_.rs`' unit tests | `narrowing_never_changes_the_match_sequence`, `a_seeded_match_reports_the_same_premise_order`, `a_lifted_guard_keeps_asking_its_own_question`, `two_free_guard_arguments_range_over_the_programs_names` |
+| [`ein-infer/tests/activator_binds_a_fact.rs`](../../../../ein.rs/crates/ein-infer/tests/activator_binds_a_fact.rs) | a premise, and an `absent` over one, finds the facts a parameter bound to a fact stands in: a premise of one to three places, the parameter at each, beside free and bound places, the fact written or derived before or after the match's other premises, its relation declared or not, one or two deep, at the place or inside a pattern; each against the same rule bound to a name |
+| `match_.rs`' unit tests | `narrowing_never_changes_the_match_sequence`, `a_constant_fact_narrows_as_the_pattern_that_spells_it`, `a_seeded_match_reports_the_same_premise_order`, `a_lifted_guard_keeps_asking_its_own_question`, `two_free_guard_arguments_range_over_the_programs_names` |
 | `compile.rs`' unit tests | the seed's registers in binding order, the probe list as the scan narrowed, a nested pattern probing one level in and on its relation last, a guard's scope, the memo compiling a pair once |
 | `contradiction.rs`' unit tests | `a_pair_alone_has_a_shape_and_its_held_step`, `a_pair_is_found_from_either_side_by_a_probe`, `a_wrapper_of_its_own_relation_is_probed_at_both_steps` |
 | [`ein-ir/tests/fuzz_properties.rs`](../../../../ein.rs/crates/ein-ir/tests/fuzz_properties.rs) | the compiler refuses nothing the loader accepts; no firing meets an unbound variable |

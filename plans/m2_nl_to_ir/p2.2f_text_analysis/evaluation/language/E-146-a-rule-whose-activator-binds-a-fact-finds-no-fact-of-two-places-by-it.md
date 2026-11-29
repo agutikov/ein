@@ -1,7 +1,15 @@
 # E-146 — A rule whose activator binds a parameter to a fact finds no fact of two places or more by it: a firing is lost, and every command agrees on the wrong answer
 
 **Kind:** weakness: a wrong answer of a monotone program, with no diagnostic
-**Status:** open; in the register as `W98/activator-fact` (2026-11-29), owned by S2.2e.8
+**Status:** **closed** by [S2.2e.8](../../../p2.2e_kernel_fixes/s2.2e.8_an_activator_bound_to_a_fact.md)
+(`1fd61b0b`, 2026-11-29): the compiler's probe list read a parameter its activator bound to a fact as a key on the
+fact itself, which the participation index never holds, so the bucket was empty; a constant fact now probes as the
+nested pattern that spells it. The same lookup made an `(absent …)` over such a premise hold where the fact was held,
+fixed with it. Held by `ein-infer/tests/activator_binds_a_fact.rs` (one to three places, every place, free and bound
+places beside it, written and derived, before and after, declared or not, one or two deep, each against a name) and
+the regression `activator-fact`; the register's `W98/activator-fact` moved there. EinAf's way round is kept
+([L-M2.34](../../../p2.2e_kernel_fixes/findings/einaf/L-M2.34-einafs-reading-binds-a-sentence-first-for-a-reason-ein-no-longer-has.md)).
+*Was:* open; in the register as `W98/activator-fact` (2026-11-29), owned by S2.2e.8
 **Filed:** by [S2.2f.2b](../../s2.2f.2b_one_fact_a_sentence.md), 2026-11-29, on `99ad8114`'s engine (the gate
 profile's `ein 0.1.0`)
 **Owner:** [S2.2e.8](../../../p2.2e_kernel_fixes/s2.2e.8_an_activator_bound_to_a_fact.md), P2.2e reopened for it on the user's

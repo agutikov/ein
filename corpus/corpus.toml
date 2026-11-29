@@ -2832,6 +2832,12 @@ runs   = ["solve", "saturate", "test", "saturate --dump"]
 note   = "`hypothesis-rule-absent`: a rule that concludes `(open (r ?x))` reads its `(absent (q ?x))` premise as the rule beside it that concludes `(s ?x)` over the same match does: with `(q a)` written both conclude of `b` alone, so H is `(r b)` and R two states, the `:expect`, on a program the static check calls monotone. `ein oracle` builds H as every command does, so `ein-infer/tests/hypothesis_rule_absent.rs` holds H to the match by the rule that concludes a fact (Q-M1f.685)."
 
 [[entry]]
+path   = "examples/ein-bugs/wrong-answers/activator-fact.ein"
+group  = "regression"
+runs   = ["solve", "saturate", "test", "saturate --dump"]
+note   = "`activator-fact`: a rule's parameter its activator binds to a fact, `(first-place (f a))` over `(p2 ?x ?y)` and `(second-place (f b))` over `(p2 ?y ?x)`, finds the fact of two places it stands in beside a place still free, so root holds `(done one)` and `(done two)`, the `:expect`, and the query has both rows, as the same program with names does (Q-M1f.43). `ein-infer/tests/activator_binds_a_fact.rs` holds the binding place by place."
+
+[[entry]]
 path   = "examples/ein-bugs/wrong-answers/macro-call-fact.ein"
 group  = "regression"
 runs   = ["solve", "saturate"]

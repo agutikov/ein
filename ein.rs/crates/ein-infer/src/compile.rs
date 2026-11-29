@@ -19,7 +19,7 @@
 //! ([`crate::plan`] documents both, including how static the probe can be).
 
 use ein_core::entities::Rule;
-use ein_core::{FactId, Kb, SlotKey, Symbol, Terms, Value};
+use ein_core::{FactId, Kb, SlotKey, Symbol, Tag, Terms, Value};
 use ein_ir::{Ast, Node, NodeId};
 use rustc_hash::{FxHashMap, FxHashSet};
 use std::sync::{Arc, Mutex};
@@ -1640,12 +1640,40 @@ impl<'a> Compiler<'a> {
     /// narrower, and where the premise holds a constant, at its top level or
     /// in a nested fact, the relation's key is never reached and is not
     /// listed.
+    ///
+    /// **A constant that is a fact** is a parameter its activator bound to
+    /// one, `(p2 ?x ?y)` under `(first (f a))`. The index keys no fact as a
+    /// value of its own (`ein_core::kb`'s `participation_keys`), so it is
+    /// probed as the nested pattern that spells it: its names one level in,
+    /// and its relation; a fact inside a nested pattern contributes no key,
+    /// as a nested pattern there does not. Keyed on the fact itself, the
+    /// bucket is empty and the premise finds no fact.
     fn probes_for(&mut self, slots: Span) -> Span {
         let start = self.probes.len() as u32;
         let mut ended = false;
         let mut relation: Option<(u16, Symbol)> = None;
         for (i, idx) in slots.range().enumerate() {
             match self.slots[idx] {
+                Slot::Const(v) if v.tag() == Tag::Fact => {
+                    let id = v.as_fact().expect("a value tagged a fact is one");
+                    let (of, args) = self.terms.facts.get(id);
+                    relation.get_or_insert((i as u16, of));
+                    // Its first name, at a position the index keys, as a
+                    // nested pattern's first constant: the scan stops there.
+                    let first = args
+                        .iter()
+                        .enumerate()
+                        .find(|&(j, deep)| deep.tag() != Tag::Fact && SlotKey::keys_inner(j));
+                    if let Some((j, &deep)) = first {
+                        self.probes.push(Probe {
+                            slot: i as u16,
+                            inner: j as u16,
+                            src: ProbeSrc::Const(deep),
+                        });
+                        ended = true;
+                        break;
+                    }
+                }
                 Slot::Const(v) => {
                     self.probes.push(Probe {
                         slot: i as u16,
@@ -1666,6 +1694,8 @@ impl<'a> Compiler<'a> {
                     relation.get_or_insert((i as u16, rel));
                     for (j, inner_idx) in inner.range().enumerate() {
                         let src = match self.slots[inner_idx] {
+                            // A fact two levels in: no key holds it.
+                            Slot::Const(v) if v.tag() == Tag::Fact => continue,
                             Slot::Const(v) => ProbeSrc::Const(v),
                             Slot::Reg(r) => ProbeSrc::Reg(r),
                             // A doubly-nested pattern would need a two-level

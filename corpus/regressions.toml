@@ -6971,3 +6971,39 @@ models    = [
   [],
   ["(r b)"],
 ]
+
+[[case]]
+id       = "activator-fact"
+title    = "a rule's parameter bound by its activator to a fact finds no fact of two places or more by it, and the firing is lost"
+settings = "default"
+decisions = ["Q-M1f.43"]
+witness  = "examples/ein-bugs/wrong-answers/activator-fact.ein"
+
+[case.region]
+route    = "state route"
+monotone = true
+k_s      = 1
+k_c      = 1
+minimal  = [[]]
+maximal  = [[]]
+
+[case.right]
+verdict   = "Solution"
+k         = 1
+exhausted = true
+closes    = ["done"]
+models    = [["(done one)", "(done two)"]]
+claim     = "held"
+printed   = [{ file = "stdout", label = "as :expect", line = "  as :expect        (model (done one) (done two))" }]
+
+[case.now]
+run       = "solve"
+line      = "all"
+exhausted = true
+k         = 1
+relations = []
+models    = [
+  [],
+]
+claim     = "held"
+printed   = [{ file = "stdout", label = "as :expect", line = "  as :expect        (model (done one) (done two))" }]

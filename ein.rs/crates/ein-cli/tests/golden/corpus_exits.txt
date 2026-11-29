@@ -642,6 +642,10 @@
 0    examples/ein-bugs/wrong-answers/activator-chain-node-writes.ein :: solve
 0    examples/ein-bugs/wrong-answers/activator-chain-param-absent.ein :: saturate
 0    examples/ein-bugs/wrong-answers/activator-chain-param-absent.ein :: solve
+0    examples/ein-bugs/wrong-answers/activator-fact.ein :: saturate
+0    examples/ein-bugs/wrong-answers/activator-fact.ein :: saturate --dump
+0    examples/ein-bugs/wrong-answers/activator-fact.ein :: solve
+0    examples/ein-bugs/wrong-answers/activator-fact.ein :: test
 0    examples/ein-bugs/wrong-answers/activator-nested-value.ein :: saturate
 0    examples/ein-bugs/wrong-answers/activator-nested-value.ein :: solve
 0    examples/ein-bugs/wrong-answers/alt-cap-shared.ein :: solve
