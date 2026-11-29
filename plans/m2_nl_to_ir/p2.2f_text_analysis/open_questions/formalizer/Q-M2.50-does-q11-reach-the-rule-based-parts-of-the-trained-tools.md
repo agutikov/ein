@@ -43,7 +43,7 @@ nothing.
 **What S2.2f.2 took under the default (2026-11-27)**: the recorded analyses keep every parser's graphs with their
 aligner's markers and name the aligner's kind; **a form shows a node's words only where the aligner is learned**
 (IBM's), so that the default analysis, SPRING's, shows each node's sentence and no word, and amrlib's RBW markers are
-kept and counted in no form ([L-M2.46](../../findings/text-analysis/L-M2.46-only-ibms-parser-aligns-a-node-to-its-word-by-what-it-learned.md)).
+kept and counted in no form ([L-M2.46](../../../findings/text-analysis/L-M2.46-only-ibms-parser-aligns-a-node-to-its-word-by-what-it-learned.md)).
 spaCy's named entities are its trained recognizer's; its lemmas are given to no form. Under the second alternative
 nothing of the forms changes.
 

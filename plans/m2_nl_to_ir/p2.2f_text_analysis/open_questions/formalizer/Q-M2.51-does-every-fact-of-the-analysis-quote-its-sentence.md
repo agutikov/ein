@@ -9,7 +9,7 @@ asks and the facts form writes it (the default, the first alternative). Nothing 
 
 **The question.** The plan asks for the analysis as Ein facts *each with the sentence it came from as its
 `:source`*, and the facts form does that: `(amr-role s7-z3 ARG0 s7-z2 :source "The Old Gold smoker owns snails.")`.
-On the Zebra puzzle the quotes are 2 354 of the form's 5 689 tokens ([L-M2.45](../../findings/text-analysis/L-M2.45-the-facts-form-is-four-times-the-text-forms-in-the-models-tokens.md)),
+On the Zebra puzzle the quotes are 2 354 of the form's 5 689 tokens ([L-M2.45](../../../findings/text-analysis/L-M2.45-the-facts-form-is-four-times-the-text-forms-in-the-models-tokens.md)),
 and the facts form is four times either text form. A node's sentence is also a fact of its own, `(amr-node S7 s7-z3
 smoke-02)` naming the sentence `S7`, and a node's name carries its sentence's number. Should every fact quote its
 sentence, as the plan says, or only the facts that name a sentence (`amr-top`, `amr-node`, `named-entity`), the

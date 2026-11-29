@@ -70,7 +70,7 @@ without them, and `out/SKIPPED.txt` says which.
 **The verdict** (S2.2f.4): **feasible as a reader of the text by rules over a parse, not as a hint in the model's
 prompt**; what limits the answer now is steps 2 and 3, the theory the model does not write.
 
-**What waits for the user**: closing the phase; [Q-M2.47](../open_questions/formalizer/Q-M2.47-is-step-1-the-rules-program-over-a-parse-from-here-on.md)
+**What waits for the user**: closing the phase; [Q-M2.47](../../open_questions/formalizer/Q-M2.47-is-step-1-the-rules-program-over-a-parse-from-here-on.md)
 (is step 1 the rules' from here on?); the open questions of the rules' design (Q-M2.52, Q-M2.55 to Q-M2.59); E-133,
 E-134, E-141, E-148 of the evaluation (§ 8).
 
@@ -350,16 +350,16 @@ Each stage's are in its record: [S2.2f.1](../s2.2f.1_the_check.md#defaults-taken
 
 ## 8. Questions for the user
 
-- **New: [Q-M2.47](../open_questions/formalizer/Q-M2.47-is-step-1-the-rules-program-over-a-parse-from-here-on.md)**,
+- **New: [Q-M2.47](../../open_questions/formalizer/Q-M2.47-is-step-1-the-rules-program-over-a-parse-from-here-on.md)**,
   *is step 1 the rules' program over a parse from here on, the model writing steps 2 and 3?* Default: nothing changes
   before the user rules; the rules' step 1 is an arm S2.6.4 measures, and an item P2.2d reads.
-- **Open from earlier stages, each with its default**: [Q-M2.52](../open_questions/formalizer/Q-M2.52-are-rules-over-a-parses-labels-in-an-order-of-english-constructions-within-q11.md)
-  (are the rules within Q11?), [Q-M2.55](../open_questions/formalizer/Q-M2.55-where-does-the-described-thing-stand-in-its-clause.md)
-  to [Q-M2.59](../open_questions/formalizer/Q-M2.59-does-step-1-carry-the-sentences-order-as-a-moment.md) (the rules'
+- **Open from earlier stages, each with its default**: [Q-M2.52](../../open_questions/formalizer/Q-M2.52-are-rules-over-a-parses-labels-in-an-order-of-english-constructions-within-q11.md)
+  (are the rules within Q11?), [Q-M2.55](../../open_questions/formalizer/Q-M2.55-where-does-the-described-thing-stand-in-its-clause.md)
+  to [Q-M2.59](../../open_questions/formalizer/Q-M2.59-does-step-1-carry-the-sentences-order-as-a-moment.md) (the rules'
   design: a clause's place, a bare noun, a noun's preposition, the membership a partition reads, a moment).
 - **The evaluation's open entries for the user**: E-141 (the proposal of a warning, a limit and a flag for `ein render
   kb`), E-148 (the static check reads relations, not shapes), and S2.2f.3's
-  [E-133](../evaluation/language/E-133-two-declarations-of-one-relation-at-one-count-are-one-relation.md) (two
+  [E-133](../../evaluation/language/E-133-two-declarations-of-one-relation-at-one-count-are-one-relation.md) (two
   declarations at one count are one relation: whether a finding of EinAf's check is wanted).
 - **The milestone's, which this phase measured beside**: [Q-M2.39](../../open_questions/milestone/Q-M2.39-what-is-the-minimal-goal-s-instance-if-the-model-alone-solves-the-zebra-text.md)
   (the minimal goal's instance): no arm of this phase reaches the Zebra text's answer in the one shot.
@@ -371,14 +371,14 @@ The ledgers: [findings](../findings/README.md), [open questions](../open_questio
 
 | id | what | owner |
 |---|---|---|
-| [L-M2.35](../findings/text-analysis/L-M2.35-given-a-trained-parsers-analysis-step-1-reads-the-texts-no-better.md) | given a trained parser's analysis, as text or as facts, step 1 reads the six texts no better than with none | P2.2d, S2.6.4 |
-| [L-M2.36](../findings/text-analysis/L-M2.36-the-models-own-amr-is-a-poor-analysis-and-moves-step-1-as-much-as-a-parsers.md) | the model's own AMR is a poor analysis, and moves step 1 as much as a parser's | P2.2b |
-| [L-M2.37](../findings/text-analysis/L-M2.37-shown-the-rules-step-1-as-its-start-the-model-copies-it.md) | shown the rules' step 1 as its start, the model copies it | P2.2d |
-| [L-M2.38](../findings/text-analysis/L-M2.38-the-one-shot-under-each-arm.md) | the one shot under each arm: no arm answers the Zebra puzzle, 2 to 4 of sixteen texts; given the rules' step 1, no theory | P2.2d, Q-M2.39 |
-| [L-M2.39](../findings/text-analysis/L-M2.39-on-ten-texts-they-were-not-written-on-the-rules-carry-15-of-24-statements.md) | on ten texts they were not written on, the rules carry 15 of 24 statements | Q-M2.47, S2.6.4 |
-| [E-133](../evaluation/language/E-133-two-declarations-of-one-relation-at-one-count-are-one-relation.md) | two declarations of one relation at one count are one relation; the passive written in the active's loads in silence | EinAf's check, if the user wants a finding |
-| [E-134](../evaluation/bounds/E-134-a-one-shot-grew-past-the-hosts-memory.md) | the facts budget does not bound a description's memory, and EinAf's clock does not end it past a point | the iteration of Ein, with the user |
-| [Q-M2.47](../open_questions/formalizer/Q-M2.47-is-step-1-the-rules-program-over-a-parse-from-here-on.md) | is step 1 the rules' program over a parse from here on? | the user |
+| [L-M2.35](../../findings/text-analysis/L-M2.35-given-a-trained-parsers-analysis-step-1-reads-the-texts-no-better.md) | given a trained parser's analysis, as text or as facts, step 1 reads the six texts no better than with none | P2.2d, S2.6.4 |
+| [L-M2.36](../../findings/text-analysis/L-M2.36-the-models-own-amr-is-a-poor-analysis-and-moves-step-1-as-much-as-a-parsers.md) | the model's own AMR is a poor analysis, and moves step 1 as much as a parser's | P2.2b |
+| [L-M2.37](../../findings/text-analysis/L-M2.37-shown-the-rules-step-1-as-its-start-the-model-copies-it.md) | shown the rules' step 1 as its start, the model copies it | P2.2d |
+| [L-M2.38](../../findings/text-analysis/L-M2.38-the-one-shot-under-each-arm.md) | the one shot under each arm: no arm answers the Zebra puzzle, 2 to 4 of sixteen texts; given the rules' step 1, no theory | P2.2d, Q-M2.39 |
+| [L-M2.39](../../findings/text-analysis/L-M2.39-on-ten-texts-they-were-not-written-on-the-rules-carry-15-of-24-statements.md) | on ten texts they were not written on, the rules carry 15 of 24 statements | Q-M2.47, S2.6.4 |
+| [E-133](../../evaluation/language/E-133-two-declarations-of-one-relation-at-one-count-are-one-relation.md) | two declarations of one relation at one count are one relation; the passive written in the active's loads in silence | EinAf's check, if the user wants a finding |
+| [E-134](../../evaluation/bounds/E-134-a-one-shot-grew-past-the-hosts-memory.md) | the facts budget does not bound a description's memory, and EinAf's clock does not end it past a point | the iteration of Ein, with the user |
+| [Q-M2.47](../../open_questions/formalizer/Q-M2.47-is-step-1-the-rules-program-over-a-parse-from-here-on.md) | is step 1 the rules' program over a parse from here on? | the user |
 
 The earlier stages': L-M2.40 to L-M2.49 (S2.2f.1, S2.2f.2, S2.2f.2a: the parsers right where step 1 was wrong, the
 brands and the passive of *drink* where they misread, coreference the gap, word senses, the environment, the facts

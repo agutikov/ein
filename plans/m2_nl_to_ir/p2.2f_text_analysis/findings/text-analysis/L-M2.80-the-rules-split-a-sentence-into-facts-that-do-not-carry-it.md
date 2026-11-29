@@ -1,6 +1,6 @@
 # L-M2.80 — The rules' step 1 splits a sentence into facts that do not carry it
 
-**Status:** closed by [S2.2f.2b](../../s2.2f.2b_one_fact_a_sentence.md), 2026-11-29: its rules write one fact a sentence and a described thing as a nested term, carrying every sentence over spaCy ([L-M2.81](L-M2.81-one-fact-a-sentence-carries-every-sentence-the-parse-read-right.md)); whether a theory completes it to the answer is [S2.2f.2c](../../s2.2f.2c_the_rules_step_1_to_the_answer.md)'s
+**Status:** closed by [S2.2f.2b](../../s2.2f.2b_one_fact_a_sentence.md), 2026-11-29: its rules write one fact a sentence and a described thing as a nested term, carrying every sentence over spaCy ([L-M2.81](../../../findings/text-analysis/L-M2.81-one-fact-a-sentence-carries-every-sentence-the-parse-read-right.md)); whether a theory completes it to the answer is [S2.2f.2c](../../s2.2f.2c_the_rules_step_1_to_the_answer.md)'s
 **Found:** by the user's review of [S2.2f.2a](../../s2.2f.2a_parses_to_step1_by_rules.md)'s record, 2026-11-29
 **Owner:** [S2.2f.2b](../../s2.2f.2b_one_fact_a_sentence.md)
 
@@ -22,7 +22,7 @@ do the same with their roles):
 - **A noun's preposition is a statement of its own**: *the house next to the man with the fox* is `house`, with
   `(next_to house man)` and `(with man fox)` beside the sentence's statement.
 - **A bare noun is called by its head word**: `house` and `man` are one name each for every house and man the text
-  leaves unmodified, so the program joins them ([L-M2.48](L-M2.48-what-a-parse-alone-does-not-reach-is-what-needs-a-word-or-a-context.md)
+  leaves unmodified, so the program joins them ([L-M2.48](../../../findings/text-analysis/L-M2.48-what-a-parse-alone-does-not-reach-is-what-needs-a-word-or-a-context.md)
   found the join; this is its cause in the rules' design). Sentence 12 gives `(be_smoked_in kool house)` and
   `(next_to house horse)` on the same `house`; sentence 1 gives `(instance house house)`.
 

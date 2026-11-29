@@ -511,10 +511,10 @@ paragraph, no register count, no measurement (the user's rule).
   [P2.2g](plans/m2_nl_to_ir/p2.2g_names_across_an_import/README.md), what a
   module's names are in the program that imports it, to a proposal of the
   whole design of an import, stopped for the user's review;
-  and S2.2f.2a of [P2.2f](plans/m2_nl_to_ir/p2.2f_text_analysis/README.md),
-  the text analysed by trained networks (AMR first; its environment is the
-  gitignored `build/nlp/`, every cache there and nothing under `~`), one
-  stage, done. Each track took ids from a block of its own, which the
+  and [P2.2f](plans/m2_nl_to_ir/p2.2f_text_analysis/README.md), the text
+  analysed by trained networks (AMR first; its environment is the gitignored
+  `build/nlp/`, every cache there and nothing under `~`), run to its end and
+  closed on the user's word, its folder kept. Each track took ids from a block of its own, which the
   milestone's three ledgers name.
   [P2.2b](plans/m2_nl_to_ir/p2.2b_guided_thinking/README.md), guided
   thinking, is planned and not started;

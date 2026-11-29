@@ -1,6 +1,7 @@
 # P2.2f — The text analysed by trained networks before it is formalized: AMR first
 
-**Status:** **planned 2026-11-27** on the user's word, *"Ok, add new phase for investigation of this approach,
+**Status:** **closed 2026-11-29** on the user's word ([the close](#the-close-2026-11-29)); its folder is kept, as M2
+keeps a closed phase's. **Planned 2026-11-27** on the user's word, *"Ok, add new phase for investigation of this approach,
 especially AMR"*; **started the same day** on the user's word, *"start p2.2f in worktree"*, and, asked whether
 the stage's agent or the user makes the environment, *"a, let the agent create build/nlp and start p2.2f"*. Its
 stages run one by one, each in a subagent in a git worktree of its own whose branch is merged into `master` when
@@ -69,6 +70,40 @@ needs a fix, and none is planned.
 and no strictly pre-defined grammar; the model is `qwen3.5:4b`
 ([Q-M2.5](../open_questions/model/Q-M2.5-local-model-choice.md)); EinAf is Rust
 ([Q-M2.7](../open_questions/einaf/Q-M2.7-what-language-is-the-frontend-written-in.md)).
+
+## The close (2026-11-29)
+
+**The user's words.** After the phase report: *"I agree to close p2.2f, will return to it's results when needed in
+p2.2b, p2.2d and later"*.
+
+**What the phase did.** Its stages ran each in a subagent's worktree, merged into `master`; [the phase
+report](report/README.md) holds the verdict and replays every command with no model:
+
+| stage | what it found |
+|---|---|
+| [S2.2f.1](s2.2f.1_the_check.md) | trained parsers (three AMR, two UD) run here within 4 GB of the card each and are right on 50 to 56 of the check's 68 cells, where the model's step 1 was right on 43 at best |
+| [S2.2f.2](s2.2f.2_the_analysis_written.md) | the analysis of the six texts recorded and given to step 1 by EinAf, as text or as Ein facts |
+| [S2.2f.2a](s2.2f.2a_parses_to_step1_by_rules.md) | AMR's and spaCy's parses read into step 1's facts by Ein rules, with no model |
+| [S2.2f.2b](s2.2f.2b_one_fact_a_sentence.md) | the rules rewritten to one fact a sentence, a noun phrase as the text names it; every sentence the parse read right carried |
+| [S2.2f.2c](s2.2f.2c_the_rules_step_1_to_the_answer.md) | the rules' step 1, no fact edited, completed by a theory written once, reaches the Zebra puzzle's answer as R's one state over spaCy and SPRING |
+| [S2.2f.3](s2.2f.3_step1_with_the_analysis.md) | given a parser's analysis in its prompt, the model's step 1 reads the texts no better (29 to 34 of 68 right, against 31 with none); the rules' step 1 is right on 56; no arm reaches the one shot's answer, steps 2 and 3 being what the model does not write |
+| [S2.2f.4](s2.2f.4_verdict.md) | the verdict per arm and per tool, with what each cost, and where each result goes |
+
+**What the close moved**, by the ledgers' rule (what is open to the milestone, what is closed kept here):
+
+- the eighteen open findings, L-M2.35 to L-M2.49, L-M2.81, L-M2.83 and L-M2.84, to
+  [the milestone's findings](../findings/README.md); L-M2.80 and L-M2.82, closed, stay in
+  [`findings/`](findings/README.md);
+- the seven open questions, Q-M2.47, Q-M2.52 and Q-M2.55 to Q-M2.59, each with its default, to
+  [the milestone's ledger](../open_questions/README.md#open); Q-M2.50, Q-M2.51, Q-M2.53 and Q-M2.54, ruled, stay in
+  [`open_questions/`](open_questions/README.md);
+- nine entries to [the milestone's evaluation](../evaluation/README.md): the strengths E-142, E-145, E-147 and
+  E-149, the weaknesses E-134, E-141 and E-144, and the costs E-133 and E-148; E-140, E-143 and E-146, closed, stay
+  in [`evaluation/`](evaluation/README.md).
+
+**Where its results go**, as items for the stages that read them ([S2.2f.4](s2.2f.4_verdict.md)), which the user
+returns to when needed: [P2.2b](../p2.2b_guided_thinking/README.md), [P2.2d](../p2.2d_formalizer_corrected/README.md),
+[S2.6.4](../p2.6_ablations/s2.6.4_representation_ablations.md), Q-M2.39 and M1k.
 
 ## The user's words (2026-11-27)
 
