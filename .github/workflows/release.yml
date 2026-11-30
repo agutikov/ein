@@ -41,18 +41,12 @@ jobs:
   gate:
     name: the gate — fmt, clippy, cargo test --workspace, the slow corpus
     runs-on: ubuntu-latest
+    container: { image: "ghcr.io/agutikov/ein-ci:ubuntu-26.04-amd64v3-rust1.97.1-17a4185b", options: "--user 1001" }
     defaults: { run: { working-directory: ein.rs } }
     steps:
       - uses: actions/checkout@v5
-      - uses: dtolnay/rust-toolchain@stable
-        with: { components: "rustfmt, clippy" }
       - uses: Swatinem/rust-cache@v2
         with: { workspaces: ein.rs }
-      - uses: actions/setup-python@v6
-        with: { python-version: "3.14" }
-      # `dot_wellformed.rs` fails rather than skips without Graphviz, which is
-      # the only authority the DOT views have on being well-formed.
-      - run: sudo apt-get update && sudo apt-get install -y graphviz libgvplugin-neato-layout8
       - run: cargo fmt --check
       - run: cargo clippy --workspace --all-targets -- -D warnings
       # The whole gate — the corpus sweep through the CLI, the shape digests,
@@ -84,10 +78,10 @@ jobs:
   jobs-cross-diff:
     name: --jobs {2,4,8,16} move nothing
     runs-on: ubuntu-latest
+    container: { image: "ghcr.io/agutikov/ein-ci:ubuntu-26.04-amd64v3-rust1.97.1-17a4185b", options: "--user 1001" }
     defaults: { run: { working-directory: ein.rs } }
     steps:
       - uses: actions/checkout@v5
-      - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with: { workspaces: ein.rs }
       # P1a.7's acceptance in one command. The sweep's own
@@ -101,13 +95,12 @@ jobs:
   no-default-features:
     name: builds, tests and stays light without default features
     runs-on: ubuntu-latest
+    container: { image: "ghcr.io/agutikov/ein-ci:ubuntu-26.04-amd64v3-rust1.97.1-17a4185b", options: "--user 1001" }
     defaults: { run: { working-directory: ein.rs } }
     steps:
       - uses: actions/checkout@v5
-      - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with: { workspaces: ein.rs }
-      - run: sudo apt-get update && sudo apt-get install -y graphviz libgvplugin-neato-layout8
       - run: cargo build --workspace --no-default-features
       # 610 of the 619 the default build runs; the nine that go are the
       # `.einb` tests and the help-surface golden, which is of the default

@@ -148,7 +148,7 @@
 # CI verdict depends on how fast the runner is. It
 # runs a sharded step's shards one after
 # another, as `--nightly` does. Nothing
-# schedules it; the user runs it, here or in the runner's image
+# schedules it; the user runs it, here or in CI's image
 # (`utils/ci_container.sh --dev-host`). It takes no other argument, runs from
 # the repo root, and its test steps run under a checked
 # `build/gate-tmp-<pid>`, as `--nightly`'s do. A step is the statement after

@@ -1139,7 +1139,7 @@ contract no per-commit step guards**, each step within 5 min on the runner
 the slow halves, and the corpus sweeps the per-commit tier leaves for its
 budget (Q-M2.46).
 **`./run_tests.sh --dev-host` is the tier nothing schedules**, which the user
-runs here or in the runner's image (`utils/ci_container.sh --dev-host`):
+runs here or in CI's image (`utils/ci_container.sh --dev-host`):
 every nightly step at full budget, the steps that left or never ran in
 CI, and **the timing checks**, every `#[ignore]`d test, with
 `EIN_CORPUS_TIMEOUT=300`: the one tier that reads a clock. A step that leaves
@@ -1202,9 +1202,12 @@ failed*, *cannot find triangle path*) is a routing: the view passes where its
 layout holds every node and edge, and the sweep names it. A warning of a new
 kind refuses until it is listed.
 
-**Which Graphviz build lays the views out.** The CI runs on
-whatever `ubuntu-latest` names, Ubuntu 26.04, whose runner installs the
-**x86-64-v3 build** of every package. That build of Graphviz 14.1.2 compiles
+**Which Graphviz build lays the views out.** Every Linux test job of CI runs
+in **CI's image**, [`.github/ci-image/Dockerfile`](.github/ci-image/Dockerfile),
+and installs nothing: Ubuntu 26.04's **x86-64-v3 build** of every package, as
+the `ubuntu-26.04` runner installed it, Graphviz with `fdp`'s layout plugin,
+Python and the pinned toolchain, so the Graphviz CI lays the views out with
+moves only when the image does. That build of Graphviz 14.1.2 compiles
 `libpathplan`'s orientation test into a fused multiply-add, and its spline
 router falls back on corpus views that the same version's baseline build, 2.42.2 and
 16.0.0 all route, unless the overlay and Levi digraphs set `ranksep=0.55`
@@ -1212,20 +1215,28 @@ router falls back on corpus views that the same version's baseline build, 2.42.2
 with no warning. A router's fallback passes where the layout is whole, and
 the dev host's Graphviz 16.1.1 writes one on `examples/zebra3.3.ein`'s
 knowledge base as loaded, folded. A green gate here says nothing about the
-runner's build. **`utils/ci_container.sh`** runs
-`./run_tests.sh`, or `--nightly`, in a container built like the runner, on
-HEAD as committed, so an image move can be checked before a push.
+image's build. **`utils/ci_container.sh`** runs
+`./run_tests.sh`, or `--nightly`, in CI's image, on HEAD as committed, so
+what CI runs can be run before a push. **`utils/ci_image.sh`** names, builds
+and pushes the image: its name, `ghcr.io/agutikov/ein-ci:…`, carries the
+Dockerfile's hash and the toolchain's pin, `utils/check_gate_steps.py` holds
+every job of the three workflows to it, and **a pushed name is never pushed
+again**. A change to the image is an edit to the Dockerfile (or a new pin),
+`utils/ci_image.sh build`, `utils/ci_container.sh` green on it, `push`, `pin`
+and a commit; the user pushes the image and the commit. A job runs as the
+runner's uid, 1001, not root, and spells no `${{ github.workspace }}`, which
+a container job reads as the runner's path (`per-commit.yml`'s header).
 
 **When `utils/ci_container.sh` is part of done**
 ([Q-M1f.77](plans/open_questions.md#q-m1f77--when-is-utilsci_containersh-part-of-done)).
-A stage that changes a DOT writer, the review bundle or what CI installs is
+A stage that changes a DOT writer, the review bundle or CI's image is
 not done until `utils/ci_container.sh` is green on its commit. A Graphviz
 refusal can reach CI behind a green gate here: a warning of a kind this
-host's Graphviz never writes, a layout the runner's build leaves short of a
+host's Graphviz never writes, a layout the image's build leaves short of a
 node or an edge, and `fdp`,
 which 26.04's `graphviz` links to `dot` with no layout plugin behind it, so
-that every KB view is refused without the plugin. The workflows and the image
-install `libgvplugin-neato-layout8`, `run_tests.sh` exits 127 where `fdp`
+that every KB view is refused without the plugin. The image installs
+`libgvplugin-neato-layout8`, `run_tests.sh` exits 127 where `fdp`
 lays out no graph, and a refused DOT fails the review bundle, the smoke's and
 the nightly's alike, with Graphviz's message under its path.
 

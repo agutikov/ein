@@ -13,7 +13,8 @@ difference. Nothing here is a third copy of a list. It is a static step of
 the gate, in both copies of the gate's list, and reads only files: the
 script, the two workflows, the crates' manifests and test sources (for the
 sweeps they leave out of `cargo test`, what reads `EIN_CORPUS_SLOW` and what
-is `#[ignore]`d) and one documentation page.
+is `#[ignore]`d) and one documentation page; and it runs
+`utils/ci_image.sh tag`, which reads two more, for the image's name.
 
 What is compared is the **commands**, after one normalisation:
 
@@ -53,17 +54,25 @@ The checks, each a function below:
   place its target reads `EIN_CORPUS_SLOW` or the dev host runs the whole
   target with the flag; every test target that reads `EIN_CORPUS_SLOW` runs
   with it on some tier, or `NO_SLOW_TIER` excuses it with a premise checked
-  here.
+  here;
+- **every job runs in CI's image**: each job of per-commit.yml and nightly.yml
+  and release.yml's three test jobs names `utils/ci_image.sh tag` in its
+  `container:`, as uid 1001, installs nothing (no `apt-get`, no toolchain or
+  Python action) and spells no path of the runner's (`${{ github.workspace }}`
+  is one), so an edit to the Dockerfile or a new toolchain pin fails here
+  until `utils/ci_image.sh pin` names the new image everywhere.
 
 What it does not catch: a step that differs only in the environment a job
-gives it beyond its `env:` blocks (the runner's image, `GATE_TMP`'s spelling,
-the `working-directory`), and a flag dropped from both copies at once, which
+gives it beyond its `env:` blocks and its image (`GATE_TMP`'s spelling, the
+`working-directory`), an image named here that the registry does not have
+(the job fails to start), and a flag dropped from both copies at once, which
 is why the slow flag's two steps are pinned by name.
 """
 
 from __future__ import annotations
 
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -71,6 +80,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = "run_tests.sh"
 PER_COMMIT = ".github/workflows/per-commit.yml"
 NIGHTLY = ".github/workflows/nightly.yml"
+RELEASE = ".github/workflows/release.yml"
 
 
 def read(rel: str) -> str:
@@ -142,11 +152,11 @@ def env_prefix(line: str) -> str | None:
 
 # The workflows' `- run:` lines that are provisioning, not checks, with why.
 PROVISIONING = [
-    ("sudo apt-get update && sudo apt-get install -y graphviz libgvplugin-neato-layout8",
-     "provisioning: the gate checks that `dot` and `fdp` lay a graph out, and exits 127 "
-     "instead (Ubuntu 26.04's `graphviz` installs no `fdp` layout)"),
-    ('mkdir -p "${GATE_TMP}"',
-     "provisioning: the tests' TMPDIR, which the gate makes itself just before its test step"),
+    ('mkdir -p "${GITHUB_WORKSPACE}/build/gate-tmp" '
+     '&& echo "GATE_TMP=${GITHUB_WORKSPACE}/build/gate-tmp" >> "${GITHUB_ENV}"',
+     "provisioning: the tests' TMPDIR, which the gate makes itself just before its test step; "
+     "exported from `$GITHUB_WORKSPACE`, since a container job's `${{ github.workspace }}` is "
+     "the runner's path"),
 ]
 
 # The per-commit tier's `run:` lines that are not gate steps: the
@@ -447,8 +457,8 @@ def check_tests_only() -> list[str]:
 NOT_NIGHTLY_STEPS = PROVISIONING
 
 # The dev host's steps that the nightly does not run, with why: each is over
-# 5 min on the runner, measures rather than checks, or needs a tool the
-# runner's image does not have.
+# 5 min on the runner, measures rather than checks, or needs a tool CI's
+# image does not have.
 DEV_HOST_ONLY = [
     ('EIN_ID_SEEDS="8" EIN_CORPUS_SLOW="1" TMPDIR="${GATE_TMP}" cargo test -p ein-render '
      '--profile gate --test id_order_invariance',
@@ -471,7 +481,7 @@ DEV_HOST_ONLY = [
     ("python3 utils/doc_audit.py --links --check build/review",
      "left the nightly with the bundle it reads"),
     ("python3 utils/check_doc_blocks.py --plantuml",
-     "needs a PlantUML that knows `@startebnf`, which the runner's package predates; the "
+     "needs a PlantUML that knows `@startebnf`, which Ubuntu 26.04's package predates; the "
      "per-commit step holds every diagram to its source's hash and the `.dot` sources to Graphviz"),
 ]
 
@@ -762,8 +772,84 @@ def check_slow_tiers(nightly: list[str], dev: list[str]) -> list[str]:
     return bad
 
 
+# ── the image every job runs in ───────────────────────────────────────
+
+IMAGE_TOOL = "utils/ci_image.sh"
+# The jobs of each workflow that run in CI's image, `None` for every one: the
+# two tiers whole, and release.yml's three that test. Its artefact legs build
+# on the runners they ship for (the glibc a binary links is the floor of the
+# systems it runs on), and `publish` signs and uploads.
+IMAGE_JOBS = {
+    PER_COMMIT: None,
+    NIGHTLY: None,
+    RELEASE: ["gate", "jobs-cross-diff", "no-default-features"],
+}
+# The runner's uid: a job runs as it and not as root, for whom a read-only
+# directory is writable (`artefact_contract.rs`) and the workspace another's.
+IMAGE_USER = "1001"
+# What a job in the image does not do: install, which is what the image is
+# for, and spell the runner's paths, which the container does not mount there.
+INSTALLS = ["apt-get", "dtolnay/rust-toolchain", "actions/setup-python"]
+HOST_PATHS = ["${{ github.workspace }}", "${{ runner.workspace }}", "${{ runner.temp }}"]
+
+
+def job_blocks(text: str) -> list[tuple[str, list[str]]]:
+    """Each job of a workflow, in order, with the lines under its key."""
+    lines = text.split("\n")
+    out: list[tuple[str, list[str]]] = []
+    for line in lines[lines.index("jobs:") + 1:]:
+        t = line.strip()
+        if len(line) - len(line.lstrip()) == 2 and t.endswith(":") and not t.startswith("#"):
+            out.append((t[:-1], []))
+        elif out:
+            out[-1][1].append(line)
+    return out
+
+
+def check_image() -> tuple[list[str], str]:
+    """Every job that runs in CI's image names it, runs as the runner's uid,
+    installs nothing and spells no path of the runner's. The complaints, and
+    the summary's clause."""
+    proc = subprocess.run(["bash", str(ROOT / IMAGE_TOOL), "tag"],
+                          capture_output=True, text=True, check=False)
+    if proc.returncode != 0:
+        return [f"`{IMAGE_TOOL} tag` exits {proc.returncode}: {proc.stderr.strip()}"], ""
+    tag = proc.stdout.strip()
+    want = f'container: {{ image: "{tag}", options: "--user {IMAGE_USER}" }}'
+    bad, n = [], 0
+    for wf, names in IMAGE_JOBS.items():
+        blocks = job_blocks(read(wf))
+        for name in names or []:
+            if name not in (b for b, _ in blocks):
+                bad.append(f"IMAGE_JOBS names {wf}'s job `{name}`, which it does not have")
+        for name, body in blocks:
+            if names is not None and name not in names:
+                continue
+            n += 1
+            code = [l.strip() for l in body if not l.strip().startswith("#")]
+            got = [l.strip() for l in body if l.startswith("    container:")]
+            if got != [want]:
+                bad.append(f"{wf}'s `{name}` runs in {got or 'no container'}, where every job "
+                           f"of the image runs in `{want}`: `{IMAGE_TOOL} pin` writes it")
+            for word in INSTALLS:
+                for l in code:
+                    if word in l:
+                        bad.append(f"{wf}'s `{name}` installs in the image (`{l}`): what a job "
+                                   "needs goes into .github/ci-image/Dockerfile")
+            for path in HOST_PATHS:
+                for l in code:
+                    if path in l:
+                        bad.append(f"{wf}'s `{name}` spells `{path}`, the runner's path, which "
+                                   f"the container does not mount there (`{l}`)")
+    if n < 20:
+        bad.append(f"only {n} jobs of the workflows run in the image: the parse, not the "
+                   "workflows, is what changed")
+    return bad, f"their {n} jobs run in {tag}"
+
+
 def main() -> int:
-    bad = check_gate() + check_tests_only() + check_nightly()
+    image_bad, image_said = check_image()
+    bad = check_gate() + check_tests_only() + check_nightly() + image_bad
     for b in bad:
         print(f"check_gate_steps: {b}", file=sys.stderr)
     if bad:
@@ -773,8 +859,8 @@ def main() -> int:
     print(f"check_gate_steps: the gate's {len(shell_steps(shell, 'step'))} steps are "
           f"per-commit.yml's and GATE_ONLY's, the {len(sweep_targets())} sweeps run by name, "
           f"--nightly's {len(shell_steps(shell, 'nightly_step'))} are "
-          f"nightly.yml's, and --dev-host's {len(shell_steps(shell, 'dev_host_step'))} are the "
-          "nightly's and what left it")
+          f"nightly.yml's, --dev-host's {len(shell_steps(shell, 'dev_host_step'))} are the "
+          f"nightly's and what left it, and {image_said}")
     return 0
 
 

@@ -31,7 +31,7 @@
 # fails it; it holds `--dev-host`'s list to this one's too, so a step that
 # leaves here and is not named there fails it. Every `run:` here is a step of
 # that list, or a provisioning step the check names with its reason
-# (Graphviz, the tests' `TMPDIR`). `./run_tests.sh --nightly` runs these
+# (the tests' `TMPDIR`). `./run_tests.sh --nightly` runs these
 # steps locally, so a nightly failure is seen before a push.
 
 name: nightly
@@ -44,25 +44,21 @@ jobs:
   deep-corpus:
     name: ein.rs — the slow corpus entries, and the tests' slow halves
     runs-on: ubuntu-latest
+    container: { image: "ghcr.io/agutikov/ein-ci:ubuntu-26.04-amd64v3-rust1.97.1-17a4185b", options: "--user 1001" }
     defaults: { run: { working-directory: ein.rs } }
     # M1e2 S1e2.3.6 — the tests' `TMPDIR`, a fresh directory under `build/`,
     # as in the per-commit tier since S1e2.3.5: the job's test steps run under
     # it, and `check_test_scratch.py` holds it empty after them. The slow cells
     # are tests the per-commit tier never runs, so this is the one CI job that
     # checks their scratch (`--dev-host` checks its own since M1f S1f.5.27).
-    # `run_tests.sh --nightly` names its own
-    # `build/gate-tmp-<pid>`; the steps that read it are spelt the same.
-    env: { GATE_TMP: "${{ github.workspace }}/build/gate-tmp" }
+    # The job's first step makes it and exports `GATE_TMP` (per-commit.yml's
+    # header says why from `$GITHUB_WORKSPACE`). `run_tests.sh --nightly` names
+    # its own `build/gate-tmp-<pid>`; the steps that read it are spelt the same.
     steps:
       - uses: actions/checkout@v5
-      - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with: { workspaces: ein.rs }
-      # `libgvplugin-neato-layout8` is `fdp`'s layout: every KB view suggests `fdp`,
-      # and Ubuntu 26.04's `graphviz` links `fdp` to `dot` without it, so the review
-      # bundle's drawings of them were refused (M1f S1f.5.29, Q-M1f.78).
-      - run: sudo apt-get update && sudo apt-get install -y graphviz libgvplugin-neato-layout8
-      - run: mkdir -p "${GATE_TMP}"
+      - run: mkdir -p "${GITHUB_WORKSPACE}/build/gate-tmp" && echo "GATE_TMP=${GITHUB_WORKSPACE}/build/gate-tmp" >> "${GITHUB_ENV}"
       # M1f S1f.6.39 — the job's test binaries, built in a step of their own, so
       # that a test step's time on the runner is its tests' (Q-M1f.102's five
       # minutes a step) and the build's is read apart: `rust-cache` holds the
@@ -173,18 +169,16 @@ jobs:
       # Whole, 86 s on four P-core threads with four workers (2026-11-18).
       - run: TMPDIR="${GATE_TMP}" cargo test -p ein-render --profile gate --test renaming_invariance
         env: { EIN_CORPUS_SLOW: "1" }
-      - uses: actions/setup-python@v6
-        with: { python-version: "3.14" }
       # M1e2 S1e2.3.6 — the test steps left nothing in their `TMPDIR`,
       # every entry named with the file that writes it (S1e2.3.5's check).
       - run: python3 utils/check_test_scratch.py "${GATE_TMP}"
-        working-directory: ${{ github.workspace }}
+        working-directory: .
 
   deep-corpus-shards:
     name: ein.rs — the long slow halves and the full-corpus sweeps, in shards
     runs-on: ubuntu-latest
+    container: { image: "ghcr.io/agutikov/ein-ci:ubuntu-26.04-amd64v3-rust1.97.1-17a4185b", options: "--user 1001" }
     defaults: { run: { working-directory: ein.rs } }
-    env: { GATE_TMP: "${{ github.workspace }}/build/gate-tmp" }
     # M1f S1f.6.39 (Q-M1f.293): every step here, run whole, was over five
     # minutes on the runner's four threads, or would have been; one shard of
     # each a job. A program is in one shard of every step.
@@ -193,11 +187,9 @@ jobs:
       matrix: { shard: ["1/4", "2/4", "3/4", "4/4"] }
     steps:
       - uses: actions/checkout@v5
-      - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with: { workspaces: ein.rs }
-      - run: sudo apt-get update && sudo apt-get install -y graphviz libgvplugin-neato-layout8
-      - run: mkdir -p "${GATE_TMP}"
+      - run: mkdir -p "${GITHUB_WORKSPACE}/build/gate-tmp" && echo "GATE_TMP=${GITHUB_WORKSPACE}/build/gate-tmp" >> "${GITHUB_ENV}"
       # M1f S1f.6.39 — the shard's test binaries, built in a step of their own, so
       # that a test step's time on the runner is its tests' (Q-M1f.102's five
       # minutes a step) and the build's is read apart: `rust-cache` holds the
@@ -252,10 +244,8 @@ jobs:
       # on AC, other work loading the machine (2026-11-16).
       - run: TMPDIR="${GATE_TMP}" cargo test -p ein-infer --profile gate --test agenda
         env: { EIN_CORPUS_SLOW: "1", EIN_TEST_SHARD: "${{ matrix.shard }}" }
-      - uses: actions/setup-python@v6
-        with: { python-version: "3.14" }
       - run: python3 utils/check_test_scratch.py "${GATE_TMP}"
-        working-directory: ${{ github.workspace }}
+        working-directory: .
 
   # The corpus sweeps that guard a rendering, an explanation or a contract and
   # no answer, at the default depth, which no other nightly step runs whole:
@@ -265,22 +255,18 @@ jobs:
   sweeps:
     name: ein.rs — the sweeps that guard no answer, at the default depth, and the wrong answers
     runs-on: ubuntu-latest
+    container: { image: "ghcr.io/agutikov/ein-ci:ubuntu-26.04-amd64v3-rust1.97.1-17a4185b", options: "--user 1001" }
     defaults: { run: { working-directory: ein.rs } }
-    env: { GATE_TMP: "${{ github.workspace }}/build/gate-tmp" }
     steps:
       - uses: actions/checkout@v5
-      - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with: { workspaces: ein.rs }
-      - run: sudo apt-get update && sudo apt-get install -y graphviz libgvplugin-neato-layout8
-      - run: mkdir -p "${GATE_TMP}"
+      - run: mkdir -p "${GITHUB_WORKSPACE}/build/gate-tmp" && echo "GATE_TMP=${GITHUB_WORKSPACE}/build/gate-tmp" >> "${GITHUB_ENV}"
       - run: TMPDIR="${GATE_TMP}" cargo test --profile gate -p ein-infer -p ein-render -p ein-cli --test theory_share --test pair_layer --test coupling --test node_coupling --test cover --test every_object_once --test h_space_view --test summary_properties
-      - uses: actions/setup-python@v6
-        with: { python-version: "3.14" }
       - run: python3 utils/check_test_scratch.py "${GATE_TMP}"
-        working-directory: ${{ github.workspace }}
+        working-directory: .
       - run: python3 utils/wrong_answers.py
-        working-directory: ${{ github.workspace }}
+        working-directory: .
 
   # ── The sensitivity census — M1e S1e.4.5, `TE-L4` ──
   #
@@ -299,21 +285,19 @@ jobs:
   # the whole review bundle and its link check (372 s and 13 s there): the
   # per-commit `review_bundle.py --smoke` reads every register row and builds
   # four cases, and `utils/ci_container.sh --dev-host` builds the whole
-  # bundle on the runner's Graphviz.
+  # bundle in CI's image.
   mutants:
     name: stdlib — the sensitivity census, in shards
     runs-on: ubuntu-latest
+    container: { image: "ghcr.io/agutikov/ein-ci:ubuntu-26.04-amd64v3-rust1.97.1-17a4185b", options: "--user 1001" }
     defaults: { run: { working-directory: ein.rs } }
     strategy:
       fail-fast: false
       matrix: { shard: ["1/12", "2/12", "3/12", "4/12", "5/12", "6/12", "7/12", "8/12", "9/12", "10/12", "11/12", "12/12"] }
     steps:
       - uses: actions/checkout@v5
-      - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with: { workspaces: ein.rs }
-      - uses: actions/setup-python@v6
-        with: { python-version: "3.14" }
       - run: cargo build -p ein-cli --profile gate --bin ein
       # M1e S1e.3.6 — would `tests/` notice a defect in the rule it tests: four
       # mechanical mutation families over every `(rule …)` in `stdlib/`, each
@@ -327,19 +311,19 @@ jobs:
       # the repo from `__file__` and runs the engine with `cwd=REPO`, but the
       # `python3 utils/...` path is root-relative.
       - run: python3 utils/stdlib_mutants.py --check --bin ein.rs/target/gate/ein
-        working-directory: ${{ github.workspace }}
+        working-directory: .
         env: { EIN_TEST_SHARD: "${{ matrix.shard }}" }
 
   frontend-fuzz:
     name: ein.rs — the frontend fuzzer, at the nightly's budget
     runs-on: ubuntu-latest
+    container: { image: "ghcr.io/agutikov/ein-ci:ubuntu-26.04-amd64v3-rust1.97.1-17a4185b", options: "--user 1001" }
     defaults: { run: { working-directory: ein.rs } }
     strategy:
       fail-fast: false
       matrix: { seed: ["1", "987654321"] }
     steps:
       - uses: actions/checkout@v5
-      - uses: dtolnay/rust-toolchain@stable
       # 20 000 mutations a seed since M1f S1f.5.27 (Q-M1f.103). It was 10^6,
       # P1a.1's acceptance number, which the dev host runs: five of the file's
       # properties parse every input of the stream, and the runner took
@@ -360,12 +344,12 @@ jobs:
   benches:
     name: benchmarks — the M1a measurement set
     runs-on: ubuntu-latest
+    container: { image: "ghcr.io/agutikov/ein-ci:ubuntu-26.04-amd64v3-rust1.97.1-17a4185b", options: "--user 1001" }
     # A shared runner is nobody's quiet machine, so this job
     # exists to prove the benches still *run*, not to publish a timing —
     # `--test` is one iteration per case, which is exactly that check. The
     # per-commit tier runs the same command as its last step.
     steps:
       - uses: actions/checkout@v5
-      - uses: dtolnay/rust-toolchain@stable
       - run: cargo bench --bench engine -- --test
         working-directory: ein.rs

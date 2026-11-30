@@ -22,6 +22,18 @@
 # gate --workspace`; every sweep a manifest leaves out of `cargo test
 # --workspace` is run by name here or in the nightly, and linted by name; and
 # every job that runs a test checks its `TMPDIR` after it.
+#
+# **Every job runs in CI's image**, `.github/ci-image/Dockerfile`, which holds
+# Graphviz with `fdp`'s layout, Python and the pinned toolchain, so a job
+# installs nothing and the Graphviz that lays the views out moves only when
+# the image does; `utils/ci_image.sh` names, builds and pushes it, and
+# `utils/check_gate_steps.py` holds every job of the three workflows to its
+# name. Two things follow from a container job. It runs as the runner's uid,
+# 1001, not as root: `artefact_contract.rs` expects a write into a read-only
+# directory to be refused, which root's is not. And `${{ github.workspace }}`
+# is the runner's path, which the container does not mount there, so no job
+# spells it: the step that makes the tests' `TMPDIR` exports `GATE_TMP` from
+# `$GITHUB_WORKSPACE`, and a step at the root says `working-directory: .`.
 
 name: per-commit
 
@@ -38,16 +50,9 @@ jobs:
   checks:
     name: static checks — stdlib, corpus, pages, the gate's lists, format
     runs-on: ubuntu-latest
+    container: { image: "ghcr.io/agutikov/ein-ci:ubuntu-26.04-amd64v3-rust1.97.1-17a4185b", options: "--user 1001" }
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
-        with: { python-version: "3.14" }
-      - uses: dtolnay/rust-toolchain@stable
-        with: { components: rustfmt }
-      # `check_doc_blocks.py` lays every `.dot` out with Graphviz; `fdp`'s
-      # layout is `libgvplugin-neato-layout8`, which Ubuntu 26.04's
-      # `graphviz` does not install (Q-M1f.78).
-      - run: sudo apt-get update && sudo apt-get install -y graphviz libgvplugin-neato-layout8
       # The stdlib is the one input whose divergence no test inside the
       # workspace can diagnose, because the engine would be *correct* about a
       # different program.
@@ -81,11 +86,10 @@ jobs:
   lint:
     name: ein.rs — clippy, the sweeps by name, rustdoc
     runs-on: ubuntu-latest
+    container: { image: "ghcr.io/agutikov/ein-ci:ubuntu-26.04-amd64v3-rust1.97.1-17a4185b", options: "--user 1001" }
     defaults: { run: { working-directory: ein.rs } }
     steps:
       - uses: actions/checkout@v5
-      - uses: dtolnay/rust-toolchain@stable
-        with: { components: clippy }
       - uses: Swatinem/rust-cache@v2
         with: { workspaces: ein.rs, shared-key: lint }
       - run: cargo clippy --workspace --all-targets -- -D warnings
@@ -103,55 +107,47 @@ jobs:
   # The workspace's tests that sweep no corpus, in two jobs side by side:
   # `ein-cli`'s, whose binary the checks after them run, and the other
   # crates'. `./run_tests.sh` runs the two as its one `cargo test --profile gate
-  # --workspace`. Every test job installs Graphviz: a test that draws holds its
-  # DOT to `dot` and fails rather than skips without it (S1a.10.3).
+  # --workspace`. Graphviz is the image's: a test that draws holds its DOT to
+  # `dot` and fails rather than skips without it (S1a.10.3).
   tests-cli:
     name: ein.rs — ein-cli's tests, and the checks that run its binary
     runs-on: ubuntu-latest
+    container: { image: "ghcr.io/agutikov/ein-ci:ubuntu-26.04-amd64v3-rust1.97.1-17a4185b", options: "--user 1001" }
     defaults: { run: { working-directory: ein.rs } }
-    env: { GATE_TMP: "${{ github.workspace }}/build/gate-tmp" }
     steps:
       - uses: actions/checkout@v5
-      - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with: { workspaces: ein.rs, shared-key: gate }
-      - uses: actions/setup-python@v6
-        with: { python-version: "3.14" }
-      - run: sudo apt-get update && sudo apt-get install -y graphviz libgvplugin-neato-layout8
-      - run: mkdir -p "${GATE_TMP}"
+      - run: mkdir -p "${GITHUB_WORKSPACE}/build/gate-tmp" && echo "GATE_TMP=${GITHUB_WORKSPACE}/build/gate-tmp" >> "${GITHUB_ENV}"
       - run: TMPDIR="${GATE_TMP}" cargo test -p ein-cli --profile gate
       - run: python3 utils/check_test_scratch.py "${GATE_TMP}"
-        working-directory: ${{ github.workspace }}
+        working-directory: .
       # Every generated project file is what its generator writes, the
       # read-out examples page written from the binary the tests built.
       - run: python3 utils/check_generated.py --bin ein.rs/target/gate/ein
-        working-directory: ${{ github.workspace }}
+        working-directory: .
       # The oracle's region against the per-subset route, and random regions
       # written as programs and read back.
       - run: python3 utils/check_region_routes.py --bin ein.rs/target/gate/ein
-        working-directory: ${{ github.workspace }}
+        working-directory: .
       # M1e2 S1e2.1.6 — the review bundle for one small case, with the gate
       # profile's `ein` the tests built, link-checked in a temporary directory.
       - run: python3 utils/review_bundle.py --smoke
-        working-directory: ${{ github.workspace }}
+        working-directory: .
 
   tests-engine:
     name: ein.rs — the other crates' tests
     runs-on: ubuntu-latest
+    container: { image: "ghcr.io/agutikov/ein-ci:ubuntu-26.04-amd64v3-rust1.97.1-17a4185b", options: "--user 1001" }
     defaults: { run: { working-directory: ein.rs } }
-    env: { GATE_TMP: "${{ github.workspace }}/build/gate-tmp" }
     steps:
       - uses: actions/checkout@v5
-      - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with: { workspaces: ein.rs, shared-key: gate }
-      - uses: actions/setup-python@v6
-        with: { python-version: "3.14" }
-      - run: sudo apt-get update && sudo apt-get install -y graphviz libgvplugin-neato-layout8
-      - run: mkdir -p "${GATE_TMP}"
+      - run: mkdir -p "${GITHUB_WORKSPACE}/build/gate-tmp" && echo "GATE_TMP=${GITHUB_WORKSPACE}/build/gate-tmp" >> "${GITHUB_ENV}"
       - run: TMPDIR="${GATE_TMP}" cargo test --profile gate --workspace --exclude ein-cli
       - run: python3 utils/check_test_scratch.py "${GATE_TMP}"
-        working-directory: ${{ github.workspace }}
+        working-directory: .
 
   # EinAf's tests: a package outside the engine's workspace that links its
   # crates by path, and holds its answers to the `ein` binary of the gate
@@ -159,16 +155,12 @@ jobs:
   einaf:
     name: EinAf — its tests, against the engine's crates and binary
     runs-on: ubuntu-latest
-    env: { GATE_TMP: "${{ github.workspace }}/build/gate-tmp" }
+    container: { image: "ghcr.io/agutikov/ein-ci:ubuntu-26.04-amd64v3-rust1.97.1-17a4185b", options: "--user 1001" }
     steps:
       - uses: actions/checkout@v5
-      - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with: { workspaces: "ein.rs\neinaf", shared-key: einaf }
-      - uses: actions/setup-python@v6
-        with: { python-version: "3.14" }
-      - run: sudo apt-get update && sudo apt-get install -y graphviz libgvplugin-neato-layout8
-      - run: mkdir -p "${GATE_TMP}"
+      - run: mkdir -p "${GITHUB_WORKSPACE}/build/gate-tmp" && echo "GATE_TMP=${GITHUB_WORKSPACE}/build/gate-tmp" >> "${GITHUB_ENV}"
       - run: cargo build --manifest-path ein.rs/Cargo.toml -p ein-cli --profile gate --bin ein
       - run: TMPDIR="${GATE_TMP}" cargo test --manifest-path einaf/Cargo.toml --profile gate
       - run: python3 utils/check_test_scratch.py "${GATE_TMP}"
@@ -181,115 +173,91 @@ jobs:
   explore:
     name: ein.rs — every mode of `ein solve` against the oracle, in shards
     runs-on: ubuntu-latest
+    container: { image: "ghcr.io/agutikov/ein-ci:ubuntu-26.04-amd64v3-rust1.97.1-17a4185b", options: "--user 1001" }
     defaults: { run: { working-directory: ein.rs } }
-    env: { GATE_TMP: "${{ github.workspace }}/build/gate-tmp" }
     strategy:
       fail-fast: false
       matrix: { shard: ["1/4", "2/4", "3/4", "4/4"] }
     steps:
       - uses: actions/checkout@v5
-      - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with: { workspaces: ein.rs, shared-key: gate }
-      - uses: actions/setup-python@v6
-        with: { python-version: "3.14" }
-      - run: sudo apt-get update && sudo apt-get install -y graphviz libgvplugin-neato-layout8
-      - run: mkdir -p "${GATE_TMP}"
+      - run: mkdir -p "${GITHUB_WORKSPACE}/build/gate-tmp" && echo "GATE_TMP=${GITHUB_WORKSPACE}/build/gate-tmp" >> "${GITHUB_ENV}"
       - run: TMPDIR="${GATE_TMP}" cargo test --profile gate -p ein-infer --test explore
         env: { EIN_TEST_SHARD: "${{ matrix.shard }}" }
       - run: python3 utils/check_test_scratch.py "${GATE_TMP}"
-        working-directory: ${{ github.workspace }}
+        working-directory: .
 
   lever-invariance:
     name: ein.rs — no lever moves the answer of any mode, in shards
     runs-on: ubuntu-latest
+    container: { image: "ghcr.io/agutikov/ein-ci:ubuntu-26.04-amd64v3-rust1.97.1-17a4185b", options: "--user 1001" }
     defaults: { run: { working-directory: ein.rs } }
-    env: { GATE_TMP: "${{ github.workspace }}/build/gate-tmp" }
     strategy:
       fail-fast: false
       matrix: { shard: ["1/4", "2/4", "3/4", "4/4"] }
     steps:
       - uses: actions/checkout@v5
-      - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with: { workspaces: ein.rs, shared-key: gate }
-      - uses: actions/setup-python@v6
-        with: { python-version: "3.14" }
-      - run: sudo apt-get update && sudo apt-get install -y graphviz libgvplugin-neato-layout8
-      - run: mkdir -p "${GATE_TMP}"
+      - run: mkdir -p "${GITHUB_WORKSPACE}/build/gate-tmp" && echo "GATE_TMP=${GITHUB_WORKSPACE}/build/gate-tmp" >> "${GITHUB_ENV}"
       - run: TMPDIR="${GATE_TMP}" cargo test --profile gate -p ein-cli --test lever_invariance
         env: { EIN_TEST_SHARD: "${{ matrix.shard }}" }
       - run: python3 utils/check_test_scratch.py "${GATE_TMP}"
-        working-directory: ${{ github.workspace }}
+        working-directory: .
 
   answers-1:
     name: ein.rs — the oracle's region and the static check, import forms, the calculator
     runs-on: ubuntu-latest
+    container: { image: "ghcr.io/agutikov/ein-ci:ubuntu-26.04-amd64v3-rust1.97.1-17a4185b", options: "--user 1001" }
     defaults: { run: { working-directory: ein.rs } }
-    env: { GATE_TMP: "${{ github.workspace }}/build/gate-tmp" }
     steps:
       - uses: actions/checkout@v5
-      - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with: { workspaces: ein.rs, shared-key: gate }
-      - uses: actions/setup-python@v6
-        with: { python-version: "3.14" }
-      - run: sudo apt-get update && sudo apt-get install -y graphviz libgvplugin-neato-layout8
-      - run: mkdir -p "${GATE_TMP}"
+      - run: mkdir -p "${GITHUB_WORKSPACE}/build/gate-tmp" && echo "GATE_TMP=${GITHUB_WORKSPACE}/build/gate-tmp" >> "${GITHUB_ENV}"
       - run: TMPDIR="${GATE_TMP}" cargo test --profile gate -p ein-infer -p ein-cli --test region --test import_invariance --test arith_theory --test alive_invariant
       - run: python3 utils/check_test_scratch.py "${GATE_TMP}"
-        working-directory: ${{ github.workspace }}
+        working-directory: .
 
   answers-2:
     name: ein.rs — the agenda, a claim's routes, what a route knows dead
     runs-on: ubuntu-latest
+    container: { image: "ghcr.io/agutikov/ein-ci:ubuntu-26.04-amd64v3-rust1.97.1-17a4185b", options: "--user 1001" }
     defaults: { run: { working-directory: ein.rs } }
-    env: { GATE_TMP: "${{ github.workspace }}/build/gate-tmp" }
     steps:
       - uses: actions/checkout@v5
-      - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with: { workspaces: ein.rs, shared-key: gate }
-      - uses: actions/setup-python@v6
-        with: { python-version: "3.14" }
-      - run: sudo apt-get update && sudo apt-get install -y graphviz libgvplugin-neato-layout8
-      - run: mkdir -p "${GATE_TMP}"
+      - run: mkdir -p "${GITHUB_WORKSPACE}/build/gate-tmp" && echo "GATE_TMP=${GITHUB_WORKSPACE}/build/gate-tmp" >> "${GITHUB_ENV}"
       - run: TMPDIR="${GATE_TMP}" cargo test --profile gate -p ein-infer -p ein-render --test agenda --test claim_routes --test known_dead --test line_modes_past_the_limit --test claim_round_trip
       - run: python3 utils/check_test_scratch.py "${GATE_TMP}"
-        working-directory: ${{ github.workspace }}
+        working-directory: .
 
   answers-3:
     name: ein.rs — describe's routes, the tree's order, the first contradiction, renaming
     runs-on: ubuntu-latest
+    container: { image: "ghcr.io/agutikov/ein-ci:ubuntu-26.04-amd64v3-rust1.97.1-17a4185b", options: "--user 1001" }
     defaults: { run: { working-directory: ein.rs } }
-    env: { GATE_TMP: "${{ github.workspace }}/build/gate-tmp" }
     steps:
       - uses: actions/checkout@v5
-      - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with: { workspaces: ein.rs, shared-key: gate }
-      - uses: actions/setup-python@v6
-        with: { python-version: "3.14" }
-      - run: sudo apt-get update && sudo apt-get install -y graphviz libgvplugin-neato-layout8
-      - run: mkdir -p "${GATE_TMP}"
+      - run: mkdir -p "${GITHUB_WORKSPACE}/build/gate-tmp" && echo "GATE_TMP=${GITHUB_WORKSPACE}/build/gate-tmp" >> "${GITHUB_ENV}"
       - run: TMPDIR="${GATE_TMP}" cargo test --profile gate -p ein-infer -p ein-render --test tree_classes --test order --test first_contradiction --test read_out --test renaming_invariance --test exactly_one
       - run: python3 utils/check_test_scratch.py "${GATE_TMP}"
-        working-directory: ${{ github.workspace }}
+        working-directory: .
 
   answers-4:
     name: ein.rs — the corpus through the binary, the routes, the modes, `--jobs`
     runs-on: ubuntu-latest
+    container: { image: "ghcr.io/agutikov/ein-ci:ubuntu-26.04-amd64v3-rust1.97.1-17a4185b", options: "--user 1001" }
     defaults: { run: { working-directory: ein.rs } }
-    env: { GATE_TMP: "${{ github.workspace }}/build/gate-tmp" }
     steps:
       - uses: actions/checkout@v5
-      - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with: { workspaces: ein.rs, shared-key: gate }
-      - uses: actions/setup-python@v6
-        with: { python-version: "3.14" }
-      - run: sudo apt-get update && sudo apt-get install -y graphviz libgvplugin-neato-layout8
-      - run: mkdir -p "${GATE_TMP}"
+      - run: mkdir -p "${GITHUB_WORKSPACE}/build/gate-tmp" && echo "GATE_TMP=${GITHUB_WORKSPACE}/build/gate-tmp" >> "${GITHUB_ENV}"
       - run: TMPDIR="${GATE_TMP}" cargo test --profile gate -p ein-render -p ein-infer -p ein-cli --test jobs_invariance --test int_theory --test unheld --test corpus_cli --test route_invariance --test region_modes --test test_cli --test arith_search_free
       - run: python3 utils/check_test_scratch.py "${GATE_TMP}"
-        working-directory: ${{ github.workspace }}
+        working-directory: .
